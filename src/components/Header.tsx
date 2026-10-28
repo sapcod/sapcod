@@ -269,36 +269,30 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                       </div>
 
                       <div className="services-2col-grid">
-                        {CORE_SERVICES.map((service) => {
-                          const prices = getPriceDisplay(service);
-                          return (
-                            <Link
-                              key={service.slug}
-                              href={service.href}
-                              className="service-card-item"
-                              onClick={closeMenus}
-                            >
-                              <div className={`service-card-icon ${service.iconClass}`}>
-                                <i className={service.icon}></i>
+                        {CORE_SERVICES.map((service) => (
+                          <Link
+                            key={service.slug}
+                            href={service.href}
+                            className="service-card-item"
+                            onClick={closeMenus}
+                          >
+                            <div className={`service-card-icon ${service.iconClass}`}>
+                              <i className={service.icon}></i>
+                            </div>
+                            <div className="service-card-text">
+                              <div className="service-card-head">
+                                <span className="service-card-name">{service.title}</span>
+                                {service.badge && (
+                                  <span className={`service-card-badge ${service.badgeType || 'new'}`}>
+                                    {service.badge}
+                                  </span>
+                                )}
                               </div>
-                              <div className="service-card-text">
-                                <div className="service-card-head">
-                                  <span className="service-card-name">{service.title}</span>
-                                  {service.badge && (
-                                    <span className={`service-card-badge ${service.badgeType || 'new'}`}>
-                                      {service.badge}
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="service-card-desc">{service.desc}</p>
-                                <div className="service-card-price">
-                                  Starts at <strong>{prices.usd}</strong>
-                                  <span className="price-inr"> / {prices.inr}</span>
-                                </div>
-                              </div>
-                            </Link>
-                          );
-                        })}
+                              <p className="service-card-desc">{service.desc}</p>
+                            </div>
+                            <i className="fas fa-chevron-right service-card-arrow"></i>
+                          </Link>
+                        ))}
                       </div>
                     </div>
 
@@ -585,34 +579,28 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
 
               {mobileServicesOpen && (
                 <div className="mobile-services-list">
-                  {CORE_SERVICES.map((service) => {
-                    const prices = getPriceDisplay(service);
-                    return (
-                      <Link
-                        key={service.slug}
-                        href={service.href}
-                        className="mobile-service-card"
-                        onClick={closeMenus}
-                      >
-                        <div className={`mobile-service-icon ${service.iconClass}`}>
-                          <i className={service.icon}></i>
+                  {CORE_SERVICES.map((service) => (
+                    <Link
+                      key={service.slug}
+                      href={service.href}
+                      className="mobile-service-card"
+                      onClick={closeMenus}
+                    >
+                      <div className={`mobile-service-icon ${service.iconClass}`}>
+                        <i className={service.icon}></i>
+                      </div>
+                      <div className="mobile-service-info">
+                        <div className="mobile-service-name">{service.title}</div>
+                        <div className="mobile-service-meta">
+                          <span>{service.desc}</span>
                         </div>
-                        <div className="mobile-service-info">
-                          <div className="mobile-service-name">{service.title}</div>
-                          <div className="mobile-service-meta">
-                            <span>{service.desc}</span>
-                            <span className="mobile-service-price">
-                              • {prices.usd} / {prices.inr}
-                            </span>
-                          </div>
-                        </div>
-                        <i
-                          className="fas fa-arrow-right"
-                          style={{ fontSize: '0.75rem', color: '#0066ff', opacity: 0.7 }}
-                        ></i>
-                      </Link>
-                    );
-                  })}
+                      </div>
+                      <i
+                        className="fas fa-arrow-right"
+                        style={{ fontSize: '0.75rem', color: '#0066ff', opacity: 0.7 }}
+                      ></i>
+                    </Link>
+                  ))}
                 </div>
               )}
             </div>
