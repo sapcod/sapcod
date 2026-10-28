@@ -9,16 +9,103 @@ interface HeaderProps {
   onOpenQuote?: () => void;
 }
 
+interface CoreService {
+  slug: string;
+  href: string;
+  title: string;
+  badge?: string;
+  badgeType?: 'hot' | 'ai' | 'new' | 'green';
+  desc: string;
+  icon: string;
+  iconClass: 'blue' | 'indigo' | 'purple' | 'green' | 'teal' | 'orange';
+  defaultPriceUsd: string;
+  defaultPriceInr: string;
+}
+
+const CORE_SERVICES: CoreService[] = [
+  {
+    slug: 'web-saas-development',
+    href: '/services/web-saas-development',
+    title: 'Web & SaaS MVP',
+    badge: 'Next.js 15',
+    badgeType: 'hot',
+    desc: 'High-conversion platforms & micro-SaaS MVPs engineered for scale',
+    icon: 'fas fa-laptop-code',
+    iconClass: 'blue',
+    defaultPriceUsd: '$1,299',
+    defaultPriceInr: '₹99k',
+  },
+  {
+    slug: 'custom-core-software',
+    href: '/services/custom-core-software',
+    title: 'Custom Core Software',
+    badge: 'ERP / CRM',
+    badgeType: 'new',
+    desc: 'Mission-critical architectures, custom ERP & high-concurrency APIs',
+    icon: 'fas fa-cubes',
+    iconClass: 'indigo',
+    defaultPriceUsd: '$2,499',
+    defaultPriceInr: '₹1.95L',
+  },
+  {
+    slug: 'ai-integration-agents',
+    href: '/services/ai-integration-agents',
+    title: 'Applied AI & Agents',
+    badge: 'AI / RAG',
+    badgeType: 'ai',
+    desc: 'Multi-agent workflows, voice bots, private RAG & document intelligence',
+    icon: 'fas fa-robot',
+    iconClass: 'purple',
+    defaultPriceUsd: '$1,999',
+    defaultPriceInr: '₹1.6L',
+  },
+  {
+    slug: 'auto-trading-strategy',
+    href: '/services/auto-trading-strategy',
+    title: 'FinTech & Auto Trading',
+    badge: 'Sub-80ms',
+    badgeType: 'green',
+    desc: 'Custom strategy coding, multi-broker bridges & automated risk kill-switch',
+    icon: 'fas fa-chart-line',
+    iconClass: 'green',
+    defaultPriceUsd: '$1,499',
+    defaultPriceInr: '₹1.2L',
+  },
+  {
+    slug: 'workflow-automation',
+    href: '/services/workflow-automation',
+    title: 'Workflow Automation',
+    badge: 'n8n',
+    badgeType: 'new',
+    desc: 'Self-healing lead funnels, automated invoicing & operations pipelines',
+    icon: 'fas fa-sitemap',
+    iconClass: 'teal',
+    defaultPriceUsd: '$999',
+    defaultPriceInr: '₹79k',
+  },
+  {
+    slug: 'digital-marketing-branding',
+    href: '/services/digital-marketing-branding',
+    title: 'AI Marketing & GEO',
+    badge: 'GEO Search',
+    badgeType: 'ai',
+    desc: 'Generative Engine Optimization (ChatGPT/Perplexity citations) & Branding',
+    icon: 'fas fa-bullhorn',
+    iconClass: 'orange',
+    defaultPriceUsd: '$799',
+    defaultPriceInr: '₹65k',
+  },
+];
+
 export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
-  const [megaOpen, setMegaOpen] = useState(false);
-  const [activeMegaPanel, setActiveMegaPanel] = useState('web-saas');
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [pricingMap, setPricingMap] = useState<Record<string, ServicePriceItem>>(DEFAULT_SERVICE_PRICING);
 
-  const megaCloseTimer = useRef<NodeJS.Timeout | null>(null);
+  const dropdownCloseTimer = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     // Theme initialization
@@ -60,7 +147,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('sapcod-theme-change', handleThemeEvent);
       window.removeEventListener('storage', handleThemeEvent);
-      if (megaCloseTimer.current) clearTimeout(megaCloseTimer.current);
+      if (dropdownCloseTimer.current) clearTimeout(dropdownCloseTimer.current);
     };
   }, []);
 
@@ -72,21 +159,39 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
     window.dispatchEvent(new CustomEvent('sapcod-theme-change', { detail: { theme: nextTheme } }));
   };
 
-  const closeMobileMenu = () => {
+  const closeMenus = () => {
     setMobileMenuOpen(false);
-    setMegaOpen(false);
+    setDropdownOpen(false);
   };
 
-  const handleMegaEnter = () => {
-    if (megaCloseTimer.current) clearTimeout(megaCloseTimer.current);
-    setMegaOpen(true);
+  const handleDropdownEnter = () => {
+    if (dropdownCloseTimer.current) clearTimeout(dropdownCloseTimer.current);
+    setDropdownOpen(true);
   };
 
-  const handleMegaLeave = () => {
-    if (megaCloseTimer.current) clearTimeout(megaCloseTimer.current);
-    megaCloseTimer.current = setTimeout(() => {
-      setMegaOpen(false);
-    }, 280);
+  const handleDropdownLeave = () => {
+    if (dropdownCloseTimer.current) clearTimeout(dropdownCloseTimer.current);
+    dropdownCloseTimer.current = setTimeout(() => {
+      setDropdownOpen(false);
+    }, 320);
+  };
+
+  const getPriceDisplay = (service: CoreService) => {
+    const item = pricingMap[service.slug];
+    if (item?.startingPriceUsd && item?.startingPriceInr) {
+      const inrStr =
+        item.startingPriceInr >= 100000
+          ? `₹${(item.startingPriceInr / 100000).toFixed(2).replace(/\.00$/, '')}L`
+          : `₹${Math.round(item.startingPriceInr / 1000)}k`;
+      return {
+        usd: `$${item.startingPriceUsd.toLocaleString()}`,
+        inr: inrStr,
+      };
+    }
+    return {
+      usd: service.defaultPriceUsd,
+      inr: service.defaultPriceInr,
+    };
   };
 
   return (
@@ -95,7 +200,12 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
         <nav className="sapcod-navbar-v2">
           <div className="navbar-inner">
             {/* LOGO */}
-            <Link href="/" className="sapcod-logo-v2" title="SapCod Innovation Lab - AI-Powered IT & Algorithmic Trading" onClick={closeMobileMenu}>
+            <Link
+              href="/"
+              className="sapcod-logo-v2"
+              title="SapCod Innovation Lab - AI-Powered IT & Algorithmic Trading"
+              onClick={closeMenus}
+            >
               <div className="logo-text-v2">
                 <img
                   src="/assets/sapcod_logo.png"
@@ -109,106 +219,130 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
             {/* Main Navigation */}
             <ul className={`sapcod-nav-v2 ${mobileMenuOpen ? 'active' : ''}`} id="sapcodNavV2">
               <li className="sapcod-nav-item-v2">
-                <Link href="/" className="sapcod-nav-link-v2" onClick={closeMobileMenu}>
+                <Link href="/" className="sapcod-nav-link-v2" onClick={closeMenus}>
                   Home
                 </Link>
               </li>
               <li className="sapcod-nav-item-v2">
-                <Link href="/#about" className="sapcod-nav-link-v2" onClick={closeMobileMenu}>
+                <Link href="/#about" className="sapcod-nav-link-v2" onClick={closeMenus}>
                   Who We Are
                 </Link>
               </li>
 
-              {/* Mega Menu Trigger - Services */}
+              {/* Sleek Modern 2-Column Services Dropdown (Option 1) */}
               <li
-                className={`sapcod-nav-item-v2 sapcod-mega-trigger-v2 ${megaOpen ? 'active open' : ''}`}
-                onMouseEnter={handleMegaEnter}
-                onMouseLeave={handleMegaLeave}
+                className={`sapcod-nav-item-v2 sapcod-dropdown-trigger ${dropdownOpen ? 'active open' : ''}`}
+                onMouseEnter={handleDropdownEnter}
+                onMouseLeave={handleDropdownLeave}
               >
                 <div
                   className="sapcod-nav-link-v2"
                   style={{ cursor: 'pointer' }}
                   onClick={(e) => {
                     e.preventDefault();
-                    setMegaOpen(!megaOpen);
+                    setDropdownOpen(!dropdownOpen);
                   }}
                   role="button"
                   tabIndex={0}
                 >
-                  What We Do <i className="fas fa-chevron-down" style={{ fontSize: '0.75rem', marginLeft: '4px' }}></i>
+                  Services{' '}
+                  <i
+                    className="fas fa-chevron-down"
+                    style={{ fontSize: '0.72rem', marginLeft: '5px', transition: 'transform 0.25s ease' }}
+                  ></i>
                 </div>
 
-                {/* ===== MEGA MENU ===== */}
+                {/* ===== MODERN 2-COLUMN DROPDOWN ===== */}
                 <div
-                  className={`sapcod-mega-v2 ${megaOpen ? 'active visible open' : ''}`}
-                  id="sapcodMegaV2"
-                  onMouseEnter={handleMegaEnter}
-                  onMouseLeave={handleMegaLeave}
+                  className={`sapcod-services-dropdown ${dropdownOpen ? 'visible active open' : ''}`}
+                  onMouseEnter={handleDropdownEnter}
+                  onMouseLeave={handleDropdownLeave}
                 >
-                  <div className="mega-inner-v2">
-                    {/* Sidebar Tabs */}
-                    <div className="mega-sidebar-v2">
-                      <div className="mega-sidebar-label">Enterprise Modules</div>
-                      <ul className="mega-tabs-v2">
-                        <li
-                          className={`mega-tab-v2 ${activeMegaPanel === 'web-saas' ? 'active' : ''}`}
-                          onMouseEnter={() => setActiveMegaPanel('web-saas')}
-                          onClick={() => setActiveMegaPanel('web-saas')}
-                        >
-                          <i className="fas fa-globe"></i>
-                          <span style={{ whiteSpace: 'nowrap' }}>Web &amp; SaaS MVP</span>
-                          <span className="tab-badge-v2 hot">Hot</span>
-                        </li>
-                        <li
-                          className={`mega-tab-v2 ${activeMegaPanel === 'core-software' ? 'active' : ''}`}
-                          onMouseEnter={() => setActiveMegaPanel('core-software')}
-                          onClick={() => setActiveMegaPanel('core-software')}
-                        >
-                          <i className="fas fa-code"></i>
-                          <span style={{ whiteSpace: 'nowrap' }}>Core Software &amp; IT</span>
-                        </li>
-                        <li
-                          className={`mega-tab-v2 ${activeMegaPanel === 'ai-agents' ? 'active' : ''}`}
-                          onMouseEnter={() => setActiveMegaPanel('ai-agents')}
-                          onClick={() => setActiveMegaPanel('ai-agents')}
-                        >
-                          <i className="fas fa-robot"></i>
-                          <span style={{ whiteSpace: 'nowrap' }}>Applied AI &amp; Agents</span>
-                          <span className="tab-badge-v2 ai">AI</span>
-                        </li>
-                        <li
-                          className={`mega-tab-v2 ${activeMegaPanel === 'auto-trading' ? 'active' : ''}`}
-                          onMouseEnter={() => setActiveMegaPanel('auto-trading')}
-                          onClick={() => setActiveMegaPanel('auto-trading')}
-                        >
-                          <i className="fas fa-chart-line"></i>
-                          <span style={{ whiteSpace: 'nowrap' }}>FinTech &amp; Trading</span>
-                          <span className="tab-badge-v2 new">New</span>
-                        </li>
-                        <li
-                          className={`mega-tab-v2 ${activeMegaPanel === 'automation' ? 'active' : ''}`}
-                          onMouseEnter={() => setActiveMegaPanel('automation')}
-                          onClick={() => setActiveMegaPanel('automation')}
-                        >
-                          <i className="fas fa-sitemap"></i>
-                          <span style={{ whiteSpace: 'nowrap' }}>Workflow Automation</span>
-                        </li>
-                        <li
-                          className={`mega-tab-v2 ${activeMegaPanel === 'marketing-geo' ? 'active' : ''}`}
-                          onMouseEnter={() => setActiveMegaPanel('marketing-geo')}
-                          onClick={() => setActiveMegaPanel('marketing-geo')}
-                        >
-                          <i className="fas fa-bullhorn"></i>
-                          <span style={{ whiteSpace: 'nowrap' }}>GEO &amp; Marketing</span>
-                        </li>
-                      </ul>
-                      <div className="mega-sidebar-footer-v2">
+                  <div className="services-dropdown-inner">
+                    {/* LEFT COLUMN: 6 Core Services 2-Column Grid */}
+                    <div className="services-dropdown-main">
+                      <div className="dropdown-section-header">
+                        <span className="dropdown-section-title">Core Enterprise Modules</span>
+                        <Link href="/#services" className="dropdown-view-all" onClick={closeMenus}>
+                          All Capabilities <i className="fas fa-arrow-right"></i>
+                        </Link>
+                      </div>
+
+                      <div className="services-2col-grid">
+                        {CORE_SERVICES.map((service) => {
+                          const prices = getPriceDisplay(service);
+                          return (
+                            <Link
+                              key={service.slug}
+                              href={service.href}
+                              className="service-card-item"
+                              onClick={closeMenus}
+                            >
+                              <div className={`service-card-icon ${service.iconClass}`}>
+                                <i className={service.icon}></i>
+                              </div>
+                              <div className="service-card-text">
+                                <div className="service-card-head">
+                                  <span className="service-card-name">{service.title}</span>
+                                  {service.badge && (
+                                    <span className={`service-card-badge ${service.badgeType || 'new'}`}>
+                                      {service.badge}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="service-card-desc">{service.desc}</p>
+                                <div className="service-card-price">
+                                  Starts at <strong>{prices.usd}</strong>
+                                  <span className="price-inr"> / {prices.inr}</span>
+                                </div>
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* RIGHT COLUMN: Advisory & Instant Architecture Blueprint */}
+                    <div className="services-dropdown-side">
+                      <div>
+                        <div className="side-card-badge">
+                          <span className="pulsing-dot"></span> Senior Architect Online
+                        </div>
+                        <h4 className="side-card-title">Talk to Principal Engineer</h4>
+                        <p className="side-card-desc">
+                          Get a 1-on-1 architecture review, technical roadmap &amp; fixed-price delivery timeline.
+                        </p>
+
+                        <ul className="side-card-perks">
+                          <li>
+                            <i className="fas fa-check-circle"></i> 48-Hour Technical Blueprint
+                          </li>
+                          <li>
+                            <i className="fas fa-check-circle"></i> Guaranteed Delivery Timeline
+                          </li>
+                          <li>
+                            <i className="fas fa-check-circle"></i> 100% Strict NDA &amp; IP Protection
+                          </li>
+                        </ul>
+                      </div>
+
+                      <div className="side-card-actions">
                         <button
                           type="button"
-                          className="mega-footer-link"
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', width: '100%' }}
+                          className="side-action-primary"
                           onClick={() => {
-                            closeMobileMenu();
+                            closeMenus();
+                            if (onOpenAppointment) onOpenAppointment();
+                          }}
+                        >
+                          <i className="fas fa-calendar-check"></i> Book 15-Min Call
+                        </button>
+
+                        <button
+                          type="button"
+                          className="side-action-secondary"
+                          onClick={() => {
+                            closeMenus();
                             if (onOpenQuote) onOpenQuote();
                             else {
                               const el = document.getElementById('quote');
@@ -216,341 +350,54 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                             }
                           }}
                         >
-                          <i className="fas fa-paper-plane"></i> Get Custom Quote
+                          <i className="fas fa-file-invoice-dollar"></i> Get Quick Quote
                         </button>
                       </div>
                     </div>
+                  </div>
 
-                    {/* Content Panels */}
-                    <div className="mega-content-v2">
-                      {/* Web & SaaS Panel */}
-                      {activeMegaPanel === 'web-saas' && (
-                        <div className="mega-panel-v2 active">
-                          <div className="panel-header-v2">
-                            <div className="panel-icon-v2"><i className="fas fa-globe"></i></div>
-                            <div style={{ flex: 1 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                                <div className="panel-title-v2">Next-Gen Web &amp; SaaS Development</div>
-                                <span style={{ fontSize: '0.74rem', padding: '3px 9px', borderRadius: '8px', background: 'rgba(0,102,255,0.1)', color: '#0066ff', fontWeight: 700 }}>
-                                  Basic: ${pricingMap['web-saas-development']?.startingPriceUsd?.toLocaleString() || '1,299'} / ₹{pricingMap['web-saas-development']?.startingPriceInr?.toLocaleString() || '99,000'}
-                                </span>
-                              </div>
-                              <div className="panel-desc-v2">AI-native web platforms, e-commerce &amp; micro-SaaS MVPs engineered for scale</div>
-                            </div>
-                          </div>
-                          <div className="services-grid-v2">
-                            <Link href="/services/web-saas-development" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-laptop-code"></i></div>
-                              <div className="service-info-v2"><h4>AI-Native Web Apps</h4><p>High-conversion Next.js platforms</p></div>
-                            </Link>
-                            <Link href="/services/web-saas-development" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-rocket"></i></div>
-                              <div className="service-info-v2"><h4>Micro-SaaS MVPs</h4><p>Launch in 4-6 weeks</p></div>
-                            </Link>
-                            <Link href="/services/web-saas-development" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-cart-shopping"></i></div>
-                              <div className="service-info-v2"><h4>Enterprise Portals</h4><p>PWAs &amp; frictionless checkout</p></div>
-                            </Link>
-                            <Link href="/services/web-saas-development" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-tachometer-alt"></i></div>
-                              <div className="service-info-v2"><h4>100 Core Web Vitals</h4><p>Sub-second edge loading</p></div>
-                            </Link>
-                          </div>
-                          <div className="featured-card-v2">
-                            <div className="featured-icon-v2"><i className="fas fa-trophy"></i></div>
-                            <div className="featured-info-v2">
-                              <h4>Next-Gen Web &amp; SaaS Suite</h4>
-                              <p>Bespoke digital platforms built with Next.js 15, TypeScript &amp; Edge caching.</p>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '6px' }}>
-                                <Link href="/services/web-saas-development" className="featured-link-v2" onClick={closeMobileMenu}>
-                                  View Specifications <i className="fas fa-arrow-right"></i>
-                                </Link>
-                                <span style={{ fontSize: '0.75rem', color: '#339966', fontWeight: 600 }}>
-                                  Starts from ${pricingMap['web-saas-development']?.startingPriceUsd?.toLocaleString() || '1,299'}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Core Software Panel */}
-                      {activeMegaPanel === 'core-software' && (
-                        <div className="mega-panel-v2 active">
-                          <div className="panel-header-v2">
-                            <div className="panel-icon-v2"><i className="fas fa-laptop-code"></i></div>
-                            <div style={{ flex: 1 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                                <div className="panel-title-v2">Custom Core Software &amp; Enterprise IT</div>
-                                <span style={{ fontSize: '0.74rem', padding: '3px 9px', borderRadius: '8px', background: 'rgba(0,102,255,0.1)', color: '#0066ff', fontWeight: 700 }}>
-                                  Basic: ${pricingMap['custom-core-software']?.startingPriceUsd?.toLocaleString() || '2,499'} / ₹{pricingMap['custom-core-software']?.startingPriceInr?.toLocaleString() || '1,95,000'}
-                                </span>
-                              </div>
-                              <div className="panel-desc-v2">Mission-critical ERP/CRM architectures, core business logic &amp; API connectors</div>
-                            </div>
-                          </div>
-                          <div className="services-grid-v2">
-                            <Link href="/services/custom-core-software" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-cubes"></i></div>
-                              <div className="service-info-v2"><h4>Bespoke ERP &amp; CRM</h4><p>Custom tailored operations</p></div>
-                            </Link>
-                            <Link href="/services/custom-core-software" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-cogs"></i></div>
-                              <div className="service-info-v2"><h4>Business Logic Engines</h4><p>High-concurrency computation</p></div>
-                            </Link>
-                            <Link href="/services/custom-core-software" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-cloud-upload-alt"></i></div>
-                              <div className="service-info-v2"><h4>Legacy Modernization</h4><p>Zero downtime migration</p></div>
-                            </Link>
-                            <Link href="/services/custom-core-software" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-network-wired"></i></div>
-                              <div className="service-info-v2"><h4>API &amp; Middleware</h4><p>Tally, SAP &amp; Banking links</p></div>
-                            </Link>
-                          </div>
-                          <div className="featured-card-v2">
-                            <div className="featured-icon-v2"><i className="fas fa-bolt"></i></div>
-                            <div className="featured-info-v2">
-                              <h4>Enterprise Core Software</h4>
-                              <p>Guaranteed 99.9% Uptime SLA and AES-256 encryption for enterprise scale.</p>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '6px' }}>
-                                <Link href="/services/custom-core-software" className="featured-link-v2" onClick={closeMobileMenu}>
-                                  View Specifications <i className="fas fa-arrow-right"></i>
-                                </Link>
-                                <span style={{ fontSize: '0.75rem', color: '#339966', fontWeight: 600 }}>
-                                  Starts from ${pricingMap['custom-core-software']?.startingPriceUsd?.toLocaleString() || '2,499'}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Applied AI Panel */}
-                      {activeMegaPanel === 'ai-agents' && (
-                        <div className="mega-panel-v2 active">
-                          <div className="panel-header-v2">
-                            <div className="panel-icon-v2"><i className="fas fa-robot"></i></div>
-                            <div style={{ flex: 1 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                                <div className="panel-title-v2">Applied AI &amp; Autonomous Agents</div>
-                                <span style={{ fontSize: '0.74rem', padding: '3px 9px', borderRadius: '8px', background: 'rgba(0,102,255,0.1)', color: '#0066ff', fontWeight: 700 }}>
-                                  Basic: ${pricingMap['ai-integration-agents']?.startingPriceUsd?.toLocaleString() || '1,999'} / ₹{pricingMap['ai-integration-agents']?.startingPriceInr?.toLocaleString() || '1,60,000'}
-                                </span>
-                              </div>
-                              <div className="panel-desc-v2">Multi-agent workflows, voice bots, private RAG &amp; document intelligence</div>
-                            </div>
-                          </div>
-                          <div className="services-grid-v2">
-                            <Link href="/services/ai-integration-agents" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-brain"></i></div>
-                              <div className="service-info-v2"><h4>Autonomous Agents</h4><p>LangGraph multi-step workflows</p></div>
-                            </Link>
-                            <Link href="/services/ai-integration-agents" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-microphone-lines"></i></div>
-                              <div className="service-info-v2"><h4>AI Voice Bots</h4><p>Sub-500ms voice qualifying</p></div>
-                            </Link>
-                            <Link href="/services/ai-integration-agents" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-database"></i></div>
-                              <div className="service-info-v2"><h4>Private Enterprise RAG</h4><p>Zero data retention security</p></div>
-                            </Link>
-                            <Link href="/services/ai-integration-agents" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-eye"></i></div>
-                              <div className="service-info-v2"><h4>Computer Vision &amp; IDP</h4><p>Automated OCR &amp; verification</p></div>
-                            </Link>
-                          </div>
-                          <div className="featured-card-v2">
-                            <div className="featured-icon-v2"><i className="fas fa-brain"></i></div>
-                            <div className="featured-info-v2">
-                              <h4>Applied AI &amp; Agents Suite</h4>
-                              <p>Production-ready LLM pipelines with strict hallucination guards.</p>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '6px' }}>
-                                <Link href="/services/ai-integration-agents" className="featured-link-v2" onClick={closeMobileMenu}>
-                                  Explore AI Architecture <i className="fas fa-arrow-right"></i>
-                                </Link>
-                                <span style={{ fontSize: '0.75rem', color: '#339966', fontWeight: 600 }}>
-                                  Starts from ${pricingMap['ai-integration-agents']?.startingPriceUsd?.toLocaleString() || '1,999'}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Auto Trading Panel */}
-                      {activeMegaPanel === 'auto-trading' && (
-                        <div className="mega-panel-v2 active">
-                          <div className="panel-header-v2">
-                            <div className="panel-icon-v2"><i className="fas fa-chart-line"></i></div>
-                            <div style={{ flex: 1 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                                <div className="panel-title-v2">FinTech &amp; Algorithmic Trading Suite</div>
-                                <span style={{ fontSize: '0.74rem', padding: '3px 9px', borderRadius: '8px', background: 'rgba(0,102,255,0.1)', color: '#0066ff', fontWeight: 700 }}>
-                                  Basic: ${pricingMap['auto-trading-strategy']?.startingPriceUsd?.toLocaleString() || '1,499'} / ₹{pricingMap['auto-trading-strategy']?.startingPriceInr?.toLocaleString() || '1,20,000'}
-                                </span>
-                              </div>
-                              <div className="panel-desc-v2">Custom strategy coding, multi-broker bridges, copy trading &amp; risk guardians</div>
-                            </div>
-                          </div>
-                          <div className="services-grid-v2">
-                            <Link href="/services/auto-trading-strategy" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-terminal"></i></div>
-                              <div className="service-info-v2"><h4>Strategy Coding</h4><p>Python, PineScript &amp; AFL</p></div>
-                            </Link>
-                            <Link href="/services/auto-trading-strategy" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-bolt"></i></div>
-                              <div className="service-info-v2"><h4>Multi-Broker Bridge</h4><p>Indian &amp; Global broker APIs</p></div>
-                            </Link>
-                            <Link href="/services/auto-trading-strategy" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-users-gear"></i></div>
-                              <div className="service-info-v2"><h4>Copy Trading Infra</h4><p>Master-child low latency</p></div>
-                            </Link>
-                            <Link href="/services/auto-trading-strategy" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-shield-virus"></i></div>
-                              <div className="service-info-v2"><h4>Risk Kill-Switch</h4><p>Automated capital protection</p></div>
-                            </Link>
-                          </div>
-                          <div className="featured-card-v2">
-                            <div className="featured-icon-v2"><i className="fas fa-rocket"></i></div>
-                            <div className="featured-info-v2">
-                              <h4>FinTech Execution Suite</h4>
-                              <p>Sub-80ms order execution bridges with zero slippage routing.</p>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '6px' }}>
-                                <Link href="/services/auto-trading-strategy" className="featured-link-v2" onClick={closeMobileMenu}>
-                                  View Trading Architecture <i className="fas fa-arrow-right"></i>
-                                </Link>
-                                <span style={{ fontSize: '0.75rem', color: '#339966', fontWeight: 600 }}>
-                                  Starts from ${pricingMap['auto-trading-strategy']?.startingPriceUsd?.toLocaleString() || '1,499'}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Workflow Automation Panel */}
-                      {activeMegaPanel === 'automation' && (
-                        <div className="mega-panel-v2 active">
-                          <div className="panel-header-v2">
-                            <div className="panel-icon-v2"><i className="fas fa-gears"></i></div>
-                            <div style={{ flex: 1 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                                <div className="panel-title-v2">Business Process &amp; Workflow Automation</div>
-                                <span style={{ fontSize: '0.74rem', padding: '3px 9px', borderRadius: '8px', background: 'rgba(0,102,255,0.1)', color: '#0066ff', fontWeight: 700 }}>
-                                  Basic: ${pricingMap['workflow-automation']?.startingPriceUsd?.toLocaleString() || '999'} / ₹{pricingMap['workflow-automation']?.startingPriceInr?.toLocaleString() || '79,000'}
-                                </span>
-                              </div>
-                              <div className="panel-desc-v2">Self-hosted n8n pipelines, omnichannel lead funnels &amp; operations automation</div>
-                            </div>
-                          </div>
-                          <div className="services-grid-v2">
-                            <Link href="/services/workflow-automation" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-arrows-split-up-and-left"></i></div>
-                              <div className="service-info-v2"><h4>End-to-End Automation</h4><p>n8n, Make &amp; Python pipelines</p></div>
-                            </Link>
-                            <Link href="/services/workflow-automation" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-envelope-open-text"></i></div>
-                              <div className="service-info-v2"><h4>Omnichannel Lead Funnels</h4><p>Instant trigger follow-ups</p></div>
-                            </Link>
-                            <Link href="/services/workflow-automation" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-file-invoice-dollar"></i></div>
-                              <div className="service-info-v2"><h4>HR &amp; Finance Pipelines</h4><p>Automated invoicing &amp; payroll</p></div>
-                            </Link>
-                            <Link href="/services/workflow-automation" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-lock"></i></div>
-                              <div className="service-info-v2"><h4>Self-Hosted VPC Privacy</h4><p>100% data ownership</p></div>
-                            </Link>
-                          </div>
-                          <div className="featured-card-v2">
-                            <div className="featured-icon-v2"><i className="fas fa-diagram-project"></i></div>
-                            <div className="featured-info-v2">
-                              <h4>Workflow Automation Suite</h4>
-                              <p>Eliminate manual operational overhead with 24/7 self-healing automated workflows.</p>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '6px' }}>
-                                <Link href="/services/workflow-automation" className="featured-link-v2" onClick={closeMobileMenu}>
-                                  View Capabilities <i className="fas fa-arrow-right"></i>
-                                </Link>
-                                <span style={{ fontSize: '0.75rem', color: '#339966', fontWeight: 600 }}>
-                                  Starts from ${pricingMap['workflow-automation']?.startingPriceUsd?.toLocaleString() || '999'}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* GEO & Branding Panel */}
-                      {activeMegaPanel === 'marketing-geo' && (
-                        <div className="mega-panel-v2 active">
-                          <div className="panel-header-v2">
-                            <div className="panel-icon-v2"><i className="fas fa-bullhorn"></i></div>
-                            <div style={{ flex: 1 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                                <div className="panel-title-v2">AI Growth Marketing, GEO &amp; Branding</div>
-                                <span style={{ fontSize: '0.74rem', padding: '3px 9px', borderRadius: '8px', background: 'rgba(0,102,255,0.1)', color: '#0066ff', fontWeight: 700 }}>
-                                  Basic: ${pricingMap['digital-marketing-branding']?.startingPriceUsd?.toLocaleString() || '799'} / ₹{pricingMap['digital-marketing-branding']?.startingPriceInr?.toLocaleString() || '65,000'}
-                                </span>
-                              </div>
-                              <div className="panel-desc-v2">Generative Engine Optimization (GEO for ChatGPT/Perplexity) &amp; Technical SEO</div>
-                            </div>
-                          </div>
-                          <div className="services-grid-v2">
-                            <Link href="/services/digital-marketing-branding" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-magnifying-glass-chart"></i></div>
-                              <div className="service-info-v2"><h4>GEO for AI Search</h4><p>ChatGPT &amp; Perplexity citations</p></div>
-                            </Link>
-                            <Link href="/services/digital-marketing-branding" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-code"></i></div>
-                              <div className="service-info-v2"><h4>Technical &amp; Programmatic SEO</h4><p>Hyper-local landing hubs</p></div>
-                            </Link>
-                            <Link href="/services/digital-marketing-branding" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-palette"></i></div>
-                              <div className="service-info-v2"><h4>AI-Scalable Branding</h4><p>Identity &amp; visual design systems</p></div>
-                            </Link>
-                            <Link href="/services/digital-marketing-branding" className="service-card-v2" onClick={closeMobileMenu}>
-                              <div className="service-icon-v2"><i className="fas fa-chart-pie"></i></div>
-                              <div className="service-info-v2"><h4>High-ROI Ad Funnels</h4><p>Server-side Meta &amp; Google CAPI</p></div>
-                            </Link>
-                          </div>
-                          <div className="featured-card-v2">
-                            <div className="featured-icon-v2"><i className="fas fa-gem"></i></div>
-                            <div className="featured-info-v2">
-                              <h4>Generative Engine Optimization</h4>
-                              <p>Future-proof your brand visibility across traditional search engines and AI agents.</p>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '6px' }}>
-                                <Link href="/services/digital-marketing-branding" className="featured-link-v2" onClick={closeMobileMenu}>
-                                  Discover GEO Strategy <i className="fas fa-arrow-right"></i>
-                                </Link>
-                                <span style={{ fontSize: '0.75rem', color: '#339966', fontWeight: 600 }}>
-                                  Starts from ${pricingMap['digital-marketing-branding']?.startingPriceUsd?.toLocaleString() || '799'}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
+                  {/* BOTTOM FOOTER BAR */}
+                  <div className="services-dropdown-footer">
+                    <div className="dropdown-trust-item">
+                      <i className="fas fa-shield-halved"></i> 99.9% Production SLA
                     </div>
+                    <div className="dropdown-trust-item">
+                      <i className="fas fa-bolt"></i> 3-5 Weeks Launch MVP
+                    </div>
+                    <div className="dropdown-trust-item">
+                      <i className="fas fa-lock"></i> Zero Data Retention Private VPC
+                    </div>
+                    <Link href="/portal/login" className="dropdown-portal-link" onClick={closeMenus}>
+                      Client Portal Login <i className="fas fa-arrow-right"></i>
+                    </Link>
                   </div>
                 </div>
               </li>
 
               <li className="sapcod-nav-item-v2">
-                <Link href="/#testimonials" className="sapcod-nav-link-v2" onClick={closeMobileMenu}>
+                <Link href="/#testimonials" className="sapcod-nav-link-v2" onClick={closeMenus}>
                   Clients Say
                 </Link>
               </li>
               <li className="sapcod-nav-item-v2">
-                <Link href="/#faq" className="sapcod-nav-link-v2" onClick={closeMobileMenu}>
+                <Link href="/#faq" className="sapcod-nav-link-v2" onClick={closeMenus}>
                   FAQ
                 </Link>
               </li>
               <li className="sapcod-nav-item-v2">
-                <Link href="/#contact" className="sapcod-nav-link-v2" onClick={closeMobileMenu}>
+                <Link href="/#contact" className="sapcod-nav-link-v2" onClick={closeMenus}>
                   Connect
                 </Link>
               </li>
 
               {/* Mobile Drawer Theme Switcher */}
-              <li className="sapcod-nav-item-v2 mobile-theme-row" style={{ padding: '16px 20px', borderTop: '1px solid var(--divider-color, rgba(0, 102, 255, 0.1))' }}>
+              <li
+                className="sapcod-nav-item-v2 mobile-theme-row"
+                style={{
+                  padding: '16px 20px',
+                  borderTop: '1px solid var(--divider-color, rgba(0, 102, 255, 0.1))',
+                }}
+              >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                   <span style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--nav-link-color)' }}>
                     Appearance
@@ -604,7 +451,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                 <i className="fas fa-shield-alt"></i> Portal Login
               </Link>
 
-              {/* Schedule Appointment Trigger (Replaces Phone/WhatsApp) */}
+              {/* Schedule Appointment Trigger */}
               <button
                 type="button"
                 className="nav-book-btn"
@@ -659,17 +506,17 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
         </nav>
       </header>
 
-      {/* Mega Menu Backdrop (Desktop) */}
+      {/* Backdrop for Desktop Dropdown */}
       <div
-        className={`mega-overlay-v2 ${megaOpen ? 'active' : ''}`}
-        id="sapcodMegaOverlayV2"
-        onClick={() => setMegaOpen(false)}
+        className={`mega-overlay-v2 ${dropdownOpen ? 'active' : ''}`}
+        id="sapcodDropdownOverlay"
+        onClick={() => setDropdownOpen(false)}
       ></div>
 
-      {/* Ultra-Premium Touch-Optimized Mobile Drawer & Overlay */}
+      {/* Ultra-Premium Touch-Optimized Mobile Drawer */}
       <div
         className={`sapcod-mobile-overlay ${mobileMenuOpen ? 'open' : ''}`}
-        onClick={closeMobileMenu}
+        onClick={closeMenus}
       ></div>
 
       <div className={`sapcod-mobile-drawer ${mobileMenuOpen ? 'open' : ''}`}>
@@ -692,13 +539,13 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
               }}
             >
               <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }}></span>
-              5 Slots Active
+              Architects Online
             </span>
           </div>
           <button
             type="button"
             className="mobile-drawer-close"
-            onClick={closeMobileMenu}
+            onClick={closeMenus}
             aria-label="Close navigation"
           >
             <i className="fas fa-times"></i>
@@ -708,14 +555,14 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
         {/* Mobile Drawer Body */}
         <div className="mobile-drawer-body">
           <div className="mobile-nav-group">
-            <Link href="/" className="mobile-nav-link" onClick={closeMobileMenu}>
+            <Link href="/" className="mobile-nav-link" onClick={closeMenus}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <i className="fas fa-house"></i> Home
               </span>
               <i className="fas fa-chevron-right" style={{ fontSize: '0.72rem', opacity: 0.4 }}></i>
             </Link>
 
-            <Link href="/#about" className="mobile-nav-link" onClick={closeMobileMenu}>
+            <Link href="/#about" className="mobile-nav-link" onClick={closeMenus}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <i className="fas fa-compass"></i> Who We Are
               </span>
@@ -731,171 +578,65 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
               >
                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <i className="fas fa-layer-group" style={{ color: '#0066ff' }}></i>
-                  What We Do (Enterprise Solutions)
+                  Services &amp; Capabilities
                 </span>
                 <i className="fas fa-chevron-down chevron"></i>
               </button>
 
               {mobileServicesOpen && (
                 <div className="mobile-services-list">
-                  <Link href="/services/web-saas-development" className="mobile-service-card" onClick={closeMobileMenu}>
-                    <div className="mobile-service-icon"><i className="fas fa-globe"></i></div>
-                    <div className="mobile-service-info">
-                      <div className="mobile-service-name">Next-Gen Web &amp; SaaS MVP</div>
-                      <div className="mobile-service-meta">
-                        <span>React 19 / Next.js 15</span>
-                        <span className="mobile-service-price">
-                          • ${pricingMap['web-saas-development']?.startingPriceUsd?.toLocaleString() || '1,299'} / ₹{pricingMap['web-saas-development']?.startingPriceInr?.toLocaleString() || '99,000'}
-                        </span>
-                      </div>
-                    </div>
-                    <i className="fas fa-arrow-right" style={{ fontSize: '0.75rem', color: '#0066ff', opacity: 0.7 }}></i>
-                  </Link>
-
-                  <Link href="/services/custom-core-software" className="mobile-service-card" onClick={closeMobileMenu}>
-                    <div className="mobile-service-icon"><i className="fas fa-laptop-code"></i></div>
-                    <div className="mobile-service-info">
-                      <div className="mobile-service-name">Custom Core Software &amp; IT</div>
-                      <div className="mobile-service-meta">
-                        <span>Bespoke ERP &amp; CRM</span>
-                        <span className="mobile-service-price">
-                          • ${pricingMap['custom-core-software']?.startingPriceUsd?.toLocaleString() || '2,499'} / ₹{pricingMap['custom-core-software']?.startingPriceInr?.toLocaleString() || '1,95,000'}
-                        </span>
-                      </div>
-                    </div>
-                    <i className="fas fa-arrow-right" style={{ fontSize: '0.75rem', color: '#0066ff', opacity: 0.7 }}></i>
-                  </Link>
-
-                  <Link href="/services/ai-integration-agents" className="mobile-service-card" onClick={closeMobileMenu}>
-                    <div className="mobile-service-icon"><i className="fas fa-robot"></i></div>
-                    <div className="mobile-service-info">
-                      <div className="mobile-service-name">Applied AI &amp; Autonomous Agents</div>
-                      <div className="mobile-service-meta">
-                        <span>Private RAG &amp; Voice Bots</span>
-                        <span className="mobile-service-price">
-                          • ${pricingMap['ai-integration-agents']?.startingPriceUsd?.toLocaleString() || '1,999'} / ₹{pricingMap['ai-integration-agents']?.startingPriceInr?.toLocaleString() || '1,60,000'}
-                        </span>
-                      </div>
-                    </div>
-                    <i className="fas fa-arrow-right" style={{ fontSize: '0.75rem', color: '#0066ff', opacity: 0.7 }}></i>
-                  </Link>
-
-                  <Link href="/services/auto-trading-strategy" className="mobile-service-card" onClick={closeMobileMenu}>
-                    <div className="mobile-service-icon"><i className="fas fa-chart-line"></i></div>
-                    <div className="mobile-service-info">
-                      <div className="mobile-service-name">FinTech &amp; Algorithmic Trading</div>
-                      <div className="mobile-service-meta">
-                        <span>Sub-ms Execution Bots</span>
-                        <span className="mobile-service-price">
-                          • ${pricingMap['auto-trading-strategy']?.startingPriceUsd?.toLocaleString() || '2,499'} / ₹{pricingMap['auto-trading-strategy']?.startingPriceInr?.toLocaleString() || '1,95,000'}
-                        </span>
-                      </div>
-                    </div>
-                    <i className="fas fa-arrow-right" style={{ fontSize: '0.75rem', color: '#0066ff', opacity: 0.7 }}></i>
-                  </Link>
-
-                  <Link href="/services/workflow-automation" className="mobile-service-card" onClick={closeMobileMenu}>
-                    <div className="mobile-service-icon"><i className="fas fa-gears"></i></div>
-                    <div className="mobile-service-info">
-                      <div className="mobile-service-name">Enterprise Workflow Automation</div>
-                      <div className="mobile-service-meta">
-                        <span>Self-Healing Pipelines</span>
-                        <span className="mobile-service-price">
-                          • ${pricingMap['workflow-automation']?.startingPriceUsd?.toLocaleString() || '999'} / ₹{pricingMap['workflow-automation']?.startingPriceInr?.toLocaleString() || '79,000'}
-                        </span>
-                      </div>
-                    </div>
-                    <i className="fas fa-arrow-right" style={{ fontSize: '0.75rem', color: '#0066ff', opacity: 0.7 }}></i>
-                  </Link>
-
-                  <Link href="/services/digital-marketing-branding" className="mobile-service-card" onClick={closeMobileMenu}>
-                    <div className="mobile-service-icon"><i className="fas fa-bullhorn"></i></div>
-                    <div className="mobile-service-info">
-                      <div className="mobile-service-name">GEO &amp; AI Brand Marketing</div>
-                      <div className="mobile-service-meta">
-                        <span>Optimization &amp; Ads</span>
-                        <span className="mobile-service-price">
-                          • ${pricingMap['digital-marketing-branding']?.startingPriceUsd?.toLocaleString() || '799'} / ₹{pricingMap['digital-marketing-branding']?.startingPriceInr?.toLocaleString() || '65,000'}
-                        </span>
-                      </div>
-                    </div>
-                    <i className="fas fa-arrow-right" style={{ fontSize: '0.75rem', color: '#0066ff', opacity: 0.7 }}></i>
-                  </Link>
+                  {CORE_SERVICES.map((service) => {
+                    const prices = getPriceDisplay(service);
+                    return (
+                      <Link
+                        key={service.slug}
+                        href={service.href}
+                        className="mobile-service-card"
+                        onClick={closeMenus}
+                      >
+                        <div className={`mobile-service-icon ${service.iconClass}`}>
+                          <i className={service.icon}></i>
+                        </div>
+                        <div className="mobile-service-info">
+                          <div className="mobile-service-name">{service.title}</div>
+                          <div className="mobile-service-meta">
+                            <span>{service.desc}</span>
+                            <span className="mobile-service-price">
+                              • {prices.usd} / {prices.inr}
+                            </span>
+                          </div>
+                        </div>
+                        <i
+                          className="fas fa-arrow-right"
+                          style={{ fontSize: '0.75rem', color: '#0066ff', opacity: 0.7 }}
+                        ></i>
+                      </Link>
+                    );
+                  })}
                 </div>
               )}
             </div>
 
-            <Link href="/#testimonials" className="mobile-nav-link" onClick={closeMobileMenu}>
+            <Link href="/#testimonials" className="mobile-nav-link" onClick={closeMenus}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <i className="fas fa-star"></i> Client Stories
+                <i className="fas fa-comment-dots"></i> Clients Say
               </span>
               <i className="fas fa-chevron-right" style={{ fontSize: '0.72rem', opacity: 0.4 }}></i>
             </Link>
 
-            <Link href="/#faq" className="mobile-nav-link" onClick={closeMobileMenu}>
+            <Link href="/#faq" className="mobile-nav-link" onClick={closeMenus}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <i className="fas fa-circle-question"></i> FAQ
               </span>
               <i className="fas fa-chevron-right" style={{ fontSize: '0.72rem', opacity: 0.4 }}></i>
             </Link>
 
-            <Link href="/#contact" className="mobile-nav-link" onClick={closeMobileMenu}>
+            <Link href="/#contact" className="mobile-nav-link" onClick={closeMenus}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <i className="fas fa-paper-plane"></i> Connect
+                <i className="fas fa-envelope"></i> Connect
               </span>
               <i className="fas fa-chevron-right" style={{ fontSize: '0.72rem', opacity: 0.4 }}></i>
             </Link>
-
-            <Link
-              href="/lp/growth-enterprise"
-              className="mobile-nav-link"
-              onClick={closeMobileMenu}
-              style={{ background: 'rgba(0,102,255,0.06)' }}
-            >
-              <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <i className="fas fa-bolt" style={{ color: '#0066ff' }}></i>
-                Growth &amp; Ads Matrix
-              </span>
-              <span
-                style={{
-                  fontSize: '0.68rem',
-                  background: '#0066ff',
-                  color: '#fff',
-                  padding: '2px 7px',
-                  borderRadius: '10px',
-                  fontWeight: 700,
-                }}
-              >
-                PPC Special
-              </span>
-            </Link>
-          </div>
-
-          {/* Theme Control Bar */}
-          <div className="mobile-theme-bar">
-            <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--nav-link-color)' }}>
-              Interface Theme
-            </span>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              style={{
-                background: theme === 'dark' ? '#1e293b' : '#f1f5f9',
-                border: '1px solid rgba(0, 102, 255, 0.25)',
-                color: theme === 'dark' ? '#fbbf24' : '#0066ff',
-                padding: '6px 14px',
-                borderRadius: '20px',
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
-            >
-              <i className={theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun'}></i>
-              {theme === 'dark' ? 'Dark Mode' : 'Light Mode'}
-            </button>
           </div>
         </div>
 
@@ -905,11 +646,11 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
             type="button"
             className="mobile-cta-btn-primary"
             onClick={() => {
-              closeMobileMenu();
+              closeMenus();
               if (onOpenAppointment) onOpenAppointment();
             }}
           >
-            <i className="fas fa-calendar-check"></i> Book 1-on-1 Consultation Call
+            <i className="fas fa-calendar-check"></i> Book Consultation Call
           </button>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
@@ -917,7 +658,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
               type="button"
               className="mobile-cta-btn-secondary"
               onClick={() => {
-                closeMobileMenu();
+                closeMenus();
                 if (onOpenQuote) onOpenQuote();
                 else {
                   const el = document.getElementById('quote');
@@ -931,7 +672,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
             <Link
               href="/portal/login"
               className="mobile-cta-btn-secondary"
-              onClick={closeMobileMenu}
+              onClick={closeMenus}
               style={{
                 textDecoration: 'none',
                 color: '#0066ff',
