@@ -1,0 +1,202 @@
+[04-Aug-2026 11:51:21 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[04-Aug-2026 11:51:29 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[04-Aug-2026 11:51:35 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[05-Aug-2026 07:10:30 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[05-Aug-2026 07:10:38 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[05-Aug-2026 07:14:15 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:33:16 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:33:25 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:33:25 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 12:33:33 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:33:33 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 12:34:19 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:34:19 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 12:34:39 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:34:42 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:34:42 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 12:35:50 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:35:50 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 12:36:11 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:36:18 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:36:18 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 12:37:57 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:37:57 UTC] Admin login error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:37:59 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:37:59 UTC] Admin login error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:02 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:02 UTC] Admin login error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:04 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:04 UTC] Admin login error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:15 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:15 UTC] Admin login error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:16 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:16 UTC] Admin login error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:54 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:54 UTC] Admin login error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:54 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:54 UTC] Admin login error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:56 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:56 UTC] Admin login error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:57 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:38:57 UTC] Admin login error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:40:18 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:40:20 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:41:44 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:41:47 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:41:47 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 12:41:52 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:41:52 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 12:41:55 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:41:55 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 12:42:47 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:42:51 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:42:51 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 12:44:46 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:44:46 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 12:44:50 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:44:50 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 12:44:54 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:44:57 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:44:57 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 12:52:37 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:52:37 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 12:52:58 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:53:00 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 12:53:00 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 13:25:21 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 13:25:23 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 13:25:23 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 13:25:28 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 13:25:28 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 13:25:31 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 13:25:31 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 13:25:35 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 13:25:35 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 13:25:38 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 13:25:38 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 15:15:41 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 15:15:46 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 15:15:46 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 15:15:50 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 15:15:50 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 15:15:54 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 15:15:54 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 15:15:57 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 15:15:57 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 15:16:00 UTC] Database connection error: Access denied for user 'root'@'localhost' (using password: NO)
+[06-Aug-2026 15:16:00 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home1/credidrx/sapcod.com/admin/index.php:83
+Stack trace:
+#0 /home1/credidrx/sapcod.com/admin/index.php(83): mysqli->__construct('localhost', 'root', Object(SensitiveParameterValue), 'sapcod_db')
+#1 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/index.php on line 83
+[06-Aug-2026 17:58:38 UTC] PHP Warning:  Undefined variable $colors in /home1/credidrx/sapcod.com/admin/dashboard.php on line 499
+[06-Aug-2026 17:58:38 UTC] PHP Fatal error:  Uncaught TypeError: count(): Argument #1 ($value) must be of type Countable|array, null given in /home1/credidrx/sapcod.com/admin/dashboard.php:499
+Stack trace:
+#0 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/dashboard.php on line 499
+[07-Aug-2026 05:29:16 UTC] PHP Warning:  Undefined variable $colors in /home1/credidrx/sapcod.com/admin/dashboard.php on line 499
+[07-Aug-2026 05:29:16 UTC] PHP Fatal error:  Uncaught TypeError: count(): Argument #1 ($value) must be of type Countable|array, null given in /home1/credidrx/sapcod.com/admin/dashboard.php:499
+Stack trace:
+#0 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/dashboard.php on line 499
+[09-Aug-2026 12:38:41 UTC] PHP Warning:  Undefined variable $colors in /home1/credidrx/sapcod.com/admin/dashboard.php on line 499
+[09-Aug-2026 12:38:41 UTC] PHP Fatal error:  Uncaught TypeError: count(): Argument #1 ($value) must be of type Countable|array, null given in /home1/credidrx/sapcod.com/admin/dashboard.php:499
+Stack trace:
+#0 {main}
+  thrown in /home1/credidrx/sapcod.com/admin/dashboard.php on line 499

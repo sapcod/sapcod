@@ -1,0 +1,570 @@
+/* ============================================
+   SapCod - UI/UX Pro Max Swiss Minimalist Hero
+   Strict Swiss Style: Hairline Grid, High Contrast,
+   Monospace Telemetry & Zero Visual Mud
+   ============================================ */
+
+/* ===== Section Canvas ===== */
+.sapcod-hero-tech {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8fafc;
+    background-image: 
+        linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    overflow: hidden;
+    isolation: isolate;
+    font-family: var(--font-primary, 'Open Sans', sans-serif);
+    transition: background-color 0.25s ease;
+}
+
+[data-theme="dark"] .sapcod-hero-tech {
+    background-color: #090d16;
+    background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+}
+
+/* Subtle architectural radial mask */
+.sapcod-hero-tech::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 60% 40%, rgba(0, 102, 255, 0.04) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+[data-theme="dark"] .sapcod-hero-tech::before {
+    background: radial-gradient(circle at 65% 35%, rgba(0, 102, 255, 0.07) 0%, transparent 70%);
+}
+
+/* Disable distracting legacy elements */
+.hero-tech-circuit,
+.hero-tech-data-streams,
+.hero-tech-hex,
+.hero-tech-orb {
+    display: none !important;
+}
+
+/* ===== Container ===== */
+.sapcod-hero-tech .hero-tech-container {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 24px;
+    box-sizing: border-box;
+}
+
+/* ===== Main Grid ===== */
+.hero-tech-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 56px;
+    align-items: center;
+    width: 100%;
+    padding: 120px 0 80px;
+}
+
+.hero-tech-content {
+    order: 1;
+}
+
+.hero-tech-visual {
+    order: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+/* ===== Status Telemetry Chip ===== */
+.hero-tech-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: rgba(16, 185, 129, 0.06);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    border-radius: 6px;
+    margin-bottom: 24px;
+    transition: border-color 0.2s ease;
+}
+
+[data-theme="dark"] .hero-tech-status {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+.hero-tech-status .status-light {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    animation: statusPulse 2s infinite ease-in-out;
+}
+
+@keyframes statusPulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+    50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.05); }
+}
+
+.hero-tech-status span {
+    font-family: var(--font-code, monospace);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #059669;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+[data-theme="dark"] .hero-tech-status span {
+    color: #34d399;
+}
+
+/* ===== Editorial Swiss Heading ===== */
+.hero-tech-heading {
+    font-size: clamp(2.2rem, 5.2vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: #090d16;
+    margin-bottom: 20px;
+    letter-spacing: -0.035em;
+}
+
+[data-theme="dark"] .hero-tech-heading {
+    color: #f8fafc;
+}
+
+.hero-tech-heading .highlight-blue {
+    color: #0066ff;
+}
+
+.hero-tech-heading .highlight-green {
+    color: #090d16;
+}
+
+[data-theme="dark"] .hero-tech-heading .highlight-green {
+    color: #f8fafc;
+}
+
+.hero-tech-heading .highlight-purple {
+    color: #0066ff;
+    position: relative;
+    display: inline-block;
+}
+
+/* ===== Code Telemetry Line ===== */
+.hero-tech-code-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(15, 23, 42, 0.03);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 6px;
+    margin-bottom: 24px;
+    font-family: var(--font-code, monospace);
+    font-size: 0.8rem;
+}
+
+[data-theme="dark"] .hero-tech-code-line {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.hero-tech-code-line .code-bracket {
+    color: #64748b;
+    font-weight: 700;
+}
+
+.hero-tech-code-line .code-text {
+    color: #64748b;
+}
+
+[data-theme="dark"] .hero-tech-code-line .code-text {
+    color: #94a3b8;
+}
+
+.hero-tech-code-line .code-highlight {
+    color: #0066ff;
+    font-weight: 600;
+}
+
+.hero-tech-code-line .code-string {
+    color: #10b981;
+}
+
+/* ===== Description ===== */
+.hero-tech-desc {
+    font-size: clamp(0.95rem, 1.6vw, 1.08rem);
+    color: #475569;
+    line-height: 1.65;
+    margin-bottom: 32px;
+    max-width: 540px;
+    font-weight: 400;
+}
+
+[data-theme="dark"] .hero-tech-desc {
+    color: #94a3b8;
+}
+
+/* ===== CTA Buttons ===== */
+.hero-tech-cta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.btn-tech-primary {
+    padding: 13px 26px;
+    background: #0066ff;
+    color: #ffffff;
+    border: 1px solid #0066ff;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    white-space: nowrap;
+}
+
+.btn-tech-primary:hover {
+    background: #0052cc;
+    border-color: #0052cc;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 102, 255, 0.25);
+}
+
+.btn-tech-outline {
+    padding: 13px 24px;
+    background: transparent;
+    color: #090d16;
+    border: 1px solid rgba(15, 23, 42, 0.16);
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    white-space: nowrap;
+}
+
+[data-theme="dark"] .btn-tech-outline {
+    color: #f8fafc;
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.btn-tech-outline:hover {
+    background: rgba(15, 23, 42, 0.04);
+    border-color: rgba(15, 23, 42, 0.3);
+    transform: translateY(-1px);
+}
+
+[data-theme="dark"] .btn-tech-outline:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* ===== Swiss Engineering Terminal ===== */
+.hero-tech-terminal {
+    width: 100%;
+    max-width: 520px;
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.07);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-theme="dark"] .hero-tech-terminal {
+    background: #0b0f19;
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+}
+
+.terminal-header {
+    background: #f8fafc;
+    padding: 11px 16px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dark"] .terminal-header {
+    background: #0f1523;
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.terminal-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.terminal-dot.red { background: #ef4444; }
+.terminal-dot.yellow { background: #f59e0b; }
+.terminal-dot.green { background: #10b981; }
+
+.terminal-title {
+    flex: 1;
+    text-align: center;
+    font-size: 0.72rem;
+    color: #64748b;
+    font-family: var(--font-code, monospace);
+    letter-spacing: 0.04em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+[data-theme="dark"] .terminal-title {
+    color: #94a3b8;
+}
+
+.terminal-body {
+    padding: 20px 18px;
+    font-family: var(--font-code, monospace);
+    font-size: 0.78rem;
+    line-height: 1.85;
+    color: #334155;
+    background: #ffffff;
+    min-height: 310px;
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+[data-theme="dark"] .terminal-body {
+    background: #060911;
+    color: #cbd5e1;
+}
+
+.terminal-line {
+    display: flex;
+    gap: 0;
+    align-items: baseline;
+    min-height: 22px;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.terminal-prompt {
+    color: #10b981;
+    font-weight: 600;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+.terminal-command {
+    color: #0066ff;
+    font-weight: 500;
+}
+
+[data-theme="dark"] .terminal-command {
+    color: #38bdf8;
+}
+
+.terminal-output {
+    color: #64748b;
+}
+
+[data-theme="dark"] .terminal-output {
+    color: #94a3b8;
+}
+
+.terminal-success {
+    color: #10b981;
+    font-weight: 600;
+}
+
+.terminal-val {
+    color: #0066ff;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .terminal-val {
+    color: #60a5fa;
+}
+
+.terminal-cursor {
+    display: inline-block;
+    width: 7px;
+    height: 14px;
+    background: #0066ff;
+    animation: cursorBlink 0.85s infinite;
+    vertical-align: middle;
+    margin-left: 2px;
+}
+
+@keyframes cursorBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+.terminal-body::-webkit-scrollbar {
+    width: 4px;
+}
+.terminal-body::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.3);
+    border-radius: 2px;
+}
+
+/* ===== Swiss Floating Telemetry Widgets ===== */
+.hero-tech-float-card {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 10px;
+    padding: 10px 16px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06);
+    backdrop-filter: blur(12px);
+    transition: transform 0.2s ease;
+}
+
+[data-theme="dark"] .hero-tech-float-card {
+    background: rgba(15, 21, 35, 0.92);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 15px 30px -8px rgba(0, 0, 0, 0.45);
+}
+
+.hero-tech-float-card.fc-1 {
+    top: -14px;
+    right: -12px;
+}
+
+.hero-tech-float-card.fc-2 {
+    bottom: -22px;
+    left: -12px;
+}
+
+.fc-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+.fc-icon.fci-blue {
+    background: rgba(0, 102, 255, 0.08);
+    color: #0066ff;
+}
+
+.fc-icon.fci-green {
+    background: rgba(16, 185, 129, 0.08);
+    color: #10b981;
+}
+
+.fc-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.fc-val {
+    font-family: var(--font-code, monospace);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #090d16;
+    letter-spacing: -0.01em;
+}
+
+[data-theme="dark"] .fc-val {
+    color: #f8fafc;
+}
+
+.fc-lbl {
+    font-size: 0.68rem;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .fc-lbl {
+    color: #94a3b8;
+}
+
+/* ===== Responsive Breakpoints ===== */
+@media (max-width: 1024px) {
+    .hero-tech-grid {
+        grid-template-columns: 1fr;
+        gap: 48px;
+        padding: 100px 0 60px;
+    }
+    .hero-tech-content {
+        max-width: 600px;
+        margin: 0 auto;
+        text-align: center;
+    }
+    .hero-tech-cta {
+        justify-content: center;
+    }
+    .hero-tech-desc {
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .hero-tech-terminal {
+        max-width: 480px;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .sapcod-hero-tech {
+        background-size: 32px 32px;
+    }
+    .hero-tech-heading {
+        font-size: 2.1rem;
+    }
+    .hero-tech-float-card {
+        padding: 8px 12px;
+    }
+    .hero-tech-float-card.fc-1 {
+        top: -8px;
+        right: 0px;
+    }
+    .hero-tech-float-card.fc-2 {
+        bottom: -16px;
+        left: 0px;
+    }
+    .fc-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 0.75rem;
+    }
+    .fc-val {
+        font-size: 0.8rem;
+    }
+    .terminal-body {
+        font-size: 0.68rem;
+        min-height: 220px;
+        padding: 14px 12px;
+    }
+}

@@ -1,0 +1,170 @@
+/* SapCod Innovation Lab Global Design System - Obsidian Deep Slate Architecture */
+
+@import '../styles/styles.css';
+@import '../styles/header-v2.css';
+@import '../styles/hero-premium.css';
+@import '../styles/about-premium.css';
+@import '../styles/services-premium.css';
+@import '../styles/testimonials-premium.css';
+@import '../styles/faq-premium.css';
+@import '../styles/quote-premium.css';
+@import '../styles/contact-premium.css';
+@import '../styles/footer-premium.css';
+@import '../styles/service-page.css';
+@import '../styles/program-dev.css';
+@import '../styles/auto-trading.css';
+@import '../styles/branding.css';
+@import '../styles/ai-integration.css';
+@import '../styles/digital-marketing.css';
+@import '../styles/portal.css';
+@import '../styles/motion-graphics.css';
+
+:root {
+  /* High-Impact Typography Scale */
+  --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', Menlo, Monaco, Consolas, monospace;
+
+  /* Anti-AI Luxury Color Architecture */
+  --canvas-primary: #060913;
+  --surface-card: #0D1326;
+  --surface-card-hover: #131B35;
+  --surface-border: rgba(255, 255, 255, 0.07);
+  --surface-border-hover: rgba(59, 130, 246, 0.4);
+
+  /* Primary Brand Accents */
+  --accent-blue: #3B82F6;
+  --accent-cyan: #06B6D4;
+  --accent-violet: #8B5CF6;
+
+  /* Semantic System States */
+  --state-success: #10B981;
+  --state-warning: #F59E0B;
+  --state-error: #EF4444;
+
+  /* Text Colors */
+  --text-main: #F8FAFC;
+  --text-muted: #94A3B8;
+  --text-subtle: #64748B;
+}
+
+[data-theme="light"] {
+  --canvas-primary: #F8FAFC;
+  --surface-card: #FFFFFF;
+  --surface-card-hover: #F1F5F9;
+  --surface-border: #E2E8F0;
+  --surface-border-hover: rgba(59, 130, 246, 0.4);
+  --text-main: #0F172A;
+  --text-muted: #64748B;
+  --text-subtle: #94A3B8;
+}
+
+/* Headings Typography */
+h1, h2, h3, h4, h5, h6,
+.hero-tech-heading,
+.about-v3-title,
+.service-header-v2 h2,
+.quote-v2-header h2,
+.faq-v2-header h2,
+.portal-login-title {
+  font-family: var(--font-heading) !important;
+  letter-spacing: -0.025em;
+}
+
+/* General UI & Body Copy */
+html,
+body,
+button,
+input,
+optgroup,
+select,
+textarea,
+p,
+span,
+a,
+li,
+div,
+label,
+b,
+strong,
+td,
+th,
+nav,
+section {
+  font-family: var(--font-sans);
+}
+
+/* Code, Terminal, Financial & Telemetry Metrics */
+code,
+kbd,
+samp,
+pre,
+.svc-term-line,
+.terminal-window,
+.hero-tech-terminal,
+.terminal-body,
+.terminal-line,
+.terminal-command,
+.terminal-prompt,
+.terminal-output,
+.code-badge,
+.telemetry-code,
+.stat-mono {
+  font-family: var(--font-mono) !important;
+}
+
+/* Smooth scroll and baseline resets */
+html {
+  scroll-behavior: smooth;
+  box-sizing: border-box;
+}
+
+*, *:before, *:after {
+  box-sizing: inherit;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background-color: var(--canvas-primary);
+  color: var(--text-main);
+  transition: background-color 0.25s ease, color 0.25s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Form shake animation for real-time validation */
+@keyframes inputShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+.input-invalid {
+  border-color: var(--state-error) !important;
+  animation: inputShake 0.35s ease;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25) !important;
+}
+
+.input-valid {
+  border-color: var(--state-success) !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important;
+}
+
+/* Subtle glow badge container for SVG icons */
+.icon-glow-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  color: var(--accent-blue);
+  transition: all 0.2s ease;
+}
+
+.icon-glow-badge:hover {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(59, 130, 246, 0.4);
+  transform: translateY(-1px);
+}

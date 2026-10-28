@@ -1,0 +1,567 @@
+/* ==========================================================================
+   SapCod Motion Graphics & Interactive Visual Effects
+   Hardware-accelerated, high-fidelity micro-interactions & SVG dynamics
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Telemetry Marquee & Stream Animations
+   -------------------------------------------------------------------------- */
+.motion-ticker-wrap {
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg-surface, #ffffff);
+  border-top: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.06));
+  border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.06));
+  padding: 10px 0;
+  position: relative;
+  z-index: 10;
+  box-shadow: 0 4px 20px -5px rgba(0, 102, 255, 0.04);
+}
+
+[data-theme='dark'] .motion-ticker-wrap {
+  background: #090e17;
+  border-top-color: rgba(255, 255, 255, 0.07);
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.4);
+}
+
+.motion-ticker-gradient-left,
+.motion-ticker-gradient-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 90px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.motion-ticker-gradient-left {
+  left: 0;
+  background: linear-gradient(90deg, var(--bg-surface, #ffffff) 0%, transparent 100%);
+}
+
+.motion-ticker-gradient-right {
+  right: 0;
+  background: linear-gradient(270deg, var(--bg-surface, #ffffff) 0%, transparent 100%);
+}
+
+[data-theme='dark'] .motion-ticker-gradient-left {
+  background: linear-gradient(90deg, #090e17 0%, transparent 100%);
+}
+
+[data-theme='dark'] .motion-ticker-gradient-right {
+  background: linear-gradient(270deg, #090e17 0%, transparent 100%);
+}
+
+.motion-ticker-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: tickerMarquee 38s linear infinite;
+}
+
+.motion-ticker-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes tickerMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 24px;
+  margin: 0 4px;
+  background: rgba(0, 102, 255, 0.025);
+  border: 1px solid var(--border-subtle, rgba(0, 102, 255, 0.08));
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary, #0f172a);
+  white-space: nowrap;
+  transition: all 0.25s ease;
+  cursor: default;
+}
+
+[data-theme='dark'] .ticker-item {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
+}
+
+.ticker-item:hover {
+  background: rgba(0, 102, 255, 0.08);
+  border-color: rgba(0, 102, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+.ticker-badge-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+}
+
+.ticker-val-highlight {
+  font-family: var(--font-code, monospace);
+  color: #0066ff;
+  font-weight: 700;
+}
+
+[data-theme='dark'] .ticker-val-highlight {
+  color: #38bdf8;
+}
+
+/* --------------------------------------------------------------------------
+   2. Floating & Micro-Physics Animations
+   -------------------------------------------------------------------------- */
+@keyframes motionFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.6deg);
+  }
+}
+
+@keyframes motionFloatReverse {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(8px) rotate(-0.6deg);
+  }
+}
+
+.motion-float {
+  animation: motionFloat 5s ease-in-out infinite;
+}
+
+.motion-float-reverse {
+  animation: motionFloatReverse 6s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   3. Continuous Rotation & Radar Sweep
+   -------------------------------------------------------------------------- */
+@keyframes motionSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes motionSpinSlowReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.motion-spin-slow {
+  animation: motionSpinSlow 18s linear infinite;
+}
+
+.motion-spin-reverse {
+  animation: motionSpinSlowReverse 22s linear infinite;
+}
+
+@keyframes radarSweep {
+  0% {
+    transform: rotate(0deg);
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: rotate(360deg);
+    opacity: 0.8;
+  }
+}
+
+.radar-sweep-beam {
+  transform-origin: center center;
+  animation: radarSweep 4s linear infinite;
+}
+
+/* --------------------------------------------------------------------------
+   4. Pulse & Glow Effects
+   -------------------------------------------------------------------------- */
+@keyframes motionPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+.motion-pulse {
+  animation: motionPulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pingBeacon {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.live-beacon {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  display: inline-block;
+  animation: pingBeacon 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.live-beacon.blue {
+  background: #0066ff;
+  box-shadow: 0 0 0 0 rgba(0, 102, 255, 0.6);
+  animation-name: pingBeaconBlue;
+}
+
+@keyframes pingBeaconBlue {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(0, 102, 255, 0.6);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(0, 102, 255, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(0, 102, 255, 0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. SVG Animated Flow Lines (Circuit / Pipeline Dashflow)
+   -------------------------------------------------------------------------- */
+@keyframes strokeDashFlow {
+  from {
+    stroke-dashoffset: 60;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes strokeDashFlowReverse {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 60;
+  }
+}
+
+.stroke-flow-line {
+  stroke-dasharray: 6 6;
+  animation: strokeDashFlow 1.6s linear infinite;
+}
+
+.stroke-flow-line-fast {
+  stroke-dasharray: 4 4;
+  animation: strokeDashFlow 0.8s linear infinite;
+}
+
+/* --------------------------------------------------------------------------
+   6. Chart Spline Wave Dynamics
+   -------------------------------------------------------------------------- */
+@keyframes chartWavePulse {
+  0%, 100% {
+    filter: drop-shadow(0 4px 8px rgba(16, 185, 129, 0.25));
+  }
+  50% {
+    filter: drop-shadow(0 6px 16px rgba(16, 185, 129, 0.55));
+  }
+}
+
+.chart-wave-glow {
+  animation: chartWavePulse 3s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   7. Attached Icon Interactive Badge Styling
+   -------------------------------------------------------------------------- */
+.attached-icon-wrap {
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.attached-icon-wrap:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.attached-icon-wrap:hover .attached-icon-badge {
+  filter: brightness(1.08) drop-shadow(0 4px 10px rgba(0, 102, 255, 0.15));
+}
+
+/* Badge colors tailored for light and dark modes */
+:root {
+  --badge-mint: rgba(16, 185, 129, 0.12);
+  --badge-cyan: rgba(6, 182, 212, 0.12);
+  --badge-blue: rgba(0, 102, 255, 0.12);
+  --badge-purple: rgba(139, 92, 246, 0.12);
+  --badge-amber: rgba(245, 158, 11, 0.12);
+}
+
+[data-theme='dark'] {
+  --badge-mint: rgba(16, 185, 129, 0.22);
+  --badge-cyan: rgba(6, 182, 212, 0.22);
+  --badge-blue: rgba(0, 102, 255, 0.22);
+  --badge-purple: rgba(139, 92, 246, 0.22);
+  --badge-amber: rgba(245, 158, 11, 0.22);
+}
+
+/* --------------------------------------------------------------------------
+   8. Modern Cyber Mesh Ambient Background
+   -------------------------------------------------------------------------- */
+.cyber-motion-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  opacity: 0.65;
+}
+
+[data-theme='dark'] .cyber-motion-backdrop {
+  opacity: 0.85;
+}
+
+.cyber-orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px dashed rgba(0, 102, 255, 0.15);
+  pointer-events: none;
+}
+
+[data-theme='dark'] .cyber-orbit-ring {
+  border-color: rgba(56, 189, 248, 0.15);
+}
+
+.cyber-orbit-particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #0066ff;
+  box-shadow: 0 0 10px #0066ff;
+}
+
+[data-theme='dark'] .cyber-orbit-particle {
+  background: #38bdf8;
+  box-shadow: 0 0 12px #38bdf8;
+}
+
+/* --------------------------------------------------------------------------
+   9. Service Graphic Card Dynamic Elements
+   -------------------------------------------------------------------------- */
+.svc-motion-display {
+  position: relative;
+  width: 100%;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.03);
+  border: 1px solid rgba(0, 102, 255, 0.08);
+  padding: 16px;
+  overflow: hidden;
+}
+
+[data-theme='dark'] .svc-motion-display {
+  background: rgba(10, 16, 26, 0.7);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.svc-motion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='dark'] .svc-motion-header {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.svc-metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-family: var(--font-code, monospace);
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(0, 102, 255, 0.08);
+  color: #0066ff;
+}
+
+[data-theme='dark'] .svc-metric-pill {
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+}
+
+/* --------------------------------------------------------------------------
+   10. Remotion Motion Engine Keyframes (GPU Hardware-Accelerated)
+   -------------------------------------------------------------------------- */
+@keyframes remotionLaserScanVertical {
+  0% {
+    top: -5%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 105%;
+    opacity: 0;
+  }
+}
+
+@keyframes remotionSpinContinuous {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes remotionSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes remotionShimmerStreak {
+  0% {
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(250%) skewX(-20deg);
+  }
+}
+
+@keyframes remotionBarEqualizer {
+  0%, 100% {
+    height: 25%;
+  }
+  50% {
+    height: 95%;
+  }
+}
+
+@keyframes remotionCandleOscillate {
+  0%, 100% {
+    transform: scaleY(0.85);
+  }
+  50% {
+    transform: scaleY(1.15);
+  }
+}
+
+@keyframes remotionShockwaveRing {
+  0% {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes remotionPacketSlide {
+  0% {
+    offset-distance: 0%;
+  }
+  100% {
+    offset-distance: 100%;
+  }
+}
+
+.remotion-laser-scanner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  pointer-events: none;
+  z-index: 5;
+  animation: remotionLaserScanVertical 5.5s ease-in-out infinite;
+}
+
+.remotion-rotating-cw {
+  animation: remotionSpinContinuous 26s linear infinite;
+}
+
+.remotion-rotating-ccw {
+  animation: remotionSpinReverse 22s linear infinite;
+}
+
+.remotion-shimmer-effect {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 60px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  pointer-events: none;
+  animation: remotionShimmerStreak 5.5s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   11. Accessibility: Respect reduced motion
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .motion-ticker-track,
+  .motion-float,
+  .motion-float-reverse,
+  .motion-spin-slow,
+  .motion-spin-reverse,
+  .radar-sweep-beam,
+  .motion-pulse,
+  .live-beacon,
+  .stroke-flow-line,
+  .stroke-flow-line-fast,
+  .chart-wave-glow {
+    animation: none !important;
+    transition: none !important;
+  }
+}

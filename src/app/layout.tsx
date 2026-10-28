@@ -1,0 +1,150 @@
+import type { Metadata } from 'next';
+import './globals.css';
+import JsonLd from '@/components/JsonLd';
+import AmbientCyberBackground from '@/components/AmbientCyberBackground';
+
+export const metadata: Metadata = {
+  metadataBase: new URL('https://sapcod.com'),
+  title: {
+    default: 'SapCod Innovation Lab | Enterprise AI, Algorithmic Trading & Full-Stack Systems',
+    template: '%s | SapCod Innovation Lab',
+  },
+  description:
+    'SapCod Innovation Lab is an enterprise IT, applied AI, and algorithmic trading laboratory architecting high-concurrency SaaS, autonomous agents, and institutional trading engines.',
+  keywords: [
+    'SapCod Innovation Lab',
+    'Web Development',
+    'Custom Software',
+    'AI Integration',
+    'Algorithmic Trading',
+    'Autonomous AI Agents',
+    'Workflow Automation',
+    'Generative Engine Optimization',
+    'Enterprise IT Solutions',
+    'FinTech Engineering',
+  ],
+  authors: [{ name: 'SapCod Innovation Lab' }],
+  creator: 'SapCod Innovation Lab',
+  publisher: 'SapCod Innovation Lab',
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: 'https://sapcod.com',
+    siteName: 'SapCod Innovation Lab',
+    title: 'SapCod Innovation Lab | Enterprise AI, Algorithmic Trading & Full-Stack Systems',
+    description:
+      'Enterprise software architecture, algorithmic trading execution systems, applied AI autonomous agents, and high-concurrency web ecosystems.',
+    images: [
+      {
+        url: '/assets/og-image.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'SapCod Innovation Lab - Enterprise IT & AI Systems',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'SapCod Innovation Lab | Enterprise AI, Algorithmic Trading & Full-Stack Systems',
+    description:
+      'Enterprise software, algorithmic trading strategies, applied AI agents, and high-concurrency web systems.',
+    images: ['/assets/og-image.jpg'],
+  },
+  icons: {
+    icon: '/assets/favicon.png',
+    apple: '/assets/favicon.png',
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  const organizationSchema = {
+    '@type': 'Organization',
+    '@id': 'https://sapcod.com/#organization',
+    name: 'SapCod Innovation Lab',
+    alternateName: 'SapCod',
+    url: 'https://sapcod.com/',
+    logo: 'https://sapcod.com/assets/sapcod_logo.png',
+    image: 'https://sapcod.com/assets/og-image.jpg',
+    description:
+      'Next-generation IT solutions and algorithmic trading laboratory powered by artificial intelligence. Custom software, algo trading bridges, autonomous agents, and enterprise web engineering.',
+    email: 'info@sapcod.com',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Tech Park, Sarita Vihar',
+      addressLocality: 'New Delhi',
+      postalCode: '110076',
+      addressCountry: 'IN',
+    },
+    sameAs: [
+      'https://twitter.com/sapcod_com',
+      'https://facebook.com/sapcodcom',
+      'https://instagram.com/sapcod_com',
+      'https://youtube.com/@sapcod_com',
+    ],
+  };
+
+  const websiteSchema = {
+    '@type': 'WebSite',
+    '@id': 'https://sapcod.com/#website',
+    url: 'https://sapcod.com/',
+    name: 'SapCod Innovation Lab',
+    publisher: { '@id': 'https://sapcod.com/#organization' },
+    inLanguage: 'en-US',
+  };
+
+  return (
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <head>
+        {/* Instant Theme Bootstrapper to prevent any flash of incorrect theme */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var saved = localStorage.getItem('sapcod-theme');
+                  var theme = saved === 'light' ? 'light' : 'dark';
+                  document.documentElement.setAttribute('data-theme', theme);
+                } catch(e) {}
+              })();
+            `,
+          }}
+        />
+        {/* Google Fonts: Plus Jakarta Sans, Inter, JetBrains Mono */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+        />
+        {/* Font Awesome 6.5.1 */}
+        <link
+          rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        />
+        {/* Performance preconnects */}
+        <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossOrigin="anonymous" />
+        <meta name="theme-color" content="#3B82F6" />
+      </head>
+      <body>
+        <AmbientCyberBackground />
+        <JsonLd data={[organizationSchema, websiteSchema]} />
+        {children}
+      </body>
+    </html>
+  );
+}

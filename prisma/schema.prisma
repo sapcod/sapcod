@@ -1,0 +1,530 @@
+// SapCod Enterprise Prisma Schema
+// Supports SQLite (default for local zero-dependency testing) and easily switchable to MySQL/Postgres
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// 1. USER & ROLE-BASED ACCESS CONTROL (RBAC)
+// ==========================================
+
+enum UserRole {
+  CLIENT
+  STAFF
+  MANAGER
+  SUPER_ADMIN
+}
+
+enum DepartmentType {
+  SALES
+  DEVELOPER
+  AI_TRADING
+  QA
+  MARKETING
+  SUPPORT
+  MANAGEMENT
+  HR
+  OPERATIONS
+  ACCOUNTS
+}
+
+enum StaffEscalationLevel {
+  JUNIOR
+  SENIOR_QA
+  DEPT_LEAD
+  MANAGER_ADMIN
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  fullName     String
+  role         UserRole  @default(CLIENT)
+  phone        String?
+  avatar       String?
+  isActive     Boolean   @default(true)
+  lastLogin    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  // Profile relations
+  staffProfile  StaffProfile?
+  clientProfile ClientProfile?
+
+  // Activity & relations
+  assignedTasks        Task[]                @relation("AssignedStaff")
+  reviewedTasks        Task[]                @relation("TaskReviewer")
+  escalationsFrom      TaskEscalationLog[]   @relation("EscalatedFrom")
+  escalationsTo        TaskEscalationLog[]   @relation("EscalatedTo")
+  supportTickets       SupportTicket[]       @relation("ClientTickets")
+  ticketMessages       TicketMessage[]
+  activityLogs         ActivityLog[]
+  createdPopups        PromoPopup[]          @relation("PopupCreator")
+  assignedInquiries    ContactInquiry[]      @relation("AssignedLeadStaff")
+  clientProjects       Project[]             @relation("ClientProjects")
+  createdQuotations    Quotation[]           @relation("ClientQuotations")
+}
+
+model StaffProfile {
+  id              String               @id @default(uuid())
+  userId          String               @unique
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department      DepartmentType       @default(DEVELOPER)
+  escalationLevel StaffEscalationLevel @default(JUNIOR)
+  designation     String               @default("Software Specialist")
+  skills          String?              // Comma-separated or JSON
+  maxActiveTasks  Int                  @default(5)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+}
+
+model ClientProfile {
+  id           String   @id @default(uuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName  String?
+  designation  String?
+  companySize  String?  // e.g. "1-10", "11-50", "51-200", "200+"
+  industry     String?
+  country      String?
+  timezone     String   @default("Asia/Kolkata")
+  websiteUrl   String?
+  billingAddress String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// ==========================================
+// 2. INQUIRIES, LEADS & CALLBACK REQUESTS
+// ==========================================
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL_SENT
+  CONVERTED
+  REJECTED
+}
+
+model ContactInquiry {
+  id           String      @id @default(uuid())
+  name         String
+  email        String
+  phone        String?
+  subject      String?
+  message      String
+  serviceType  String?
+  source       String      @default("contact_form")
+  status       LeadStatus  @default(NEW)
+  aiSummary    String?
+  assignedToId String?
+  assignedTo   User?       @relation("AssignedLeadStaff", fields: [assignedToId], references: [id], onDelete: SetNull)
+  adminNotes   String?
+  ipAddress    String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model CallbackRequest {
+  id            String   @id @default(uuid())
+  fullName      String
+  email         String?
+  phone         String
+  preferredTime String?
+  timezone      String   @default("Asia/Kolkata")
+  requirement   String?
+  status        String   @default("PENDING") // PENDING, CALLED, CONVERTED, NO_ANSWER
+  notes         String?
+  ipAddress     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// ==========================================
+// 3. QUOTATIONS & PROPOSALS
+// ==========================================
+
+enum QuoteStatus {
+  SUBMITTED
+  AI_ANALYZED
+  QUALIFIED
+  PROPOSAL_SENT
+  APPROVED
+  REJECTED
+  ARCHIVED
+}
+
+model Quotation {
+  id              String      @id @default(uuid())
+  quoteRef        String      @unique // e.g. SAP-QT-2026-0001
+  fullName        String
+  companyName     String?
+  designation     String?
+  companySize     String?
+  industry        String?
+  email           String
+  phone           String
+  country         String?
+  serviceCategory String
+  projectDetails  String
+  budgetRange     String?
+  currency        String      @default("USD")
+  timeline        String?
+  referralSource  String?
+  status          QuoteStatus @default(SUBMITTED)
+  
+  // AI Scope & Brief Engine
+  aiBrief         String?
+  aiScopeEstimate String?
+  aiTechStack     String?
+  
+  proposalUrl     String?
+  proposalNotes   String?
+  proposalSentAt  DateTime?
+
+  clientUserId    String?
+  clientUser      User?       @relation("ClientQuotations", fields: [clientUserId], references: [id], onDelete: SetNull)
+  
+  // Related Project if approved
+  project         Project?
+  
+  ipAddress       String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+// ==========================================
+// 4. SMART APPOINTMENTS (5 SLOTS/DAY)
+// ==========================================
+
+enum AppointmentStatus {
+  BOOKED
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+  NO_SHOW
+}
+
+model Appointment {
+  id              String            @id @default(uuid())
+  appointmentRef  String            @unique // e.g. SAP-APT-2026-0001
+  clientName      String
+  email           String
+  phone           String
+  companyName     String?
+  serviceInterest String?
+  
+  // Timezone & Slot handling
+  clientTimezone  String            @default("Asia/Kolkata")
+  scheduledDate   String            // Format: YYYY-MM-DD
+  slotIndex       Int               // 1 to 5 (Strict 5 slots per day)
+  istTimeSlot     String            // e.g. "10:00 AM - 11:00 AM IST"
+  clientTimeSlot  String            // Converted display time for client
+  
+  status          AppointmentStatus @default(BOOKED)
+  meetingLink     String?
+  adminNotes      String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@unique([scheduledDate, slotIndex])
+}
+
+// ==========================================
+// 5. PROJECTS, MILESTONES & AUTO-ESCALATION TASKS
+// ==========================================
+
+enum ProjectStatus {
+  ONBOARDING
+  IN_PROGRESS
+  QA_REVIEW
+  MANAGER_REVIEW
+  DELIVERED
+  MAINTENANCE
+  ON_HOLD
+}
+
+model Project {
+  id                 String          @id @default(uuid())
+  projectCode        String          @unique // e.g. SAP-PRJ-001
+  title              String
+  description        String
+  serviceCategory    String
+  status             ProjectStatus   @default(ONBOARDING)
+  progressPct        Int             @default(0)
+  
+  clientUserId       String
+  clientUser         User            @relation("ClientProjects", fields: [clientUserId], references: [id], onDelete: Cascade)
+  
+  quotationId        String?         @unique
+  quotation          Quotation?      @relation(fields: [quotationId], references: [id], onDelete: SetNull)
+  
+  startDate          DateTime?
+  targetDeliveryDate DateTime?
+  deliveredAt        DateTime?
+  
+  milestones         Milestone[]
+  tasks              Task[]
+  supportTickets     SupportTicket[]
+  
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+}
+
+model Milestone {
+  id          String    @id @default(uuid())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  orderIndex  Int       @default(1)
+  isCompleted Boolean   @default(false)
+  dueDate     DateTime?
+  tasks       Task[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  SUBMITTED_FOR_REVIEW
+  APPROVED
+  CHANGES_REQUESTED
+  COMPLETED
+}
+
+model Task {
+  id                String               @id @default(uuid())
+  projectId         String
+  project           Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  milestoneId       String?
+  milestone         Milestone?           @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  
+  title             String
+  description       String
+  department        DepartmentType       @default(DEVELOPER)
+  priority          TaskPriority         @default(MEDIUM)
+  status            TaskStatus           @default(TODO)
+  
+  // Bottom-up escalation stage
+  escalationLevel   StaffEscalationLevel @default(JUNIOR)
+  
+  assignedStaffId   String?
+  assignedStaff     User?                @relation("AssignedStaff", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  
+  currentReviewerId String?
+  currentReviewer   User?                @relation("TaskReviewer", fields: [currentReviewerId], references: [id], onDelete: SetNull)
+  
+  dueDate           DateTime?
+  completedAt       DateTime?
+  
+  escalationLogs    TaskEscalationLog[]
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+}
+
+model TaskEscalationLog {
+  id          String               @id @default(uuid())
+  taskId      String
+  task        Task                 @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  fromLevel   StaffEscalationLevel
+  toLevel     StaffEscalationLevel
+  fromStaffId String?
+  fromStaff   User?                @relation("EscalatedFrom", fields: [fromStaffId], references: [id], onDelete: SetNull)
+  toStaffId   String?
+  toStaff     User?                @relation("EscalatedTo", fields: [toStaffId], references: [id], onDelete: SetNull)
+  action      String               // "SUBMITTED", "APPROVED", "CHANGES_REQUESTED"
+  comment     String?
+  createdAt   DateTime             @default(now())
+}
+
+// ==========================================
+// 6. CLIENT SUPPORT TICKETS & MAINTENANCE
+// ==========================================
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketCategory {
+  BUG
+  FEATURE_REQUEST
+  AMC_MAINTENANCE
+  DEPLOYMENT
+  BILLING
+  GENERAL
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_CLIENT
+  RESOLVED
+  CLOSED
+}
+
+model SupportTicket {
+  id           String          @id @default(uuid())
+  ticketRef    String          @unique // e.g. SAP-TK-1001
+  title        String
+  category     TicketCategory  @default(GENERAL)
+  priority     TicketPriority  @default(MEDIUM)
+  status       TicketStatus    @default(OPEN)
+  
+  clientUserId String
+  clientUser   User            @relation("ClientTickets", fields: [clientUserId], references: [id], onDelete: Cascade)
+  
+  projectId    String?
+  project      Project?        @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  
+  messages     TicketMessage[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+model TicketMessage {
+  id           String        @id @default(uuid())
+  ticketId     String
+  ticket       SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderUserId String
+  senderUser   User          @relation(fields: [senderUserId], references: [id], onDelete: Cascade)
+  isStaff      Boolean       @default(false)
+  message      String
+  aiDraftReply String?       // AI suggested response for staff
+  attachment   String?
+  createdAt    DateTime      @default(now())
+}
+
+// ==========================================
+// 7. DYNAMIC PROMOTIONAL POPUP SYSTEM
+// ==========================================
+
+model PromoPopup {
+  id          String    @id @default(uuid())
+  title       String
+  subtitle    String?
+  badgeText   String?
+  bulletList  String?   // JSON string of bullet items
+  ctaText     String    @default("Claim Offer")
+  ctaLink     String    @default("#quote")
+  bannerImage String?
+  startDate   DateTime?
+  endDate     DateTime?
+  isActive    Boolean   @default(true)
+  createdById String?
+  createdBy   User?     @relation("PopupCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// ==========================================
+// 8. PROGRAMMATIC SEO & DYNAMIC OG ENGINE
+// ==========================================
+
+model SeoPage {
+  id                 String   @id @default(uuid())
+  slug               String   @unique // e.g. "services/custom-core-software" or "services/ai-integration-agents/in/delhi"
+  path               String   @unique
+  pageTitle          String
+  metaDescription    String
+  canonicalUrl       String
+  ogTitle            String?
+  ogDescription      String?
+  ogImage            String?
+  twitterCard        String   @default("summary_large_image")
+  keywords           String?
+  schemaType         String   @default("Service")
+  
+  // Programmatic Location fields
+  isDynamicLocation  Boolean  @default(false)
+  serviceCategory    String?
+  locationName       String?  // e.g. "Delhi", "Mumbai", "Sarita Vihar"
+  locationState      String?  // e.g. "Delhi", "Maharashtra"
+  locationCountry    String?  @default("India")
+  h1Title            String?
+  localizedContent   String?  // Tailored description for this location
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+// ==========================================
+// 9. NEWSLETTER SUBSCRIBERS & ACTIVITY LOGS
+// ==========================================
+
+model NewsletterSubscriber {
+  id          String   @id @default(uuid())
+  email       String   @unique
+  source      String   @default("footer")
+  isActive    Boolean  @default(true)
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+}
+
+model ActivityLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action      String
+  description String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+}
+
+// ==========================================
+// 10. SERVICE PRICING (ADMIN MANAGED)
+// ==========================================
+
+model ServicePricing {
+  id               String   @id @default(uuid())
+  serviceSlug      String   @unique // e.g. "custom-core-software", "web-saas-development"
+  serviceName      String
+  startingPriceUsd Int      @default(1499)
+  startingPriceInr Int      @default(125000)
+  billingModel     String   @default("One-time / Milestone")
+  priceNote        String?  @default("Estimated basic tier; final scope tailored per enterprise architecture")
+  includedFeatures String?  // JSON string array of features included in basic package
+  deliveryTimeline String?  @default("3-6 Weeks")
+  badgeText        String?  @default("Enterprise Grade")
+  isActive         Boolean  @default(true)
+  updatedByEmail   String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+// ==========================================
+// 11. INTERNAL REAL-TIME COLLABORATION & CHAT
+// ==========================================
+
+model ChatMessage {
+  id          String   @id @default(uuid())
+  senderId    String
+  senderName  String
+  senderRole  String
+  department  String?
+  channel     String   @default("general") // general, sales, operations, accounts, hr, or projectId
+  message     String
+  attachment  String?
+  createdAt   DateTime @default(now())
+}
+
+
