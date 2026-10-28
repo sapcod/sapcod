@@ -12,7 +12,16 @@ export default function SuperAdminPortalPage() {
   const [user, setUser] = useState<{ id: string; fullName: string; email: string; role: string } | null>(null);
   const [tasks, setTasks] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState<
-    'god-mode' | 'kanban' | 'team-chat' | 'quotes-pipeline' | 'appointments' | 'pricing-manager' | 'seo-manager' | 'location-generator' | 'system-logs'
+    | 'god-mode'
+    | 'kanban'
+    | 'team-chat'
+    | 'quotes-pipeline'
+    | 'appointments'
+    | 'pricing-manager'
+    | 'seo-manager'
+    | 'location-generator'
+    | 'system-logs'
+    | 'popups'
   >('god-mode');
 
   // Overview / Analytics State
@@ -65,6 +74,22 @@ export default function SuperAdminPortalPage() {
   const [newCityState, setNewCityState] = useState('');
   const [newCityCountry, setNewCityCountry] = useState('India');
 
+  // Promo Popups Studio State
+  const [promoPopup, setPromoPopup] = useState<any>({
+    id: '',
+    title: 'Accelerate Your Digital Evolution with AI',
+    subtitle: 'Exclusive Enterprise Transformation Package 2026',
+    badgeText: 'LIMITED SLOTS AVAILABLE',
+    bulletList:
+      'Complimentary AI Architecture Consultation & System Audit\nCustom Multi-Agent Proof of Concept (POC) within 7 Days\nDirect Access to Senior IT & Algorithmic Architects\nGuaranteed 99.9% SLA & Enterprise-Grade AES-256 Security',
+    ctaText: 'Schedule Consultation Now',
+    ctaLink: '#appointment-modal',
+    bannerImage: '/assets/og-image.jpg',
+    isActive: true,
+  });
+  const [popupSaving, setPopupSaving] = useState(false);
+  const [popupSaveSuccess, setPopupSaveSuccess] = useState(false);
+
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(true);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -93,6 +118,7 @@ export default function SuperAdminPortalPage() {
           loadPricingData();
           loadQuotes();
           loadAppointments();
+          loadPopupsData();
         }
       })
       .catch(() => router.push('/portal/login'));
@@ -155,6 +181,95 @@ export default function SuperAdminPortalPage() {
         }
       })
       .catch(() => {});
+  };
+
+  const loadPopupsData = () => {
+    fetch('/api/popups?admin=true')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.success && data.popup) {
+          let bList = data.popup.bulletList || '';
+          try {
+            const parsed = JSON.parse(bList);
+            if (Array.isArray(parsed)) bList = parsed.join('\n');
+          } catch {}
+          setPromoPopup({
+            id: data.popup.id,
+            title: data.popup.title || '',
+            subtitle: data.popup.subtitle || '',
+            badgeText: data.popup.badgeText || '',
+            bulletList: bList,
+            ctaText: data.popup.ctaText || 'Schedule Consultation Now',
+            ctaLink: data.popup.ctaLink || '#appointment-modal',
+            bannerImage: data.popup.bannerImage || '/assets/og-image.jpg',
+            isActive: Boolean(data.popup.isActive),
+          });
+        }
+      })
+      .catch(() => {});
+  };
+
+  const handleSavePromoPopup = async (e?: React.FormEvent, customActiveState?: boolean) => {
+    if (e) e.preventDefault();
+    setPopupSaving(true);
+    setPopupSaveSuccess(false);
+
+    const activeState = customActiveState !== undefined ? customActiveState : promoPopup.isActive;
+
+    const bulletsArray = promoPopup.bulletList
+      ? promoPopup.bulletList
+          .split('\n')
+          .map((s: string) => s.trim())
+          .filter(Boolean)
+      : [];
+
+    try {
+      const res = await fetch('/api/popups', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...promoPopup,
+          isActive: activeState,
+          bulletList: JSON.stringify(bulletsArray),
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.popup) {
+        setPromoPopup((prev: any) => ({
+          ...prev,
+          id: data.popup.id,
+          isActive: data.popup.isActive,
+        }));
+        setPopupSaveSuccess(true);
+        setTimeout(() => setPopupSaveSuccess(false), 3500);
+      } else {
+        alert(data.error || 'Failed to save popup');
+      }
+    } catch {
+      alert('Error connecting to popup API');
+    } finally {
+      setPopupSaving(false);
+    }
+  };
+
+  const handlePromoImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) {
+        alert('File size exceeds 2MB limit. Please upload a lighter banner.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (reader.result) {
+          setPromoPopup((prev: any) => ({
+            ...prev,
+            bannerImage: reader.result as string,
+          }));
+        }
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   const loadPricingData = () => {
@@ -418,6 +533,14 @@ export default function SuperAdminPortalPage() {
           </button>
           <button
             type="button"
+            className={`portal-nav-btn ${activeTab === 'popups' ? 'active' : ''}`}
+            onClick={() => setActiveTab('popups')}
+          >
+            <i className="fas fa-bullhorn" style={{ color: '#f59e0b' }}></i>
+            <span>Promo Popups Studio</span>
+          </button>
+          <button
+            type="button"
             className={`portal-nav-btn ${activeTab === 'system-logs' ? 'active' : ''}`}
             onClick={() => setActiveTab('system-logs')}
           >
@@ -459,6 +582,7 @@ export default function SuperAdminPortalPage() {
                 {activeTab === 'pricing-manager' && 'Service Pricing Matrix'}
                 {activeTab === 'seo-manager' && 'Search Optimization & Social Meta'}
                 {activeTab === 'location-generator' && 'Programmatic Landing Page Factory'}
+                {activeTab === 'popups' && 'Promotional Banner & Campaign Popups Studio'}
                 {activeTab === 'system-logs' && 'Infrastructure Telemetry & Security Audit'}
               </h1>
               <span className="pulse-indicator" style={{ color: '#10b981' }}>
@@ -1481,6 +1605,541 @@ export default function SuperAdminPortalPage() {
             </div>
           </div>
         )}
+        {/* ========================================================================= */}
+        {/* TAB: PROMOTIONAL BANNER POPUPS STUDIO */}
+        {/* ========================================================================= */}
+        {activeTab === 'popups' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', marginBottom: '32px' }}>
+            {/* Top Control Bar: Active Status & Quick Toggle */}
+            <div
+              className="portal-card"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '16px',
+                padding: '20px 24px',
+                background: promoPopup.isActive
+                  ? 'linear-gradient(90deg, rgba(16, 185, 129, 0.08) 0%, rgba(0, 102, 255, 0.05) 100%)'
+                  : 'rgba(255, 255, 255, 0.02)',
+                border: promoPopup.isActive
+                  ? '1px solid rgba(16, 185, 129, 0.3)'
+                  : '1px solid rgba(255, 255, 255, 0.08)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div
+                  style={{
+                    width: '44px',
+                    height: '44px',
+                    borderRadius: '12px',
+                    background: promoPopup.isActive ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.05)',
+                    color: promoPopup.isActive ? '#10b981' : '#94a3b8',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '1.25rem',
+                  }}
+                >
+                  <i className="fas fa-bullhorn"></i>
+                </div>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#fff', fontWeight: 700 }}>
+                      Campaign Popup Status:
+                    </h3>
+                    <span
+                      style={{
+                        padding: '3px 10px',
+                        borderRadius: '20px',
+                        fontSize: '0.75rem',
+                        fontWeight: 800,
+                        textTransform: 'uppercase',
+                        background: promoPopup.isActive ? 'rgba(16, 185, 129, 0.15)' : 'rgba(148, 163, 184, 0.15)',
+                        color: promoPopup.isActive ? '#10b981' : '#94a3b8',
+                        border: promoPopup.isActive
+                          ? '1px solid rgba(16, 185, 129, 0.3)'
+                          : '1px solid rgba(148, 163, 184, 0.3)',
+                      }}
+                    >
+                      {promoPopup.isActive ? '🟢 Active & Broadcasting Live' : '⚪ Inactive (Paused)'}
+                    </span>
+                  </div>
+                  <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: '#94a3b8' }}>
+                    {promoPopup.isActive
+                      ? 'Visitors see this announcement banner after 2.5 seconds on the homepage.'
+                      : 'Popup is currently paused. No visitor will see this banner until activated.'}
+                  </p>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newState = !promoPopup.isActive;
+                    setPromoPopup({ ...promoPopup, isActive: newState });
+                    handleSavePromoPopup(undefined, newState);
+                  }}
+                  style={{
+                    padding: '10px 18px',
+                    borderRadius: '10px',
+                    fontWeight: 700,
+                    fontSize: '0.86rem',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    background: promoPopup.isActive ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+                    color: promoPopup.isActive ? '#ef4444' : '#10b981',
+                    border: promoPopup.isActive
+                      ? '1px solid rgba(239, 68, 68, 0.3)'
+                      : '1px solid rgba(16, 185, 129, 0.3)',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  <i className={promoPopup.isActive ? 'fas fa-pause' : 'fas fa-play'}></i>
+                  {promoPopup.isActive ? 'Pause Campaign' : 'Activate Campaign Live'}
+                </button>
+
+                <a
+                  href="/?preview_promo=true"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    padding: '10px 16px',
+                    borderRadius: '10px',
+                    background: 'rgba(0, 102, 255, 0.12)',
+                    border: '1px solid rgba(0, 102, 255, 0.3)',
+                    color: '#38bdf8',
+                    textDecoration: 'none',
+                    fontSize: '0.86rem',
+                    fontWeight: 600,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '7px',
+                  }}
+                >
+                  <i className="fas fa-external-link-alt"></i> Test Live on Site
+                </a>
+              </div>
+            </div>
+
+            {/* Main Studio Grid: Editor + Live Preview */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'minmax(380px, 1.2fr) minmax(340px, 1fr)',
+                gap: '24px',
+                alignItems: 'start',
+              }}
+            >
+              {/* Left Column: Form Editor */}
+              <div className="portal-card">
+                <div className="portal-card-header">
+                  <h2 className="portal-card-title">
+                    <i className="fas fa-pen-to-square" style={{ color: '#0066ff' }}></i>
+                    Campaign Content &amp; Design
+                  </h2>
+                </div>
+
+                <form onSubmit={(e) => handleSavePromoPopup(e)}>
+                  {/* Headline Title */}
+                  <div style={{ marginBottom: '16px' }}>
+                    <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '6px', fontWeight: 600 }}>
+                      Campaign Headline Title *
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Accelerate Your Digital Evolution with AI"
+                      value={promoPopup.title}
+                      onChange={(e) => setPromoPopup({ ...promoPopup, title: e.target.value })}
+                      style={{
+                        width: '100%',
+                        padding: '11px 14px',
+                        background: 'rgba(255, 255, 255, 0.05)',
+                        border: '1px solid rgba(255, 255, 255, 0.12)',
+                        borderRadius: '10px',
+                        color: '#fff',
+                        fontSize: '0.9rem',
+                      }}
+                      required
+                    />
+                  </div>
+
+                  {/* Subtitle & Badge in 2 Columns */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '16px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '6px', fontWeight: 600 }}>
+                        Subtitle / Pitch
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Exclusive Enterprise Transformation Package 2026"
+                        value={promoPopup.subtitle}
+                        onChange={(e) => setPromoPopup({ ...promoPopup, subtitle: e.target.value })}
+                        style={{
+                          width: '100%',
+                          padding: '11px 14px',
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          borderRadius: '10px',
+                          color: '#fff',
+                          fontSize: '0.85rem',
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '6px', fontWeight: 600 }}>
+                        Badge Tag
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. LIMITED SLOTS AVAILABLE"
+                        value={promoPopup.badgeText}
+                        onChange={(e) => setPromoPopup({ ...promoPopup, badgeText: e.target.value })}
+                        style={{
+                          width: '100%',
+                          padding: '11px 14px',
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          borderRadius: '10px',
+                          color: '#fff',
+                          fontSize: '0.85rem',
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Banner Image Upload & URL */}
+                  <div
+                    style={{
+                      marginBottom: '18px',
+                      padding: '16px',
+                      background: 'rgba(0, 102, 255, 0.04)',
+                      borderRadius: '12px',
+                      border: '1px dashed rgba(0, 102, 255, 0.25)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                      <label style={{ fontSize: '0.82rem', color: '#38bdf8', fontWeight: 700 }}>
+                        <i className="fas fa-image" style={{ marginRight: '6px' }}></i> Promotional Banner Image
+                      </label>
+                      <span style={{ fontSize: '0.72rem', color: '#64748b' }}>Upload file or enter URL</span>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '10px' }}>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePromoImageUpload}
+                        style={{ fontSize: '0.8rem', color: '#cbd5e1' }}
+                      />
+                    </div>
+
+                    <input
+                      type="text"
+                      placeholder="e.g. /assets/og-image.jpg or https://..."
+                      value={promoPopup.bannerImage}
+                      onChange={(e) => setPromoPopup({ ...promoPopup, bannerImage: e.target.value })}
+                      style={{
+                        width: '100%',
+                        padding: '9px 12px',
+                        background: 'rgba(0, 0, 0, 0.3)',
+                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                        borderRadius: '8px',
+                        color: '#fff',
+                        fontSize: '0.82rem',
+                      }}
+                    />
+
+                    {/* Quick Presets */}
+                    <div style={{ display: 'flex', gap: '8px', marginTop: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Presets:</span>
+                      <button
+                        type="button"
+                        onClick={() => setPromoPopup({ ...promoPopup, bannerImage: '/assets/og-image.jpg' })}
+                        style={{
+                          fontSize: '0.7rem',
+                          padding: '3px 8px',
+                          borderRadius: '6px',
+                          background: 'rgba(255,255,255,0.06)',
+                          border: '1px solid rgba(255,255,255,0.1)',
+                          color: '#cbd5e1',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Default OG Banner
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPromoPopup({ ...promoPopup, bannerImage: '' })}
+                        style={{
+                          fontSize: '0.7rem',
+                          padding: '3px 8px',
+                          borderRadius: '6px',
+                          background: 'rgba(239,68,68,0.1)',
+                          border: '1px solid rgba(239,68,68,0.2)',
+                          color: '#f87171',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        No Image (Text-Only)
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Highlights Bullet List */}
+                  <div style={{ marginBottom: '16px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                      <label style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 600 }}>
+                        Offer Highlights / Bullet Points
+                      </label>
+                      <span style={{ fontSize: '0.72rem', color: '#64748b' }}>One perk per line</span>
+                    </div>
+                    <textarea
+                      rows={4}
+                      value={promoPopup.bulletList}
+                      onChange={(e) => setPromoPopup({ ...promoPopup, bulletList: e.target.value })}
+                      placeholder="Complimentary AI Architecture Consultation&#10;Custom Multi-Agent POC in 7 Days&#10;Guaranteed 99.9% Production SLA"
+                      style={{
+                        width: '100%',
+                        padding: '11px 14px',
+                        background: 'rgba(255, 255, 255, 0.05)',
+                        border: '1px solid rgba(255, 255, 255, 0.12)',
+                        borderRadius: '10px',
+                        color: '#fff',
+                        fontSize: '0.85rem',
+                        lineHeight: 1.5,
+                      }}
+                    />
+                  </div>
+
+                  {/* CTA Text & Link */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '22px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '6px', fontWeight: 600 }}>
+                        CTA Button Text
+                      </label>
+                      <input
+                        type="text"
+                        value={promoPopup.ctaText}
+                        onChange={(e) => setPromoPopup({ ...promoPopup, ctaText: e.target.value })}
+                        placeholder="e.g. Schedule Consultation Now"
+                        style={{
+                          width: '100%',
+                          padding: '11px 14px',
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          borderRadius: '10px',
+                          color: '#fff',
+                          fontSize: '0.85rem',
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '6px', fontWeight: 600 }}>
+                        CTA Link / Target
+                      </label>
+                      <input
+                        type="text"
+                        value={promoPopup.ctaLink}
+                        onChange={(e) => setPromoPopup({ ...promoPopup, ctaLink: e.target.value })}
+                        placeholder="#appointment-modal or #quote"
+                        style={{
+                          width: '100%',
+                          padding: '11px 14px',
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          borderRadius: '10px',
+                          color: '#fff',
+                          fontSize: '0.85rem',
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Submit Button */}
+                  <button
+                    type="submit"
+                    disabled={popupSaving}
+                    className="btn-portal-primary"
+                    style={{
+                      width: '100%',
+                      padding: '13px',
+                      fontSize: '0.92rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '9px',
+                    }}
+                  >
+                    <i className={popupSaving ? 'fas fa-spinner fa-spin' : 'fas fa-floppy-disk'}></i>
+                    {popupSaving ? 'Broadcasting Campaign...' : 'Save & Publish Campaign Live'}
+                  </button>
+
+                  {popupSaveSuccess && (
+                    <div
+                      style={{
+                        marginTop: '12px',
+                        padding: '10px',
+                        borderRadius: '8px',
+                        background: 'rgba(16, 185, 129, 0.15)',
+                        border: '1px solid #10b981',
+                        color: '#10b981',
+                        fontSize: '0.82rem',
+                        textAlign: 'center',
+                        fontWeight: 600,
+                      }}
+                    >
+                      ✓ Promotional Popup updated and broadcasted live!
+                    </div>
+                  )}
+                </form>
+              </div>
+
+              {/* Right Column: Live Visitor Interactive Mockup Preview */}
+              <div>
+                <div className="portal-card" style={{ position: 'sticky', top: '90px' }}>
+                  <div className="portal-card-header">
+                    <h3 className="portal-card-title" style={{ fontSize: '0.9rem', color: '#10b981' }}>
+                      <i className="fas fa-eye"></i> Real-Time Visitor Preview
+                    </h3>
+                    <span className="live-beacon"></span>
+                  </div>
+
+                  {/* Simulated Modal Card */}
+                  <div
+                    style={{
+                      background: 'linear-gradient(180deg, #0d1527 0%, #080d19 100%)',
+                      borderRadius: '18px',
+                      border: '1px solid rgba(0, 102, 255, 0.25)',
+                      boxShadow: '0 20px 60px rgba(0, 0, 0, 0.6)',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {promoPopup.bannerImage && (
+                      <div style={{ position: 'relative', height: '140px', overflow: 'hidden' }}>
+                        <img
+                          src={promoPopup.bannerImage}
+                          alt="Banner Preview"
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        />
+                        <div
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            background: 'linear-gradient(180deg, transparent 0%, rgba(13, 21, 39, 0.95) 100%)',
+                          }}
+                        />
+                        <div style={{ position: 'absolute', bottom: '12px', left: '16px' }}>
+                          <span
+                            style={{
+                              fontSize: '0.65rem',
+                              fontWeight: 800,
+                              textTransform: 'uppercase',
+                              padding: '3px 8px',
+                              borderRadius: '12px',
+                              background: 'rgba(0, 102, 255, 0.25)',
+                              border: '1px solid #0066ff',
+                              color: '#38bdf8',
+                            }}
+                          >
+                            {promoPopup.badgeText || 'SPECIAL OFFER'}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    <div style={{ padding: '18px' }}>
+                      {!promoPopup.bannerImage && promoPopup.badgeText && (
+                        <div style={{ marginBottom: '8px' }}>
+                          <span
+                            style={{
+                              fontSize: '0.65rem',
+                              fontWeight: 800,
+                              textTransform: 'uppercase',
+                              padding: '3px 8px',
+                              borderRadius: '12px',
+                              background: 'rgba(0, 102, 255, 0.2)',
+                              border: '1px solid #0066ff',
+                              color: '#38bdf8',
+                            }}
+                          >
+                            {promoPopup.badgeText}
+                          </span>
+                        </div>
+                      )}
+
+                      <h4 style={{ fontSize: '1.15rem', color: '#fff', margin: '0 0 6px', fontWeight: 800 }}>
+                        {promoPopup.title || 'Your Campaign Headline'}
+                      </h4>
+                      {promoPopup.subtitle && (
+                        <p style={{ fontSize: '0.8rem', color: '#94a3b8', margin: '0 0 14px', lineHeight: 1.4 }}>
+                          {promoPopup.subtitle}
+                        </p>
+                      )}
+
+                      {/* Preview Bullets */}
+                      {promoPopup.bulletList && (
+                        <div
+                          style={{
+                            background: 'rgba(255, 255, 255, 0.03)',
+                            padding: '12px',
+                            borderRadius: '10px',
+                            border: '1px solid rgba(255, 255, 255, 0.06)',
+                            marginBottom: '16px',
+                          }}
+                        >
+                          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '6px' }}>
+                            {promoPopup.bulletList
+                              .split('\n')
+                              .filter(Boolean)
+                              .slice(0, 4)
+                              .map((b: string, i: number) => (
+                                <li
+                                  key={i}
+                                  style={{
+                                    display: 'flex',
+                                    alignItems: 'flex-start',
+                                    gap: '7px',
+                                    fontSize: '0.78rem',
+                                    color: '#cbd5e1',
+                                  }}
+                                >
+                                  <i className="fas fa-circle-check" style={{ color: '#0066ff', marginTop: '2px' }}></i>
+                                  <span>{b}</span>
+                                </li>
+                              ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {/* Preview CTA */}
+                      <div
+                        style={{
+                          width: '100%',
+                          padding: '11px',
+                          borderRadius: '10px',
+                          background: 'linear-gradient(135deg, #0066ff, #0052cc)',
+                          color: '#fff',
+                          fontWeight: 700,
+                          fontSize: '0.86rem',
+                          textAlign: 'center',
+                          boxShadow: '0 4px 14px rgba(0, 102, 255, 0.4)',
+                        }}
+                      >
+                        {promoPopup.ctaText || 'Claim Offer Now'} &rarr;
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* ========================================================================= */}
         {/* TAB: KANBAN DRAG & DROP BOARD */}
         {/* ========================================================================= */}

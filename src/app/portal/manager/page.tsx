@@ -50,11 +50,23 @@ export default function ManagerPortalPage() {
   });
 
   // Popup form with Image Upload
-  const [newPopup, setNewPopup] = useState({
+  const [newPopup, setNewPopup] = useState<{
+    id?: string;
+    title: string;
+    subtitle: string;
+    badgeText: string;
+    bulletList: string;
+    ctaText: string;
+    ctaLink: string;
+    bannerImage: string;
+    isActive: boolean;
+  }>({
+    id: '',
     title: '',
     subtitle: '',
     badgeText: '',
-    bulletList: 'Exclusive 2026 Enterprise Architecture Audit\nPriority 5-Slot Strategy Consultation\nZero-Downtime Migration Support',
+    bulletList:
+      'Exclusive 2026 Enterprise Architecture Audit\nPriority 5-Slot Strategy Consultation\nZero-Downtime Migration Support',
     ctaText: 'Schedule Consultation Now',
     ctaLink: '#appointment-modal',
     bannerImage: '',
@@ -129,7 +141,25 @@ export default function ManagerPortalPage() {
             setNewTask((prev) => ({ ...prev, projectId: pData.projects[0].id }));
           }
         }
-        if (popData.success && popData.popup) setPopups([popData.popup]);
+        if (popData.success && popData.popup) {
+          setPopups([popData.popup]);
+          let bList = popData.popup.bulletList || '';
+          try {
+            const parsed = JSON.parse(bList);
+            if (Array.isArray(parsed)) bList = parsed.join('\n');
+          } catch {}
+          setNewPopup({
+            id: popData.popup.id,
+            title: popData.popup.title || '',
+            subtitle: popData.popup.subtitle || '',
+            badgeText: popData.popup.badgeText || '',
+            bulletList: bList,
+            ctaText: popData.popup.ctaText || 'Schedule Consultation Now',
+            ctaLink: popData.popup.ctaLink || '#appointment-modal',
+            bannerImage: popData.popup.bannerImage || '',
+            isActive: Boolean(popData.popup.isActive),
+          });
+        }
       })
       .finally(() => setLoading(false));
   };
@@ -1103,12 +1133,67 @@ export default function ManagerPortalPage() {
         {activeTab === 'popups' && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '24px' }}>
             <div className="portal-card">
-              <div className="portal-card-header">
-                <h2 className="portal-card-title">
-                  <i className="fas fa-bullhorn" style={{ color: '#0066ff' }}></i>
-                  Promo Popup Studio &amp; Image Manager
-                </h2>
-                <span className="live-beacon"></span>
+              <div className="portal-card-header" style={{ flexWrap: 'wrap', gap: '10px' }}>
+                <div>
+                  <h2 className="portal-card-title">
+                    <i className="fas fa-bullhorn" style={{ color: '#0066ff' }}></i>
+                    Promo Popup Studio &amp; Image Manager
+                  </h2>
+                  <div style={{ marginTop: '4px' }}>
+                    <span
+                      style={{
+                        padding: '2px 8px',
+                        borderRadius: '12px',
+                        fontSize: '0.7rem',
+                        fontWeight: 700,
+                        background: newPopup.isActive ? 'rgba(16, 185, 129, 0.15)' : 'rgba(148, 163, 184, 0.15)',
+                        color: newPopup.isActive ? '#10b981' : '#94a3b8',
+                      }}
+                    >
+                      {newPopup.isActive ? '🟢 Active & Live on Site' : '⚪ Paused (Hidden)'}
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <button
+                    type="button"
+                    onClick={() => setNewPopup({ ...newPopup, isActive: !newPopup.isActive })}
+                    style={{
+                      padding: '6px 12px',
+                      borderRadius: '8px',
+                      fontSize: '0.78rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      background: newPopup.isActive ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+                      color: newPopup.isActive ? '#ef4444' : '#10b981',
+                      border: newPopup.isActive ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
+                    }}
+                  >
+                    {newPopup.isActive ? 'Pause' : 'Activate'}
+                  </button>
+
+                  <a
+                    href="/?preview_promo=true"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      padding: '6px 12px',
+                      borderRadius: '8px',
+                      fontSize: '0.78rem',
+                      fontWeight: 600,
+                      color: '#38bdf8',
+                      background: 'rgba(0, 102, 255, 0.1)',
+                      border: '1px solid rgba(0, 102, 255, 0.3)',
+                      textDecoration: 'none',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                    }}
+                  >
+                    <i className="fas fa-external-link-alt"></i> Preview on Site
+                  </a>
+                </div>
               </div>
 
               <form onSubmit={handleSavePopup}>
