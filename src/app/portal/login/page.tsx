@@ -24,7 +24,17 @@ const DEMO_ROLES: DemoRole[] = [
     pass: 'Admin@123',
     icon: 'fa-shield-halved',
     color: '#c084fc',
-    scope: 'Full Cluster, Multi-Tenant & Billing',
+    scope: 'Full Cluster & Root Settings',
+  },
+  {
+    key: 'ADMIN_LEAD',
+    roleName: 'Admin',
+    badge: 'Lead Admin',
+    email: 'admin@sapcod.com',
+    pass: 'Admin@123',
+    icon: 'fa-user-shield',
+    color: '#a855f7',
+    scope: 'System Admin & Infrastructure',
   },
   {
     key: 'MANAGER',
