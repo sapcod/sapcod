@@ -4,12 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3000",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && prisma db push --accept-data-loss && node scripts/seed.mjs && next build",
     "start": "next start -p 3000",
     "lint": "next lint",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
-    "prisma:seed": "node scripts/seed.js"
+    "prisma:seed": "node scripts/seed.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.4.1",

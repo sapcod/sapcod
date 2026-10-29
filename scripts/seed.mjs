@@ -141,13 +141,14 @@ async function main() {
   // 4. Sample Client
   const clientUser = await prisma.user.upsert({
     where: { email: 'client@techcorp.com' },
-    update: {},
+    update: { isActive: true },
     create: {
       email: 'client@techcorp.com',
       passwordHash: clientPassword,
       fullName: 'Rajesh Kulkarni',
       role: 'CLIENT',
       phone: '+91 98200 12345',
+      isActive: true,
       clientProfile: {
         create: {
           companyName: 'TechCorp Solutions Pvt Ltd',

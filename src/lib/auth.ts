@@ -44,10 +44,18 @@ export async function getCurrentUser(): Promise<(TokenPayload & { id: string }) 
   if (!payload) return null;
 
   // Verify user is still active in DB
-  const user = await prisma.user.findUnique({
+  let user = await prisma.user.findUnique({
     where: { id: payload.userId },
     include: { staffProfile: true, clientProfile: true },
   });
+
+  // Fallback by email if database was re-seeded with fresh IDs
+  if (!user && payload.email) {
+    user = await prisma.user.findUnique({
+      where: { email: payload.email },
+      include: { staffProfile: true, clientProfile: true },
+    });
+  }
 
   if (!user || !user.isActive) return null;
 
