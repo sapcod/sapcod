@@ -31,6 +31,28 @@ async function main() {
   });
   console.log('✓ Super Admin created:', superAdmin.email);
 
+  // 1b. Lead Admin (admin@sapcod.com alias)
+  const leadAdmin = await prisma.user.upsert({
+    where: { email: 'admin@sapcod.com' },
+    update: {},
+    create: {
+      email: 'admin@sapcod.com',
+      passwordHash: defaultPassword,
+      fullName: 'SapCod Lead Administrator',
+      role: 'SUPER_ADMIN',
+      phone: '+91 90000 00000',
+      isActive: true,
+      staffProfile: {
+        create: {
+          department: 'MANAGEMENT',
+          escalationLevel: 'MANAGER_ADMIN',
+          designation: 'Chief Administrator',
+        },
+      },
+    },
+  });
+  console.log('✓ Lead Admin created:', leadAdmin.email);
+
   // 2. Department Manager
   const manager = await prisma.user.upsert({
     where: { email: 'manager@sapcod.com' },

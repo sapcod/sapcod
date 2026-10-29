@@ -127,12 +127,13 @@ export default function PortalLoginPage() {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        router.push(data.redirectUrl || '/portal/dashboard');
+        const destination = data.redirectUrl || '/portal/super-admin';
+        window.location.href = destination;
       } else {
-        setErrorMsg(data.error || 'Authentication failed. Please verify your credentials.');
+        setErrorMsg(data.error || 'Authentication failed. Please verify your credentials or click a 1-Click Demo Profile.');
       }
     } catch {
-      setErrorMsg('Network error. Unable to establish connection to authentication cluster.');
+      setErrorMsg('Network error. Unable to connect to server. Please try again.');
     } finally {
       setLoading(false);
     }

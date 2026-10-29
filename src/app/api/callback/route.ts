@@ -28,18 +28,22 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // If email provided, send confirmation
+    // If email provided, send confirmation (Safe non-blocking)
     if (email) {
-      await sendBrandedEmail({
-        to: email,
-        subject: 'Callback Request Received - SapCod Technologies',
-        html: `
-          <h2>Callback Request Confirmed</h2>
-          <p>Dear ${fullName},</p>
-          <p>We have logged your callback request. A senior consultant will call you at <strong>${phone}</strong> during your preferred window: <strong>${preferredTime || 'Business Hours'}</strong>.</p>
-          <p>Best regards,<br/><strong>SapCod Solutions Team</strong><br/>info@sapcod.com</p>
-        `,
-      });
+      try {
+        await sendBrandedEmail({
+          to: email,
+          subject: 'Callback Request Received - SapCod Technologies',
+          html: `
+            <h2>Callback Request Confirmed</h2>
+            <p>Dear ${fullName},</p>
+            <p>We have logged your callback request. A senior consultant will call you at <strong>${phone}</strong> during your preferred window: <strong>${preferredTime || 'Business Hours'}</strong>.</p>
+            <p>Best regards,<br/><strong>SapCod Solutions Team</strong><br/>info@sapcod.com</p>
+          `,
+        });
+      } catch (mailErr) {
+        console.warn('Callback confirmation email dispatch skipped:', mailErr);
+      }
     }
 
     return NextResponse.json({

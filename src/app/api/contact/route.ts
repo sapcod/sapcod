@@ -31,12 +31,33 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { name, email, phone, subject, message } = body;
+    let rawBody: Record<string, any> = {};
+
+    const contentType = req.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      try {
+        rawBody = await req.json();
+      } catch {
+        rawBody = {};
+      }
+    } else {
+      try {
+        const formData = await req.formData();
+        rawBody = Object.fromEntries(formData.entries());
+      } catch {
+        rawBody = {};
+      }
+    }
+
+    const name = (rawBody.name || rawBody.fullName || rawBody.full_name || '').trim();
+    const email = (rawBody.email || '').trim().toLowerCase();
+    const phone = (rawBody.phone || rawBody.phone_number || rawBody.mobile || '').trim();
+    const subject = (rawBody.subject || rawBody.serviceType || rawBody.service || 'General Technical Inquiry').trim();
+    const message = (rawBody.message || rawBody.comments || rawBody.projectDetails || '').trim();
 
     if (!name || !email || !message) {
       return NextResponse.json(
-        { error: 'Name, email, and message are required.' },
+        { error: 'Please enter your name, email address, and message.' },
         { status: 400 }
       );
     }
@@ -55,28 +76,32 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // AI Lead Evaluation & Instant Founder Notification
+    // AI Lead Evaluation & Instant Founder Notification (Safe non-blocking)
     try {
       await processContactInquiryWithAi(inquiry.id);
     } catch (aiErr) {
-      console.error('Error during AI processing of contact inquiry:', aiErr);
+      console.warn('AI processing skipped for contact inquiry:', aiErr);
     }
 
-    // Send confirmation to client
-    await sendBrandedEmail({
-      to: email,
-      subject: `Thank you for contacting SapCod [${subject || 'Inquiry'}]`,
-      html: `
-        <h2>We have received your message</h2>
-        <p>Dear ${name},</p>
-        <p>Thank you for reaching out to SapCod Technologies. An engineer has been notified and will reply to your inquiry within 24 hours.</p>
-        <div style="background:#0f172a; padding:12px; border-radius:6px; color:#94a3b8; font-size:0.9em; margin:14px 0;">
-          <strong>Your message:</strong><br/>
-          ${message}
-        </div>
-        <p>Best regards,<br/><strong>SapCod Support Team</strong><br/>info@sapcod.com</p>
-      `,
-    });
+    // Send confirmation to client (Safe non-blocking)
+    try {
+      await sendBrandedEmail({
+        to: email,
+        subject: `Thank you for contacting SapCod [${subject || 'Inquiry'}]`,
+        html: `
+          <h2>We have received your message</h2>
+          <p>Dear ${name},</p>
+          <p>Thank you for reaching out to SapCod Technologies. An engineer has been notified and will reply to your inquiry within 24 hours.</p>
+          <div style="background:#0f172a; padding:12px; border-radius:6px; color:#94a3b8; font-size:0.9em; margin:14px 0;">
+            <strong>Your message:</strong><br/>
+            ${message}
+          </div>
+          <p>Best regards,<br/><strong>SapCod Support Team</strong><br/>info@sapcod.com</p>
+        `,
+      });
+    } catch (mailErr) {
+      console.warn('Client confirmation email dispatch skipped:', mailErr);
+    }
 
     return NextResponse.json({
       success: true,
@@ -86,7 +111,7 @@ export async function POST(req: NextRequest) {
     const msg = err instanceof Error ? err.message : 'Unknown error';
     console.error('Contact submission error:', msg);
     return NextResponse.json(
-      { error: 'Failed to process inquiry. Please try again.' },
+      { error: 'Failed to process inquiry. Please try again or email us directly at info@sapcod.com.' },
       { status: 500 }
     );
   }

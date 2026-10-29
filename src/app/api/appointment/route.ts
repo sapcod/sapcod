@@ -195,26 +195,30 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // Send confirmation email
-    await sendBrandedEmail({
-      to: email,
-      subject: `Appointment Confirmed: Strategy Consultation [${appointmentRef}] - SapCod`,
-      html: `
-        <h2>Strategy Consultation Confirmed</h2>
-        <p>Dear ${clientName},</p>
-        <p>Your 1-on-1 strategy consultation with SapCod senior IT architects has been confirmed.</p>
-        <div style="background:#0f172a; padding:18px; border-radius:10px; color:#e2e8f0; margin:18px 0; border:1px solid #339966;">
-          <p style="margin:0 0 6px;"><strong>Reference:</strong> ${appointmentRef}</p>
-          <p style="margin:0 0 6px;"><strong>Date:</strong> ${scheduledDate}</p>
-          <p style="margin:0 0 6px;"><strong>Your Local Time:</strong> ${clientTimeSlot} (${clientTimezone})</p>
-          <p style="margin:0 0 6px;"><strong>IST Time:</strong> ${istTimeSlot}</p>
-          <p style="margin:0 0 6px;"><strong>Service:</strong> ${serviceInterest || 'Technical Consultation'}</p>
-          <p style="margin:12px 0 0;"><strong>Google Meet Link:</strong> <a href="${meetingLink}" style="color:#38bdf8;">${meetingLink}</a></p>
-        </div>
-        <p>Please have any technical specifications or current architectural questions ready. We look forward to meeting with you.</p>
-        <p>Best regards,<br/><strong>SapCod Engineering Solutions Team</strong><br/>info@sapcod.com</p>
-      `,
-    });
+    // Send confirmation email (Safe non-blocking)
+    try {
+      await sendBrandedEmail({
+        to: email,
+        subject: `Appointment Confirmed: Strategy Consultation [${appointmentRef}] - SapCod`,
+        html: `
+          <h2>Strategy Consultation Confirmed</h2>
+          <p>Dear ${clientName},</p>
+          <p>Your 1-on-1 strategy consultation with SapCod senior IT architects has been confirmed.</p>
+          <div style="background:#0f172a; padding:18px; border-radius:10px; color:#e2e8f0; margin:18px 0; border:1px solid #339966;">
+            <p style="margin:0 0 6px;"><strong>Reference:</strong> ${appointmentRef}</p>
+            <p style="margin:0 0 6px;"><strong>Date:</strong> ${scheduledDate}</p>
+            <p style="margin:0 0 6px;"><strong>Your Local Time:</strong> ${clientTimeSlot} (${clientTimezone})</p>
+            <p style="margin:0 0 6px;"><strong>IST Time:</strong> ${istTimeSlot}</p>
+            <p style="margin:0 0 6px;"><strong>Service:</strong> ${serviceInterest || 'Technical Consultation'}</p>
+            <p style="margin:12px 0 0;"><strong>Google Meet Link:</strong> <a href="${meetingLink}" style="color:#38bdf8;">${meetingLink}</a></p>
+          </div>
+          <p>Please have any technical specifications or current architectural questions ready. We look forward to meeting with you.</p>
+          <p>Best regards,<br/><strong>SapCod Engineering Solutions Team</strong><br/>info@sapcod.com</p>
+        `,
+      });
+    } catch (mailErr) {
+      console.warn('Appointment confirmation email dispatch skipped:', mailErr);
+    }
 
     return NextResponse.json({
       success: true,
