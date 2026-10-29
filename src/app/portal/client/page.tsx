@@ -429,10 +429,10 @@ export default function ClientPortalPage() {
                     <i className="fas fa-microchip" style={{ color: '#06b6d4' }}></i>
                   </div>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#fff' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--portal-text-main)' }}>
                       Programmatic Continuous Delivery Pipeline
                     </h3>
-                    <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: '#94a3b8' }}>
+                    <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: 'var(--portal-text-muted)' }}>
                       Real-time telemetry stream auto-synchronized with Staff Operations &amp; SRE boards.
                     </p>
                   </div>
@@ -455,14 +455,14 @@ export default function ClientPortalPage() {
                 </div>
               </div>
 
-              <div style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(255, 255, 255, 0.08)', boxShadow: '0 20px 40px rgba(0, 0, 0, 0.4)' }}>
+              <div style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--portal-border)', width: '100%' }}>
                 <RemotionPlayerCard
                   component={ClientLifecycleComposition as any}
                   durationInFrames={480}
                   compositionWidth={1040}
                   compositionHeight={320}
                   fps={60}
-                  style={{ width: '100%', height: '320px' }}
+                  style={{ width: '100%', maxWidth: '100%', height: '320px', border: 'none', boxShadow: 'none' }}
                 />
               </div>
             </div>
@@ -477,15 +477,15 @@ export default function ClientPortalPage() {
                       <span className="pbadge pb-green">{activeProject.status}</span>
                       <span className="pbadge pb-purple">{activeProject.serviceCategory}</span>
                     </div>
-                    <h2 style={{ fontSize: '1.4rem', color: '#fff', margin: '4px 0', fontWeight: 800 }}>
+                    <h2 style={{ fontSize: '1.4rem', color: 'var(--portal-text-main)', margin: '4px 0', fontWeight: 800 }}>
                       {activeProject.title}
                     </h2>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#38bdf8' }}>
+                    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0066ff' }}>
                       {activeProject.progressPct}% Complete
                     </div>
-                    <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Real-time Delivery Gauge</span>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--portal-text-muted)' }}>Real-time Delivery Gauge</span>
                   </div>
                 </div>
 
@@ -495,7 +495,7 @@ export default function ClientPortalPage() {
                 </div>
 
                 {/* Milestone Stepper */}
-                <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.8px', color: '#94a3b8', margin: '0 0 16px', fontWeight: 700 }}>
+                <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--portal-text-muted)', margin: '0 0 16px', fontWeight: 700 }}>
                   Institutional Architecture &amp; Delivery Milestones:
                 </h4>
                 <div className="milestone-stepper">
@@ -516,23 +516,23 @@ export default function ClientPortalPage() {
                 </div>
 
                 {/* Engineering Staging & Environments */}
-                <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: '14px', padding: '18px', marginTop: '24px' }}>
-                  <h4 style={{ margin: '0 0 12px', fontSize: '0.9rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '14px', padding: '18px', marginTop: '24px' }}>
+                  <h4 style={{ margin: '0 0 12px', fontSize: '0.9rem', color: 'var(--portal-text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <i className="fas fa-terminal" style={{ color: '#0066ff' }}></i>
                     Active Engineering Environments
                   </h4>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
                     <div style={{ background: 'rgba(0, 102, 255, 0.08)', border: '1px solid rgba(0, 102, 255, 0.2)', padding: '12px', borderRadius: '10px' }}>
-                      <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Staging Preview URL</div>
-                      <div style={{ color: '#38bdf8', fontWeight: 600, fontSize: '0.85rem' }}>https://staging-app.sapcod.com</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Staging Preview URL</div>
+                      <div style={{ color: '#0066ff', fontWeight: 600, fontSize: '0.85rem' }}>https://staging-app.sapcod.com</div>
                     </div>
                     <div style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.2)', padding: '12px', borderRadius: '10px' }}>
-                      <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Production Domain</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Production Domain</div>
                       <div style={{ color: '#10b981', fontWeight: 600, fontSize: '0.85rem' }}>Configured on Cloudflare Edge</div>
                     </div>
                     <div style={{ background: 'rgba(139, 92, 246, 0.08)', border: '1px solid rgba(139, 92, 246, 0.2)', padding: '12px', borderRadius: '10px' }}>
-                      <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>API Documentation</div>
-                      <div style={{ color: '#c084fc', fontWeight: 600, fontSize: '0.85rem' }}>Swagger / OpenAPI v3 Ready</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>API Documentation</div>
+                      <div style={{ color: '#8b5cf6', fontWeight: 600, fontSize: '0.85rem' }}>Swagger / OpenAPI v3 Ready</div>
                     </div>
                   </div>
                 </div>
@@ -555,10 +555,10 @@ export default function ClientPortalPage() {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
               <div>
-                <h2 style={{ color: '#fff', margin: '0 0 4px', fontSize: '1.3rem', fontWeight: 700 }}>
+                <h2 style={{ color: 'var(--portal-text-main)', margin: '0 0 4px', fontSize: '1.3rem', fontWeight: 700 }}>
                   24/7 Dedicated Support &amp; AMC Ticket Channel
                 </h2>
-                <p style={{ color: '#94a3b8', margin: 0, fontSize: '0.85rem' }}>
+                <p style={{ color: 'var(--portal-text-muted)', margin: 0, fontSize: '0.85rem' }}>
                   Direct engineering channel with guaranteed SLA response times and priority routing.
                 </p>
               </div>
@@ -582,7 +582,7 @@ export default function ClientPortalPage() {
                     >
                       ← Back to all tickets
                     </button>
-                    <h3 style={{ margin: 0, color: '#fff', fontSize: '1.2rem' }}>
+                    <h3 style={{ margin: 0, color: 'var(--portal-text-main)', fontSize: '1.2rem' }}>
                       [{selectedTicket.ticketRef}] {selectedTicket.title}
                     </h3>
                   </div>
@@ -624,7 +624,7 @@ export default function ClientPortalPage() {
                     placeholder="Type your response to the engineering team..."
                     value={replyMessage}
                     onChange={(e) => setReplyMessage(e.target.value)}
-                    style={{ width: '100%', padding: '12px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '10px', color: '#fff', marginBottom: '12px' }}
+                    style={{ width: '100%', padding: '12px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '10px', color: 'var(--portal-text-main)', marginBottom: '12px' }}
                     required
                   />
                   <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -659,8 +659,8 @@ export default function ClientPortalPage() {
                       ) : (
                         tickets.map((t) => (
                           <tr key={t.id}>
-                            <td style={{ fontFamily: 'var(--font-code)', fontWeight: 700, color: '#38bdf8' }}>{t.ticketRef}</td>
-                            <td style={{ color: '#fff', fontWeight: 600 }}>{t.title}</td>
+                            <td style={{ fontFamily: 'var(--font-code)', fontWeight: 700, color: '#0066ff' }}>{t.ticketRef}</td>
+                            <td style={{ color: 'var(--portal-text-main)', fontWeight: 600 }}>{t.title}</td>
                             <td>{t.category}</td>
                             <td>
                               <span className={`pbadge ${t.priority === 'URGENT' || t.priority === 'HIGH' ? 'pb-red' : 'pb-blue'}`}>
@@ -699,11 +699,11 @@ export default function ClientPortalPage() {
               <div className="portal-modal-backdrop" onClick={() => setNewTicketModal(false)}>
                 <div className="portal-modal-card" onClick={(e) => e.stopPropagation()}>
                   <div className="portal-modal-header">
-                    <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#fff' }}>Open Support / Maintenance Ticket</h3>
+                    <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--portal-text-main)' }}>Open Support / Maintenance Ticket</h3>
                     <button
                       type="button"
                       onClick={() => setNewTicketModal(false)}
-                      style={{ background: 'none', border: 'none', color: '#94a3b8', fontSize: '1.2rem', cursor: 'pointer' }}
+                      style={{ background: 'none', border: 'none', color: 'var(--portal-text-muted)', fontSize: '1.2rem', cursor: 'pointer' }}
                     >
                       <i className="fas fa-times"></i>
                     </button>
@@ -711,24 +711,24 @@ export default function ClientPortalPage() {
 
                   <form onSubmit={handleCreateTicket}>
                     <div style={{ marginBottom: '14px' }}>
-                      <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '6px' }}>Issue Title *</label>
+                      <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--portal-text-muted)', marginBottom: '6px' }}>Issue Title *</label>
                       <input
                         type="text"
                         placeholder="e.g. Inquire on Redis caching or request staging update"
                         value={ticketTitle}
                         onChange={(e) => setTicketTitle(e.target.value)}
-                        style={{ width: '100%', padding: '12px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '10px', color: '#fff' }}
+                        style={{ width: '100%', padding: '12px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '10px', color: 'var(--portal-text-main)' }}
                         required
                       />
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '14px' }}>
                       <div>
-                        <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '6px' }}>Category</label>
+                        <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--portal-text-muted)', marginBottom: '6px' }}>Category</label>
                         <select
                           value={ticketCategory}
                           onChange={(e) => setTicketCategory(e.target.value)}
-                          style={{ width: '100%', padding: '12px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '10px', color: '#fff' }}
+                          style={{ width: '100%', padding: '12px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '10px', color: 'var(--portal-text-main)' }}
                         >
                           <option value="GENERAL">General Support</option>
                           <option value="BUG">Bug Report</option>
@@ -738,11 +738,11 @@ export default function ClientPortalPage() {
                         </select>
                       </div>
                       <div>
-                        <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '6px' }}>Priority</label>
+                        <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--portal-text-muted)', marginBottom: '6px' }}>Priority</label>
                         <select
                           value={ticketPriority}
                           onChange={(e) => setTicketPriority(e.target.value)}
-                          style={{ width: '100%', padding: '12px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '10px', color: '#fff' }}
+                          style={{ width: '100%', padding: '12px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '10px', color: 'var(--portal-text-main)' }}
                         >
                           <option value="LOW">Low</option>
                           <option value="MEDIUM">Medium</option>
@@ -753,13 +753,13 @@ export default function ClientPortalPage() {
                     </div>
 
                     <div style={{ marginBottom: '18px' }}>
-                      <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '6px' }}>Detailed Description *</label>
+                      <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--portal-text-muted)', marginBottom: '6px' }}>Detailed Description *</label>
                       <textarea
                         rows={4}
                         placeholder="Detail the technical questions or maintenance criteria..."
                         value={ticketMessage}
                         onChange={(e) => setTicketMessage(e.target.value)}
-                        style={{ width: '100%', padding: '12px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '10px', color: '#fff' }}
+                        style={{ width: '100%', padding: '12px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '10px', color: 'var(--portal-text-main)' }}
                         required
                       />
                     </div>
@@ -819,8 +819,8 @@ export default function ClientPortalPage() {
                     ) : (
                       proposals.map((prop) => (
                         <tr key={prop.id}>
-                          <td style={{ fontFamily: 'var(--font-code)', fontWeight: 700, color: '#38bdf8' }}>{prop.quoteRef}</td>
-                          <td style={{ color: '#fff', fontWeight: 600 }}>{prop.serviceCategory}</td>
+                          <td style={{ fontFamily: 'var(--font-code)', fontWeight: 700, color: '#0066ff' }}>{prop.quoteRef}</td>
+                          <td style={{ color: 'var(--portal-text-main)', fontWeight: 600 }}>{prop.serviceCategory}</td>
                           <td>{prop.budgetRange} ({prop.currency})</td>
                           <td>
                             <span className={`pbadge ${prop.status === 'APPROVED' ? 'pb-green' : 'pb-blue'}`}>{prop.status}</span>
@@ -895,12 +895,12 @@ export default function ClientPortalPage() {
                           <span className="pbadge pb-blue">{apt.appointmentRef}</span>
                           <span className={`pbadge ${apt.status === 'COMPLETED' ? 'pb-green' : 'pb-amber'}`}>{apt.status}</span>
                         </div>
-                        <h4 style={{ color: '#fff', margin: '4px 0', fontSize: '1.05rem', fontWeight: 700 }}>
+                        <h4 style={{ color: 'var(--portal-text-main)', margin: '4px 0', fontSize: '1.05rem', fontWeight: 700 }}>
                           {apt.serviceInterest || 'Technical Strategy Consultation'}
                         </h4>
-                        <div style={{ fontSize: '0.82rem', color: '#94a3b8' }}>
-                          <span>Date: <strong style={{ color: '#fff' }}>{apt.scheduledDate}</strong></span> • 
-                          <span> Slot: <strong style={{ color: '#38bdf8' }}>{apt.istTimeSlot}</strong></span>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--portal-text-muted)' }}>
+                          <span>Date: <strong style={{ color: 'var(--portal-text-main)' }}>{apt.scheduledDate}</strong></span> • 
+                          <span> Slot: <strong style={{ color: '#0066ff' }}>{apt.istTimeSlot}</strong></span>
                         </div>
                       </div>
 
@@ -1005,8 +1005,8 @@ export default function ClientPortalPage() {
                   <tbody>
                     {invoices.map((inv) => (
                       <tr key={inv.ref}>
-                        <td style={{ fontFamily: 'var(--font-code)', color: '#38bdf8', fontWeight: 700 }}>{inv.ref}</td>
-                        <td style={{ color: '#fff', fontWeight: 600 }}>{inv.desc}</td>
+                        <td style={{ fontFamily: 'var(--font-code)', color: '#0066ff', fontWeight: 700 }}>{inv.ref}</td>
+                        <td style={{ color: 'var(--portal-text-main)', fontWeight: 600 }}>{inv.desc}</td>
                         <td style={{ color: inv.status === 'PAID' ? '#10b981' : inv.status === 'UNPAID' ? '#fbbf24' : '#94a3b8', fontWeight: 700 }}>
                           {inv.amount}
                         </td>
@@ -1061,14 +1061,14 @@ export default function ClientPortalPage() {
               <div className="portal-modal-header">
                 <div>
                   <span className="pbadge pb-blue">LEGAL FRAMEWORK</span>
-                  <h3 style={{ margin: '6px 0 0', fontSize: '1.25rem', color: '#fff' }}>
+                  <h3 style={{ margin: '6px 0 0', fontSize: '1.25rem', color: 'var(--portal-text-main)' }}>
                     Mutual Non-Disclosure &amp; IP Protection Agreement
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setNdaModalOpen(false)}
-                  style={{ background: 'none', border: 'none', color: '#94a3b8', fontSize: '1.2rem', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--portal-text-muted)', fontSize: '1.2rem', cursor: 'pointer' }}
                 >
                   <i className="fas fa-times"></i>
                 </button>
@@ -1079,7 +1079,7 @@ export default function ClientPortalPage() {
                   <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'rgba(16, 185, 129, 0.15)', border: '2px solid #10b981', display: 'grid', placeItems: 'center', margin: '0 auto 16px', color: '#10b981', fontSize: '1.8rem' }}>
                     <i className="fas fa-shield-check"></i>
                   </div>
-                  <h4 style={{ color: '#fff', fontSize: '1.2rem', margin: '0 0 6px' }}>
+                  <h4 style={{ color: 'var(--portal-text-main)', fontSize: '1.2rem', margin: '0 0 6px' }}>
                     Agreement Fully Executed &amp; Cryptographically Sealed
                   </h4>
                   <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '0 0 16px' }}>
@@ -1120,31 +1120,31 @@ export default function ClientPortalPage() {
                         placeholder="e.g. Johnathan Vance"
                         value={ndaSignerName || user?.fullName}
                         onChange={(e) => setNdaSignerName(e.target.value)}
-                        style={{ width: '100%', padding: '10px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', color: '#fff', fontSize: '0.85rem' }}
+                        style={{ width: '100%', padding: '10px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '8px', color: 'var(--portal-text-main)', fontSize: '0.85rem' }}
                         required
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '4px' }}>Signatory Designation *</label>
+                      <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Signatory Designation *</label>
                       <input
                         type="text"
                         placeholder="e.g. Chief Technology Officer"
                         value={ndaSignerTitle}
                         onChange={(e) => setNdaSignerTitle(e.target.value)}
-                        style={{ width: '100%', padding: '10px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', color: '#fff', fontSize: '0.85rem' }}
+                        style={{ width: '100%', padding: '10px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '8px', color: 'var(--portal-text-main)', fontSize: '0.85rem' }}
                         required
                       />
                     </div>
                   </div>
 
                   <div style={{ marginBottom: '16px' }}>
-                    <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '4px' }}>Corporate / Entity Name *</label>
+                    <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Corporate / Entity Name *</label>
                     <input
                       type="text"
                       placeholder="e.g. Vance Global Capital LLC"
                       value={ndaSignerCompany}
                       onChange={(e) => setNdaSignerCompany(e.target.value)}
-                      style={{ width: '100%', padding: '10px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', color: '#fff', fontSize: '0.85rem' }}
+                      style={{ width: '100%', padding: '10px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '8px', color: 'var(--portal-text-main)', fontSize: '0.85rem' }}
                       required
                     />
                   </div>
@@ -1189,14 +1189,14 @@ export default function ClientPortalPage() {
                     <span className="pbadge pb-blue">{selectedInvoice.ref}</span>
                     <span className="pbadge pb-green">256-BIT ESCROW ENCRYPTED</span>
                   </div>
-                  <h3 style={{ margin: '6px 0 0', fontSize: '1.25rem', color: '#fff' }}>
+                  <h3 style={{ margin: '6px 0 0', fontSize: '1.25rem', color: 'var(--portal-text-main)' }}>
                     Institutional Milestone Payment Gateway
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setPaymentModalOpen(false)}
-                  style={{ background: 'none', border: 'none', color: '#94a3b8', fontSize: '1.2rem', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--portal-text-muted)', fontSize: '1.2rem', cursor: 'pointer' }}
                 >
                   <i className="fas fa-times"></i>
                 </button>
@@ -1207,13 +1207,13 @@ export default function ClientPortalPage() {
                   <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'rgba(16, 185, 129, 0.15)', border: '2px solid #10b981', display: 'grid', placeItems: 'center', margin: '0 auto 16px', color: '#10b981', fontSize: '1.8rem' }}>
                     <i className="fas fa-circle-check"></i>
                   </div>
-                  <h4 style={{ color: '#fff', fontSize: '1.2rem', margin: '0 0 6px' }}>
+                  <h4 style={{ color: 'var(--portal-text-main)', fontSize: '1.2rem', margin: '0 0 6px' }}>
                     Payment Authorized &amp; Escrow Locked!
                   </h4>
-                  <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '0 0 16px' }}>
+                  <p style={{ color: 'var(--portal-text-muted)', fontSize: '0.85rem', margin: '0 0 16px' }}>
                     Amount: <strong style={{ color: '#10b981' }}>{selectedInvoice.amount}</strong> • Milestone: {selectedInvoice.desc}
                   </p>
-                  <div style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '10px', padding: '12px', fontFamily: 'var(--font-code)', fontSize: '0.85rem', color: '#38bdf8', marginBottom: '20px' }}>
+                  <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '10px', padding: '12px', fontFamily: 'var(--font-code)', fontSize: '0.85rem', color: '#0066ff', marginBottom: '20px' }}>
                     Transaction Reference: {paymentSuccessRef}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
@@ -1240,8 +1240,8 @@ export default function ClientPortalPage() {
                   {/* Amount Due Header */}
                   <div style={{ background: 'rgba(0, 102, 255, 0.08)', border: '1px solid rgba(0, 102, 255, 0.25)', borderRadius: '12px', padding: '16px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Milestone Due for Settlement</div>
-                      <div style={{ fontWeight: 700, color: '#fff', fontSize: '0.95rem' }}>{selectedInvoice.desc}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--portal-text-muted)' }}>Milestone Due for Settlement</div>
+                      <div style={{ fontWeight: 700, color: 'var(--portal-text-main)', fontSize: '0.95rem' }}>{selectedInvoice.desc}</div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#38bdf8' }}>{selectedInvoice.amount}</div>
@@ -1322,38 +1322,38 @@ export default function ClientPortalPage() {
 
                   {/* Rail Content Details */}
                   {paymentRail === 'CARD' && (
-                    <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '12px', padding: '16px', marginBottom: '20px' }}>
+                    <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '12px', padding: '16px', marginBottom: '20px' }}>
                       <div style={{ marginBottom: '12px' }}>
-                        <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '4px' }}>Cardholder Name</label>
+                        <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Cardholder Name</label>
                         <input
                           type="text"
                           defaultValue={user?.fullName || 'Johnathan Vance'}
-                          style={{ width: '100%', padding: '10px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', color: '#fff' }}
+                          style={{ width: '100%', padding: '10px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '8px', color: 'var(--portal-text-main)' }}
                         />
                       </div>
                       <div style={{ marginBottom: '12px' }}>
-                        <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '4px' }}>Card Number</label>
+                        <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Card Number</label>
                         <input
                           type="text"
                           defaultValue="•••• •••• •••• 4821"
-                          style={{ width: '100%', padding: '10px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', color: '#fff', fontFamily: 'var(--font-code)' }}
+                          style={{ width: '100%', padding: '10px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '8px', color: 'var(--portal-text-main)', fontFamily: 'var(--font-code)' }}
                         />
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                         <div>
-                          <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '4px' }}>Expiry</label>
+                          <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Expiry</label>
                           <input
                             type="text"
                             defaultValue="08/29"
-                            style={{ width: '100%', padding: '10px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', color: '#fff' }}
+                            style={{ width: '100%', padding: '10px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '8px', color: 'var(--portal-text-main)' }}
                           />
                         </div>
                         <div>
-                          <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '4px' }}>CVC</label>
+                          <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>CVC</label>
                           <input
                             type="password"
                             defaultValue="882"
-                            style={{ width: '100%', padding: '10px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', color: '#fff' }}
+                            style={{ width: '100%', padding: '10px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '8px', color: 'var(--portal-text-main)' }}
                           />
                         </div>
                       </div>
@@ -1361,17 +1361,17 @@ export default function ClientPortalPage() {
                   )}
 
                   {paymentRail === 'UPI' && (
-                    <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '12px', padding: '18px', marginBottom: '20px', textAlign: 'center' }}>
+                    <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '12px', padding: '18px', marginBottom: '20px', textAlign: 'center' }}>
                       <div style={{ width: '130px', height: '130px', margin: '0 auto 12px', background: '#fff', borderRadius: '10px', padding: '8px', display: 'grid', placeItems: 'center' }}>
                         <i className="fas fa-qrcode" style={{ fontSize: '100px', color: '#0f172a' }}></i>
                       </div>
-                      <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginBottom: '6px' }}>Scan with GPay, PhonePe, Paytm or any BHIM UPI app</div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--portal-text-muted)', marginBottom: '6px' }}>Scan with GPay, PhonePe, Paytm or any BHIM UPI app</div>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(16, 185, 129, 0.12)', padding: '6px 14px', borderRadius: '8px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
                         <span style={{ fontFamily: 'var(--font-code)', color: '#10b981', fontWeight: 700, fontSize: '0.85rem' }}>sapcod.labs@icici</span>
                         <button
                           type="button"
                           onClick={() => alert('VPA sapcod.labs@icici copied to clipboard!')}
-                          style={{ background: 'none', border: 'none', color: '#38bdf8', cursor: 'pointer', fontSize: '0.85rem' }}
+                          style={{ background: 'none', border: 'none', color: '#0066ff', cursor: 'pointer', fontSize: '0.85rem' }}
                           title="Copy VPA"
                         >
                           <i className="fas fa-copy"></i>
@@ -1381,23 +1381,23 @@ export default function ClientPortalPage() {
                   )}
 
                   {paymentRail === 'WIRE' && (
-                    <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '12px', padding: '16px', marginBottom: '20px', fontSize: '0.82rem' }}>
+                    <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '12px', padding: '16px', marginBottom: '20px', fontSize: '0.82rem' }}>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                         <div>
-                          <div style={{ color: '#94a3b8', fontSize: '0.72rem' }}>Beneficiary Entity</div>
-                          <div style={{ color: '#fff', fontWeight: 700 }}>SapCod Innovation Lab Pvt. Ltd.</div>
+                          <div style={{ color: 'var(--portal-text-muted)', fontSize: '0.72rem' }}>Beneficiary Entity</div>
+                          <div style={{ color: 'var(--portal-text-main)', fontWeight: 700 }}>SapCod Innovation Lab Pvt. Ltd.</div>
                         </div>
                         <div>
-                          <div style={{ color: '#94a3b8', fontSize: '0.72rem' }}>Bank Name</div>
-                          <div style={{ color: '#fff', fontWeight: 700 }}>ICICI Bank Institutional</div>
+                          <div style={{ color: 'var(--portal-text-muted)', fontSize: '0.72rem' }}>Bank Name</div>
+                          <div style={{ color: 'var(--portal-text-main)', fontWeight: 700 }}>ICICI Bank Institutional</div>
                         </div>
                         <div>
-                          <div style={{ color: '#94a3b8', fontSize: '0.72rem' }}>SWIFT / BIC Code</div>
-                          <div style={{ color: '#38bdf8', fontWeight: 700, fontFamily: 'var(--font-code)' }}>ICICINBBCTS</div>
+                          <div style={{ color: 'var(--portal-text-muted)', fontSize: '0.72rem' }}>SWIFT / BIC Code</div>
+                          <div style={{ color: '#0066ff', fontWeight: 700, fontFamily: 'var(--font-code)' }}>ICICINBBCTS</div>
                         </div>
                         <div>
-                          <div style={{ color: '#94a3b8', fontSize: '0.72rem' }}>IBAN / Account Number</div>
-                          <div style={{ color: '#38bdf8', fontWeight: 700, fontFamily: 'var(--font-code)' }}>IN82 0002 0182 9940 12</div>
+                          <div style={{ color: 'var(--portal-text-muted)', fontSize: '0.72rem' }}>IBAN / Account Number</div>
+                          <div style={{ color: '#0066ff', fontWeight: 700, fontFamily: 'var(--font-code)' }}>IN82 0002 0182 9940 12</div>
                         </div>
                       </div>
                     </div>

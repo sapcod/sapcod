@@ -538,6 +538,122 @@
 .portal-search-bar {
   display: flex;
   align-items: center;
+
+/* ========================================================================= */
+/* Milestone Stepper Component */
+/* ========================================================================= */
+.milestone-stepper {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+  margin: 24px 0 28px;
+  padding: 0 10px;
+}
+
+.milestone-stepper::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 36px;
+  right: 36px;
+  height: 2px;
+  background: var(--portal-border);
+  z-index: 1;
+}
+
+.milestone-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  flex: 1;
+  max-width: 170px;
+}
+
+.milestone-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--portal-surface);
+  border: 2px solid var(--portal-border);
+  color: var(--portal-text-muted);
+  margin-bottom: 10px;
+  transition: all 0.2s ease;
+}
+
+[data-theme="light"] .milestone-circle {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #64748b;
+}
+
+.milestone-step.done .milestone-circle {
+  background: #10b981 !important;
+  border-color: #10b981 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+}
+
+.milestone-step.active .milestone-circle {
+  background: var(--portal-primary) !important;
+  border-color: var(--portal-primary) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 15px rgba(0, 102, 255, 0.45);
+  transform: scale(1.08);
+}
+
+.milestone-title {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--portal-text-muted);
+  line-height: 1.35;
+}
+
+.milestone-step.done .milestone-title {
+  color: var(--portal-text-main);
+  font-weight: 700;
+}
+
+.milestone-step.active .milestone-title {
+  color: var(--portal-primary);
+  font-weight: 800;
+}
+
+@media (max-width: 768px) {
+  .milestone-stepper {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 0;
+  }
+  .milestone-stepper::before {
+    top: 18px;
+    bottom: 18px;
+    left: 17px;
+    right: auto;
+    width: 2px;
+    height: calc(100% - 36px);
+  }
+  .milestone-step {
+    flex-direction: row;
+    gap: 14px;
+    max-width: 100%;
+    text-align: left;
+  }
+  .milestone-circle {
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+}
+
   gap: 8px;
   background: var(--portal-surface);
   border: 1px solid var(--portal-border);

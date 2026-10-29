@@ -1,12 +1,19 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import { useCurrentTheme } from './remotion/RemotionPlayerCard';
 
 export default function AmbientCyberBackground() {
+  const pathname = usePathname();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const theme = useCurrentTheme();
   const isLight = theme === 'light';
+
+  // Suppress cyber particles in portal views for a clean, distraction-free Swiss UI
+  if (pathname?.startsWith('/portal')) {
+    return null;
+  }
 
   useEffect(() => {
     const canvas = canvasRef.current;

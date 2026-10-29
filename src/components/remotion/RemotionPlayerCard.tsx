@@ -121,8 +121,9 @@ export default function RemotionPlayerCard({
         className={className}
         style={{
           width: '100%',
-          maxWidth: '520px',
-          aspectRatio: `${compositionWidth} / ${compositionHeight}`,
+          maxWidth: style?.maxWidth || '520px',
+          aspectRatio: style?.height ? undefined : `${compositionWidth} / ${compositionHeight}`,
+          height: style?.height || undefined,
           borderRadius: '18px',
           background: isLight ? '#ffffff' : '#060913',
           border: isLight ? '1px solid rgba(0, 102, 255, 0.16)' : '1px solid rgba(255, 255, 255, 0.08)',
@@ -139,12 +140,12 @@ export default function RemotionPlayerCard({
       className={`remotion-card-wrapper remotion-theme-${theme} ${className}`}
       style={{
         width: '100%',
-        maxWidth: '520px',
+        maxWidth: style?.maxWidth || '520px',
         position: 'relative',
         borderRadius: '18px',
         overflow: 'hidden',
         boxShadow: isLight
-          ? '0 20px 45px -10px rgba(0, 102, 255, 0.12), 0 4px 15px rgba(0, 0, 0, 0.04)'
+          ? '0 10px 30px -10px rgba(0, 102, 255, 0.12), 0 2px 10px rgba(0, 0, 0, 0.04)'
           : '0 25px 60px -15px rgba(0, 0, 0, 0.75), 0 0 50px -10px rgba(0, 102, 255, 0.35)',
         border: isLight
           ? '1px solid rgba(0, 102, 255, 0.22)'
@@ -157,7 +158,8 @@ export default function RemotionPlayerCard({
       <div
         style={{
           width: '100%',
-          aspectRatio: `${compositionWidth} / ${compositionHeight}`,
+          height: style?.height ? '100%' : undefined,
+          aspectRatio: style?.height ? undefined : `${compositionWidth} / ${compositionHeight}`,
           display: 'block',
           position: 'relative',
         }}
