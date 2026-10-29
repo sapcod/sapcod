@@ -124,30 +124,6 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
             </div>
           </div>
         </div>
-
-        {/* Mission & Vision Row */}
-        <div className="about-v3-mv-row">
-          <div className="about-v3-mv-card mission-card">
-            <div className="mv-icon-wrap">
-              <i className="fas fa-bullseye"></i>
-            </div>
-            <h4>Our Mission</h4>
-            <p>
-              To democratize advanced technology and make enterprise-grade AI solutions accessible to
-              businesses of every size, enabling them to compete and thrive in the digital economy.
-            </p>
-          </div>
-          <div className="about-v3-mv-card vision-card">
-            <div className="mv-icon-wrap">
-              <i className="fas fa-eye"></i>
-            </div>
-            <h4>Our Vision</h4>
-            <p>
-              To be the global standard for AI-powered business solutions — creating a future where
-              technology seamlessly amplifies human potential and drives sustainable growth.
-            </p>
-          </div>
-        </div>
       </div>
     </section>
   );
