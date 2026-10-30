@@ -328,17 +328,17 @@ export default function ClientPortalPage() {
               <h1 className="portal-page-title">
                 {activeTab === 'projects' && 'Projects & Delivery'}
                 {activeTab === 'tickets' && 'Support Tickets'}
-                {activeTab === 'proposals' && 'Proposals & Scope'}
-                {activeTab === 'appointments' && 'Scheduled Consultations'}
+                {activeTab === 'proposals' && 'Proposals & Estimates'}
+                {activeTab === 'appointments' && 'Scheduled Meetings'}
                 {activeTab === 'billing' && 'Billing & Invoices'}
               </h1>
               <span className="pulse-indicator" style={{ color: '#10b981' }}>
                 <span className="pulse-dot pulse-dot-green"></span>
-                <span>SLA ACTIVE</span>
+                <span>ACTIVE SUPPORT</span>
               </span>
             </div>
             <p className="portal-page-subtitle">
-              Client portal for real-time delivery tracking, SLA maintenance, and direct engineer communication.
+              Welcome to your client portal. Track project progress, milestones, support tickets, and invoices in one place.
             </p>
           </div>
           <div className="portal-user-badge">
@@ -347,7 +347,7 @@ export default function ClientPortalPage() {
             </div>
             <div>
               <div style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--portal-text-main, #fff)' }}>{user.fullName}</div>
-              <div style={{ fontSize: '0.72rem', color: '#10b981', textTransform: 'uppercase', fontWeight: 800 }}>ENTERPRISE CLIENT</div>
+              <div style={{ fontSize: '0.72rem', color: '#10b981', textTransform: 'uppercase', fontWeight: 800 }}>CLIENT ACCOUNT</div>
             </div>
           </div>
         </header>
@@ -378,7 +378,7 @@ export default function ClientPortalPage() {
             <div className="portal-stats-grid">
               <div className="portal-stat-box">
                 <div className="portal-stat-top">
-                  <div className="portal-stat-lbl">Primary Engagement</div>
+                  <div className="portal-stat-lbl">Active Project</div>
                   <div className="portal-stat-icon psi-blue"><i className="fas fa-layer-group"></i></div>
                 </div>
                 <div className="portal-stat-val" style={{ color: '#38bdf8' }}>
@@ -391,49 +391,49 @@ export default function ClientPortalPage() {
 
               <div className="portal-stat-box">
                 <div className="portal-stat-top">
-                  <div className="portal-stat-lbl">Progress Completion</div>
+                  <div className="portal-stat-lbl">Overall Progress</div>
                   <div className="portal-stat-icon psi-green"><i className="fas fa-chart-pie"></i></div>
                 </div>
                 <div className="portal-stat-val text-gradient">
                   {activeProject ? activeProject.progressPct : 65}%
                 </div>
-                <div className="stat-trend trend-up">Sprint 3 In Progress</div>
+                <div className="stat-trend trend-up">Phase 3 In Progress</div>
               </div>
 
               <div className="portal-stat-box">
                 <div className="portal-stat-top">
-                  <div className="portal-stat-lbl">SLA Warranty Guarantee</div>
+                  <div className="portal-stat-lbl">Support Warranty</div>
                   <div className="portal-stat-icon psi-purple"><i className="fas fa-shield-heart"></i></div>
                 </div>
-                <div className="portal-stat-val" style={{ color: '#c084fc' }}>99.99%</div>
-                <div className="stat-trend trend-neutral">30-Day Launch Warranty</div>
+                <div className="portal-stat-val" style={{ color: '#c084fc' }}>99.9% Uptime</div>
+                <div className="stat-trend trend-neutral">30-Day Free Post-Launch Support</div>
               </div>
 
               <div className="portal-stat-box">
                 <div className="portal-stat-top">
-                  <div className="portal-stat-lbl">Active Support Tickets</div>
+                  <div className="portal-stat-lbl">Open Support Requests</div>
                   <div className="portal-stat-icon psi-amber"><i className="fas fa-ticket"></i></div>
                 </div>
                 <div className="portal-stat-val" style={{ color: '#fbbf24' }}>
                   {tickets.filter((t) => t.status === 'OPEN').length} Open
                 </div>
-                <div className="stat-trend trend-neutral">24h SLA Resolution Target</div>
+                <div className="stat-trend trend-neutral">Quick Response Within 24 Hours</div>
               </div>
             </div>
 
-            {/* Live Remotion Continuous Delivery Telemetry & NDA Access */}
+            {/* Live Continuous Delivery & NDA Access */}
             <div style={{ marginBottom: '28px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <div className="icon-glow-badge" style={{ width: '32px', height: '32px', fontSize: '0.9rem' }}>
-                    <i className="fas fa-microchip" style={{ color: '#06b6d4' }}></i>
+                    <i className="fas fa-play-circle" style={{ color: '#06b6d4' }}></i>
                   </div>
                   <div>
                     <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--portal-text-main)' }}>
-                      Programmatic Continuous Delivery Pipeline
+                      Live Project Progress &amp; Updates
                     </h3>
                     <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: 'var(--portal-text-muted)' }}>
-                      Real-time telemetry stream auto-synchronized with Staff Operations &amp; SRE boards.
+                      Real-time interactive preview of your project development stages.
                     </p>
                   </div>
                 </div>
@@ -441,7 +441,7 @@ export default function ClientPortalPage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <span style={{ fontSize: '0.72rem', color: '#10b981', background: 'rgba(16, 185, 129, 0.12)', padding: '5px 12px', borderRadius: '20px', border: '1px solid rgba(16, 185, 129, 0.3)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                     <i className="fas fa-circle-dot fa-beat" style={{ fontSize: '0.65rem' }}></i>
-                    TELEMETRY: 60 FPS REAL-TIME
+                    LIVE STATUS: SYNCHRONIZED
                   </span>
                   <button
                     type="button"
@@ -450,7 +450,7 @@ export default function ClientPortalPage() {
                     style={{ fontSize: '0.78rem', padding: '6px 14px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
                     <i className={ndaSigned ? "fas fa-shield-check" : "fas fa-file-signature"} style={{ color: ndaSigned ? '#10b981' : '#38bdf8' }}></i>
-                    <span>{ndaSigned ? 'Mutual NDA Verified' : 'Review & Sign NDA'}</span>
+                    <span>{ndaSigned ? 'Project Agreement Signed' : 'View & Sign Agreement (NDA)'}</span>
                   </button>
                 </div>
               </div>
@@ -485,7 +485,7 @@ export default function ClientPortalPage() {
                     <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0066ff' }}>
                       {activeProject.progressPct}% Complete
                     </div>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--portal-text-muted)' }}>Real-time Delivery Gauge</span>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--portal-text-muted)' }}>Current Project Stage</span>
                   </div>
                 </div>
 
@@ -496,15 +496,15 @@ export default function ClientPortalPage() {
 
                 {/* Milestone Stepper */}
                 <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--portal-text-muted)', margin: '0 0 16px', fontWeight: 700 }}>
-                  Institutional Architecture &amp; Delivery Milestones:
+                  Key Project Milestones &amp; Deliverables:
                 </h4>
                 <div className="milestone-stepper">
                   {[
                     { step: 1, title: 'Scope & Architecture', done: true },
-                    { step: 2, title: 'UI/UX Design System', done: true },
-                    { step: 3, title: 'Core Backend & APIs', done: true },
-                    { step: 4, title: 'Security & QA Audit', active: true },
-                    { step: 5, title: 'Production Launch', done: false },
+                    { step: 2, title: 'Design & Prototypes', done: true },
+                    { step: 3, title: 'Development & APIs', done: true },
+                    { step: 4, title: 'Testing & Quality Check', active: true },
+                    { step: 5, title: 'Live Launch', done: false },
                   ].map((m) => (
                     <div key={m.step} className={`milestone-step ${m.done ? 'done' : m.active ? 'active' : ''}`}>
                       <div className="milestone-circle">
@@ -518,21 +518,21 @@ export default function ClientPortalPage() {
                 {/* Engineering Staging & Environments */}
                 <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '14px', padding: '18px', marginTop: '24px' }}>
                   <h4 style={{ margin: '0 0 12px', fontSize: '0.9rem', color: 'var(--portal-text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fas fa-terminal" style={{ color: '#0066ff' }}></i>
-                    Active Engineering Environments
+                    <i className="fas fa-link" style={{ color: '#0066ff' }}></i>
+                    Active Project Links &amp; Previews
                   </h4>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
                     <div style={{ background: 'rgba(0, 102, 255, 0.08)', border: '1px solid rgba(0, 102, 255, 0.2)', padding: '12px', borderRadius: '10px' }}>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Staging Preview URL</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Testing Preview Link</div>
                       <div style={{ color: '#0066ff', fontWeight: 600, fontSize: '0.85rem' }}>https://staging-app.sapcod.com</div>
                     </div>
                     <div style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.2)', padding: '12px', borderRadius: '10px' }}>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Production Domain</div>
-                      <div style={{ color: '#10b981', fontWeight: 600, fontSize: '0.85rem' }}>Configured on Cloudflare Edge</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Live Production Domain</div>
+                      <div style={{ color: '#10b981', fontWeight: 600, fontSize: '0.85rem' }}>Configured &amp; Secured</div>
                     </div>
                     <div style={{ background: 'rgba(139, 92, 246, 0.08)', border: '1px solid rgba(139, 92, 246, 0.2)', padding: '12px', borderRadius: '10px' }}>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>API Documentation</div>
-                      <div style={{ color: '#8b5cf6', fontWeight: 600, fontSize: '0.85rem' }}>Swagger / OpenAPI v3 Ready</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>API &amp; Developer Guides</div>
+                      <div style={{ color: '#8b5cf6', fontWeight: 600, fontSize: '0.85rem' }}>Documented &amp; Ready</div>
                     </div>
                   </div>
                 </div>
@@ -556,10 +556,10 @@ export default function ClientPortalPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
               <div>
                 <h2 style={{ color: 'var(--portal-text-main)', margin: '0 0 4px', fontSize: '1.3rem', fontWeight: 700 }}>
-                  24/7 Dedicated Support &amp; AMC Ticket Channel
+                  Customer Support &amp; Maintenance Requests
                 </h2>
                 <p style={{ color: 'var(--portal-text-muted)', margin: 0, fontSize: '0.85rem' }}>
-                  Direct engineering channel with guaranteed SLA response times and priority routing.
+                  Ask questions, report issues, or request project updates directly to our engineering team.
                 </p>
               </div>
               <button
@@ -849,7 +849,7 @@ export default function ClientPortalPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* TAB 4: SCHEDULED STRATEGY SESSIONS */}
+        {/* TAB 4: SCHEDULED MEETINGS */}
         {/* ========================================================================= */}
         {activeTab === 'appointments' && (
           <div>
@@ -858,10 +858,10 @@ export default function ClientPortalPage() {
                 <div>
                   <h2 className="portal-card-title">
                     <i className="fas fa-calendar-check" style={{ color: '#fbbf24' }}></i>
-                    Scheduled 1-on-1 Strategy &amp; Architecture Calls
+                    Scheduled 1-on-1 Project Meetings
                   </h2>
                   <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: '#94a3b8' }}>
-                    Video consultation links with your designated solutions architect.
+                    Join video calls and project reviews with your project lead.
                   </p>
                 </div>
               </div>
@@ -869,9 +869,9 @@ export default function ClientPortalPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 {appointments.length === 0 ? (
                   <div style={{ textAlign: 'center', padding: '36px', color: '#94a3b8' }}>
-                    <p>No strategy sessions currently booked.</p>
+                    <p>No meetings currently booked.</p>
                     <Link href="/#quote" className="btn-portal-primary" style={{ display: 'inline-flex', marginTop: '10px' }}>
-                      Book 1-on-1 Strategy Consultation
+                      Schedule a Call
                     </Link>
                   </div>
                 ) : (
@@ -896,11 +896,11 @@ export default function ClientPortalPage() {
                           <span className={`pbadge ${apt.status === 'COMPLETED' ? 'pb-green' : 'pb-amber'}`}>{apt.status}</span>
                         </div>
                         <h4 style={{ color: 'var(--portal-text-main)', margin: '4px 0', fontSize: '1.05rem', fontWeight: 700 }}>
-                          {apt.serviceInterest || 'Technical Strategy Consultation'}
+                          {apt.serviceInterest || 'Technical Consultation Call'}
                         </h4>
                         <div style={{ fontSize: '0.82rem', color: 'var(--portal-text-muted)' }}>
                           <span>Date: <strong style={{ color: 'var(--portal-text-main)' }}>{apt.scheduledDate}</strong></span> • 
-                          <span> Slot: <strong style={{ color: '#0066ff' }}>{apt.istTimeSlot}</strong></span>
+                          <span> Time: <strong style={{ color: '#0066ff' }}>{apt.istTimeSlot}</strong></span>
                         </div>
                       </div>
 
@@ -913,7 +913,7 @@ export default function ClientPortalPage() {
                             className="btn-portal-primary"
                             style={{ textDecoration: 'none' }}
                           >
-                            <i className="fas fa-video"></i> Join Google Meet
+                            <i className="fas fa-video"></i> Join Meeting (Google Meet)
                           </a>
                         ) : (
                           <span style={{ fontSize: '0.82rem', color: '#94a3b8' }}>Meeting link generating...</span>
@@ -929,7 +929,7 @@ export default function ClientPortalPage() {
 
         {/* ========================================================================= */}
         {/* ========================================================================= */}
-        {/* TAB 5: MILESTONE BILLING & MULTI-RAIL INVOICING */}
+        {/* TAB 5: MILESTONE BILLING & INVOICING */}
         {/* ========================================================================= */}
         {activeTab === 'billing' && (
           <div>
@@ -937,38 +937,38 @@ export default function ClientPortalPage() {
             <div className="portal-stats-grid">
               <div className="portal-stat-box">
                 <div className="portal-stat-top">
-                  <div className="portal-stat-lbl">Committed Scope</div>
+                  <div className="portal-stat-lbl">Total Project Value</div>
                   <div className="portal-stat-icon psi-blue"><i className="fas fa-file-invoice-dollar"></i></div>
                 </div>
                 <div className="portal-stat-val" style={{ color: '#38bdf8' }}>$3,597.00</div>
-                <div className="stat-trend trend-up">3 Structured Milestones</div>
+                <div className="stat-trend trend-up">3 Project Milestones</div>
               </div>
 
               <div className="portal-stat-box">
                 <div className="portal-stat-top">
-                  <div className="portal-stat-lbl">Settled Escrow</div>
+                  <div className="portal-stat-lbl">Paid Amount</div>
                   <div className="portal-stat-icon psi-green"><i className="fas fa-circle-check"></i></div>
                 </div>
                 <div className="portal-stat-val" style={{ color: '#10b981' }}>$1,299.00</div>
-                <div className="stat-trend trend-up">Phase 1 Complete</div>
+                <div className="stat-trend trend-up">Milestone 1 Completed</div>
               </div>
 
               <div className="portal-stat-box">
                 <div className="portal-stat-top">
-                  <div className="portal-stat-lbl">Active Sprint Escrow</div>
+                  <div className="portal-stat-lbl">Pending Payment</div>
                   <div className="portal-stat-icon psi-amber"><i className="fas fa-hourglass-half"></i></div>
                 </div>
                 <div className="portal-stat-val" style={{ color: '#fbbf24' }}>$1,299.00</div>
-                <div className="stat-trend trend-neutral">Awaiting Sign-off</div>
+                <div className="stat-trend trend-neutral">Phase 2 In Progress</div>
               </div>
 
               <div className="portal-stat-box">
                 <div className="portal-stat-top">
-                  <div className="portal-stat-lbl">Payment Rail Engine</div>
-                  <div className="portal-stat-icon psi-purple"><i className="fas fa-network-wired"></i></div>
+                  <div className="portal-stat-lbl">Accepted Payment Options</div>
+                  <div className="portal-stat-icon psi-purple"><i className="fas fa-wallet"></i></div>
                 </div>
-                <div className="portal-stat-val" style={{ color: '#c084fc', fontSize: '1.15rem' }}>4 Rail Gateway</div>
-                <div className="stat-trend trend-up">Cards • UPI • Wire • Crypto</div>
+                <div className="portal-stat-val" style={{ color: '#c084fc', fontSize: '1.15rem' }}>Multiple Methods</div>
+                <div className="stat-trend trend-up">UPI • Cards • Net Banking • Wire</div>
               </div>
             </div>
 
@@ -977,15 +977,15 @@ export default function ClientPortalPage() {
                 <div>
                   <h2 className="portal-card-title">
                     <i className="fas fa-receipt" style={{ color: '#10b981' }}></i>
-                    Milestone Billing &amp; Institutional Invoices
+                    Invoices &amp; Receipts
                   </h2>
                   <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: '#94a3b8' }}>
-                    Transparent milestone-based invoices with multi-rail settlement verification.
+                    Transparent milestone invoices with instant receipt download.
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <span style={{ fontSize: '0.72rem', color: '#38bdf8', background: 'rgba(56, 189, 248, 0.1)', padding: '5px 10px', borderRadius: '6px', border: '1px solid rgba(56, 189, 248, 0.25)', fontWeight: 700 }}>
-                    <i className="fas fa-lock" style={{ marginRight: '5px' }}></i> 256-Bit Escrow Security
+                    <i className="fas fa-lock" style={{ marginRight: '5px' }}></i> Secure Payment Gateway
                   </span>
                 </div>
               </div>

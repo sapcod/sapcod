@@ -19,42 +19,42 @@ const DEMO_ROLES: DemoRole[] = [
   {
     key: 'SUPER_ADMIN',
     roleName: 'Super Admin',
-    badge: 'God-Mode',
+    badge: 'All Access',
     email: 'superadmin@sapcod.com',
     pass: 'Admin@123',
     icon: 'fa-shield-halved',
     color: '#c084fc',
-    scope: 'Full Cluster & Root Settings',
+    scope: 'Full Control & Team Settings',
   },
   {
     key: 'ADMIN_LEAD',
     roleName: 'Admin',
-    badge: 'Lead Admin',
+    badge: 'Admin Lead',
     email: 'admin@sapcod.com',
     pass: 'Admin@123',
     icon: 'fa-user-shield',
     color: '#a855f7',
-    scope: 'System Admin & Infrastructure',
+    scope: 'User Accounts & Site Management',
   },
   {
     key: 'MANAGER',
     roleName: 'Manager Admin',
-    badge: 'Operations',
+    badge: 'Manager',
     email: 'manager@sapcod.com',
     pass: 'Admin@123',
     icon: 'fa-briefcase',
     color: '#38bdf8',
-    scope: 'Sprints, Popups, Tickets & Invoices',
+    scope: 'Projects, Invoices & Client Inquiries',
   },
   {
     key: 'STAFF_DEV',
     roleName: 'Staff (Developer)',
-    badge: 'Agile Team',
+    badge: 'Developer',
     email: 'developer@sapcod.com',
     pass: 'Admin@123',
     icon: 'fa-code',
     color: '#34d399',
-    scope: 'Kanban, Task Matrix & Telemetry',
+    scope: 'Assigned Tasks & Sprint Updates',
   },
   {
     key: 'CLIENT',
@@ -64,7 +64,7 @@ const DEMO_ROLES: DemoRole[] = [
     pass: 'Client@123',
     icon: 'fa-building',
     color: '#fbbf24',
-    scope: 'Milestones, Support & Dual Invoices',
+    scope: 'Project Status, Invoices & Support',
   },
 ];
 
@@ -82,10 +82,10 @@ export default function PortalLoginPage() {
   // Simulated live telemetry audit log ticker
   const [telemetryIndex, setTelemetryIndex] = useState(0);
   const telemetryLogs = [
-    'CLUSTER HEALTH: 99.998% SLA • ZERO-TRUST AUDIT PASS',
-    'TLS 1.3 / ChaCha20-Poly1305 ENCRYPTED SESSION READY',
-    'RBAC POLICY ENGINE: MULTI-TENANT ISOLATION ACTIVE',
-    'NODE SYNC: AWS-US-EAST-1 (PROD-CLUSTER-PRIMARY)',
+    'SYSTEM STATUS: 99.9% UPTIME • SECURE CONNECTION READY',
+    'ENCRYPTED LOGIN PORTAL PROTECTED BY SAPCOD SHIELD',
+    'ROLE PERMISSION VERIFIED: ACCURATE ROLE ACCESS',
+    'CLOUD SERVER ACTIVE & SYNCHRONIZED',
   ];
 
   useEffect(() => {
@@ -220,7 +220,7 @@ export default function PortalLoginPage() {
                   fontWeight: 700,
                 }}
               >
-                ENTERPRISE SSO v3.4
+                SECURE PORTAL v3.4
               </span>
             </div>
 
@@ -234,7 +234,7 @@ export default function PortalLoginPage() {
                 letterSpacing: '-0.025em',
               }}
             >
-              Unified Digital Operations Console
+              SapCod Team &amp; Client Workspace
             </h1>
             <p
               style={{
@@ -244,7 +244,7 @@ export default function PortalLoginPage() {
                 margin: '0 0 26px 0',
               }}
             >
-              High-concurrency role-based architecture uniting Super Admins, Project Managers, Engineering Staff, and Enterprise Clients in one single pane of glass.
+              A single unified portal for Admins, Project Managers, Developers, and Clients to track projects, manage tasks, and view invoices.
             </p>
 
             {/* Department Hub Matrix */}
@@ -276,10 +276,10 @@ export default function PortalLoginPage() {
                 </div>
                 <div>
                   <div style={{ fontSize: '0.83rem', fontWeight: 700, color: 'var(--portal-text-main)' }}>
-                    Super &amp; Executive Admin Suite
+                    Admin &amp; Management Dashboard
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--portal-text-muted)' }}>
-                    Drag &amp; drop task matrix, system telemetry &amp; live promo studio
+                    Manage team tasks, website banners, user permissions &amp; pricing
                   </div>
                 </div>
               </div>
@@ -311,10 +311,10 @@ export default function PortalLoginPage() {
                 </div>
                 <div>
                   <div style={{ fontSize: '0.83rem', fontWeight: 700, color: 'var(--portal-text-main)' }}>
-                    Operations, Accounts &amp; Billing Dispatch
+                    Inquiries, Proposals &amp; Billing
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--portal-text-muted)' }}>
-                    Autonomous ticket routing, dual INR/USD billing &amp; sprint tracking
+                    Manage customer leads, schedule meetings &amp; download dual-currency invoices
                   </div>
                 </div>
               </div>
@@ -346,10 +346,10 @@ export default function PortalLoginPage() {
                 </div>
                 <div>
                   <div style={{ fontSize: '0.83rem', fontWeight: 700, color: 'var(--portal-text-main)' }}>
-                    Real-Time Team Chat &amp; @AI Copilot
+                    Live Team Chat &amp; AI Assistant
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--portal-text-muted)' }}>
-                    Department channels with autonomous agent assistance
+                    Direct communication with team members and smart project insights
                   </div>
                 </div>
               </div>
@@ -383,7 +383,7 @@ export default function PortalLoginPage() {
                     fontWeight: 700,
                   }}
                 >
-                  CLUSTER ACTIVE: 99.998% SLA
+                  SYSTEM OPERATIONAL • 99.9% UPTIME
                 </span>
               </div>
               <span
@@ -393,7 +393,7 @@ export default function PortalLoginPage() {
                   color: 'var(--portal-text-subtle)',
                 }}
               >
-                AES-256-GCM
+                256-BIT SECURE
               </span>
             </div>
 
@@ -687,15 +687,15 @@ export default function PortalLoginPage() {
                 {loading ? (
                   <>
                     <i className="fas fa-circle-notch fa-spin"></i>
-                    <span>Verifying Cryptographic Credentials...</span>
+                    <span>Signing in securely...</span>
                   </>
                 ) : (
                   <>
-                    <i className="fas fa-shield-halved"></i>
+                    <i className="fas fa-arrow-right-to-bracket"></i>
                     <span>
                       {currentRole
-                        ? `Authenticate & Enter as ${currentRole.roleName}`
-                        : 'Authenticate & Enter Portal'}
+                        ? `Sign In as ${currentRole.roleName}`
+                        : 'Sign In to Portal'}
                     </span>
                   </>
                 )}
@@ -716,7 +716,7 @@ export default function PortalLoginPage() {
               color: 'var(--portal-text-subtle)',
             }}
           >
-            <span>Authorized access only • Zero-Trust Gateway</span>
+            <span>Protected by SapCod Security • Authorized Users Only</span>
             <span>
               Assistance:{' '}
               <a href="mailto:info@sapcod.com" style={{ color: 'var(--portal-primary)', textDecoration: 'none' }}>

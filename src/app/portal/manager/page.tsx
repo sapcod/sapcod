@@ -380,7 +380,7 @@ export default function ManagerPortalPage() {
             onClick={() => setActiveTab('command-center')}
           >
             <i className="fas fa-gauge-high"></i>
-            <span>Dashboard</span>
+            <span>Overview</span>
           </button>
           <button
             type="button"
@@ -388,7 +388,7 @@ export default function ManagerPortalPage() {
             onClick={() => setActiveTab('kanban')}
           >
             <i className="fas fa-table-columns" style={{ color: '#0066ff' }}></i>
-            <span>Kanban Board</span>
+            <span>Task Board</span>
           </button>
           <button
             type="button"
@@ -396,7 +396,7 @@ export default function ManagerPortalPage() {
             onClick={() => setActiveTab('assign-task')}
           >
             <i className="fas fa-list-check"></i>
-            <span>Task Manager</span>
+            <span>Assign Tasks</span>
           </button>
           <button
             type="button"
@@ -412,7 +412,7 @@ export default function ManagerPortalPage() {
             onClick={() => setActiveTab('appointments-desk')}
           >
             <i className="fas fa-calendar-check"></i>
-            <span>Consultations</span>
+            <span>Booked Meetings</span>
           </button>
           <button
             type="button"
@@ -420,15 +420,15 @@ export default function ManagerPortalPage() {
             onClick={() => setActiveTab('quotes-leads')}
           >
             <i className="fas fa-comments-dollar"></i>
-            <span>Leads &amp; Quotes</span>
+            <span>Leads &amp; Inquiries</span>
           </button>
           <button
             type="button"
             className={`portal-nav-btn ${activeTab === 'pricing-manager' ? 'active' : ''}`}
             onClick={() => setActiveTab('pricing-manager')}
           >
-            <i className="fas fa-coins"></i>
-            <span>Pricing Rates</span>
+            <i className="fas fa-tags"></i>
+            <span>Service Pricing</span>
           </button>
           <button
             type="button"
@@ -436,7 +436,7 @@ export default function ManagerPortalPage() {
             onClick={() => setActiveTab('popups')}
           >
             <i className="fas fa-bullhorn" style={{ color: '#ec4899' }}></i>
-            <span>Popups &amp; Promos</span>
+            <span>Promo Banners</span>
           </button>
         </nav>
 
@@ -465,22 +465,22 @@ export default function ManagerPortalPage() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <h1 className="portal-page-title">
-                {activeTab === 'command-center' && 'Operations Dashboard'}
-                {activeTab === 'kanban' && 'Kanban Board'}
-                {activeTab === 'assign-task' && 'Task Manager'}
+                {activeTab === 'command-center' && 'Manager Overview'}
+                {activeTab === 'kanban' && 'Task Board'}
+                {activeTab === 'assign-task' && 'Assign New Task'}
                 {activeTab === 'team-chat' && 'Team Chat'}
-                {activeTab === 'appointments-desk' && 'Consultations Desk'}
-                {activeTab === 'quotes-leads' && 'Leads & Quotes Desk'}
-                {activeTab === 'pricing-manager' && 'Pricing Manager'}
-                {activeTab === 'popups' && 'Promo Popups'}
+                {activeTab === 'appointments-desk' && 'Booked Meetings'}
+                {activeTab === 'quotes-leads' && 'Client Leads & Inquiries'}
+                {activeTab === 'pricing-manager' && 'Service Pricing'}
+                {activeTab === 'popups' && 'Promo Banners'}
               </h1>
               <span className="pulse-indicator" style={{ color: '#0066ff' }}>
                 <span className="pulse-dot pulse-dot-blue"></span>
-                <span>SPRINT RUNNING</span>
+                <span>SYSTEM ACTIVE</span>
               </span>
             </div>
             <p className="portal-page-subtitle">
-              Manage cross-departmental sprints, client deliverables, and lead qualification.
+              Manage day-to-day team tasks, review customer inquiries, and coordinate deliverables.
             </p>
           </div>
           <div className="portal-user-badge">

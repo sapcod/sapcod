@@ -472,8 +472,8 @@ export default function SuperAdminPortalPage() {
             className={`portal-nav-btn ${activeTab === 'god-mode' ? 'active' : ''}`}
             onClick={() => setActiveTab('god-mode')}
           >
-            <i className="fas fa-chart-line"></i>
-            <span>Overview &amp; Telemetry</span>
+            <i className="fas fa-chart-pie"></i>
+            <span>System Overview</span>
           </button>
           <button
             type="button"
@@ -481,7 +481,7 @@ export default function SuperAdminPortalPage() {
             onClick={() => setActiveTab('kanban')}
           >
             <i className="fas fa-table-columns" style={{ color: '#0066ff' }}></i>
-            <span>Kanban Board</span>
+            <span>Task Board</span>
           </button>
           <button
             type="button"
@@ -497,7 +497,7 @@ export default function SuperAdminPortalPage() {
             onClick={() => setActiveTab('quotes-pipeline')}
           >
             <i className="fas fa-file-invoice-dollar"></i>
-            <span>Leads &amp; Proposals</span>
+            <span>Leads &amp; Inquiries</span>
           </button>
           <button
             type="button"
@@ -505,15 +505,15 @@ export default function SuperAdminPortalPage() {
             onClick={() => setActiveTab('appointments')}
           >
             <i className="fas fa-calendar-check"></i>
-            <span>Consultations</span>
+            <span>Booked Meetings</span>
           </button>
           <button
             type="button"
             className={`portal-nav-btn ${activeTab === 'pricing-manager' ? 'active' : ''}`}
             onClick={() => setActiveTab('pricing-manager')}
           >
-            <i className="fas fa-coins"></i>
-            <span>Pricing &amp; Rates</span>
+            <i className="fas fa-tags"></i>
+            <span>Service Pricing</span>
           </button>
           <button
             type="button"
@@ -521,7 +521,7 @@ export default function SuperAdminPortalPage() {
             onClick={() => setActiveTab('seo-manager')}
           >
             <i className="fas fa-share-nodes"></i>
-            <span>SEO Management</span>
+            <span>SEO &amp; Social Previews</span>
           </button>
           <button
             type="button"
@@ -529,7 +529,7 @@ export default function SuperAdminPortalPage() {
             onClick={() => setActiveTab('location-generator')}
           >
             <i className="fas fa-map-location-dot"></i>
-            <span>Location Pages</span>
+            <span>City Landing Pages</span>
           </button>
           <button
             type="button"
@@ -537,15 +537,15 @@ export default function SuperAdminPortalPage() {
             onClick={() => setActiveTab('popups')}
           >
             <i className="fas fa-bullhorn" style={{ color: '#f59e0b' }}></i>
-            <span>Promo Popups Studio</span>
+            <span>Promotional Banners</span>
           </button>
           <button
             type="button"
             className={`portal-nav-btn ${activeTab === 'system-logs' ? 'active' : ''}`}
             onClick={() => setActiveTab('system-logs')}
           >
-            <i className="fas fa-server"></i>
-            <span>Audit &amp; System Logs</span>
+            <i className="fas fa-shield-halved"></i>
+            <span>Activity &amp; Security Logs</span>
           </button>
         </nav>
 
@@ -574,24 +574,24 @@ export default function SuperAdminPortalPage() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <h1 className="portal-page-title">
-                {activeTab === 'god-mode' && 'Executive Telemetry & Overview'}
-                {activeTab === 'kanban' && 'Sprint & Task Kanban Board'}
-                {activeTab === 'team-chat' && 'Cross-Department Team Chat'}
-                {activeTab === 'quotes-pipeline' && 'Client Proposals & Inquiries'}
-                {activeTab === 'appointments' && 'Scheduled Consultations'}
-                {activeTab === 'pricing-manager' && 'Service Pricing Matrix'}
-                {activeTab === 'seo-manager' && 'Search Optimization & Social Meta'}
-                {activeTab === 'location-generator' && 'Programmatic Landing Page Factory'}
-                {activeTab === 'popups' && 'Promotional Banner & Campaign Popups Studio'}
-                {activeTab === 'system-logs' && 'Infrastructure Telemetry & Security Audit'}
+                {activeTab === 'god-mode' && 'Executive System Overview'}
+                {activeTab === 'kanban' && 'Task & Sprint Board'}
+                {activeTab === 'team-chat' && 'Team Chat & Discussions'}
+                {activeTab === 'quotes-pipeline' && 'Client Proposals & Leads'}
+                {activeTab === 'appointments' && 'Scheduled Meetings'}
+                {activeTab === 'pricing-manager' && 'Service Pricing & Packages'}
+                {activeTab === 'seo-manager' && 'SEO & Social Media Previews'}
+                {activeTab === 'location-generator' && 'City Landing Page Generator'}
+                {activeTab === 'popups' && 'Promotional Banners & Popups'}
+                {activeTab === 'system-logs' && 'Activity & Security Logs'}
               </h1>
               <span className="pulse-indicator" style={{ color: '#10b981' }}>
                 <span className="pulse-dot pulse-dot-green"></span>
-                <span>SYSTEM LIVE</span>
+                <span>SYSTEM ONLINE</span>
               </span>
             </div>
             <p className="portal-page-subtitle">
-              Universal administrative authority over cross-department fleet, live quotes, dynamic rates, and core infrastructure.
+              Manage team members, review client leads, update service rates, and monitor all platform activity.
             </p>
           </div>
           <div className="portal-user-badge">
