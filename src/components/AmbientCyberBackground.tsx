@@ -9,13 +9,12 @@ export default function AmbientCyberBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const theme = useCurrentTheme();
   const isLight = theme === 'light';
-
-  // Suppress cyber particles in portal views for a clean, distraction-free Swiss UI
-  if (pathname?.startsWith('/portal')) {
-    return null;
-  }
+  const isPortal = pathname?.startsWith('/portal');
 
   useEffect(() => {
+    // If on portal pages, do not initialize canvas particle animations
+    if (isPortal) return;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -116,7 +115,12 @@ export default function AmbientCyberBackground() {
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(animationFrameId);
     };
-  }, [isLight]);
+  }, [isLight, isPortal]);
+
+  // Suppress cyber particles in portal views for a clean, distraction-free Swiss UI
+  if (isPortal) {
+    return null;
+  }
 
   return (
     <div

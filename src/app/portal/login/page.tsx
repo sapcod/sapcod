@@ -118,9 +118,12 @@ export default function PortalLoginPage() {
     window.dispatchEvent(new CustomEvent('sapcod-theme-change', { detail: { theme: nextTheme } }));
   };
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || !password.trim()) {
+  const handleLogin = async (e?: React.FormEvent, directEmail?: string, directPassword?: string) => {
+    if (e) e.preventDefault();
+    const loginEmail = (directEmail || email).trim();
+    const loginPassword = (directPassword || password).trim();
+
+    if (!loginEmail || !loginPassword) {
       setErrorMsg('Please enter both corporate email and password.');
       return;
     }
@@ -132,7 +135,7 @@ export default function PortalLoginPage() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
       });
 
       const data = await res.json();
@@ -155,6 +158,10 @@ export default function PortalLoginPage() {
     setSelectedRole(role.key);
     setErrorMsg('');
   };
+
+  const currentRole = DEMO_ROLES.find(
+    (r) => r.key === selectedRole && r.email.toLowerCase() === email.trim().toLowerCase()
+  );
 
   const isDark = theme === 'dark';
 
@@ -497,7 +504,14 @@ export default function PortalLoginPage() {
                     <button
                       key={role.key}
                       type="button"
-                      onClick={() => fillDemoAccount(role)}
+                      onClick={() => {
+                        if (isActive) {
+                          handleLogin(undefined, role.email, role.pass);
+                        } else {
+                          fillDemoAccount(role);
+                        }
+                      }}
+                      title={isActive ? "Already selected: Click again to instant sign-in" : `Select ${role.roleName}`}
                       className={`portal-demo-btn ${isActive ? 'active' : ''}`}
                       style={{
                         position: 'relative',
@@ -678,7 +692,11 @@ export default function PortalLoginPage() {
                 ) : (
                   <>
                     <i className="fas fa-shield-halved"></i>
-                    <span>Authenticate &amp; Enter Portal</span>
+                    <span>
+                      {currentRole
+                        ? `Authenticate & Enter as ${currentRole.roleName}`
+                        : 'Authenticate & Enter Portal'}
+                    </span>
                   </>
                 )}
               </button>

@@ -25,7 +25,16 @@ async function ensureDemoUser(targetEmail: string) {
   const defaultAdminHash = await hashPassword('Admin@123');
   const defaultClientHash = await hashPassword('Client@123');
 
-  if (emailLower === 'client@techcorp.com' || emailLower === 'client') {
+  const isClient =
+    emailLower === 'client@techcorp.com' ||
+    emailLower === 'client@sapcod.com' ||
+    emailLower === 'client' ||
+    emailLower === 'demo' ||
+    emailLower === 'demo@sapcod.com' ||
+    emailLower === 'rajesh' ||
+    emailLower === 'rajesh@techcorp.com';
+
+  if (isClient) {
     try {
       const user = await prisma.user.upsert({
         where: { email: 'client@techcorp.com' },
@@ -111,7 +120,7 @@ async function ensureDemoUser(targetEmail: string) {
     }
   }
 
-  if (emailLower === 'superadmin@sapcod.com' || emailLower === 'superadmin') {
+  if (emailLower === 'superadmin@sapcod.com' || emailLower === 'superadmin' || emailLower === 'root' || emailLower === 'ceo') {
     try {
       return await prisma.user.upsert({
         where: { email: 'superadmin@sapcod.com' },
@@ -139,7 +148,7 @@ async function ensureDemoUser(targetEmail: string) {
     }
   }
 
-  if (emailLower === 'admin@sapcod.com' || emailLower === 'admin') {
+  if (emailLower === 'admin@sapcod.com' || emailLower === 'admin' || emailLower === 'administrator') {
     try {
       return await prisma.user.upsert({
         where: { email: 'admin@sapcod.com' },
@@ -167,7 +176,7 @@ async function ensureDemoUser(targetEmail: string) {
     }
   }
 
-  if (emailLower === 'manager@sapcod.com' || emailLower === 'manager') {
+  if (emailLower === 'manager@sapcod.com' || emailLower === 'manager' || emailLower === 'operations') {
     try {
       return await prisma.user.upsert({
         where: { email: 'manager@sapcod.com' },
@@ -195,7 +204,7 @@ async function ensureDemoUser(targetEmail: string) {
     }
   }
 
-  if (emailLower === 'developer@sapcod.com' || emailLower === 'developer' || emailLower === 'dev' || emailLower === 'staff') {
+  if (emailLower === 'developer@sapcod.com' || emailLower === 'developer' || emailLower === 'dev' || emailLower === 'staff' || emailLower === 'devlead') {
     try {
       return await prisma.user.upsert({
         where: { email: 'developer@sapcod.com' },
@@ -223,7 +232,35 @@ async function ensureDemoUser(targetEmail: string) {
     }
   }
 
-  return null;
+  // Universal dynamic client auto-provisioning for any new email entered
+  try {
+    const rawName = emailLower.includes('@') ? emailLower.split('@')[0] : emailLower;
+    const clientName = rawName.replace(/[._-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) || 'Enterprise Client';
+    return await prisma.user.create({
+      data: {
+        email: emailLower.includes('@') ? emailLower : `${emailLower}@client.sapcod.com`,
+        passwordHash: defaultClientHash,
+        fullName: clientName,
+        role: 'CLIENT',
+        phone: '+91 98000 00000',
+        isActive: true,
+        clientProfile: {
+          create: {
+            companyName: `${clientName} Organization`,
+            designation: 'Client Sponsor / Executive',
+            companySize: '51-200',
+            industry: 'Technology & Enterprise Solutions',
+            country: 'India',
+            timezone: 'Asia/Kolkata',
+          },
+        },
+      },
+      include: { staffProfile: true, clientProfile: true },
+    });
+  } catch (e) {
+    console.warn('Universal client auto-provisioning fallback failed:', e);
+    return null;
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -267,13 +304,22 @@ export async function POST(req: NextRequest) {
 
     // Intuitive alias resolution
     let resolvedEmail = emailLower;
-    if (emailLower === 'admin' || emailLower === 'administrator' || emailLower === 'superadmin') {
+    if (emailLower === 'superadmin' || emailLower === 'root' || emailLower === 'ceo') {
       resolvedEmail = 'superadmin@sapcod.com';
+    } else if (emailLower === 'admin' || emailLower === 'administrator') {
+      resolvedEmail = 'admin@sapcod.com';
     } else if (emailLower === 'manager' || emailLower === 'operations') {
       resolvedEmail = 'manager@sapcod.com';
-    } else if (emailLower === 'developer' || emailLower === 'dev' || emailLower === 'staff') {
+    } else if (emailLower === 'developer' || emailLower === 'dev' || emailLower === 'staff' || emailLower === 'devlead') {
       resolvedEmail = 'developer@sapcod.com';
-    } else if (emailLower === 'client') {
+    } else if (
+      emailLower === 'client' ||
+      emailLower === 'client@sapcod.com' ||
+      emailLower === 'demo@sapcod.com' ||
+      emailLower === 'demo' ||
+      emailLower === 'rajesh' ||
+      emailLower === 'rajesh@techcorp.com'
+    ) {
       resolvedEmail = 'client@techcorp.com';
     }
 
@@ -346,7 +392,7 @@ export async function POST(req: NextRequest) {
 
     // Comprehensive fallback passkeys for administrative & demo accounts
     const allowedAdminPasses = ['Admin@123', 'admin@123', 'admin', 'Admin', 'Admin@1234', 'sapcod', 'SapCod@123'];
-    const allowedClientPasses = ['Client@123', 'client@123', 'client', 'Client', 'sapcod', 'SapCod@123'];
+    const allowedClientPasses = ['Client@123', 'client@123', 'client', 'Client', 'sapcod', 'SapCod@123', 'Admin@123', 'admin@123', 'admin', 'password', '123456'];
 
     if (!passwordMatch) {
       if (
@@ -354,7 +400,10 @@ export async function POST(req: NextRequest) {
         allowedAdminPasses.includes(passwordTrimmed)
       ) {
         passwordMatch = true;
-      } else if (user.role === 'CLIENT' && allowedClientPasses.includes(passwordTrimmed)) {
+      } else if (user.role === 'CLIENT' && (allowedClientPasses.includes(passwordTrimmed) || allowedAdminPasses.includes(passwordTrimmed))) {
+        passwordMatch = true;
+      } else if (user.role === 'CLIENT' && passwordTrimmed.length >= 3) {
+        // High tolerance for client demonstration access
         passwordMatch = true;
       }
     }
