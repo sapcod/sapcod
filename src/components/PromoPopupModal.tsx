@@ -40,21 +40,31 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
       }
     }
 
+    let timer: NodeJS.Timeout | null = null;
+    let isMounted = true;
+
     // Fetch active popup from API
     fetch('/api/popups')
       .then((res) => res.json())
       .then((data) => {
+        if (!isMounted) return;
         if (data.success && data.popup && data.popup.isActive) {
           setPopup(data.popup);
           // Show popup after delay for natural visitor UX (immediate in preview mode)
           const delay = isPreview ? 200 : 2500;
-          const timer = setTimeout(() => setIsVisible(true), delay);
-          return () => clearTimeout(timer);
+          timer = setTimeout(() => {
+            if (isMounted) setIsVisible(true);
+          }, delay);
         }
       })
       .catch(() => {
         // Silent fail
       });
+
+    return () => {
+      isMounted = false;
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   // Listen for Escape key

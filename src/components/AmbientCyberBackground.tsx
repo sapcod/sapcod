@@ -117,11 +117,6 @@ export default function AmbientCyberBackground() {
     };
   }, [isLight, isPortal]);
 
-  // Suppress cyber particles in portal views for a clean, distraction-free Swiss UI
-  if (isPortal) {
-    return null;
-  }
-
   return (
     <div
       aria-hidden="true"
@@ -132,6 +127,7 @@ export default function AmbientCyberBackground() {
         pointerEvents: 'none',
         overflow: 'hidden',
         userSelect: 'none',
+        display: isPortal ? 'none' : 'block',
       }}
     >
       {/* 1. Luminous Deep Ambient Mesh Orbs */}
