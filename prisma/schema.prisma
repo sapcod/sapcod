@@ -527,4 +527,68 @@ model ChatMessage {
   createdAt   DateTime @default(now())
 }
 
+// ==========================================
+// 12. SAPCOD AI OS - PUBLIC CHAT & SESSIONS
+// ==========================================
+
+model AiVisitorSession {
+  id              String      @id @default(uuid())
+  sessionId       String      @unique
+  visitorIp       String?
+  visitorName     String?
+  visitorEmail    String?
+  visitorPhone    String?
+  serviceInterest String?
+  budgetRange     String?
+  language        String      @default("en") // en, hi, hinglish
+  leadCaptured    Boolean     @default(false)
+  summary         String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  messages        AiVisitorMessage[]
+}
+
+model AiVisitorMessage {
+  id        String           @id @default(uuid())
+  sessionId String
+  session   AiVisitorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String           // "user" | "assistant" | "system"
+  content   String
+  createdAt DateTime         @default(now())
+}
+
+// ==========================================
+// 13. CENTRAL AUTOMATION WORKFLOW EXECUTIONS
+// ==========================================
+
+model WorkflowExecution {
+  id           String    @id @default(uuid())
+  workflowId   String    // e.g. "WF-001", "WF-002"
+  workflowName String
+  triggerType  String    // "FORM_SUBMIT" | "WEBHOOK" | "CRON" | "EVENT"
+  status       String    @default("SUCCESS") // "SUCCESS" | "FAILED" | "PENDING" | "RETRYING"
+  payloadJson  String?   // JSON string of input payload
+  resultJson   String?   // JSON string of results
+  errorMessage String?
+  durationMs   Int?
+  retryCount   Int       @default(0)
+  createdAt    DateTime  @default(now())
+}
+
+// ==========================================
+// 14. ENTERPRISE KNOWLEDGE BASE
+// ==========================================
+
+model KnowledgeBaseItem {
+  id         String   @id @default(uuid())
+  category   String   // "SERVICE" | "PRICING" | "POLICY" | "TECH_STACK" | "FAQ"
+  title      String
+  content    String
+  tags       String?  // comma-separated
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+
 

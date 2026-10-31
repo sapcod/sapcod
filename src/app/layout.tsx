@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import JsonLd from '@/components/JsonLd';
 import AmbientCyberBackground from '@/components/AmbientCyberBackground';
+import SapCodAiAssistant from '@/components/SapCodAiAssistant';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://sapcod.com'),
@@ -144,6 +145,7 @@ export default function RootLayout({
         <AmbientCyberBackground />
         <JsonLd data={[organizationSchema, websiteSchema]} />
         {children}
+        <SapCodAiAssistant />
       </body>
     </html>
   );
