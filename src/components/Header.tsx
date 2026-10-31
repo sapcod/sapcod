@@ -369,6 +369,12 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
               </li>
 
               <li className="sapcod-nav-item-v2">
+                <Link href="/portfolio" className="sapcod-nav-link-v2" onClick={closeMenus}>
+                  Portfolio
+                </Link>
+              </li>
+
+              <li className="sapcod-nav-item-v2">
                 <Link href="/#testimonials" className="sapcod-nav-link-v2" onClick={closeMenus}>
                   Clients Say
                 </Link>

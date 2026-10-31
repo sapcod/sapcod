@@ -169,6 +169,9 @@ export default function Footer() {
                 <Link href="/#services">What We Do</Link>
               </li>
               <li>
+                <Link href="/portfolio">Portfolio Marketplace</Link>
+              </li>
+              <li>
                 <Link href="/#testimonials">Client Stories</Link>
               </li>
               <li>
