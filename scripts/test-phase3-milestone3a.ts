@@ -58,11 +58,13 @@ async function runCrmTests() {
     assert.ok(sessionB);
 
     // Initialize state
-    sessionA.state.crm = generateInitialApexCrmState();
-    sessionB.state.crm = generateInitialApexCrmState();
+    const crmA = generateInitialApexCrmState();
+    const crmB = generateInitialApexCrmState();
+    sessionA.state.crm = crmA;
+    sessionB.state.crm = crmB;
 
     // Visitor A creates a private lead
-    sessionA.state.crm.leads.push({
+    crmA.leads.push({
       id: 'lead-private-A',
       fullName: 'Secret Client A',
       company: 'Alpha Corp',
@@ -79,10 +81,10 @@ async function runCrmTests() {
     });
 
     // Verify Session A has 7 leads
-    assert.strictEqual(sessionA.state.crm.leads.length, 7);
+    assert.strictEqual(crmA.leads.length, 7);
     // Verify Session B STILL has 6 leads (ZERO LEAKAGE)
-    assert.strictEqual(sessionB.state.crm.leads.length, 6);
-    assert.ok(!sessionB.state.crm.leads.some((l: any) => l.fullName === 'Secret Client A'));
+    assert.strictEqual(crmB.leads.length, 6);
+    assert.ok(!crmB.leads.some((l: any) => l.fullName === 'Secret Client A'));
   });
 
   // 3. Stage Movement Calculation

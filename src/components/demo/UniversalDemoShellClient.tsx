@@ -7,6 +7,8 @@ import SessionEndedModal from './SessionEndedModal';
 import SimulatedOutboxModal from './SimulatedOutboxModal';
 import ApexCrmApp from './apps/ApexCrmApp';
 import { ApexCrmState, generateInitialApexCrmState } from '@/lib/demo-runtime/apex-crm-fixtures';
+import QuantflowTradingApp from './apps/QuantflowTradingApp';
+import { QuantflowState, generateInitialQuantflowState } from '@/lib/demo-runtime/quantflow-fixtures';
 import '@/styles/demo-shell.css';
 
 interface UniversalDemoShellClientProps {
@@ -21,6 +23,7 @@ interface UniversalDemoShellClientProps {
     timestamp: number;
   }>;
   initialCrmState?: ApexCrmState;
+  initialQuantflowState?: QuantflowState;
 }
 
 export default function UniversalDemoShellClient({
@@ -28,6 +31,7 @@ export default function UniversalDemoShellClient({
   initialRemainingSeconds,
   initialOutbox,
   initialCrmState,
+  initialQuantflowState,
 }: UniversalDemoShellClientProps) {
   const [activeTab, setActiveTab] = useState<'overview' | 'features' | 'architecture' | 'simulations'>('overview');
   const [isSessionEnded, setIsSessionEnded] = useState(false);
@@ -195,6 +199,21 @@ export default function UniversalDemoShellClient({
           {project.slug === 'apex-revenue-crm' ? (
             <ApexCrmApp
               initialCrmState={initialCrmState || generateInitialApexCrmState()}
+              onSimulateOutboxUpdate={async () => {
+                try {
+                  const res = await fetch('/api/demo/session');
+                  if (res.ok) {
+                    const data = await res.json();
+                    if (data.simulatedOutboxCount !== undefined) {
+                      // refresh outbox
+                    }
+                  }
+                } catch {}
+              }}
+            />
+          ) : project.slug === 'quantflow-algo-bridge' ? (
+            <QuantflowTradingApp
+              initialQuantflowState={initialQuantflowState || generateInitialQuantflowState()}
               onSimulateOutboxUpdate={async () => {
                 try {
                   const res = await fetch('/api/demo/session');

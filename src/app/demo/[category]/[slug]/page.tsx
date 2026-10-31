@@ -49,7 +49,7 @@ export default async function DemoPage({ params }: DemoPageProps) {
   const cookieStore = await cookies();
   const existingToken = cookieStore.get(DEMO_COOKIE_NAME)?.value;
 
-  let sessionData: { remainingSeconds: number; outbox: Array<any>; crm?: any } | null = null;
+  let sessionData: { remainingSeconds: number; outbox: Array<any>; crm?: any; quantflow?: any } | null = null;
 
   if (existingToken) {
     const { valid, session } = validateDemoSession(existingToken);
@@ -60,6 +60,7 @@ export default async function DemoPage({ params }: DemoPageProps) {
         remainingSeconds,
         outbox: session.simulatedOutbox || [],
         crm: session.state.crm,
+        quantflow: session.state.quantflow,
       };
     }
   }
@@ -130,6 +131,7 @@ export default async function DemoPage({ params }: DemoPageProps) {
       initialRemainingSeconds={sessionData.remainingSeconds}
       initialOutbox={sessionData.outbox}
       initialCrmState={sessionData.crm}
+      initialQuantflowState={sessionData.quantflow}
     />
   );
 }
