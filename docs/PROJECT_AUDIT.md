@@ -67,3 +67,4 @@
 - **Automation:**
   - n8n workflow template available at `n8n/sapcod-lead-automation-workflow.json`.
   - Telegram bot alert integration configured for founder notifications.
+

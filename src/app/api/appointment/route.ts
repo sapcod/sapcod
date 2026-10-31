@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { sendBrandedEmail, sendAdminLeadAlert } from '@/lib/email';
 import { getCurrentUser } from '@/lib/auth';
+import { executeWorkflow } from '@/lib/workflow-engine';
 
 // GET: Check slot availability for given date OR fetch appointments for portal
 export async function GET(req: NextRequest) {
@@ -224,6 +225,23 @@ export async function POST(req: NextRequest) {
         senderEmail: email,
         senderPhone: phone || undefined,
         details: `Appointment Ref: ${appointmentRef}\nDate: ${scheduledDate} | Slot: ${istTimeSlot}\nMeet Link: ${meetingLink}`,
+      });
+
+      // Central Workflow Automation (WF-006: Meeting Scheduling)
+      await executeWorkflow({
+        workflowId: 'WF-006',
+        workflowName: 'Strategy Consultation Scheduled',
+        triggerType: 'EVENT',
+        payload: {
+          appointmentRef,
+          clientName,
+          email,
+          phone,
+          scheduledDate,
+          istTimeSlot,
+          meetingLink,
+          serviceInterest,
+        },
       });
     } catch (mailErr) {
       console.warn('Appointment confirmation email dispatch skipped:', mailErr);

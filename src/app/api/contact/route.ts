@@ -3,6 +3,7 @@ import prisma from '@/lib/prisma';
 import { sendBrandedEmail, sendAdminLeadAlert } from '@/lib/email';
 import { getCurrentUser } from '@/lib/auth';
 import { processContactInquiryWithAi } from '@/lib/ai-engine';
+import { executeWorkflow } from '@/lib/workflow-engine';
 
 // GET: Fetch contact inquiries (Manager / Super Admin)
 export async function GET(req: NextRequest) {
@@ -114,6 +115,21 @@ export async function POST(req: NextRequest) {
         senderEmail: email,
         senderPhone: phone || undefined,
         details: message,
+      });
+
+      // Standard Central Workflow Engine Dispatch (WF-001 & WF-002)
+      await executeWorkflow({
+        workflowId: 'WF-001',
+        workflowName: 'Inbound Contact Lead Capture',
+        triggerType: 'FORM_SUBMIT',
+        payload: {
+          leadId: inquiry?.id,
+          fullName: name,
+          email,
+          phone,
+          message,
+          serviceCategory: subject || 'General',
+        },
       });
     } catch (mailErr) {
       console.warn('Email dispatch skipped or logged:', mailErr);

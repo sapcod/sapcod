@@ -87,3 +87,4 @@ export function queryKnowledgeBase(query: string): string {
     .map((item) => `[${item.category}] ${item.title}:\n${item.content}`)
     .join('\n\n');
 }
+

@@ -189,3 +189,4 @@ export async function runExecutiveAssistantQuery(query: string) {
 
   return `**Executive Summary (Live Database):**\n• Total Inbound Leads: **${totalLeads}**\n• Booked Strategy Calls: **${recentAppointments}**\n• Active Client Projects: **${totalProjects}**\n• Open Support Tickets: **${openTickets}**\n• Automation Workflows: **${recentWorkflowLogs.length} runs** logged in database.`;
 }
+

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { queryKnowledgeBase } from '@/lib/knowledge-base';
 import { sendAdminLeadAlert } from '@/lib/email';
+import { executeWorkflow } from '@/lib/workflow-engine';
 
 interface ChatRequestPayload {
   sessionId?: string;
@@ -101,6 +102,40 @@ export async function POST(req: NextRequest) {
           senderEmail: updatedEmail || 'Not provided',
           senderPhone: updatedPhone || undefined,
           details: `Chat Session: ${sessionId}\nLast Message: "${userMessage}"`,
+        });
+
+        // Automatically create ContactInquiry record in central CRM
+        if (updatedEmail) {
+          const existingInq = await prisma.contactInquiry.findFirst({
+            where: { email: updatedEmail },
+          });
+
+          if (!existingInq) {
+            await prisma.contactInquiry.create({
+              data: {
+                name: session.visitorName || 'AI Chat Visitor',
+                email: updatedEmail,
+                phone: updatedPhone || null,
+                subject: 'Inquiry via 24/7 AI Chatbot',
+                message: `Lead captured via AI Assistant conversation.\nLast context: "${userMessage}"`,
+                status: 'NEW',
+              },
+            });
+          }
+        }
+
+        // Trigger Workflow WF-001 for Chat Lead Capture
+        await executeWorkflow({
+          workflowId: 'WF-001',
+          workflowName: '24/7 AI Chatbot Lead Auto-Sync',
+          triggerType: 'EVENT',
+          payload: {
+            sessionId,
+            visitorName: session.visitorName,
+            email: updatedEmail,
+            phone: updatedPhone,
+            message: userMessage,
+          },
         });
       } catch (mailErr) {
         console.warn('Chat lead notification skipped:', mailErr);
