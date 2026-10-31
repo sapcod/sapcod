@@ -5,6 +5,8 @@ import { PortfolioProject } from '@/lib/portfolio-data';
 import DemoHud from './DemoHud';
 import SessionEndedModal from './SessionEndedModal';
 import SimulatedOutboxModal from './SimulatedOutboxModal';
+import ApexCrmApp from './apps/ApexCrmApp';
+import { ApexCrmState, generateInitialApexCrmState } from '@/lib/demo-runtime/apex-crm-fixtures';
 import '@/styles/demo-shell.css';
 
 interface UniversalDemoShellClientProps {
@@ -18,12 +20,14 @@ interface UniversalDemoShellClientProps {
     payload: Record<string, unknown>;
     timestamp: number;
   }>;
+  initialCrmState?: ApexCrmState;
 }
 
 export default function UniversalDemoShellClient({
   project,
   initialRemainingSeconds,
   initialOutbox,
+  initialCrmState,
 }: UniversalDemoShellClientProps) {
   const [activeTab, setActiveTab] = useState<'overview' | 'features' | 'architecture' | 'simulations'>('overview');
   const [isSessionEnded, setIsSessionEnded] = useState(false);
@@ -187,8 +191,26 @@ export default function UniversalDemoShellClient({
             <p className="demo-workspace-subtitle">{project.tagline}</p>
           </div>
 
-          {/* TAB 1: OVERVIEW */}
-          {activeTab === 'overview' && (
+          {/* FLAGSHIP APPLICATION: ApexFlow CRM Workspace */}
+          {project.slug === 'apex-revenue-crm' ? (
+            <ApexCrmApp
+              initialCrmState={initialCrmState || generateInitialApexCrmState()}
+              onSimulateOutboxUpdate={async () => {
+                try {
+                  const res = await fetch('/api/demo/session');
+                  if (res.ok) {
+                    const data = await res.json();
+                    if (data.simulatedOutboxCount !== undefined) {
+                      // refresh outbox
+                    }
+                  }
+                } catch {}
+              }}
+            />
+          ) : (
+            <>
+              {/* TAB 1: OVERVIEW */}
+              {activeTab === 'overview' && (
             <div>
               {/* Highlight KPI metrics */}
               <div className="demo-overview-grid">
@@ -405,6 +427,8 @@ export default function UniversalDemoShellClient({
                 )}
               </div>
             </div>
+          )}
+            </>
           )}
         </main>
       </div>

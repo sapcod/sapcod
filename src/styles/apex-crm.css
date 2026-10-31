@@ -1,0 +1,298 @@
+/* =========================================================================
+   SapCod Innovation Lab — ApexFlow CRM Stylesheet
+   High-Contrast B2B SaaS Dashboard, Kanban Board, Leads & Outbox Modals
+   ========================================================================= */
+
+.crm-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Sub-navigation Tabs */
+.crm-subnav {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--demo-border, rgba(255, 255, 255, 0.08));
+  padding-bottom: 12px;
+  overflow-x: auto;
+}
+
+.crm-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--demo-text-muted, #94a3b8);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.crm-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--demo-text, #ffffff);
+}
+
+.crm-tab-btn.active {
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+/* Kanban Board Layout */
+.kanban-board-container {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 16px;
+  min-height: 520px;
+}
+
+.kanban-column {
+  flex: 0 0 280px;
+  background: rgba(15, 20, 32, 0.6);
+  border: 1px solid var(--demo-border, rgba(255, 255, 255, 0.08));
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  max-height: 700px;
+}
+
+.kanban-column-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--demo-border, rgba(255, 255, 255, 0.08));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.kanban-col-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--demo-text, #ffffff);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kanban-col-count {
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: var(--demo-text-muted, #94a3b8);
+}
+
+.kanban-cards-list {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.kanban-deal-card {
+  background: rgba(24, 32, 50, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 14px;
+  cursor: grab;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kanban-deal-card:hover {
+  border-color: rgba(56, 189, 248, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+.deal-card-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--demo-text, #ffffff);
+}
+
+.deal-card-company {
+  font-size: 0.78rem;
+  color: var(--demo-text-muted, #94a3b8);
+}
+
+.deal-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.deal-card-value {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+/* Leads Table View */
+.crm-table-container {
+  background: var(--demo-card-bg, rgba(18, 24, 38, 0.7));
+  border: 1px solid var(--demo-border, rgba(255, 255, 255, 0.08));
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.crm-table-toolbar {
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--demo-border, rgba(255, 255, 255, 0.08));
+}
+
+.crm-table-search {
+  position: relative;
+  flex: 1;
+  max-width: 320px;
+}
+
+.crm-table-search input {
+  width: 100%;
+  padding: 8px 12px 8px 36px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--demo-border, rgba(255, 255, 255, 0.1));
+  color: #ffffff;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.crm-table-search i {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.crm-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+.crm-data-table th {
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--demo-text-muted, #94a3b8);
+  font-weight: 600;
+  border-bottom: 1px solid var(--demo-border, rgba(255, 255, 255, 0.06));
+}
+
+.crm-data-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--demo-border, rgba(255, 255, 255, 0.04));
+  color: var(--demo-text, #e2e8f0);
+}
+
+.crm-data-table tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Priority & Status Badges */
+.badge-priority-high {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.badge-priority-med {
+  background: rgba(234, 179, 8, 0.15);
+  color: #facc15;
+  border: 1px solid rgba(234, 179, 8, 0.3);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.badge-priority-low {
+  background: rgba(148, 163, 184, 0.15);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* Slide-over Drawer / Modals */
+.crm-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.crm-drawer-content {
+  width: 100%;
+  max-width: 480px;
+  background: #0f172a;
+  border-left: 1px solid var(--demo-border, rgba(56, 189, 248, 0.2));
+  height: 100vh;
+  overflow-y: auto;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.crm-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.crm-form-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--demo-text-muted, #94a3b8);
+}
+
+.crm-form-input, .crm-form-select, .crm-form-textarea {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.crm-form-input:focus, .crm-form-select:focus, .crm-form-textarea:focus {
+  border-color: #38bdf8;
+  background: rgba(0, 102, 255, 0.08);
+}
+
