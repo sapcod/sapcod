@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { sendBrandedEmail } from '@/lib/email';
+import { sendBrandedEmail, sendAdminLeadAlert } from '@/lib/email';
 import { getCurrentUser } from '@/lib/auth';
 import { processContactInquiryWithAi } from '@/lib/ai-engine';
 
@@ -106,8 +106,17 @@ export async function POST(req: NextRequest) {
           <p>Best regards,<br/><strong>SapCod Support Team</strong><br/>info@sapcod.com</p>
         `,
       });
+
+      // Also alert internal info@sapcod.com team inbox
+      await sendAdminLeadAlert({
+        type: `Contact Form [${subject || 'General Inquiry'}]`,
+        senderName: name,
+        senderEmail: email,
+        senderPhone: phone || undefined,
+        details: message,
+      });
     } catch (mailErr) {
-      console.warn('Client confirmation email dispatch skipped:', mailErr);
+      console.warn('Email dispatch skipped or logged:', mailErr);
     }
 
     return NextResponse.json({

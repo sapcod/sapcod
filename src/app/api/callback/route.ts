@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { sendBrandedEmail } from '@/lib/email';
+import { sendBrandedEmail, sendAdminLeadAlert } from '@/lib/email';
 
 export async function POST(req: NextRequest) {
   try {
@@ -44,6 +44,19 @@ export async function POST(req: NextRequest) {
       } catch (mailErr) {
         console.warn('Callback confirmation email dispatch skipped:', mailErr);
       }
+    }
+
+    // Always alert internal info@sapcod.com inbox
+    try {
+      await sendAdminLeadAlert({
+        type: 'Urgent Callback Request',
+        senderName: fullName,
+        senderEmail: email || 'No email provided',
+        senderPhone: phone,
+        details: `Preferred Window: ${preferredTime || 'Business Hours'} (${timezone || 'Asia/Kolkata'})\nRequirement: ${requirement || 'General Callback'}`,
+      });
+    } catch (alertErr) {
+      console.warn('Callback alert dispatch skipped:', alertErr);
     }
 
     return NextResponse.json({

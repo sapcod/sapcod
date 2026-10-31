@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { sendBrandedEmail } from '@/lib/email';
+import { sendBrandedEmail, sendAdminLeadAlert } from '@/lib/email';
 import { getCurrentUser } from '@/lib/auth';
 
 // GET: Check slot availability for given date OR fetch appointments for portal
@@ -215,6 +215,15 @@ export async function POST(req: NextRequest) {
           <p>Please have any technical specifications or current architectural questions ready. We look forward to meeting with you.</p>
           <p>Best regards,<br/><strong>SapCod Engineering Solutions Team</strong><br/>info@sapcod.com</p>
         `,
+      });
+
+      // Internal team alert to info@sapcod.com
+      await sendAdminLeadAlert({
+        type: `Meeting Scheduled: ${serviceInterest || 'Strategy Call'}`,
+        senderName: clientName,
+        senderEmail: email,
+        senderPhone: phone || undefined,
+        details: `Appointment Ref: ${appointmentRef}\nDate: ${scheduledDate} | Slot: ${istTimeSlot}\nMeet Link: ${meetingLink}`,
       });
     } catch (mailErr) {
       console.warn('Appointment confirmation email dispatch skipped:', mailErr);
