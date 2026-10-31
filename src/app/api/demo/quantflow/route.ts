@@ -160,20 +160,61 @@ export async function POST(req: NextRequest) {
         strategyName = 'Manual Trader Execution',
       } = payload;
 
+      // 0. Input validation
+      if (typeof notionalUsd !== 'number' || !Number.isFinite(notionalUsd) || notionalUsd <= 0) {
+        return NextResponse.json(
+          { error: 'INVALID_ORDER_SIZE: Order size must be a positive finite number.' },
+          { status: 400 }
+        );
+      }
+
+      // Check daily UTC reset boundary (00:00:00 UTC)
+      const now = Date.now();
+      const startOfDayUtc = new Date(now).setUTCHours(0, 0, 0, 0);
+      if (
+        !state.riskSettings.lastDailyResetUtcTimestamp ||
+        state.riskSettings.lastDailyResetUtcTimestamp < startOfDayUtc
+      ) {
+        state.riskSettings.lastDailyResetUtcTimestamp = startOfDayUtc;
+        state.riskSettings.cumulativeRealizedDailyLossUsd = 0;
+        state.riskSettings.circuitBreakerTripped = false;
+      }
+
       // 1. Guardrail checks
-      if (state.riskSettings.killSwitchActive || state.riskSettings.circuitBreakerTripped) {
+      if (state.riskSettings.killSwitchActive) {
         return NextResponse.json(
           {
-            error: 'RISK_GUARDRAIL_BLOCKED: Circuit breaker or emergency kill-switch is active. No orders permitted.',
+            error: 'RISK_GUARDRAIL_BLOCKED: Emergency kill-switch is active. No orders permitted.',
           },
           { status: 400 }
         );
       }
 
-      if (notionalUsd > state.riskSettings.maxPositionSizeUsd) {
+      if (state.riskSettings.circuitBreakerTripped) {
         return NextResponse.json(
           {
-            error: `RISK_LIMIT_EXCEEDED: Requested notional size ($${notionalUsd.toLocaleString()}) exceeds max position limit ($${state.riskSettings.maxPositionSizeUsd.toLocaleString()}).`,
+            error: `RISK_GUARDRAIL_BLOCKED: Maximum daily drawdown ($${state.riskSettings.maxDailyLossUsd.toLocaleString()}) reached. Circuit breaker is tripped until next 00:00 UTC reset.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      // Dynamic position sizing: min($25,000, 25% of current equity)
+      const totalUnrealized = state.positions.reduce((acc, pos) => {
+        const price = state.lastSimulatedTickerPrices[pos.symbol] || pos.currentPrice;
+        const diff = pos.side === 'LONG' ? price - pos.entryPrice : pos.entryPrice - price;
+        return acc + diff * pos.quantity;
+      }, 0);
+      const currentEquity = Math.max(0, state.virtualBalance + totalUnrealized);
+      const maxAllowedNotional = Math.min(
+        state.riskSettings.maxPositionSizeUsd,
+        Math.round(currentEquity * 0.25 * 100) / 100
+      );
+
+      if (notionalUsd > maxAllowedNotional) {
+        return NextResponse.json(
+          {
+            error: `RISK_LIMIT_EXCEEDED: Requested notional size ($${notionalUsd.toLocaleString()}) exceeds dynamic position limit ($${maxAllowedNotional.toLocaleString()} = min($25k, 25% equity)).`,
           },
           { status: 400 }
         );
@@ -306,6 +347,36 @@ export async function POST(req: NextRequest) {
         Math.round((state.virtualBalance + pos.notionalValueUsd + realizedPnl) * 100) / 100;
       state.positions.splice(posIndex, 1);
       state.tradeJournal.unshift(tradeRecord);
+
+      // Auto-trip circuit breaker if cumulative daily realized losses exceed limit
+      if (realizedPnl < 0) {
+        state.riskSettings.cumulativeRealizedDailyLossUsd =
+          Math.round(
+            (state.riskSettings.cumulativeRealizedDailyLossUsd + Math.abs(realizedPnl)) * 100
+          ) / 100;
+
+        if (
+          state.riskSettings.cumulativeRealizedDailyLossUsd >=
+          state.riskSettings.maxDailyLossUsd
+        ) {
+          state.riskSettings.circuitBreakerTripped = true;
+          session.simulatedOutbox.push({
+            id: `out_breaker_${Date.now()}`,
+            type: 'trade',
+            title: `RISK CIRCUIT BREAKER TRIPPED: Max Daily Loss ($${state.riskSettings.maxDailyLossUsd.toLocaleString()}) Exceeded`,
+            payload: {
+              cumulativeLossUsd: state.riskSettings.cumulativeRealizedDailyLossUsd,
+              maxDailyLossUsd: state.riskSettings.maxDailyLossUsd,
+              status: 'AUTOMATED_ORDERS_FROZEN',
+              resetAtUtc: new Date(
+                (state.riskSettings.lastDailyResetUtcTimestamp || Date.now()) + 86400000
+              ).toISOString(),
+              disclaimer: 'SIMULATED RISK PROTECTION — NEW ORDERS BLOCKED UNTIL UTC MIDNIGHT',
+            },
+            timestamp: Date.now(),
+          });
+        }
+      }
 
       // Record in Universal Outbox
       session.simulatedOutbox.push({

@@ -109,6 +109,14 @@ export default function QuantflowTradingApp({
   const totalExposureUsd = state.positions.reduce((acc, p) => acc + p.notionalValueUsd, 0);
   const exposurePercent = portfolioEquity > 0 ? Math.round((totalExposureUsd / portfolioEquity) * 1000) / 10 : 0;
 
+  // Dynamic Position Limit: min($25,000, 25% of current equity)
+  const dynamicMaxPositionSize = useMemo(() => {
+    return Math.min(
+      state.riskSettings.maxPositionSizeUsd,
+      Math.max(1000, Math.round(portfolioEquity * 0.25 * 100) / 100)
+    );
+  }, [state.riskSettings.maxPositionSizeUsd, portfolioEquity]);
+
   // -------------------------------------------------------------
   // ACTIONS: Paper Order Execution
   // -------------------------------------------------------------
@@ -851,11 +859,21 @@ export default function QuantflowTradingApp({
                 </div>
 
                 {/* Risk Guardrail Warning if limit exceeded */}
-                {orderNotionalUsd > state.riskSettings.maxPositionSizeUsd && (
+                {orderNotionalUsd > dynamicMaxPositionSize && (
                   <div className="qf-risk-alert-box">
                     <i className="fas fa-triangle-exclamation" style={{ marginTop: '2px' }}></i>
                     <div>
-                      <b>Risk Guardrail Warning:</b> Requested size (${orderNotionalUsd.toLocaleString()}) exceeds the Max Position Limit of ${state.riskSettings.maxPositionSizeUsd.toLocaleString()}.
+                      <b>Risk Guardrail Warning:</b> Requested size (${orderNotionalUsd.toLocaleString()}) exceeds the Dynamic Position Limit of ${dynamicMaxPositionSize.toLocaleString()} (min($25,000, 25% of current equity)).
+                    </div>
+                  </div>
+                )}
+
+                {/* Circuit Breaker Warning if tripped */}
+                {state.riskSettings.circuitBreakerTripped && (
+                  <div className="qf-risk-alert-box" style={{ background: 'rgba(239, 68, 68, 0.15)', borderColor: '#ef4444', color: '#fca5a5' }}>
+                    <i className="fas fa-ban" style={{ marginTop: '2px' }}></i>
+                    <div>
+                      <b>Daily Loss Circuit Breaker Active:</b> Cumulative daily loss of ${(state.riskSettings.cumulativeRealizedDailyLossUsd || 0).toLocaleString()} reached limit (${state.riskSettings.maxDailyLossUsd.toLocaleString()}). New orders are blocked until next 00:00 UTC daily reset.
                     </div>
                   </div>
                 )}
@@ -878,11 +896,22 @@ export default function QuantflowTradingApp({
                 {/* Execute Button */}
                 <button
                   className={`qf-order-btn ${orderSide === 'LONG' ? 'buy' : 'sell'}`}
-                  disabled={isSubmittingOrder || orderNotionalUsd > state.virtualBalance || orderNotionalUsd <= 0}
+                  disabled={
+                    isSubmittingOrder ||
+                    state.riskSettings.circuitBreakerTripped ||
+                    state.riskSettings.killSwitchActive ||
+                    orderNotionalUsd > state.virtualBalance ||
+                    orderNotionalUsd > dynamicMaxPositionSize ||
+                    orderNotionalUsd <= 0
+                  }
                   onClick={handleExecuteOrder}
                 >
                   {isSubmittingOrder ? (
                     <span>Executing Paper Order...</span>
+                  ) : state.riskSettings.circuitBreakerTripped ? (
+                    <span>Circuit Breaker Active (Orders Blocked)</span>
+                  ) : state.riskSettings.killSwitchActive ? (
+                    <span>Kill Switch Active (Orders Blocked)</span>
                   ) : (
                     <>
                       <i className="fas fa-bolt"></i>
@@ -1304,12 +1333,28 @@ export default function QuantflowTradingApp({
                 <h4 style={{ margin: '0 0 12px 0', fontSize: '0.95rem', fontWeight: 800 }}>Account Risk Thresholds</h4>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.82rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: '#94a3b8' }}>Max Position Size:</span>
-                    <b style={{ color: '#f8fafc' }}>${state.riskSettings.maxPositionSizeUsd.toLocaleString()} (25% cap)</b>
+                    <span style={{ color: '#94a3b8' }}>Dynamic Position Limit:</span>
+                    <b style={{ color: '#f8fafc' }}>${dynamicMaxPositionSize.toLocaleString()} (min($25k, 25% eq))</b>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: '#94a3b8' }}>Max Daily Drawdown:</span>
+                    <span style={{ color: '#94a3b8' }}>Max Daily Loss Limit:</span>
                     <b style={{ color: '#ef4444' }}>${state.riskSettings.maxDailyLossUsd.toLocaleString()}</b>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: '#94a3b8' }}>Today's Realized Loss:</span>
+                    <b style={{ color: (state.riskSettings.cumulativeRealizedDailyLossUsd || 0) > 0 ? '#ef4444' : '#10b981' }}>
+                      ${(state.riskSettings.cumulativeRealizedDailyLossUsd || 0).toLocaleString()} / ${state.riskSettings.maxDailyLossUsd.toLocaleString()}
+                    </b>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: '#94a3b8' }}>Circuit Breaker Status:</span>
+                    <b style={{ color: state.riskSettings.circuitBreakerTripped ? '#ef4444' : '#10b981' }}>
+                      {state.riskSettings.circuitBreakerTripped ? 'TRIPPED (HALTED)' : 'NORMAL (ACTIVE)'}
+                    </b>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: '#94a3b8' }}>Daily Reset Boundary:</span>
+                    <b style={{ color: '#94a3b8' }}>00:00:00 UTC Daily</b>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span style={{ color: '#94a3b8' }}>Risk Per Trade Limit:</span>

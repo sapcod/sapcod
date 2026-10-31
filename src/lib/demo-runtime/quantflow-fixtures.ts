@@ -113,6 +113,9 @@ export interface RiskSettings {
   riskPerTradeLimitPercent: number; // e.g. 3.0%
   circuitBreakerTripped: boolean;
   killSwitchActive: boolean;
+  dailyStartingEquityUsd: number; // Initial equity or equity as of midnight UTC
+  cumulativeRealizedDailyLossUsd: number; // Sum of realized losses closed today
+  lastDailyResetUtcTimestamp: number; // Timestamp of last 00:00:00 UTC boundary
 }
 
 export interface BacktestResult {
@@ -299,16 +302,21 @@ export function calculateRsi(prices: number[], period = 14): (number | null)[] {
     result.push(null);
   }
 
-  let rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
-  let rsi = 100 - 100 / (1 + rs);
-  result.push(Math.round(rsi * 10) / 10);
+  const computeRsi = (gain: number, loss: number): number => {
+    if (loss === 0 && gain > 0) return 100.0;
+    if (gain === 0 && loss > 0) return 0.0;
+    if (gain === 0 && loss === 0) return 50.0;
+    const rs = gain / loss;
+    const rsiVal = 100 - 100 / (1 + rs);
+    return Math.round(rsiVal * 10) / 10;
+  };
+
+  result.push(computeRsi(avgGain, avgLoss));
 
   for (let i = period; i < gains.length; i++) {
     avgGain = (avgGain * (period - 1) + gains[i]) / period;
     avgLoss = (avgLoss * (period - 1) + losses[i]) / period;
-    rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
-    rsi = 100 - 100 / (1 + rs);
-    result.push(Math.round(rsi * 10) / 10);
+    result.push(computeRsi(avgGain, avgLoss));
   }
 
   return result;
@@ -937,6 +945,9 @@ export function generateInitialQuantflowState(): QuantflowState {
     },
   ];
 
+  const now = Date.now();
+  const startOfDayUtc = new Date(now).setUTCHours(0, 0, 0, 0);
+
   return {
     virtualBalance: 98500.0, // After accounting for initial positions & realized trades
     startingCapital: initialCapital,
@@ -950,6 +961,9 @@ export function generateInitialQuantflowState(): QuantflowState {
       riskPerTradeLimitPercent: 3.0,
       circuitBreakerTripped: false,
       killSwitchActive: false,
+      dailyStartingEquityUsd: initialCapital,
+      cumulativeRealizedDailyLossUsd: 0,
+      lastDailyResetUtcTimestamp: startOfDayUtc,
     },
     positions: initialPositions,
     tradeJournal: initialTrades,
