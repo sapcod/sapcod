@@ -16,6 +16,9 @@ import { getInitialDemoStateForProject } from '@/lib/demo-runtime/interactive-de
 
 export async function GET(req: NextRequest) {
   const token = req.cookies.get(DEMO_COOKIE_NAME)?.value;
+  if (!token) {
+    return NextResponse.json({ success: false, error: 'UNAUTHORIZED' }, { status: 401 });
+  }
   const auth = validateDemoSession(token);
   if (!auth.valid || !auth.session) {
     return NextResponse.json({ success: false, error: auth.error || 'UNAUTHORIZED' }, { status: 401 });
@@ -48,6 +51,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const token = req.cookies.get(DEMO_COOKIE_NAME)?.value;
+  if (!token) {
+    return NextResponse.json({ success: false, error: 'UNAUTHORIZED' }, { status: 401 });
+  }
   const auth = validateDemoSession(token);
   if (!auth.valid || !auth.session) {
     return NextResponse.json({ success: false, error: auth.error || 'UNAUTHORIZED' }, { status: 401 });
