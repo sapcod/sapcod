@@ -574,6 +574,14 @@ export default function SuperAdminPortalPage() {
             <i className="fas fa-shield-halved"></i>
             <span>Activity &amp; Security Logs</span>
           </button>
+          <Link
+            href="/admin/demo-monitoring"
+            className="portal-nav-btn"
+            style={{ color: '#38bdf8', textDecoration: 'none' }}
+          >
+            <i className="fas fa-desktop" style={{ color: '#38bdf8' }}></i>
+            <span>Demo Sandbox Console</span>
+          </Link>
         </nav>
 
         <div className="portal-sidebar-footer" style={{ marginTop: 'auto', paddingTop: '18px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>

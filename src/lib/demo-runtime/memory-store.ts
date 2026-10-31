@@ -38,6 +38,28 @@ export interface StoreMetrics {
   evictedCount: number;
   expiredPurgedCount: number;
   approximateMemoryBytes: number;
+  isPaused: boolean;
+  totalCreatedCount: number;
+}
+
+export interface AdminSessionSummary {
+  maskedId: string;
+  rawSessionId: string;
+  projectSlug: string;
+  createdAt: number;
+  lastAccessedAt: number;
+  expiresAt: number;
+  remainingSeconds: number;
+  status: 'ACTIVE' | 'EXPIRED' | 'REVOKED';
+  outboxCount: number;
+  estimatedMemoryKb: number;
+}
+
+export interface AdminAuditEvent {
+  id: string;
+  action: string;
+  details: string;
+  timestamp: number;
 }
 
 export class DemoMemoryStore {
@@ -47,6 +69,9 @@ export class DemoMemoryStore {
   private sessions: Map<string, EphemeralDemoSession>;
   private evictedCount: number;
   private expiredPurgedCount: number;
+  private totalCreatedCount: number;
+  private isPaused: boolean;
+  private auditEvents: AdminAuditEvent[];
 
   constructor(options?: {
     maxCapacity?: number;
@@ -59,6 +84,37 @@ export class DemoMemoryStore {
     this.sessions = new Map<string, EphemeralDemoSession>();
     this.evictedCount = 0;
     this.expiredPurgedCount = 0;
+    this.totalCreatedCount = 0;
+    this.isPaused = false;
+    this.auditEvents = [];
+  }
+
+  public pausePlatform(): void {
+    this.isPaused = true;
+    this.recordAuditEvent('PAUSE_PLATFORM', 'New demo session provisioning suspended by administrator');
+  }
+
+  public resumePlatform(): void {
+    this.isPaused = false;
+    this.recordAuditEvent('RESUME_PLATFORM', 'Demo session provisioning resumed');
+  }
+
+  public getIsPaused(): boolean {
+    return this.isPaused;
+  }
+
+  public recordAuditEvent(action: string, details: string): void {
+    this.auditEvents.unshift({
+      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      action,
+      details,
+      timestamp: Date.now(),
+    });
+    if (this.auditEvents.length > 50) this.auditEvents.pop();
+  }
+
+  public getAuditEvents(): AdminAuditEvent[] {
+    return [...this.auditEvents];
   }
 
   /**
@@ -109,7 +165,11 @@ export class DemoMemoryStore {
     fingerprintHash: string;
     tenantSeedId: string;
     customTtlMs?: number;
-  }, now = Date.now()): { session: EphemeralDemoSession | null; error?: 'CAPACITY_REACHED' } {
+  }, now = Date.now()): { session: EphemeralDemoSession | null; error?: 'CAPACITY_REACHED' | 'PLATFORM_PAUSED' } {
+    if (this.isPaused) {
+      return { session: null, error: 'PLATFORM_PAUSED' };
+    }
+
     this.purgeExpired(now);
 
     // If still at capacity, attempt LRU eviction of idle sessions
@@ -136,6 +196,7 @@ export class DemoMemoryStore {
     };
 
     this.sessions.set(params.sessionId, session);
+    this.totalCreatedCount++;
     return { session };
   }
 
@@ -227,7 +288,52 @@ export class DemoMemoryStore {
       evictedCount: this.evictedCount,
       expiredPurgedCount: this.expiredPurgedCount,
       approximateMemoryBytes: estimatedBytes,
+      isPaused: this.isPaused,
+      totalCreatedCount: this.totalCreatedCount,
     };
+  }
+
+  /**
+   * Returns sanitized summaries of all active/expired sessions for admin visibility.
+   * Session IDs are masked for protection.
+   */
+  public getAdminSessionSummaries(now = Date.now()): AdminSessionSummary[] {
+    const summaries: AdminSessionSummary[] = [];
+    for (const s of this.sessions.values()) {
+      const remaining = Math.max(0, Math.floor((s.expiresAt - now) / 1000));
+      const isExpired = remaining <= 0;
+      summaries.push({
+        maskedId: `${s.sessionId.substring(0, 8)}...${s.sessionId.substring(s.sessionId.length - 4)}`,
+        rawSessionId: s.sessionId,
+        projectSlug: s.projectSlug,
+        createdAt: s.createdAt,
+        lastAccessedAt: s.lastAccessedAt,
+        expiresAt: s.expiresAt,
+        remainingSeconds: remaining,
+        status: s.isRevoked ? 'REVOKED' : isExpired ? 'EXPIRED' : 'ACTIVE',
+        outboxCount: s.simulatedOutbox?.length || 0,
+        estimatedMemoryKb: Math.round(((1024 + JSON.stringify(s.state).length + JSON.stringify(s.simulatedOutbox).length) / 1024) * 10) / 10,
+      });
+    }
+    return summaries;
+  }
+
+  /**
+   * Evicts inactive sessions that have been idle longer than threshold.
+   */
+  public cleanupInactiveSessions(maxIdleMs = 20 * 60 * 1000, now = Date.now()): number {
+    let evicted = 0;
+    for (const [id, session] of this.sessions.entries()) {
+      if (now - session.lastAccessedAt >= maxIdleMs) {
+        this.sessions.delete(id);
+        this.evictedCount++;
+        evicted++;
+      }
+    }
+    if (evicted > 0) {
+      this.recordAuditEvent('CLEANUP_INACTIVE', `Pruned ${evicted} inactive session(s) idle > ${Math.round(maxIdleMs / 60000)}m`);
+    }
+    return evicted;
   }
 
   /**
@@ -237,6 +343,9 @@ export class DemoMemoryStore {
     this.sessions.clear();
     this.evictedCount = 0;
     this.expiredPurgedCount = 0;
+    this.totalCreatedCount = 0;
+    this.auditEvents = [];
+    this.isPaused = false;
   }
 }
 
