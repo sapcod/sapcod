@@ -284,9 +284,21 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
                 <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#38bdf8' }}>
                   Interactive Live Preview
                 </h4>
-                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: 0 }}>
-                  Live ephemeral demo sandboxes launch in Phase 3. Request a guided live tour from our architects today.
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: '0 0 10px 0' }}>
+                  Launch an isolated 60-minute guest sandbox. Test modules and simulate workflows with zero registration.
                 </p>
+                <Link
+                  href={`/demo/${project.category}/${project.slug}`}
+                  className="btn-primary-tier"
+                  style={{
+                    padding: '8px 14px',
+                    fontSize: '0.82rem',
+                    background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)',
+                    textDecoration: 'none',
+                  }}
+                >
+                  <i className="fas fa-play"></i> Launch Sandbox Demo
+                </Link>
               </div>
             </div>
 
