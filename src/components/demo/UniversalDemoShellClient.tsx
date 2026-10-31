@@ -9,6 +9,7 @@ import ApexCrmApp from './apps/ApexCrmApp';
 import { ApexCrmState, generateInitialApexCrmState } from '@/lib/demo-runtime/apex-crm-fixtures';
 import QuantflowTradingApp from './apps/QuantflowTradingApp';
 import { QuantflowState, generateInitialQuantflowState } from '@/lib/demo-runtime/quantflow-fixtures';
+import InteractiveAppRenderer from './apps/InteractiveAppRenderer';
 import '@/styles/demo-shell.css';
 
 interface UniversalDemoShellClientProps {
@@ -228,10 +229,37 @@ export default function UniversalDemoShellClient({
             />
           ) : (
             <>
-              {/* TAB 1: OVERVIEW */}
+              {/* TAB 1: OVERVIEW & INTERACTIVE APPLICATION */}
               {activeTab === 'overview' && (
-            <div>
-              {/* Highlight KPI metrics */}
+                <div>
+                  {/* Interactive Application Canvas */}
+                  <div style={{ marginBottom: '28px' }}>
+                    <InteractiveAppRenderer
+                      project={project}
+                      onSimulateOutboxUpdate={async () => {
+                        try {
+                          const res = await fetch('/api/demo/session');
+                          if (res.ok) {
+                            const data = await res.json();
+                            if (data.simulatedOutboxCount !== undefined) {
+                              setOutbox((prev) => [
+                                {
+                                  id: `sim_${Date.now()}`,
+                                  type: 'email',
+                                  title: 'Interactive Application Action Dispatched',
+                                  payload: { timestamp: new Date().toISOString() },
+                                  timestamp: Date.now(),
+                                },
+                                ...prev,
+                              ]);
+                            }
+                          }
+                        } catch {}
+                      }}
+                    />
+                  </div>
+
+                  {/* Highlight KPI metrics */}
               <div className="demo-overview-grid">
                 <div className="demo-kpi-card">
                   <div className="demo-kpi-card-header">
