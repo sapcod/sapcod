@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { validateDemoSession, DEMO_COOKIE_NAME } from '@/lib/demo-runtime/session-manager';
+import {
+  validateDemoSession,
+  createGuestSession,
+  DEMO_COOKIE_NAME,
+} from '@/lib/demo-runtime/session-manager';
 import { demoStore } from '@/lib/demo-runtime/memory-store';
 import { getInitialDemoStateForProject } from '@/lib/demo-runtime/interactive-demo-fixtures';
 
@@ -8,7 +12,7 @@ import { getInitialDemoStateForProject } from '@/lib/demo-runtime/interactive-de
  * Interactive Demo Sandbox Action Dispatcher API
  *
  * Enforces:
- * 1. Guest session validation via sapcod_demo_session cookie.
+ * 1. Guest session validation via sapcod_demo_session cookie (auto-bootstraps if missing).
  * 2. Project slug matching (cross-demo isolation).
  * 3. In-memory state mutation with zero database access.
  * 4. Simulated outbox event generation.
@@ -16,37 +20,61 @@ import { getInitialDemoStateForProject } from '@/lib/demo-runtime/interactive-de
 
 export async function GET(req: NextRequest) {
   const token = req.cookies.get(DEMO_COOKIE_NAME)?.value;
-  if (!token) {
-    return NextResponse.json({ success: false, error: 'UNAUTHORIZED' }, { status: 401 });
-  }
-  const auth = validateDemoSession(token);
-  if (!auth.valid || !auth.session) {
-    return NextResponse.json({ success: false, error: auth.error || 'UNAUTHORIZED' }, { status: 401 });
-  }
+  let auth = token ? validateDemoSession(token) : { valid: false, session: null };
+  let newCookieToken: string | null = null;
 
   const { searchParams } = new URL(req.url);
-  const slug = searchParams.get('slug') || auth.session.projectSlug;
+  const slug = searchParams.get('slug') || auth.session?.projectSlug;
 
-  if (auth.session.projectSlug !== slug) {
-    return NextResponse.json({ success: false, error: 'CROSS_PROJECT_ACCESS_DENIED' }, { status: 403 });
+  // Auto-bootstrap guest session if missing or switching projects
+  if (!auth.valid || !auth.session || (slug && auth.session.projectSlug !== slug)) {
+    if (!slug) {
+      return NextResponse.json({ success: false, error: 'UNAUTHORIZED' }, { status: 401 });
+    }
+    const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
+    const userAgent = req.headers.get('user-agent') || 'BrowserGuest';
+    const created = createGuestSession({
+      projectSlug: slug,
+      clientIp,
+      userAgent,
+    });
+    if (!created.session || !created.token) {
+      return NextResponse.json({ success: false, error: created.error || 'CAPACITY_REACHED' }, { status: 429 });
+    }
+    auth = { valid: true, session: created.session };
+    newCookieToken = created.token;
   }
+
+  const activeSlug = slug || auth.session!.projectSlug;
 
   // If state is empty, seed it with default fixtures
-  if (!auth.session.state || Object.keys(auth.session.state).length === 0) {
-    const initialState = getInitialDemoStateForProject(slug);
-    demoStore.updateState(auth.session.sessionId, 'appState', initialState);
+  if (!auth.session!.state || Object.keys(auth.session!.state).length === 0) {
+    const initialState = getInitialDemoStateForProject(activeSlug);
+    demoStore.updateState(auth.session!.sessionId, 'appState', initialState);
   }
 
-  const currentSession = demoStore.get(auth.session.sessionId);
+  const currentSession = demoStore.get(auth.session!.sessionId);
 
-  return NextResponse.json({
+  const res = NextResponse.json({
     success: true,
-    sessionId: auth.session.sessionId,
-    projectSlug: auth.session.projectSlug,
-    appState: currentSession?.state['appState'] || getInitialDemoStateForProject(slug),
+    sessionId: auth.session!.sessionId,
+    projectSlug: auth.session!.projectSlug,
+    appState: currentSession?.state['appState'] || getInitialDemoStateForProject(activeSlug),
     outboxCount: currentSession?.simulatedOutbox.length || 0,
-    remainingSeconds: Math.max(0, Math.floor((auth.session.expiresAt - Date.now()) / 1000)),
+    remainingSeconds: Math.max(0, Math.floor((auth.session!.expiresAt - Date.now()) / 1000)),
   });
+
+  if (newCookieToken) {
+    res.cookies.set(DEMO_COOKIE_NAME, newCookieToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      path: '/',
+      maxAge: 3600, // 60 minutes
+    });
+  }
+
+  return res;
 }
 
 export async function POST(req: NextRequest) {
