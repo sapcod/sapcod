@@ -686,8 +686,13 @@ export default function SapCodAiAssistant() {
                   <ModernAiIcon className="sapcod-ai-icon-svg" />
                 </div>
                 <div>
-                  <h3 className="sapcod-ai-greeting-title">Hi, ask me anything.</h3>
-                  <p className="sapcod-ai-greeting-sub">I'm here to help. What would you like to know?</p>
+                  <h3 className="sapcod-ai-greeting-title">Hi! 👋 Welcome to SapCod Innovation Lab</h3>
+                  <p className="sapcod-ai-greeting-sub">
+                    I&apos;m your AI assistant. I&apos;m here to help you explore our services, discuss your project ideas, and connect you with the right team.
+                  </p>
+                  <p style={{ marginTop: '8px', fontSize: '0.86rem', color: '#38bdf8', fontWeight: 600 }}>
+                    Before we begin, may I know your name?
+                  </p>
                 </div>
 
                 <div className="sapcod-ai-suggestions-grid">
@@ -711,6 +716,11 @@ export default function SapCodAiAssistant() {
             {/* Rendered Messages */}
             {messages.map((m) => {
               const isUser = m.role === 'user';
+              const showConsentButtons =
+                !isUser &&
+                !m.isStreaming &&
+                (m.content.includes('save your details') || m.content.includes('details save karein'));
+
               return (
                 <div key={m.id} className={`sapcod-ai-msg-row ${m.role}`}>
                   {!isUser && (
@@ -723,6 +733,49 @@ export default function SapCodAiAssistant() {
                     <div className={isUser ? 'sapcod-ai-bubble-user' : 'sapcod-ai-bubble-ai'}>
                       {isUser ? m.content : <MarkdownRenderer content={m.content} />}
                     </div>
+
+                    {showConsentButtons && (
+                      <div style={{ display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          onClick={() => handleSendMessage('Yes, save my details')}
+                          style={{
+                            background: 'rgba(16, 185, 129, 0.15)',
+                            border: '1px solid rgba(16, 185, 129, 0.4)',
+                            color: '#34d399',
+                            padding: '6px 12px',
+                            borderRadius: '16px',
+                            fontSize: '0.78rem',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                          }}
+                        >
+                          <span>✓ Yes, save my details</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSendMessage('No, just browse')}
+                          style={{
+                            background: 'rgba(255, 255, 255, 0.05)',
+                            border: '1px solid rgba(255, 255, 255, 0.15)',
+                            color: '#94a3b8',
+                            padding: '6px 12px',
+                            borderRadius: '16px',
+                            fontSize: '0.78rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                          }}
+                        >
+                          <span>✗ No, just browse</span>
+                        </button>
+                      </div>
+                    )}
 
                     {!isUser && !m.isStreaming && (
                       <div className="sapcod-ai-msg-actions">

@@ -35,7 +35,7 @@ function createNextRequest(url: string, method: string, body?: any, headers?: Re
   if (body) {
     reqInit.body = JSON.stringify(body);
   }
-  return new NextRequest(new URL(url, 'http://localhost:3000'), reqInit);
+  return new NextRequest(new URL(url, 'http://localhost:3000'), reqInit as any);
 }
 
 async function runTest(num: number, category: string, name: string, fn: () => Promise<void>) {

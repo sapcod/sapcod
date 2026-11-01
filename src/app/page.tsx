@@ -5,7 +5,6 @@ import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import About from '@/components/About';
 import ServicesSection from '@/components/ServicesSection';
-import Testimonials from '@/components/Testimonials';
 import Faq from '@/components/Faq';
 import QuoteSection from '@/components/QuoteSection';
 import ContactSection from '@/components/ContactSection';
@@ -50,9 +49,6 @@ export default function HomePage() {
 
         {/* 6 Upgraded Enterprise Services Showcase */}
         <ServicesSection />
-
-        {/* Testimonials */}
-        <Testimonials onOpenQuote={handleOpenQuote} />
 
         {/* Interactive FAQ (Phone & WhatsApp removed, Appointment triggers active) */}
         <Faq
