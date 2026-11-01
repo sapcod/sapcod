@@ -144,11 +144,9 @@ export default function AcquisitionLoginPage() {
             style={{
               fontSize: '1.65rem',
               fontWeight: 800,
+              color: '#ffffff',
               margin: '0 0 8px 0',
               letterSpacing: '-0.02em',
-              background: 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
             }}
           >
             Acquisition Master Console

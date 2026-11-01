@@ -200,11 +200,6 @@ export default function PortalLoginPage() {
                 lineHeight: 1.25,
                 margin: '0 0 14px 0',
                 letterSpacing: '-0.025em',
-                background: isDark
-                  ? 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%)'
-                  : 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
               }}
             >
               Engineering Scalable Software &amp; Applied AI Systems

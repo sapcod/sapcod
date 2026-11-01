@@ -6,6 +6,7 @@ import {
   ACQ_TOKEN_COOKIE,
   recordAcquisitionAudit,
 } from '@/lib/acquisition-auth';
+import { ensureAcquisitionSystemReady } from '@/lib/acquisition-bootstrap';
 
 // Rate limiting in-memory map
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
@@ -45,6 +46,9 @@ export async function POST(req: NextRequest) {
     const currentAttempt = loginAttempts.get(ip) || { count: 0, resetAt: now + 60000 };
     currentAttempt.count++;
     loginAttempts.set(ip, currentAttempt);
+
+    // Ensure acquisition database tables & default seed users exist
+    await ensureAcquisitionSystemReady();
 
     // Find user by username or email in AcquisitionUser table
     let user = await prisma.acquisitionUser.findFirst({
