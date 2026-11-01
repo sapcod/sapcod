@@ -80,24 +80,37 @@ export default function PortalLoginPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '24px 16px',
-        background: isDark ? '#060a12' : '#f8fafc',
+        padding: '36px 16px',
+        background: isDark ? '#050813' : '#f8fafc',
+        backgroundImage: isDark
+          ? `
+            radial-gradient(circle at 15% 20%, rgba(2, 132, 199, 0.18) 0%, transparent 45%),
+            radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.14) 0%, transparent 45%),
+            radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px)
+          `
+          : `
+            radial-gradient(circle at 15% 20%, rgba(2, 132, 199, 0.08) 0%, transparent 45%),
+            radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.06) 0%, transparent 45%),
+            radial-gradient(rgba(14, 165, 233, 0.06) 1px, transparent 1px)
+          `,
+        backgroundSize: '100% 100%, 100% 100%, 28px 28px',
         fontFamily: 'system-ui, -apple-system, sans-serif',
+        overflow: 'hidden',
       }}
     >
-      {/* Background ambient lighting */}
+      {/* Dynamic Ambient Background Lights */}
       <div
         style={{
           position: 'absolute',
-          top: '20%',
+          top: '25%',
           left: '50%',
           transform: 'translateX(-50%)',
-          width: '800px',
-          height: '450px',
+          width: '900px',
+          height: '500px',
           background: isDark
-            ? 'radial-gradient(ellipse at center, rgba(0, 102, 255, 0.16), transparent 70%)'
-            : 'radial-gradient(ellipse at center, rgba(0, 102, 255, 0.08), transparent 70%)',
-          filter: 'blur(70px)',
+            ? 'radial-gradient(ellipse at center, rgba(0, 102, 255, 0.14), transparent 70%)'
+            : 'radial-gradient(ellipse at center, rgba(0, 102, 255, 0.06), transparent 70%)',
+          filter: 'blur(90px)',
           pointerEvents: 'none',
           zIndex: 1,
         }}
@@ -106,26 +119,27 @@ export default function PortalLoginPage() {
       <div
         className="portal-login-matrix"
         style={{
-          maxWidth: '1000px',
+          maxWidth: '1060px',
           width: '100%',
-          borderRadius: '20px',
+          borderRadius: '24px',
           overflow: 'hidden',
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
           boxShadow: isDark
-            ? '0 20px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08)'
-            : '0 20px 50px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.06)',
+            ? '0 30px 80px -15px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(56, 189, 248, 0.2)'
+            : '0 25px 60px -10px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.06)',
+          backdropFilter: 'blur(20px)',
           zIndex: 2,
         }}
       >
         {/* ================================================================= */}
-        {/* LEFT PANEL: Clean Platform Overview */}
+        {/* LEFT PANEL: Enterprise Client Showcase */}
         {/* ================================================================= */}
         <div
           className="portal-login-left"
           style={{
-            background: isDark ? '#0b1120' : '#ffffff',
-            padding: '40px 36px',
+            background: isDark ? 'rgba(11, 18, 33, 0.95)' : '#ffffff',
+            padding: '44px 40px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -133,87 +147,115 @@ export default function PortalLoginPage() {
           }}
         >
           <div>
-            {/* Logo */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '28px' }}>
-              <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {/* Real SapCod Logo & Enterprise Badge */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '32px' }}>
+              <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center' }}>
                 <img
                   src="/assets/sapcod_logo.png"
-                  alt="SapCod Logo"
-                  style={{ height: '36px', width: 'auto' }}
+                  alt="SapCod Innovation Lab"
+                  style={{
+                    height: '38px',
+                    width: 'auto',
+                    maxWidth: '180px',
+                    objectFit: 'contain',
+                    filter: isDark ? 'drop-shadow(0 2px 8px rgba(2, 132, 199, 0.35))' : 'none',
+                  }}
                 />
               </Link>
-              <div style={{ height: '22px', width: '1px', background: isDark ? 'rgba(255, 255, 255, 0.15)' : '#cbd5e1' }} />
+              <div style={{ height: '24px', width: '1px', background: isDark ? 'rgba(255, 255, 255, 0.15)' : '#cbd5e1' }} />
               <span
                 style={{
-                  fontSize: '0.74rem',
-                  fontWeight: 700,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  fontSize: '0.72rem',
+                  fontWeight: 800,
                   color: '#38bdf8',
                   background: isDark ? 'rgba(56, 189, 248, 0.12)' : 'rgba(2, 132, 199, 0.08)',
-                  padding: '3px 10px',
-                  borderRadius: '6px',
+                  padding: '4px 10px',
+                  borderRadius: '20px',
                   border: isDark ? '1px solid rgba(56, 189, 248, 0.25)' : '1px solid rgba(2, 132, 199, 0.2)',
-                  letterSpacing: '0.5px',
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
                 }}
               >
-                SAPCOD PORTAL
+                <span
+                  style={{
+                    width: '6px',
+                    height: '6px',
+                    borderRadius: '50%',
+                    background: '#10b981',
+                    boxShadow: '0 0 8px #10b981',
+                  }}
+                />
+                Client Cloud
               </span>
             </div>
 
             <h1
               style={{
-                fontSize: '1.75rem',
-                fontWeight: 800,
-                color: isDark ? '#f8fafc' : '#0f172a',
-                lineHeight: 1.3,
-                margin: '0 0 12px 0',
-                letterSpacing: '-0.02em',
+                fontSize: '1.85rem',
+                fontWeight: 900,
+                color: isDark ? '#ffffff' : '#0f172a',
+                lineHeight: 1.25,
+                margin: '0 0 14px 0',
+                letterSpacing: '-0.025em',
+                background: isDark
+                  ? 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%)'
+                  : 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
               }}
             >
-              Welcome to Your Dashboard
+              Engineering Scalable Software &amp; Applied AI Systems
             </h1>
+
             <p
               style={{
                 fontSize: '0.9rem',
                 color: isDark ? '#94a3b8' : '#64748b',
                 lineHeight: 1.6,
-                margin: '0 0 32px 0',
+                margin: '0 0 36px 0',
               }}
             >
-              Log in to manage your active projects, view tasks, access invoices, and communicate with the team.
+              Access your project milestones, live sprint deliverables, verified invoices, and direct channel with our principal engineering team.
             </p>
 
-            {/* Feature Highlights */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            {/* Feature Highlights with Glowing Cards */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '14px',
-                  padding: '14px 16px',
-                  borderRadius: '12px',
+                  gap: '16px',
+                  padding: '16px 18px',
+                  borderRadius: '14px',
                   background: isDark ? 'rgba(255, 255, 255, 0.03)' : '#f8fafc',
-                  border: isDark ? '1px solid rgba(255, 255, 255, 0.06)' : '1px solid #e2e8f0',
+                  border: isDark ? '1px solid rgba(255, 255, 255, 0.07)' : '1px solid #e2e8f0',
+                  boxShadow: isDark ? '0 4px 20px rgba(0, 0, 0, 0.2)' : 'none',
+                  transition: 'all 0.2s ease',
                 }}
               >
                 <div
                   style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '10px',
-                    background: 'rgba(0, 102, 255, 0.12)',
+                    width: '42px',
+                    height: '42px',
+                    borderRadius: '12px',
+                    background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.2), rgba(37, 99, 235, 0.2))',
+                    border: '1px solid rgba(56, 189, 248, 0.3)',
                     display: 'grid',
                     placeItems: 'center',
                     flexShrink: 0,
                   }}
                 >
-                  <i className="fas fa-layer-group" style={{ color: '#0066ff', fontSize: '1rem' }}></i>
+                  <i className="fas fa-layer-group" style={{ color: '#38bdf8', fontSize: '1.05rem' }}></i>
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.86rem', fontWeight: 700, color: isDark ? '#f1f5f9' : '#0f172a' }}>
-                    Project &amp; Task Management
+                  <div style={{ fontSize: '0.9rem', fontWeight: 700, color: isDark ? '#f1f5f9' : '#0f172a' }}>
+                    Milestone &amp; Sprint Tracking
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: isDark ? '#94a3b8' : '#64748b', marginTop: '2px' }}>
-                    Track milestones, sprint updates, and deliverable timelines.
+                  <div style={{ fontSize: '0.8rem', color: isDark ? '#94a3b8' : '#64748b', marginTop: '2px', lineHeight: 1.4 }}>
+                    Live sprint updates, GitHub commit synchronization &amp; delivery timelines.
                   </div>
                 </div>
               </div>
@@ -222,32 +264,35 @@ export default function PortalLoginPage() {
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '14px',
-                  padding: '14px 16px',
-                  borderRadius: '12px',
+                  gap: '16px',
+                  padding: '16px 18px',
+                  borderRadius: '14px',
                   background: isDark ? 'rgba(255, 255, 255, 0.03)' : '#f8fafc',
-                  border: isDark ? '1px solid rgba(255, 255, 255, 0.06)' : '1px solid #e2e8f0',
+                  border: isDark ? '1px solid rgba(255, 255, 255, 0.07)' : '1px solid #e2e8f0',
+                  boxShadow: isDark ? '0 4px 20px rgba(0, 0, 0, 0.2)' : 'none',
+                  transition: 'all 0.2s ease',
                 }}
               >
                 <div
                   style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '10px',
-                    background: 'rgba(16, 185, 129, 0.12)',
+                    width: '42px',
+                    height: '42px',
+                    borderRadius: '12px',
+                    background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2))',
+                    border: '1px solid rgba(16, 185, 129, 0.3)',
                     display: 'grid',
                     placeItems: 'center',
                     flexShrink: 0,
                   }}
                 >
-                  <i className="fas fa-file-invoice-dollar" style={{ color: '#10b981', fontSize: '1rem' }}></i>
+                  <i className="fas fa-file-invoice-dollar" style={{ color: '#10b981', fontSize: '1.05rem' }}></i>
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.86rem', fontWeight: 700, color: isDark ? '#f1f5f9' : '#0f172a' }}>
-                    Billing &amp; Invoices
+                  <div style={{ fontSize: '0.9rem', fontWeight: 700, color: isDark ? '#f1f5f9' : '#0f172a' }}>
+                    Cryptographic Billing &amp; Invoices
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: isDark ? '#94a3b8' : '#64748b', marginTop: '2px' }}>
-                    Download official receipts, quotes, and payment records.
+                  <div style={{ fontSize: '0.8rem', color: isDark ? '#94a3b8' : '#64748b', marginTop: '2px', lineHeight: 1.4 }}>
+                    Official GST receipts, automated payment milestones &amp; commercial statements.
                   </div>
                 </div>
               </div>
@@ -256,64 +301,75 @@ export default function PortalLoginPage() {
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '14px',
-                  padding: '14px 16px',
-                  borderRadius: '12px',
+                  gap: '16px',
+                  padding: '16px 18px',
+                  borderRadius: '14px',
                   background: isDark ? 'rgba(255, 255, 255, 0.03)' : '#f8fafc',
-                  border: isDark ? '1px solid rgba(255, 255, 255, 0.06)' : '1px solid #e2e8f0',
+                  border: isDark ? '1px solid rgba(255, 255, 255, 0.07)' : '1px solid #e2e8f0',
+                  boxShadow: isDark ? '0 4px 20px rgba(0, 0, 0, 0.2)' : 'none',
+                  transition: 'all 0.2s ease',
                 }}
               >
                 <div
                   style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '10px',
-                    background: 'rgba(168, 85, 247, 0.12)',
+                    width: '42px',
+                    height: '42px',
+                    borderRadius: '12px',
+                    background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(124, 58, 237, 0.2))',
+                    border: '1px solid rgba(168, 85, 247, 0.3)',
                     display: 'grid',
                     placeItems: 'center',
                     flexShrink: 0,
                   }}
                 >
-                  <i className="fas fa-comments" style={{ color: '#a855f7', fontSize: '1rem' }}></i>
+                  <i className="fas fa-headset" style={{ color: '#a855f7', fontSize: '1.05rem' }}></i>
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.86rem', fontWeight: 700, color: isDark ? '#f1f5f9' : '#0f172a' }}>
-                    Team Chat &amp; AI Intelligence
+                  <div style={{ fontSize: '0.9rem', fontWeight: 700, color: isDark ? '#f1f5f9' : '#0f172a' }}>
+                    Direct Principal Architect Desk
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: isDark ? '#94a3b8' : '#64748b', marginTop: '2px' }}>
-                    Communicate with engineers and review AI customer insights.
+                  <div style={{ fontSize: '0.8rem', color: isDark ? '#94a3b8' : '#64748b', marginTop: '2px', lineHeight: 1.4 }}>
+                    Direct communication line with lead engineers and rapid architectural resolution.
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Security Assurance */}
+          {/* SLA & Security Trust Badge */}
           <div
             style={{
-              marginTop: '32px',
-              paddingTop: '18px',
+              marginTop: '36px',
+              paddingTop: '20px',
               borderTop: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e2e8f0',
               display: 'flex',
               alignItems: 'center',
-              gap: '10px',
+              justifyContent: 'space-between',
               fontSize: '0.78rem',
               color: isDark ? '#94a3b8' : '#64748b',
+              flexWrap: 'wrap',
+              gap: '10px',
             }}
           >
-            <i className="fas fa-shield-halved" style={{ color: '#10b981', fontSize: '1rem' }}></i>
-            <span>Protected with 256-bit secure encryption</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <i className="fas fa-shield-halved" style={{ color: '#10b981', fontSize: '1rem' }}></i>
+              <span>256-Bit Encrypted TLS</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <i className="fas fa-bolt" style={{ color: '#38bdf8' }}></i>
+              <span>99.98% SLA Availability</span>
+            </div>
           </div>
         </div>
 
         {/* ================================================================= */}
-        {/* RIGHT PANEL: Easy-to-understand Login Form */}
+        {/* RIGHT PANEL: Sleek & Modern Login Form */}
         {/* ================================================================= */}
         <div
           className="portal-login-right"
           style={{
-            background: isDark ? '#0e1626' : '#ffffff',
-            padding: '40px 36px',
+            background: isDark ? 'rgba(14, 22, 38, 0.98)' : '#ffffff',
+            padding: '44px 40px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -321,7 +377,7 @@ export default function PortalLoginPage() {
         >
           <div>
             {/* Top Navigation Row */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
               <Link
                 href="/"
                 style={{
@@ -332,9 +388,11 @@ export default function PortalLoginPage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
+                  transition: 'transform 0.15s ease',
                 }}
               >
-                <i className="fas fa-arrow-left"></i> Back to Home
+                <i className="fas fa-arrow-left"></i>
+                <span>Back to Home</span>
               </Link>
 
               <button
@@ -343,9 +401,9 @@ export default function PortalLoginPage() {
                 title="Toggle Light / Dark Mode"
                 style={{
                   background: isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9',
-                  border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid #cbd5e1',
-                  color: isDark ? '#fbbf24' : '#0066ff',
-                  padding: '6px 12px',
+                  border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #cbd5e1',
+                  color: isDark ? '#fbbf24' : '#0284c7',
+                  padding: '7px 14px',
                   borderRadius: '20px',
                   fontSize: '0.78rem',
                   fontWeight: 600,
@@ -353,28 +411,29 @@ export default function PortalLoginPage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
+                  transition: 'all 0.15s ease',
                 }}
               >
                 <i className={isDark ? 'fas fa-moon' : 'fas fa-sun'}></i>
-                {isDark ? 'Dark Mode' : 'Light Mode'}
+                <span>{isDark ? 'Dark Mode' : 'Light Mode'}</span>
               </button>
             </div>
 
             {/* Login Header */}
-            <div style={{ marginBottom: '24px' }}>
+            <div style={{ marginBottom: '28px' }}>
               <h2
                 style={{
-                  fontSize: '1.6rem',
+                  fontSize: '1.75rem',
                   fontWeight: 800,
                   color: isDark ? '#ffffff' : '#0f172a',
-                  margin: '0 0 6px 0',
+                  margin: '0 0 8px 0',
                   letterSpacing: '-0.02em',
                 }}
               >
-                Sign In
+                Sign In to Portal
               </h2>
               <p style={{ fontSize: '0.88rem', color: isDark ? '#94a3b8' : '#64748b', margin: 0 }}>
-                Enter your email address and password to access your account.
+                Enter your registered credentials to access your dashboard.
               </p>
             </div>
 
@@ -385,7 +444,7 @@ export default function PortalLoginPage() {
                   background: isDark ? 'rgba(239, 68, 68, 0.12)' : '#fee2e2',
                   border: '1px solid rgba(239, 68, 68, 0.35)',
                   color: isDark ? '#f87171' : '#b91c1c',
-                  padding: '11px 14px',
+                  padding: '12px 16px',
                   borderRadius: '10px',
                   fontSize: '0.84rem',
                   marginBottom: '20px',
@@ -401,7 +460,7 @@ export default function PortalLoginPage() {
 
             {/* Login Form */}
             <form onSubmit={handleLogin}>
-              <div style={{ marginBottom: '18px' }}>
+              <div style={{ marginBottom: '20px' }}>
                 <label
                   style={{
                     display: 'block',
@@ -433,19 +492,22 @@ export default function PortalLoginPage() {
                     required
                     style={{
                       width: '100%',
-                      padding: '11px 14px 11px 40px',
+                      padding: '12px 14px 12px 42px',
                       background: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc',
                       border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #cbd5e1',
                       borderRadius: '10px',
                       color: isDark ? '#ffffff' : '#0f172a',
-                      fontSize: '0.9rem',
+                      fontSize: '0.92rem',
                       outline: 'none',
+                      transition: 'border-color 0.15s ease',
                     }}
+                    onFocus={(e) => (e.target.style.borderColor = '#38bdf8')}
+                    onBlur={(e) => (e.target.style.borderColor = isDark ? 'rgba(255, 255, 255, 0.12)' : '#cbd5e1')}
                   />
                 </div>
               </div>
 
-              <div style={{ marginBottom: '18px' }}>
+              <div style={{ marginBottom: '20px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <label
                     style={{
@@ -490,14 +552,17 @@ export default function PortalLoginPage() {
                     required
                     style={{
                       width: '100%',
-                      padding: '11px 42px 11px 40px',
+                      padding: '12px 44px 12px 42px',
                       background: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc',
                       border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #cbd5e1',
                       borderRadius: '10px',
                       color: isDark ? '#ffffff' : '#0f172a',
-                      fontSize: '0.9rem',
+                      fontSize: '0.92rem',
                       outline: 'none',
+                      transition: 'border-color 0.15s ease',
                     }}
+                    onFocus={(e) => (e.target.style.borderColor = '#38bdf8')}
+                    onBlur={(e) => (e.target.style.borderColor = isDark ? 'rgba(255, 255, 255, 0.12)' : '#cbd5e1')}
                   />
                   <button
                     type="button"
@@ -539,12 +604,12 @@ export default function PortalLoginPage() {
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
                     style={{
-                      accentColor: '#0066ff',
+                      accentColor: '#0284c7',
                       borderRadius: '4px',
                       cursor: 'pointer',
                     }}
                   />
-                  Remember me on this device
+                  Remember me on this browser
                 </label>
               </div>
 
@@ -554,66 +619,96 @@ export default function PortalLoginPage() {
                 disabled={loading}
                 style={{
                   width: '100%',
-                  padding: '12px 20px',
+                  padding: '13px 20px',
                   borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)',
+                  background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 50%, #4f46e5 100%)',
                   border: 'none',
                   color: '#ffffff',
-                  fontSize: '0.92rem',
+                  fontSize: '0.94rem',
                   fontWeight: 700,
                   cursor: loading ? 'not-allowed' : 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '8px',
-                  boxShadow: '0 4px 14px rgba(37, 99, 235, 0.35)',
+                  boxShadow: '0 4px 18px rgba(37, 99, 235, 0.4)',
                   transition: 'all 0.15s ease',
-                  opacity: loading ? 0.7 : 1,
+                  opacity: loading ? 0.75 : 1,
                 }}
               >
                 {loading ? (
                   <>
                     <i className="fas fa-circle-notch fa-spin"></i>
-                    <span>Signing in...</span>
+                    <span>Verifying Credentials...</span>
                   </>
                 ) : (
                   <>
                     <i className="fas fa-arrow-right-to-bracket"></i>
-                    <span>Sign In</span>
+                    <span>Sign In to Portal</span>
                   </>
                 )}
               </button>
             </form>
 
-            {/* Direct Link to Client Acquisition Portal */}
+            {/* ============================================================= */}
+            {/* High-Impact Gateway Card: Sales & Acquisition Fleet */}
+            {/* ============================================================= */}
             <div
               style={{
-                marginTop: '20px',
-                padding: '12px 14px',
-                borderRadius: '8px',
-                background: isDark ? 'rgba(2, 132, 199, 0.08)' : '#eff6ff',
-                border: isDark ? '1px solid rgba(56, 189, 248, 0.2)' : '1px solid #bfdbfe',
+                marginTop: '24px',
+                padding: '16px',
+                borderRadius: '12px',
+                background: isDark
+                  ? 'linear-gradient(135deg, rgba(2, 132, 199, 0.12) 0%, rgba(168, 85, 247, 0.08) 100%)'
+                  : 'linear-gradient(135deg, #f0f9ff 0%, #faf5ff 100%)',
+                border: isDark ? '1px solid rgba(56, 189, 248, 0.25)' : '1px solid #bfdbfe',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
+                gap: '12px',
+                boxShadow: isDark ? '0 4px 20px rgba(0, 0, 0, 0.2)' : 'none',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <i className="fas fa-bullseye" style={{ color: '#0284c7' }}></i>
-                <span style={{ fontSize: '0.82rem', color: isDark ? '#cbd5e1' : '#1e3a8a', fontWeight: 600 }}>
-                  Sales &amp; Acquisition Fleet
-                </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div
+                  style={{
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '10px',
+                    background: 'linear-gradient(135deg, #0284c7, #7c3aed)',
+                    display: 'grid',
+                    placeItems: 'center',
+                    color: '#fff',
+                    flexShrink: 0,
+                    boxShadow: '0 2px 10px rgba(2, 132, 199, 0.4)',
+                  }}
+                >
+                  <i className="fas fa-crosshairs" style={{ fontSize: '0.95rem' }}></i>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 800, color: isDark ? '#f1f5f9' : '#0f172a' }}>
+                    Sales &amp; Acquisition Fleet
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: isDark ? '#94a3b8' : '#64748b' }}>
+                    Leads, Outreach &amp; Conversion Hub
+                  </div>
+                </div>
               </div>
               <Link
                 href="/acquisition/login"
                 style={{
-                  fontSize: '0.8rem',
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)',
+                  color: '#fff',
+                  fontSize: '0.78rem',
                   fontWeight: 700,
-                  color: '#0284c7',
                   textDecoration: 'none',
+                  whiteSpace: 'nowrap',
+                  boxShadow: '0 2px 8px rgba(2, 132, 199, 0.3)',
                 }}
               >
-                Acquisition Login &rarr;
+                Access Fleet &rarr;
               </Link>
             </div>
           </div>
@@ -621,7 +716,7 @@ export default function PortalLoginPage() {
           {/* Footer Info */}
           <div
             style={{
-              marginTop: '32px',
+              marginTop: '36px',
               paddingTop: '18px',
               borderTop: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e2e8f0',
               display: 'flex',
@@ -633,10 +728,10 @@ export default function PortalLoginPage() {
               gap: '8px',
             }}
           >
-            <span>Authorized access only</span>
+            <span>Authorized Enterprise Access Only</span>
             <span>
               Support:{' '}
-              <a href="mailto:info@sapcod.com" style={{ color: '#38bdf8', textDecoration: 'none' }}>
+              <a href="mailto:info@sapcod.com" style={{ color: '#38bdf8', textDecoration: 'none', fontWeight: 600 }}>
                 info@sapcod.com
               </a>
             </span>

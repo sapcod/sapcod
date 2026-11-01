@@ -98,12 +98,14 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
     <div className="acq-container">
       {/* Sidebar */}
       <aside className="acq-sidebar">
-        <Link href="/acquisition/dashboard" className="acq-brand">
-          <div className="acq-brand-logo">
-            <i className="fas fa-bullseye"></i>
-          </div>
-          <div className="acq-brand-text">
-            <h2>SapCod</h2>
+        <Link href="/acquisition/dashboard" className="acq-brand" title="SapCod Acquisition Master Dashboard">
+          <img
+            src="/assets/sapcod_logo.png"
+            alt="SapCod Innovation Lab"
+            className="acq-brand-img"
+          />
+          <div className="acq-brand-badge">
+            <span className="acq-pulse-dot"></span>
             <span>Acquisition Master</span>
           </div>
         </Link>
@@ -167,6 +169,7 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
               {pathname === '/acquisition/budget' && 'Monthly Cash Spend Budget (₹5K Cap)'}
               {pathname === '/acquisition/plan' && '30-Day Founder Execution Plan'}
               {pathname === '/acquisition/onboarding' && 'Discovery Call & Client Onboarding'}
+              {pathname === '/acquisition/services' && 'Core Capabilities & Service Modules'}
               {pathname === '/acquisition/team' && 'Acquisition Team & Access RBAC'}
               {pathname === '/acquisition/reports' && 'Sales Analytics & Conversion Reports'}
               {pathname === '/acquisition/settings' && 'Portal Preferences & Configuration'}

@@ -42,12 +42,52 @@
 
 .acq-brand {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 8px 24px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0 8px 20px;
   border-bottom: 1px solid var(--acq-border);
   text-decoration: none;
   color: #fff;
+}
+
+.acq-brand-img {
+  height: 32px;
+  width: auto;
+  max-width: 175px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 8px rgba(0, 102, 255, 0.25));
+}
+
+.acq-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  padding: 3px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+
+.acq-pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+  display: inline-block;
+  animation: acqPulse 2s infinite ease-in-out;
+}
+
+@keyframes acqPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
 }
 
 .acq-brand-logo {
@@ -200,14 +240,17 @@
 .acq-card {
   background: var(--acq-card);
   border: 1px solid var(--acq-border);
-  border-radius: 12px;
-  padding: 20px;
-  backdrop-filter: blur(10px);
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  border-radius: 14px;
+  padding: 22px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  transition: all 0.2s ease;
 }
 
 .acq-card:hover {
   border-color: var(--acq-border-hover);
+  box-shadow: 0 15px 35px -10px rgba(0, 102, 255, 0.15);
+  transform: translateY(-2px);
 }
 
 .acq-card-header {
