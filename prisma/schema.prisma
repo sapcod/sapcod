@@ -232,10 +232,32 @@ model Appointment {
   status          AppointmentStatus @default(BOOKED)
   meetingLink     String?
   adminNotes      String?
+  reminderLogs    AppointmentReminderLog[]
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
   @@unique([scheduledDate, slotIndex])
+}
+
+model AppointmentReminderLog {
+  id             String      @id @default(uuid())
+  appointmentId  String
+  appointment    Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  reminderType   String      // "REMINDER_24H" | "REMINDER_2H"
+  recipientEmail String
+  scheduledDate  String      // Snapshot of date when reminder sent
+  slotIndex      Int         // Snapshot of slotIndex when reminder sent
+  status         String      @default("SENT") // "PROCESSING" | "SENT" | "FAILED"
+  messageId      String?
+  errorMessage   String?
+  attemptCount   Int         @default(1)
+  leaseExpiresAt DateTime?   // Processing lease timeout for crash recovery
+  sentAt         DateTime    @default(now())
+  updatedAt      DateTime    @default(now()) @updatedAt
+
+  @@unique([appointmentId, reminderType, scheduledDate, slotIndex])
+  @@index([appointmentId, reminderType])
+  @@index([sentAt])
 }
 
 // ==========================================
