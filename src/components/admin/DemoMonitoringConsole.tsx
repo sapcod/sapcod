@@ -41,7 +41,7 @@ interface AdminUser {
   fullName: string;
 }
 
-export default function DemoMonitoringConsole() {
+export default function DemoMonitoringConsole({ embedded = false }: { embedded?: boolean }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [unauthorized, setUnauthorized] = useState(false);
@@ -170,9 +170,11 @@ export default function DemoMonitoringConsole() {
           >
             🔄 Refresh Now
           </button>
-          <Link href="/portal/super-admin" className="adm-btn adm-btn-secondary">
-            ← Back to Portal
-          </Link>
+          {!embedded && (
+            <Link href="/portal/super-admin" className="adm-btn adm-btn-secondary">
+              ← Back to Portal
+            </Link>
+          )}
         </div>
       </header>
 

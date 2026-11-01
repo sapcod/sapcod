@@ -304,12 +304,32 @@ export default function LocationPageClient({
                   <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', fontSize: '0.85rem' }}>
                     <span className="sp-text-muted">
                       <i className="fas fa-clock" style={{ color: '#339966', marginRight: '6px' }}></i>
-                      Timeline: <strong className="sp-heading">{pricing.deliveryTimeline}</strong>
+                      Estimated Timeline: <strong className="sp-heading">{pricing.deliveryTimeline}</strong>
                     </span>
                     <span className="sp-text-muted">
                       <i className="fas fa-check-double" style={{ color: '#0066ff', marginRight: '6px' }}></i>
                       SLA: <strong className="sp-heading">99.9% Uptime SLA</strong>
                     </span>
+                  </div>
+
+                  {/* Reassuring Flexibility Note */}
+                  <div
+                    style={{
+                      marginTop: '16px',
+                      padding: '12px 16px',
+                      borderRadius: '10px',
+                      background: 'rgba(0, 102, 255, 0.05)',
+                      border: '1px dashed rgba(0, 102, 255, 0.25)',
+                      fontSize: '0.82rem',
+                      color: 'var(--text-secondary, #64748b)',
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    <strong style={{ color: '#0066ff' }}>
+                      <i className="fas fa-bolt" style={{ marginRight: '6px' }}></i>
+                      Flexible Scope &amp; Urgent Delivery Available:
+                    </strong>{' '}
+                    All rates and timelines are baseline estimates. We adapt 100% to your project scope and budget. For time-sensitive business launches in {location.name}, expedited urgent fast-track delivery is available.
                   </div>
                 </div>
 

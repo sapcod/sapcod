@@ -304,7 +304,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                         </div>
                         <h4 className="side-card-title">Talk to Principal Engineer</h4>
                         <p className="side-card-desc">
-                          Get a 1-on-1 architecture review, technical roadmap &amp; fixed-price delivery timeline.
+                          Get a 1-on-1 architecture review, custom roadmap &amp; flexible delivery timeline tailored to your budget.
                         </p>
 
                         <ul className="side-card-perks">
@@ -312,7 +312,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                             <i className="fas fa-check-circle"></i> 48-Hour Technical Blueprint
                           </li>
                           <li>
-                            <i className="fas fa-check-circle"></i> Guaranteed Delivery Timeline
+                            <i className="fas fa-check-circle"></i> Flexible Scope &amp; Urgent Delivery
                           </li>
                           <li>
                             <i className="fas fa-check-circle"></i> 100% Strict NDA &amp; IP Protection
@@ -355,8 +355,8 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                     <div className="dropdown-trust-item">
                       <i className="fas fa-shield-halved"></i> 99.9% Production SLA
                     </div>
-                    <div className="dropdown-trust-item">
-                      <i className="fas fa-bolt"></i> 3-5 Weeks Launch MVP
+                    <div className="dropdown-trust-item" title="Flexible timelines tailored to project scope, with fast-track urgent delivery on priority">
+                      <i className="fas fa-bolt"></i> Flexible Delivery &bull; Fast-Track Available
                     </div>
                     <div className="dropdown-trust-item">
                       <i className="fas fa-lock"></i> Zero Data Retention Private VPC

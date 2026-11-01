@@ -720,6 +720,26 @@ export default function QuoteSection() {
                           Select your desired investment tier to preview automatic milestone structures and sprint timelines.
                         </p>
 
+                        {/* Reassuring Flexibility & Urgent Delivery Note */}
+                        <div
+                          style={{
+                            margin: '10px 0 14px',
+                            padding: '10px 14px',
+                            borderRadius: '10px',
+                            background: 'rgba(0, 102, 255, 0.06)',
+                            border: '1px dashed rgba(0, 102, 255, 0.25)',
+                            fontSize: '0.8rem',
+                            color: 'var(--text-muted, #94a3b8)',
+                            lineHeight: 1.45,
+                          }}
+                        >
+                          <strong style={{ color: '#0066ff' }}>
+                            <i className="fas fa-bolt" style={{ marginRight: '6px' }}></i>
+                            100% Flexible &amp; Tailored:
+                          </strong>{' '}
+                          Tiers and timelines are baseline estimates. We adapt flexibly to your exact scope and budget. <strong>For priority business launches, urgent fast-track delivery is available upon request.</strong>
+                        </div>
+
                         <div className="quote-v2-currency-note" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <i className="fas fa-globe"></i>

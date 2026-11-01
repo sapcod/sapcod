@@ -30,42 +30,21 @@ const INITIAL_SUGGESTIONS = [
   'How can I contact SapCod?',
 ];
 
-// Modern Cyber AI Spark/Orb SVG Icon
+// Favicon AI Assistant Icon
 export function ModernAiIcon({ className = 'sapcod-ai-icon-svg' }: { className?: string }) {
   return (
-    <svg
+    <img
+      src="/assets/favicon.png"
+      alt="SapCod AI"
       className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="aiSparkGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#38bdf8" />
-          <stop offset="50%" stopColor="#818cf8" />
-          <stop offset="100%" stopColor="#c084fc" />
-        </linearGradient>
-      </defs>
-      {/* Dynamic central core */}
-      <circle cx="12" cy="12" r="3.2" fill="url(#aiSparkGrad)" />
-      {/* Orbiting energetic rings */}
-      <path
-        d="M12 2C6.477 2 2 6.477 2 12C2 15.1 3.4 17.88 5.6 19.74"
-        stroke="url(#aiSparkGrad)"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <path
-        d="M12 22C17.523 22 22 17.523 22 12C22 8.9 20.6 6.12 18.4 4.26"
-        stroke="url(#aiSparkGrad)"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      {/* Sparkle Nodes */}
-      <circle cx="19" cy="6" r="1.4" fill="#38bdf8" />
-      <circle cx="5" cy="18" r="1.4" fill="#c084fc" />
-    </svg>
+      style={{
+        width: '100%',
+        height: '100%',
+        objectFit: 'contain',
+        borderRadius: 'inherit',
+        display: 'block',
+      }}
+    />
   );
 }
 
@@ -217,6 +196,19 @@ export default function SapCodAiAssistant() {
     }
   }, [messages, chatState, isOpen]);
 
+  // Preserve and automatically restore input focus so user can chat continuously
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => textareaRef.current?.focus(), 80);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (chatState === 'completed' || chatState === 'idle' || chatState === 'error') {
+      setTimeout(() => textareaRef.current?.focus(), 60);
+    }
+  }, [chatState]);
+
   const handleScroll = () => {
     if (!chatContainerRef.current) return;
     const { scrollTop, scrollHeight, clientHeight } = chatContainerRef.current;
@@ -247,10 +239,11 @@ export default function SapCodAiAssistant() {
     const text = (textToSend || inputMessage).trim();
     if (!text || chatState === 'submitting' || chatState === 'thinking') return;
 
-    // Reset textarea
+    // Reset textarea & preserve cursor focus immediately
     setInputMessage('');
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
+      textareaRef.current.focus();
     }
     userScrolledUpRef.current = false;
 
@@ -266,6 +259,7 @@ export default function SapCodAiAssistant() {
 
     // Transition to thinking state (3 animated dots appear)
     setChatState('thinking');
+    setTimeout(() => textareaRef.current?.focus(), 10);
 
     // Create assistant placeholder
     const assistantMsgId = `a_${Date.now()}`;
@@ -358,6 +352,7 @@ export default function SapCodAiAssistant() {
               }
             } else if (eventType === 'done') {
               setChatState('completed');
+              setTimeout(() => textareaRef.current?.focus(), 20);
             }
           }
         }
@@ -367,6 +362,7 @@ export default function SapCodAiAssistant() {
           prev.map((m) => (m.id === assistantMsgId ? { ...m, isStreaming: false } : m))
         );
         setChatState('completed');
+        setTimeout(() => textareaRef.current?.focus(), 20);
       } else {
         // Standard JSON fallback
         const data = await response.json();
@@ -381,6 +377,7 @@ export default function SapCodAiAssistant() {
             },
           ]);
           setChatState('completed');
+          setTimeout(() => textareaRef.current?.focus(), 20);
         } else {
           throw new Error('No reply in response');
         }
@@ -396,9 +393,44 @@ export default function SapCodAiAssistant() {
     } catch (err: any) {
       if (err.name === 'AbortError') {
         setChatState('completed');
+        setTimeout(() => textareaRef.current?.focus(), 20);
         return;
       }
-      console.error('Chat error:', err);
+      console.warn('Streaming fetch failed, attempting resilient JSON fallback:', err);
+
+      // Graceful fallback to standard JSON if streaming failed
+      try {
+        const fbRes = await fetch('/api/ai/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sessionId,
+            message: text,
+            language,
+            stream: false,
+          }),
+        });
+        if (fbRes.ok) {
+          const fbData = await fbRes.json();
+          if (fbData.reply) {
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: assistantMsgId,
+                role: 'assistant',
+                content: fbData.reply,
+                source: fbData.source || 'LOCAL_ENGINE',
+              },
+            ]);
+            setChatState('completed');
+            setTimeout(() => textareaRef.current?.focus(), 30);
+            return;
+          }
+        }
+      } catch (fbErr) {
+        console.error('Resilient JSON fallback also failed:', fbErr);
+      }
+
       setChatState('error');
       setMessages((prev) => [
         ...prev,
@@ -412,6 +444,7 @@ export default function SapCodAiAssistant() {
       ]);
     } finally {
       abortControllerRef.current = null;
+      setTimeout(() => textareaRef.current?.focus(), 40);
     }
   };
 
@@ -843,10 +876,11 @@ export default function SapCodAiAssistant() {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
-                    handleSendMessage();
+                    if (chatState !== 'submitting' && chatState !== 'thinking') {
+                      handleSendMessage();
+                    }
                   }
                 }}
-                disabled={chatState === 'submitting' || chatState === 'thinking'}
               />
             </div>
 

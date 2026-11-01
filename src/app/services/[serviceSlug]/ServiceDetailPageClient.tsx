@@ -58,90 +58,186 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
 
   const ActiveRemotionComp = REMOTION_COMPONENTS[service.slug] || SaaSEdgeComposition;
 
-  // Custom technical FAQs per service
+  // Custom comprehensive technical FAQs per service (7 clear, user-friendly FAQs each)
   const serviceFaqs: Record<string, Array<{ q: string; a: string }>> = {
     'web-saas-development': [
       {
         q: 'What frontend and backend architecture do you deploy for SaaS MVPs?',
-        a: 'We engineer using Next.js 15 App Router, TypeScript, React 19, Prisma ORM, and PostgreSQL. Edge caching via Cloudflare/Vercel ensures sub-second global responses with automated Stripe/Paddle billing and Supabase/Auth.js multi-tenancy.',
+        a: 'We build using Next.js 15 App Router, TypeScript, React 19, Prisma ORM, and PostgreSQL. Everything is designed with clean, modular architecture, fast global CDN caching, secure authentication (Auth.js / Supabase), and instant payment processing via Stripe or Razorpay.',
       },
       {
-        q: 'How fast can a full-featured micro-SaaS MVP go live?',
-        a: 'Our rapid sprint system ships production-ready MVPs within 4 to 6 weeks, complete with user authentication, role-based access control, subscription tiers, transactional emails, and admin analytics.',
+        q: 'Is the pricing and delivery timeline flexible or fixed?',
+        a: 'Our pricing and timelines are 100% flexible. The figures shown on this page are baseline estimates for a standard MVP. Because every startup and business has unique feature needs, user volumes, and third-party tools, we customize the scope and budget to match your exact goals. You only pay for what your business actually needs.',
       },
       {
-        q: 'Do you guarantee 100/100 Google Lighthouse Core Web Vitals?',
-        a: 'Yes. Every public page is strictly audited for perfect 100 Lighthouse scores across Performance, Accessibility, Best Practices, and SEO through server components, image optimizations, and zero layout shift.',
+        q: 'Can you deliver on an urgent basis if we have an immediate launch deadline?',
+        a: 'Yes! Urgent fast-track delivery is available upon request. If you have an upcoming investor presentation, demo day, or pressing market opportunity, we can assign a dedicated rapid-development sprint team to deliver a production-ready MVP in as little as 10 to 14 business days, without cutting corners on code quality or security.',
+      },
+      {
+        q: 'How fast does a standard full-featured micro-SaaS MVP go live?',
+        a: 'A standard comprehensive MVP typically launches in 3 to 5 weeks. This includes user onboarding, subscription billing tiers, customer account management, administrative dashboards, automated transactional emails, and production deployment on your chosen cloud.',
+      },
+      {
+        q: 'Who owns the source code and intellectual property after completion?',
+        a: 'You own 100% of everything. Upon milestone sign-off, all source code, database architectures, UI design files, and deployment scripts are transferred directly to your organization. We sign a strict mutual Non-Disclosure Agreement (NDA) before starting any work.',
+      },
+      {
+        q: 'Do you guarantee fast load speeds and top Google Core Web Vitals?',
+        a: 'Yes. Every public page is strictly engineered for near-perfect 95-100 Google Lighthouse scores across Performance, Accessibility, Best Practices, and SEO through server components, image optimization, and zero layout shift.',
+      },
+      {
+        q: 'What post-launch support and warranty do you provide?',
+        a: 'Every web and SaaS project includes a 30 to 60-day complimentary post-launch warranty. During this period, our engineering team monitors production stability, fixes any unforeseen bugs immediately, and assists your team with smooth technical handover.',
       },
     ],
     'custom-core-software': [
       {
+        q: 'What kind of custom core software and enterprise systems do you build?',
+        a: 'We engineer tailor-made enterprise ERP and CRM systems, high-speed calculation and transaction engines, inventory trackers, and central operational software built specifically around your company’s unique business logic.',
+      },
+      {
+        q: 'Are the enterprise software pricing and delivery timelines flexible?',
+        a: 'Yes, completely flexible. Enterprise systems vary significantly based on data volume, regulatory compliance, and departmental workflows. We work on milestone-based architecture so you can launch core operational modules first and scale features gradually to optimize your capital.',
+      },
+      {
+        q: 'Can you deliver critical software modules on an urgent priority timeline?',
+        a: 'Yes, expedited fast-track sprints are available. If you are facing an urgent system replacement deadline, contract renewal cut-off, or regulatory compliance timeline, we deploy dedicated senior engineering pods to fast-track your core modules first.',
+      },
+      {
         q: 'How do you handle legacy migration without data loss or downtime?',
-        a: 'We implement dual-write event streaming (Kafka/RabbitMQ) and canary verification pipelines. Legacy databases (e.g. Oracle, MSSQL, PHP monoliths) sync continuously with new microservices until parity is 100% verified before final switchover.',
+        a: 'We implement real-time dual-sync data pipelines. Your legacy database (Oracle, SQL Server, MySQL, or PHP monoliths) stays fully live while the new modern microservices sync in parallel. Once 100% data parity and stability are verified, we execute a seamless zero-downtime cutover.',
       },
       {
-        q: 'Can you integrate custom ERP/CRM with Tally, SAP, and bank gateways?',
-        a: 'Absolutely. We specialize in custom middleware and headless API connectors interfacing with Tally XML/ODBC, SAP RFC/BAPI, Salesforce, Zoho, and direct banking payout APIs (ICICI, HDFC, Stripe Treasury).',
+        q: 'Can you integrate our custom software with Tally, SAP, and banking gateways?',
+        a: 'Absolutely. We specialize in custom middleware and secure API connectors interfacing with Tally XML/ODBC, SAP RFC/BAPI, Salesforce, Zoho, and direct banking payout APIs (ICICI, HDFC, Stripe Treasury, RazorpayX).',
       },
       {
-        q: 'What SLAs and concurrency levels do your custom computation engines support?',
-        a: 'We architect for 99.99% uptime SLA with sub-50ms transaction latency, capable of processing tens of thousands of concurrent calculation requests with strict ACID guarantees.',
+        q: 'Who owns the custom software code and system architecture?',
+        a: 'You own 100% of the proprietary source code, database schemas, and architectural blueprints with complete IP protection and zero recurring proprietary software licensing fees.',
+      },
+      {
+        q: 'What uptime SLAs and post-launch maintenance guarantees do you offer?',
+        a: 'We architect systems for 99.9% uptime with automated server health monitoring. All projects include complimentary post-launch bug warranty followed by optional ongoing maintenance contracts with guaranteed emergency response times.',
       },
     ],
     'ai-integration-agents': [
       {
-        q: 'What multi-agent frameworks do you use for enterprise autonomous loops?',
-        a: 'We build with LangGraph, CrewAI, and custom Python state machines. This enables multi-step research, tool calling, code execution, and autonomous human-in-the-loop approval workflows with zero infinite loops.',
+        q: 'What can your applied AI agents and multi-agent workflows do for our business?',
+        a: 'Our AI agents automate end-to-end tasks: 24/7 intelligent customer support, automated lead qualification over natural voice calls, intelligent document reading (invoices, receipts, contracts), and autonomous research workflows that save hundreds of manual hours every week.',
       },
       {
-        q: 'How do you ensure enterprise data privacy with Private RAG?',
-        a: 'Your proprietary company data is embedded into dedicated private vector instances (pgvector, Qdrant, Pinecone Enterprise) within your private VPC. We guarantee zero data retention and strict isolation from public model training.',
+        q: 'Is AI implementation pricing and turnaround time flexible?',
+        a: 'Yes, 100% flexible. Whether you need a focused AI customer support assistant or an advanced autonomous agent network, we design the solution around your specific workflow and budget. You can start small and expand as you observe tangible ROI.',
       },
       {
-        q: 'What is the response latency of your conversational AI voice bots?',
-        a: 'Our voice pipelines achieve sub-500ms conversational turn-around times using ultra-low latency Whisper/Deepgram STT, streaming LLM reasoning, and Cartesia/ElevenLabs streaming neural TTS.',
+        q: 'Can you deploy an urgent AI bot or agent for a pressing business bottleneck?',
+        a: 'Yes, urgent fast-track implementation is available. If you are experiencing a sudden spike in customer inquiries, call volumes, or manual document backlogs, we can deploy a prioritized, production-ready AI solution within days to immediately relieve your team.',
+      },
+      {
+        q: 'How do you ensure our private company data is never leaked or used for AI training?',
+        a: 'We enforce strict zero-data-retention private connections and self-hosted vector databases inside your private cloud. Your confidential documents, client chats, and proprietary data are never stored externally or used for third-party AI model training.',
+      },
+      {
+        q: 'How natural and fast are your conversational AI voice calling bots?',
+        a: 'Our conversational voice agents respond in less than 500 milliseconds—just like a natural human conversation. They handle pauses, interruptions, accent variations, and polite scheduling seamlessly.',
+      },
+      {
+        q: 'What happens if an AI agent generates inaccurate information (hallucination)?',
+        a: 'We implement strict deterministic guardrails. If the AI is unsure or information is not present in your verified company knowledge base, it politely asks clarifying questions or seamlessly escalates the inquiry to a human teammate.',
+      },
+      {
+        q: 'Who owns the custom prompts, knowledge vectors, and system code?',
+        a: 'You maintain 100% ownership. All custom agent logic, vector embeddings, fine-tuned configurations, and application source code are handed over directly to your team with complete documentation.',
       },
     ],
     'auto-trading-strategy': [
       {
         q: 'Which broker APIs and trading platforms are supported?',
-        a: 'We connect directly to Zerodha Kite Connect, Angel One SmartAPI, Fyers, Dhan, Interactive Brokers, Binance, and Bybit via low-latency WebSockets and REST bridges.',
+        a: 'We connect directly to Indian brokers (Zerodha Kite Connect, Angel One SmartAPI, Fyers, Dhan, Upstox) as well as global and crypto platforms (Interactive Brokers, Binance, Bybit, MT5) via low-latency WebSockets and REST bridges.',
       },
       {
-        q: 'How does the Risk Guardian Kill-Switch protect capital?',
-        a: 'The Risk Guardian monitors account equity in real-time. If drawdown exceeds predefined risk thresholds (e.g., 2.5% daily loss), it instantly cancels pending orders, squares off open legs, and locks the trading account against revenge trades.',
+        q: 'Is algorithmic trading development pricing and timeline flexible?',
+        a: 'Yes, 100% flexible. The investment depends directly on your strategy complexity, number of entry/exit conditions, indicators, and broker bridges required. Simple single-condition strategies cost less and ship faster, while multi-leg option strategies are planned modularly.',
       },
       {
-        q: 'Can you convert custom TradingView PineScript or Amibroker AFL into automated execution?',
-        a: 'Yes. We convert PineScript v5 alerts and AFL formulas into asynchronous Python execution servers that execute orders with sub-80ms broker round-trip latency.',
+        q: 'Can you code and deploy our strategy on an urgent priority timeline?',
+        a: 'Yes, urgent fast-track delivery is available. For time-sensitive market strategies or upcoming market events, we can prioritize your algorithm and deliver a tested broker execution bridge in as little as 3 to 5 business days.',
+      },
+      {
+        q: 'How does the Risk Guardian Kill-Switch protect trading capital?',
+        a: 'The Risk Guardian monitors your real-time account equity continuously. If maximum daily loss, slippage limits, or consecutive loss thresholds are breached, it instantly cancels pending orders, closes open positions, and locks the system against further trading to protect capital.',
+      },
+      {
+        q: 'Can you automate alerts from TradingView PineScript or Amibroker AFL?',
+        a: 'Yes! We convert TradingView webhooks and AFL formulas into asynchronous execution servers that execute orders with sub-80ms broker round-trip latency, handling position sizing, token generation, and multi-broker routing.',
+      },
+      {
+        q: 'Can I copy-trade across multiple investor accounts simultaneously?',
+        a: 'Yes. Our master-child copy trading engine mirrors orders from one master account across dozens or hundreds of child accounts in parallel with proportional lot sizing and sub-second execution.',
+      },
+      {
+        q: 'Who owns the trading logic and algorithmic IP?',
+        a: '100% Confidential & 100% Yours. We sign a legally binding Non-Disclosure Agreement (NDA) before you share any trading rules. We never share, reuse, or trade with your proprietary intellectual property.',
       },
     ],
     'workflow-automation': [
       {
-        q: 'Do you deploy on self-hosted infrastructure for data compliance?',
-        a: 'Yes. We deploy self-hosted enterprise n8n and Python worker clusters on your private AWS/DigitalOcean VPC or on-premise Kubernetes to guarantee 100% data sovereignty and GDPR/HIPAA compliance.',
+        q: 'How does business workflow automation help our company save time and money?',
+        a: 'By eliminating repetitive manual work. We automate lead capture, instant auto-responses, invoice generation, customer onboarding, and data entry between your tools so your team can focus on high-value growth without hiring additional administrative headcount.',
       },
       {
-        q: 'What happens if a third-party webhook fails or API rate-limits?',
-        a: 'All automated workflows are built with automatic exponential backoff, dead-letter queues (DLQs), and automated alerts in Slack/Discord, ensuring zero lost customer leads or orphaned transactions.',
+        q: 'Is the automation pricing and timeline flexible?',
+        a: 'Yes, completely flexible. You can start by automating one painful bottleneck (like lead routing or invoicing) and gradually expand. Pricing adapts directly to the number of tools and workflows connected, ensuring high return on investment.',
       },
       {
-        q: 'How much manual workload can typically be eliminated?',
-        a: 'Our clients routinely automate 75% to 85% of repetitive administrative tasks across lead routing, contract generation, invoice reconciliations, and customer onboarding.',
+        q: 'Can you solve an urgent workflow problem on short notice?',
+        a: 'Yes, urgent priority delivery is available. If you have a pressing operational challenge—such as launching an urgent marketing campaign or fixing broken spreadsheet handoffs—we can build and activate the automated pipeline within 48 to 72 hours.',
+      },
+      {
+        q: 'Do we have to pay expensive monthly software subscriptions like Zapier?',
+        a: 'No! We deploy self-hosted enterprise automation engines (such as n8n) on your own private cloud or server. This eliminates recurring per-task subscription fees, saving you thousands of dollars annually as your transaction volume grows.',
+      },
+      {
+        q: 'What happens if a tool goes offline or an API connection fails?',
+        a: 'All automated workflows are built with automatic retry mechanisms and error alerts. If a connection drops, the system pauses, retries automatically, and alerts your team via Slack, WhatsApp, or email with zero lost customer leads or orphaned transactions.',
+      },
+      {
+        q: 'Which applications and software can you connect together?',
+        a: 'Virtually any tool with an API or webhook: CRMs (HubSpot, Salesforce, Zoho), accounting (Tally, QuickBooks, Stripe), messaging (WhatsApp, Slack, Gmail), project management (Trello, Notion, ClickUp), and custom databases.',
+      },
+      {
+        q: 'What training and documentation do you provide for our staff?',
+        a: 'Every automation project includes easy-to-follow video tutorials, operational step-by-step guides, and live handover training so your internal team can confidently manage and monitor workflows.',
       },
     ],
     'digital-marketing-branding': [
       {
         q: 'What is Generative Engine Optimization (GEO) and why is it essential?',
-        a: 'GEO optimizes your brand authority for AI answer engines (ChatGPT, Perplexity, Gemini, Claude). Rather than just Google blue links, GEO ensures AI models actively cite and recommend your business as the definitive authority.',
+        a: 'GEO optimizes your brand authority for AI answer engines (ChatGPT, Perplexity, Gemini, Claude). Rather than just Google blue links, GEO ensures AI models actively cite and recommend your business as the definitive authority in your industry.',
       },
       {
-        q: 'How do you measure ROI on AI Growth Marketing?',
-        a: 'We track end-to-end attribution: AI engine citation share, organic search conversions, pipeline velocity, and return on ad spend (ROAS) across targeted performance campaigns.',
+        q: 'Are marketing packages and timelines flexible based on our budget?',
+        a: 'Yes, 100% flexible. We customize our growth and branding sprints to match your current company stage, whether you need a high-impact brand launch, an SEO sprint, or an ongoing monthly growth campaign.',
       },
       {
-        q: 'Do you create comprehensive brand style guides and design tokens?',
-        a: 'Yes. Deliverables include design token architectures (CSS/Figma tokens), typography pairings, vector identity assets, corporate identity programs, and full pitch deck systems.',
+        q: 'Can you prepare urgent branding or a marketing launch for an upcoming event?',
+        a: 'Yes, urgent fast-track sprints are available. If you have an upcoming product launch, investor presentation, or exhibition, our creative team can produce your brand assets, presentation decks, and landing pages on an expedited schedule.',
+      },
+      {
+        q: 'How do you measure marketing results and return on investment (ROI)?',
+        a: 'We provide transparent monthly dashboards showing real metrics: verified AI search citations, organic ranking gains, website visitors, qualified inquiries, and return on ad spend (ROAS) across targeted performance campaigns.',
+      },
+      {
+        q: 'What deliverables are included in your brand identity packages?',
+        a: 'You receive complete vector logos (SVG/PNG/PDF), responsive color palettes, typography guidelines, social media kit, business stationery templates, and digital design tokens ready for development.',
+      },
+      {
+        q: 'How does technical SEO improve our Google rankings?',
+        a: 'We eliminate technical bottlenecks by optimizing page load speeds, implementing structured schema markup (JSON-LD), fixing broken links, and creating search-friendly location pages that Google loves to index.',
+      },
+      {
+        q: 'Who owns the marketing assets, content, and ad account setups?',
+        a: 'You own 100% of all creative assets, domains, accounts, and designs. Everything is set up directly under your company’s accounts with full administrative ownership handed over to you.',
       },
     ],
   };
@@ -688,7 +784,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                   <span className="sp-text-muted" style={{ fontSize: '1.1rem', fontWeight: 600 }}>INR</span>
                 </div>
 
-                <div className="sp-text-muted" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '24px', fontSize: '0.88rem' }}>
+                <div className="sp-text-muted" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '20px', fontSize: '0.88rem' }}>
                   <span>
                     <i className="fas fa-file-invoice" style={{ color: '#0066ff', marginRight: '6px' }}></i>
                     Model: <strong className="sp-heading">{pricing.billingModel}</strong>
@@ -697,6 +793,44 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                     <i className="fas fa-clock" style={{ color: '#059669', marginRight: '6px' }}></i>
                     Delivery Timeline: <strong className="sp-heading">{pricing.deliveryTimeline}</strong>
                   </span>
+                </div>
+
+                {/* Important Customer Reassurance: 100% Flexible Pricing & Urgent Delivery */}
+                <div
+                  style={{
+                    margin: '0 0 24px',
+                    padding: '16px 20px',
+                    borderRadius: '12px',
+                    background: 'rgba(0, 102, 255, 0.05)',
+                    border: '1px dashed rgba(0, 102, 255, 0.28)',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '12px',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '8px',
+                      background: 'rgba(0, 102, 255, 0.12)',
+                      color: '#0066ff',
+                      display: 'grid',
+                      placeItems: 'center',
+                      fontSize: '1.05rem',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <i className="fas fa-bolt"></i>
+                  </div>
+                  <div style={{ fontSize: '0.88rem', lineHeight: 1.55 }}>
+                    <strong style={{ color: '#0066ff', display: 'block', marginBottom: '4px', fontSize: '0.94rem' }}>
+                      100% Scope Flexibility &amp; Priority Urgent Delivery Available
+                    </strong>
+                    <span className="sp-text-muted">
+                      Please note that all rates and turnaround times shown are baseline estimates. Every project has unique requirements, scope, and technical complexity. We are completely flexible and tailor our milestones and pricing to match your exact business budget. <strong>Have an immediate deadline? For priority launches or investor demos, expedited fast-track sprints are available upon request.</strong>
+                    </span>
+                  </div>
                 </div>
 
                 <p className="sp-text-body" style={{ fontSize: '0.98rem', lineHeight: 1.6, marginBottom: '30px' }}>

@@ -6,6 +6,9 @@ import { useRouter } from 'next/navigation';
 import { DEFAULT_SERVICE_PRICING, ServicePriceItem } from '@/lib/pricing-data';
 import TaskKanbanBoard from '@/components/TaskKanbanBoard';
 import TeamChatWidget from '@/components/TeamChatWidget';
+import DemoMonitoringConsole from '@/components/admin/DemoMonitoringConsole';
+import AdminCustomersView from '@/components/admin/AdminCustomersView';
+import AdminAiChatsView from '@/components/admin/AdminAiChatsView';
 
 export default function SuperAdminPortalPage() {
   const router = useRouter();
@@ -23,6 +26,9 @@ export default function SuperAdminPortalPage() {
     | 'system-logs'
     | 'popups'
     | 'workflows'
+    | 'demo-monitoring'
+    | 'customers'
+    | 'ai-chats'
   >('god-mode');
 
   // Workflows & AI Executive Copilot State
@@ -36,6 +42,20 @@ export default function SuperAdminPortalPage() {
   const [overview, setOverview] = useState<any>(null);
   const [userSearch, setUserSearch] = useState('');
   const [userRoleFilter, setUserRoleFilter] = useState('ALL');
+
+  // User & Staff Fleet Management State
+  const [showCreateUserModal, setShowCreateUserModal] = useState(false);
+  const [userActionLoading, setUserActionLoading] = useState(false);
+  const [userActionError, setUserActionError] = useState<string | null>(null);
+  const [newUserData, setNewUserData] = useState({
+    fullName: '',
+    email: '',
+    password: '',
+    role: 'STAFF',
+    department: 'DEVELOPER',
+    designation: 'Software Specialist',
+    escalationLevel: 'JUNIOR',
+  });
 
   // Quotations Pipeline State
   const [quotations, setQuotations] = useState<any[]>([]);
@@ -437,6 +457,91 @@ export default function SuperAdminPortalPage() {
     router.push('/portal/login');
   };
 
+  const handleCreateUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setUserActionLoading(true);
+    setUserActionError(null);
+    try {
+      const res = await fetch('/api/portal/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newUserData),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to create user');
+      }
+      setShowCreateUserModal(false);
+      setNewUserData({
+        fullName: '',
+        email: '',
+        password: '',
+        role: 'STAFF',
+        department: 'DEVELOPER',
+        designation: 'Software Specialist',
+        escalationLevel: 'JUNIOR',
+      });
+      loadSuperAdminData();
+    } catch (err: any) {
+      setUserActionError(err.message || 'Error creating user');
+    } finally {
+      setUserActionLoading(false);
+    }
+  };
+
+  const handleToggleUserSuspension = async (targetUser: any) => {
+    const nextStatus = !targetUser.isActive;
+    const confirmMsg = nextStatus
+      ? `Are you sure you want to reactivate login access for ${targetUser.fullName}?`
+      : `Are you sure you want to suspend login access for ${targetUser.fullName}? They will not be able to log in.`;
+    if (!window.confirm(confirmMsg)) return;
+
+    setUserActionLoading(true);
+    try {
+      const res = await fetch('/api/portal/users', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: targetUser.id, isActive: nextStatus }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        alert(data.error || 'Failed to update user status');
+      } else {
+        loadSuperAdminData();
+      }
+    } catch (err: any) {
+      alert(err.message || 'Error updating user');
+    } finally {
+      setUserActionLoading(false);
+    }
+  };
+
+  const handleDeleteUser = async (targetUser: any) => {
+    if (
+      !window.confirm(
+        `Are you sure you want to permanently delete user account: ${targetUser.fullName} (${targetUser.email})? This action cannot be undone.`
+      )
+    ) {
+      return;
+    }
+    setUserActionLoading(true);
+    try {
+      const res = await fetch(`/api/portal/users?id=${targetUser.id}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        alert(data.error || 'Failed to delete user');
+      } else {
+        loadSuperAdminData();
+      }
+    } catch (err: any) {
+      alert(err.message || 'Error deleting user');
+    } finally {
+      setUserActionLoading(false);
+    }
+  };
+
   if (!user) {
     return (
       <div style={{ minHeight: '100vh', background: 'var(--portal-bg, #040914)', display: 'grid', placeItems: 'center', color: 'var(--portal-text-main, #fff)' }}>
@@ -574,30 +679,33 @@ export default function SuperAdminPortalPage() {
             <i className="fas fa-shield-halved"></i>
             <span>Activity &amp; Security Logs</span>
           </button>
-          <Link
-            href="/admin/demo-monitoring"
-            className="portal-nav-btn"
-            style={{ color: '#38bdf8', textDecoration: 'none' }}
+          <button
+            type="button"
+            className={`portal-nav-btn ${activeTab === 'demo-monitoring' ? 'active' : ''}`}
+            onClick={() => setActiveTab('demo-monitoring')}
+            style={{ color: '#38bdf8' }}
           >
             <i className="fas fa-desktop" style={{ color: '#38bdf8' }}></i>
             <span>Demo Sandbox Console</span>
-          </Link>
-          <Link
-            href="/admin/customers"
-            className="portal-nav-btn"
-            style={{ color: '#10b981', textDecoration: 'none' }}
+          </button>
+          <button
+            type="button"
+            className={`portal-nav-btn ${activeTab === 'customers' ? 'active' : ''}`}
+            onClick={() => setActiveTab('customers')}
+            style={{ color: '#10b981' }}
           >
             <i className="fas fa-address-book" style={{ color: '#10b981' }}></i>
             <span>AI Leads &amp; Phone Directory</span>
-          </Link>
-          <Link
-            href="/admin/ai-chats"
-            className="portal-nav-btn"
-            style={{ color: '#a855f7', textDecoration: 'none' }}
+          </button>
+          <button
+            type="button"
+            className={`portal-nav-btn ${activeTab === 'ai-chats' ? 'active' : ''}`}
+            onClick={() => setActiveTab('ai-chats')}
+            style={{ color: '#a855f7' }}
           >
             <i className="fas fa-comments" style={{ color: '#a855f7' }}></i>
             <span>AI Chat Logs (Quality)</span>
-          </Link>
+          </button>
         </nav>
 
         <div className="portal-sidebar-footer" style={{ marginTop: 'auto', paddingTop: '18px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
@@ -636,6 +744,9 @@ export default function SuperAdminPortalPage() {
                 {activeTab === 'popups' && 'Promotional Banners & Popups'}
                 {activeTab === 'workflows' && 'SapCod AI OS & Central Workflows'}
                 {activeTab === 'system-logs' && 'Activity & Security Logs'}
+                {activeTab === 'demo-monitoring' && 'Demo Sandbox Telemetry & Session Control'}
+                {activeTab === 'customers' && 'AI Leads & Phone Directory (CRM)'}
+                {activeTab === 'ai-chats' && 'AI Chat Logs & Quality Audit Lab'}
               </h1>
               <span className="pulse-indicator" style={{ color: '#10b981' }}>
                 <span className="pulse-dot pulse-dot-green"></span>
@@ -692,12 +803,14 @@ export default function SuperAdminPortalPage() {
             <div className="portal-stats-grid">
               <div className="portal-stat-box">
                 <div className="portal-stat-top">
-                  <div className="portal-stat-lbl">Total Contract Value</div>
-                  <div className="portal-stat-icon psi-green"><i className="fas fa-indian-rupee-sign"></i></div>
+                  <div className="portal-stat-lbl">Client RFQs &amp; Proposals</div>
+                  <div className="portal-stat-icon psi-green"><i className="fas fa-file-invoice-dollar"></i></div>
                 </div>
-                <div className="portal-stat-val text-gradient">₹52,40,000</div>
+                <div className="portal-stat-val text-gradient">
+                  {overview?.quoteCounts?.total ?? quotations.length ?? 0} Inquiries
+                </div>
                 <div className="stat-trend trend-up">
-                  <i className="fas fa-arrow-trend-up"></i> +21.4% MoM Growth
+                  <i className="fas fa-check-double"></i> {overview?.quoteCounts?.qualified ?? 0} Qualified &bull; {overview?.quoteCounts?.approved ?? 0} Approved
                 </div>
               </div>
 
@@ -707,10 +820,10 @@ export default function SuperAdminPortalPage() {
                   <div className="portal-stat-icon psi-blue"><i className="fas fa-diagram-project"></i></div>
                 </div>
                 <div className="portal-stat-val" style={{ color: '#38bdf8' }}>
-                  {overview?.projectCounts?.inProgress || 3} Active
+                  {overview?.projectCounts?.inProgress ?? 0} Active
                 </div>
                 <div className="stat-trend trend-neutral">
-                  <i className="fas fa-circle-check"></i> {overview?.projectCounts?.delivered || 1} Delivered
+                  <i className="fas fa-circle-check"></i> {overview?.projectCounts?.delivered ?? 0} Delivered ({overview?.projectCounts?.total ?? 0} Total)
                 </div>
               </div>
 
@@ -720,10 +833,10 @@ export default function SuperAdminPortalPage() {
                   <div className="portal-stat-icon psi-amber"><i className="fas fa-clock"></i></div>
                 </div>
                 <div className="portal-stat-val" style={{ color: '#fbbf24' }}>
-                  {todaySlotsLeft} / 5 Left
+                  {todaySlotsLeft ?? 5} / 5 Available
                 </div>
                 <div className="stat-trend trend-neutral">
-                  Strict 5 Slots/Day Enforced
+                  <i className="fas fa-calendar-check"></i> {overview?.todayAppointments ?? 0} Booked Today
                 </div>
               </div>
 
@@ -733,10 +846,10 @@ export default function SuperAdminPortalPage() {
                   <div className="portal-stat-icon psi-purple"><i className="fas fa-users-gear"></i></div>
                 </div>
                 <div className="portal-stat-val" style={{ color: '#c084fc' }}>
-                  {overview?.roleCounts?.total || 7} Accounts
+                  {overview?.roleCounts?.total ?? (overview?.users?.length || 0)} Accounts
                 </div>
                 <div className="stat-trend trend-up">
-                  {overview?.roleCounts?.STAFF || 4} Staff Active
+                  <i className="fas fa-user-shield"></i> {overview?.roleCounts?.STAFF ?? 0} Staff Active ({overview?.roleCounts?.MANAGER ?? 0} Mgr)
                 </div>
               </div>
             </div>
@@ -837,14 +950,38 @@ export default function SuperAdminPortalPage() {
                     Real-time RBAC roles, department affiliations, escalation tiers, and task workloads.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  className="btn-portal-secondary"
-                  onClick={loadSuperAdminData}
-                  title="Reload fleet status"
-                >
-                  <i className="fas fa-rotate"></i> Refresh Fleet
-                </button>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserActionError(null);
+                      setShowCreateUserModal(true);
+                    }}
+                    style={{
+                      background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)',
+                      border: 'none',
+                      color: '#fff',
+                      padding: '8px 14px',
+                      borderRadius: '8px',
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                    }}
+                  >
+                    <i className="fas fa-user-plus"></i> + Add Staff / User
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-portal-secondary"
+                    onClick={loadSuperAdminData}
+                    title="Reload fleet status"
+                  >
+                    <i className="fas fa-rotate"></i> Refresh Fleet
+                  </button>
+                </div>
               </div>
 
               {/* Filter and Search Bar */}
@@ -883,12 +1020,13 @@ export default function SuperAdminPortalPage() {
                       <th>Escalation Level</th>
                       <th>Assigned Load</th>
                       <th>Status</th>
+                      <th style={{ textAlign: 'right' }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredUsers.length === 0 ? (
                       <tr>
-                        <td colSpan={7} style={{ textAlign: 'center', padding: '24px', color: '#94a3b8' }}>
+                        <td colSpan={8} style={{ textAlign: 'center', padding: '24px', color: '#94a3b8' }}>
                           No users found matching query.
                         </td>
                       </tr>
@@ -948,7 +1086,63 @@ export default function SuperAdminPortalPage() {
                             </span>
                           </td>
                           <td>
-                            <span className="pbadge pb-green">Active</span>
+                            {u.isActive !== false ? (
+                              <span className="pbadge pb-green">Active</span>
+                            ) : (
+                              <span
+                                className="pbadge pb-red"
+                                style={{
+                                  background: 'rgba(239, 68, 68, 0.15)',
+                                  color: '#f87171',
+                                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                                }}
+                              >
+                                Suspended
+                              </span>
+                            )}
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            <div style={{ display: 'inline-flex', gap: '6px', alignItems: 'center' }}>
+                              <button
+                                type="button"
+                                disabled={userActionLoading || u.id === user.id || u.email === 'superadmin@sapcod.com'}
+                                onClick={() => handleToggleUserSuspension(u)}
+                                title={u.isActive !== false ? 'Suspend login access' : 'Reactivate login access'}
+                                style={{
+                                  background: u.isActive !== false ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
+                                  border: u.isActive !== false ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
+                                  color: u.isActive !== false ? '#f87171' : '#34d399',
+                                  padding: '4px 10px',
+                                  borderRadius: '6px',
+                                  fontSize: '0.74rem',
+                                  fontWeight: 600,
+                                  cursor: u.id === user.id || u.email === 'superadmin@sapcod.com' ? 'not-allowed' : 'pointer',
+                                  opacity: u.id === user.id || u.email === 'superadmin@sapcod.com' ? 0.4 : 1,
+                                }}
+                              >
+                                <i className={u.isActive !== false ? 'fas fa-ban' : 'fas fa-check'}></i>{' '}
+                                {u.isActive !== false ? 'Suspend' : 'Activate'}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={userActionLoading || u.id === user.id || u.email === 'superadmin@sapcod.com'}
+                                onClick={() => handleDeleteUser(u)}
+                                title="Delete user account"
+                                style={{
+                                  background: 'rgba(239, 68, 68, 0.1)',
+                                  border: '1px solid rgba(239, 68, 68, 0.25)',
+                                  color: '#f87171',
+                                  padding: '4px 8px',
+                                  borderRadius: '6px',
+                                  fontSize: '0.74rem',
+                                  fontWeight: 600,
+                                  cursor: u.id === user.id || u.email === 'superadmin@sapcod.com' ? 'not-allowed' : 'pointer',
+                                  opacity: u.id === user.id || u.email === 'superadmin@sapcod.com' ? 0.4 : 1,
+                                }}
+                              >
+                                <i className="fas fa-trash-can"></i>
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))
@@ -957,6 +1151,183 @@ export default function SuperAdminPortalPage() {
                 </table>
               </div>
             </div>
+
+            {/* Modal: Create New User / Staff Fleet Member */}
+            {showCreateUserModal && (
+              <div
+                style={{
+                  position: 'fixed',
+                  inset: 0,
+                  backgroundColor: 'rgba(3, 7, 18, 0.8)',
+                  backdropFilter: 'blur(6px)',
+                  display: 'grid',
+                  placeItems: 'center',
+                  zIndex: 9999,
+                  padding: '16px',
+                }}
+              >
+                <div
+                  style={{
+                    background: '#0b1329',
+                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    borderRadius: '14px',
+                    width: '100%',
+                    maxWidth: '540px',
+                    padding: '24px',
+                    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)',
+                    color: '#f8fafc',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(2, 132, 199, 0.15)', display: 'grid', placeItems: 'center', color: '#38bdf8' }}>
+                        <i className="fas fa-user-plus"></i>
+                      </div>
+                      <div>
+                        <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>Create User / Staff Account</h3>
+                        <p style={{ margin: 0, fontSize: '0.78rem', color: '#94a3b8' }}>Assign role, login credentials, and department fleet</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowCreateUserModal(false)}
+                      style={{ background: 'transparent', border: 'none', color: '#94a3b8', fontSize: '1.2rem', cursor: 'pointer' }}
+                    >
+                      &times;
+                    </button>
+                  </div>
+
+                  {userActionError && (
+                    <div style={{ background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#f87171', padding: '10px 14px', borderRadius: '8px', marginBottom: '16px', fontSize: '0.82rem' }}>
+                      <i className="fas fa-triangle-exclamation"></i> {userActionError}
+                    </div>
+                  )}
+
+                  <form onSubmit={handleCreateUser} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '6px' }}>
+                        Full Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Priya Sharma"
+                        value={newUserData.fullName}
+                        onChange={(e) => setNewUserData({ ...newUserData, fullName: e.target.value })}
+                        style={{ width: '100%', background: '#070c1a', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', padding: '9px 12px', color: '#fff', fontSize: '0.88rem' }}
+                      />
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '6px' }}>
+                          Email / Username *
+                        </label>
+                        <input
+                          type="email"
+                          required
+                          placeholder="priya@sapcod.com"
+                          value={newUserData.email}
+                          onChange={(e) => setNewUserData({ ...newUserData, email: e.target.value })}
+                          style={{ width: '100%', background: '#070c1a', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', padding: '9px 12px', color: '#fff', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '6px' }}>
+                          Password * (Min 6 chars)
+                        </label>
+                        <input
+                          type="password"
+                          required
+                          placeholder="••••••••"
+                          value={newUserData.password}
+                          onChange={(e) => setNewUserData({ ...newUserData, password: e.target.value })}
+                          style={{ width: '100%', background: '#070c1a', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', padding: '9px 12px', color: '#fff', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '6px' }}>
+                          Role
+                        </label>
+                        <select
+                          value={newUserData.role}
+                          onChange={(e) => setNewUserData({ ...newUserData, role: e.target.value })}
+                          style={{ width: '100%', background: '#070c1a', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', padding: '9px 12px', color: '#fff', fontSize: '0.88rem' }}
+                        >
+                          <option value="STAFF">Staff (Operational)</option>
+                          <option value="MANAGER">Manager (Department Lead)</option>
+                          <option value="CLIENT">Client</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '6px' }}>
+                          Department Fleet
+                        </label>
+                        <select
+                          value={newUserData.department}
+                          onChange={(e) => setNewUserData({ ...newUserData, department: e.target.value })}
+                          style={{ width: '100%', background: '#070c1a', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', padding: '9px 12px', color: '#fff', fontSize: '0.88rem' }}
+                        >
+                          <option value="DEVELOPER">Development &amp; Architecture</option>
+                          <option value="AI_TRADING">AI &amp; Algorithmic Trading</option>
+                          <option value="SALES">Sales &amp; Enterprise Solutions</option>
+                          <option value="QA">QA &amp; Security Auditing</option>
+                          <option value="MARKETING">Growth &amp; GEO Marketing</option>
+                          <option value="SUPPORT">Client Success &amp; Support</option>
+                          <option value="MANAGEMENT">Executive Management</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '6px' }}>
+                        Designation / Job Title
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Senior Full-Stack Engineer"
+                        value={newUserData.designation}
+                        onChange={(e) => setNewUserData({ ...newUserData, designation: e.target.value })}
+                        style={{ width: '100%', background: '#070c1a', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', padding: '9px 12px', color: '#fff', fontSize: '0.88rem' }}
+                      />
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '12px' }}>
+                      <button
+                        type="button"
+                        onClick={() => setShowCreateUserModal(false)}
+                        style={{ background: 'transparent', border: '1px solid rgba(255, 255, 255, 0.12)', color: '#cbd5e1', padding: '9px 16px', borderRadius: '8px', fontSize: '0.84rem', cursor: 'pointer' }}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={userActionLoading}
+                        style={{
+                          background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)',
+                          border: 'none',
+                          color: '#fff',
+                          padding: '9px 20px',
+                          borderRadius: '8px',
+                          fontSize: '0.84rem',
+                          fontWeight: 700,
+                          cursor: userActionLoading ? 'not-allowed' : 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                        }}
+                      >
+                        {userActionLoading && <i className="fas fa-spinner fa-spin"></i>}
+                        Create Account
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -2473,6 +2844,33 @@ export default function SuperAdminPortalPage() {
         {activeTab === 'team-chat' && user && (
           <div style={{ marginBottom: '32px' }}>
             <TeamChatWidget currentUser={user} defaultChannel="general" />
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB: DEMO SANDBOX CONSOLE */}
+        {/* ========================================================================= */}
+        {activeTab === 'demo-monitoring' && (
+          <div style={{ marginBottom: '32px' }}>
+            <DemoMonitoringConsole embedded={true} />
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB: AI LEADS & PHONE DIRECTORY */}
+        {/* ========================================================================= */}
+        {activeTab === 'customers' && (
+          <div style={{ marginBottom: '32px' }}>
+            <AdminCustomersView embedded={true} />
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB: AI CHAT LOGS & QUALITY AUDIT */}
+        {/* ========================================================================= */}
+        {activeTab === 'ai-chats' && (
+          <div style={{ marginBottom: '32px' }}>
+            <AdminAiChatsView embedded={true} />
           </div>
         )}
       </main>

@@ -448,7 +448,11 @@ export async function POST(req: NextRequest) {
                 : `Nice to meet you, ${extractedName}! 😊 May I also have your mobile number so our team can assist you whenever needed?`;
             }
           } else {
-            onboardingReply = `Could you please share your name so I know what to call you?`;
+            onboardingReply = detectedLang === 'hinglish'
+              ? `Hi! Shuru karne se pehle, kya main aapka naam jaan sakta hoon taaki aapse theek se baat kar sakun?`
+              : detectedLang === 'hi'
+              ? `नमस्ते! बातचीत जारी रखने से पहले, क्या आप अपना नाम साझा कर सकते हैं?`
+              : `Hello! 👋 Before we begin, may I know your name so I know who I'm speaking with?`;
           }
         }
       }
@@ -645,37 +649,44 @@ export async function POST(req: NextRequest) {
 
         const stream = new ReadableStream({
           async start(controller) {
-            controller.enqueue(
-              encoder.encode(
-                `event: meta\ndata: ${JSON.stringify({
-                  source: 'LOCAL_ENGINE',
-                  onboardingStep: nextStep,
-                  consentChips: showConsentChips,
-                })}\n\n`
-              )
-            );
-
-            for (let i = 0; i < words.length; i++) {
+            try {
               controller.enqueue(
-                encoder.encode(`event: chunk\ndata: ${JSON.stringify({ text: words[i] })}\n\n`)
+                encoder.encode(
+                  `event: meta\ndata: ${JSON.stringify({
+                    source: 'LOCAL_ENGINE',
+                    onboardingStep: nextStep,
+                    consentChips: showConsentChips,
+                  })}\n\n`
+                )
               );
-              if (i % 3 === 0) {
-                await new Promise((r) => setTimeout(r, 12));
-              }
-            }
 
-            controller.enqueue(
-              encoder.encode(
-                `event: done\ndata: ${JSON.stringify({
-                  success: true,
-                  source: 'LOCAL_ENGINE',
-                  sessionId,
-                  onboardingStep: nextStep,
-                  consentChips: showConsentChips,
-                })}\n\n`
-              )
-            );
-            controller.close();
+              for (let i = 0; i < words.length; i++) {
+                controller.enqueue(
+                  encoder.encode(`event: chunk\ndata: ${JSON.stringify({ text: words[i] })}\n\n`)
+                );
+                if (i % 3 === 0) {
+                  await new Promise((r) => setTimeout(r, 12));
+                }
+              }
+
+              controller.enqueue(
+                encoder.encode(
+                  `event: done\ndata: ${JSON.stringify({
+                    success: true,
+                    source: 'LOCAL_ENGINE',
+                    sessionId,
+                    onboardingStep: nextStep,
+                    consentChips: showConsentChips,
+                  })}\n\n`
+                )
+              );
+            } catch (streamErr) {
+              console.warn('[ReadableStream start error]:', streamErr);
+            } finally {
+              try {
+                controller.close();
+              } catch {}
+            }
           },
         });
 
@@ -762,105 +773,112 @@ ${memoryContextBlock}
 
       const stream = new ReadableStream({
         async start(controller) {
-          let assembledResponse = '';
-          let providerSource: 'GEMINI_AI' | 'LOCAL_ENGINE' = 'LOCAL_ENGINE';
+          try {
+            let assembledResponse = '';
+            let providerSource: 'GEMINI_AI' | 'LOCAL_ENGINE' = 'LOCAL_ENGINE';
 
-          if (hasValidApiKey) {
-            try {
-              const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
-              const streamUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey!)}`;
+            if (hasValidApiKey) {
+              try {
+                const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
+                const streamUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey!)}`;
 
-              const geminiRes = await fetch(streamUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  contents: geminiContents,
-                  systemInstruction: { parts: [{ text: systemPrompt }] },
-                  generationConfig: { temperature: 0.7, topP: 0.95, maxOutputTokens: 2048 },
-                }),
-                signal: AbortSignal.timeout(20000),
-              });
+                const geminiRes = await fetch(streamUrl, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    contents: geminiContents,
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: { temperature: 0.7, topP: 0.95, maxOutputTokens: 2048 },
+                  }),
+                  signal: AbortSignal.timeout(20000),
+                });
 
-              if (geminiRes.ok && geminiRes.body) {
-                providerSource = 'GEMINI_AI';
-                controller.enqueue(encoder.encode(`event: meta\ndata: ${JSON.stringify({ source: 'GEMINI_AI', model })}\n\n`));
+                if (geminiRes.ok && geminiRes.body) {
+                  providerSource = 'GEMINI_AI';
+                  controller.enqueue(encoder.encode(`event: meta\ndata: ${JSON.stringify({ source: 'GEMINI_AI', model })}\n\n`));
 
-                const reader = geminiRes.body.getReader();
-                const decoder = new TextDecoder();
-                let buffer = '';
+                  const reader = geminiRes.body.getReader();
+                  const decoder = new TextDecoder();
+                  let buffer = '';
 
-                while (true) {
-                  const { done, value } = await reader.read();
-                  if (done) break;
+                  while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
 
-                  buffer += decoder.decode(value, { stream: true });
-                  const lines = buffer.split('\n');
-                  buffer = lines.pop() || '';
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop() || '';
 
-                  for (const line of lines) {
-                    const trimmedLine = line.trim();
-                    if (trimmedLine.startsWith('data: ')) {
-                      const jsonStr = trimmedLine.slice(6).trim();
-                      if (jsonStr === '[DONE]') continue;
-                      try {
-                        const parsed = JSON.parse(jsonStr);
-                        const token = parsed?.candidates?.[0]?.content?.parts?.[0]?.text;
-                        if (token) {
-                          assembledResponse += token;
-                          controller.enqueue(encoder.encode(`event: chunk\ndata: ${JSON.stringify({ text: token })}\n\n`));
-                        }
-                      } catch {}
+                    for (const line of lines) {
+                      const trimmedLine = line.trim();
+                      if (trimmedLine.startsWith('data: ')) {
+                        const jsonStr = trimmedLine.slice(6).trim();
+                        if (jsonStr === '[DONE]') continue;
+                        try {
+                          const parsed = JSON.parse(jsonStr);
+                          const token = parsed?.candidates?.[0]?.content?.parts?.[0]?.text;
+                          if (token) {
+                            assembledResponse += token;
+                            controller.enqueue(encoder.encode(`event: chunk\ndata: ${JSON.stringify({ text: token })}\n\n`));
+                          }
+                        } catch {}
+                      }
                     }
                   }
                 }
+              } catch (streamErr: any) {
+                console.warn('[Gemini Streaming Exception]:', streamErr.message);
               }
-            } catch (streamErr: any) {
-              console.warn('[Gemini Streaming Exception]:', streamErr.message);
             }
-          }
 
-          if (!assembledResponse) {
-            providerSource = 'LOCAL_ENGINE';
-            controller.enqueue(encoder.encode(`event: meta\ndata: ${JSON.stringify({ source: 'LOCAL_ENGINE', model: 'local-heuristic' })}\n\n`));
+            if (!assembledResponse) {
+              providerSource = 'LOCAL_ENGINE';
+              controller.enqueue(encoder.encode(`event: meta\ndata: ${JSON.stringify({ source: 'LOCAL_ENGINE', model: 'local-heuristic' })}\n\n`));
 
-            const fallbackText = generateIntelligentLocalResponse(
-              userMessage,
-              detectedLang,
-              activeMemories,
-              chronologicalMessages
+              const fallbackText = generateIntelligentLocalResponse(
+                userMessage,
+                detectedLang,
+                activeMemories,
+                chronologicalMessages
+              );
+              assembledResponse = fallbackText;
+
+              const words = fallbackText.split(/(\s+)/);
+              for (let i = 0; i < words.length; i++) {
+                controller.enqueue(encoder.encode(`event: chunk\ndata: ${JSON.stringify({ text: words[i] })}\n\n`));
+                if (i % 4 === 0) {
+                  await new Promise((r) => setTimeout(r, 16));
+                }
+              }
+            }
+
+            if (assembledResponse) {
+              await prisma.aiVisitorMessage.create({
+                data: {
+                  sessionId: session!.id,
+                  role: 'assistant',
+                  content: assembledResponse,
+                },
+              });
+            }
+
+            controller.enqueue(
+              encoder.encode(
+                `event: done\ndata: ${JSON.stringify({
+                  success: true,
+                  source: providerSource,
+                  sessionId,
+                  onboardingStep: session!.onboardingStep,
+                })}\n\n`
+              )
             );
-            assembledResponse = fallbackText;
-
-            const words = fallbackText.split(/(\s+)/);
-            for (let i = 0; i < words.length; i++) {
-              controller.enqueue(encoder.encode(`event: chunk\ndata: ${JSON.stringify({ text: words[i] })}\n\n`));
-              if (i % 4 === 0) {
-                await new Promise((r) => setTimeout(r, 16));
-              }
-            }
+          } catch (streamGlobalErr) {
+            console.warn('[Streaming Global Catch]:', streamGlobalErr);
+          } finally {
+            try {
+              controller.close();
+            } catch {}
           }
-
-          if (assembledResponse) {
-            await prisma.aiVisitorMessage.create({
-              data: {
-                sessionId: session!.id,
-                role: 'assistant',
-                content: assembledResponse,
-              },
-            });
-          }
-
-          controller.enqueue(
-            encoder.encode(
-              `event: done\ndata: ${JSON.stringify({
-                success: true,
-                source: providerSource,
-                sessionId,
-                onboardingStep: session!.onboardingStep,
-              })}\n\n`
-            )
-          );
-          controller.close();
         },
       });
 

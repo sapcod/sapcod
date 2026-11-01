@@ -24,7 +24,7 @@ const FAQ_DATA: FaqItem[] = [
     iconClass: 'qc-blue',
     question: 'What tech stack does SapCod use for Web & SaaS MVPs, and what is the typical turnaround?',
     answer:
-      'We engineer production-grade Web applications and micro-SaaS MVPs using Next.js 15 (App Router), TypeScript, Tailwind CSS, Prisma ORM, and high-concurrency Node.js/PostgreSQL microservices. A complete, launch-ready MVP—including JWT/OAuth authentication, database schema, payment gateways (Stripe/Razorpay), and responsive administrative dashboards—is typically delivered in 3 to 5 weeks with live progress tracking in your Client Portal.',
+      'We build production-ready Web apps and SaaS MVPs using Next.js 15, TypeScript, React 19, Prisma ORM, and high-performance Node.js/PostgreSQL services. A standard launch-ready MVP—including user login, database setup, payment gateways (Stripe or Razorpay), and admin dashboards—is typically delivered in 3 to 5 weeks with live progress tracking in your Client Portal.',
   },
   {
     id: 2,
@@ -33,7 +33,7 @@ const FAQ_DATA: FaqItem[] = [
     iconClass: 'qc-green',
     question: 'How do your autonomous AI agents and private RAG systems protect proprietary business data?',
     answer:
-      'We enforce strict zero-data-retention enterprise standards. Our applied AI systems leverage self-hosted vector databases (Pinecone, Qdrant, pgvector) and private LLM inference endpoints. Your internal documentation, customer communications, and proprietary algorithms are never utilized for model training by third parties. Workflows execute securely inside sandboxed LangGraph and CrewAI execution environments.',
+      'We enforce strict zero-data-retention privacy standards. Our AI systems use private, self-hosted vector databases and isolated cloud instances. Your confidential business documents, client chats, and proprietary data are never shared with public models or used for third-party AI training. All workflows run safely in secure, sandboxed environments.',
   },
   {
     id: 3,
@@ -42,7 +42,7 @@ const FAQ_DATA: FaqItem[] = [
     iconClass: 'qc-purple',
     question: 'Which stock and crypto brokers do your algorithmic trading bridges support, and how is risk managed?',
     answer:
-      'Our algorithmic execution engines connect directly with leading Indian brokers (Zerodha Kite Connect, AngelOne SmartAPI, Fyers, Upstox) and global venues (Interactive Brokers, Binance, Bybit, MT5). Every deployment incorporates an automated Hardware-Grade Risk Guardian with real-time Kill-Switch triggers, maximum daily drawdown tripwires, slippage protection, and master-child multi-account copy trading.',
+      'Our trading engines connect directly with leading Indian brokers (Zerodha Kite Connect, AngelOne SmartAPI, Fyers, Upstox, Dhan) and global platforms (Interactive Brokers, Binance, Bybit, MT5). Every setup includes an automated Risk Guardian with real-time Kill-Switch triggers, maximum daily loss limits, slippage protection, and multi-account copy trading.',
   },
   {
     id: 4,
@@ -51,7 +51,7 @@ const FAQ_DATA: FaqItem[] = [
     iconClass: 'qc-amber',
     question: 'How does your basic service pricing work, and are there any hidden fees?',
     answer:
-      'Our baseline starting prices (e.g. $1,299 / ₹99,000 for Core Software & Web MVPs, $1,599 / ₹1,25,000 for Algo Trading Bridges, and $1,799 / ₹1,40,000 for Applied AI) are transparently published and managed live by our administrators. Projects operate under milestone-based billing (typically 30% initiation, 40% milestone delivery, 30% final signoff) with zero hidden maintenance fees or recurring surprises.',
+      'Our starting baseline prices (e.g. $1,299 / ₹99,000 for Web MVPs, $1,499 / ₹1,20,000 for Algo Trading Bridges, and $1,999 / ₹1,60,000 for Applied AI) are clearly published and managed by our administrators. We work on milestone-based billing (such as 30% kickoff, 40% milestone delivery, 30% final sign-off) with 100% full transparency and zero hidden fees.',
   },
   {
     id: 5,
@@ -60,7 +60,7 @@ const FAQ_DATA: FaqItem[] = [
     iconClass: 'qc-blue',
     question: 'Can SapCod modernize our legacy software or ERP without causing business downtime?',
     answer:
-      'Yes. We specialize in non-disruptive modernization using the strangler-fig migration pattern. We decouple legacy monolithic systems (legacy PHP, ASP.NET, Java) into modern microservices, high-performance REST/GraphQL APIs, and modular database architectures. Dual-write telemetry and shadow-testing ensure 100% operational continuity and zero data loss throughout the cutover.',
+      'Yes! We specialize in safe, zero-downtime modernization. We update older software (such as legacy PHP, ASP.NET, or older Java systems) into fast, modern cloud microservices. Real-time data synchronization ensures your day-to-day business operations run smoothly without interruption while the new platform is tested and launched.',
   },
   {
     id: 6,
@@ -69,7 +69,7 @@ const FAQ_DATA: FaqItem[] = [
     iconClass: 'qc-rose',
     question: 'How does your business workflow automation connect our existing CRM, accounting, and communication tools?',
     answer:
-      'We architect self-healing automation pipelines using self-hosted n8n, Make, and custom Python microservices. These pipelines orchestrate automated data handshakes between your CRM (HubSpot, Salesforce), accounting systems (Tally Prime, QuickBooks, Zoho Books), communication channels (Slack, Microsoft Teams, automated email alerts), and SQL databases with auto-retry webhooks and real-time failure alerts.',
+      'We build reliable automation pipelines using self-hosted n8n and custom Python services. These connect your CRM (HubSpot, Salesforce, Zoho), accounting software (Tally, QuickBooks, Zoho Books), and communication channels (Slack, WhatsApp, email) so data updates automatically between tools with zero manual copy-pasting.',
   },
   {
     id: 7,
@@ -78,7 +78,7 @@ const FAQ_DATA: FaqItem[] = [
     iconClass: 'qc-green',
     question: 'What is Generative Engine Optimization (GEO) and how does it differ from traditional SEO?',
     answer:
-      'While traditional SEO optimizes for search engine rankings on Google, Generative Engine Optimization (GEO) specifically structures your digital presence to be cited and recommended by generative AI engines like Perplexity, ChatGPT Search, Claude, and Google Gemini. We embed deep JSON-LD entity graphs, citation authority clusters, and semantic technical schemas that position your brand as an authoritative industry source.',
+      'While traditional SEO aims for rankings on Google search result pages, Generative Engine Optimization (GEO) structures your business data so AI engines like ChatGPT, Perplexity, Claude, and Google Gemini cite and recommend your brand when people ask questions about your industry.',
   },
   {
     id: 8,
@@ -87,7 +87,7 @@ const FAQ_DATA: FaqItem[] = [
     iconClass: 'qc-purple',
     question: 'Why is there a limit of 5 consultation appointments per day, and how do international timezones work?',
     answer:
-      'To provide undivided architectural attention and deep technical discovery, our senior engineering leads accept a strict maximum of 5 strategy appointments per day in Indian Standard Time (IST). Our booking engine automatically converts slots into your local timezone (EST, PST, GMT, CET, GST, SGT) with instant calendar invitations and Google Meet credentials.',
+      'To provide deep technical focus and undivided attention to every project, our senior engineering leads accept a maximum of 5 strategy calls per day. Our booking calendar automatically converts meeting slots into your local timezone (EST, PST, GMT, CET, GST, SGT, IST) with instant Google Meet calendar invitations.',
   },
   {
     id: 9,
@@ -96,7 +96,7 @@ const FAQ_DATA: FaqItem[] = [
     iconClass: 'qc-blue',
     question: 'How does the SapCod Client Portal work during project development?',
     answer:
-      'Upon project initiation, you receive secure credentials to our Unified Client Portal. Inside, you can track real-time milestone progress percentages, inspect task deliverables, review code releases, view contractual documentation and invoices, and collaborate with your assigned engineering team with full transparency.',
+      'When your project begins, you receive secure login credentials to your dedicated Client Portal. Inside, you can see live milestone completion percentages, review task deliverables, inspect code releases, view invoices, and communicate directly with your engineering team with full transparency.',
   },
   {
     id: 10,
@@ -105,7 +105,7 @@ const FAQ_DATA: FaqItem[] = [
     iconClass: 'qc-amber',
     question: 'Who owns the source code, models, and intellectual property after project completion?',
     answer:
-      'You do. We operate under strict mutual Non-Disclosure Agreements (NDAs). Upon final payment for agreed project milestones, 100% of all bespoke source code, proprietary algorithms, database schemas, and intellectual property belong exclusively to your organization, documented in a formal Master Services Agreement (MSA).',
+      'You own 100% of everything. We sign a strict mutual Non-Disclosure Agreement (NDA) before starting. Upon milestone completion, all source code, database architectures, proprietary logic, and digital assets belong exclusively to your organization.',
   },
   {
     id: 11,
@@ -114,7 +114,7 @@ const FAQ_DATA: FaqItem[] = [
     iconClass: 'qc-rose',
     question: 'What support and SLA guarantees do you provide after product launch?',
     answer:
-      'Every project includes a 60-day complimentary bug warranty. For continuous enterprise reliability, we provide Annual Maintenance Contracts (AMC) featuring guaranteed 99.9% uptime SLAs, 24/7 server infrastructure telemetry, regular dependency security patches, and a guaranteed 2-hour priority emergency escalation response via our Support Portal.',
+      'Every project includes a 30 to 60-day complimentary post-launch bug warranty. For continuous peace of mind, we offer ongoing maintenance plans featuring guaranteed 99.9% uptime SLAs, 24/7 server monitoring, regular security updates, and priority emergency response via our Support Portal.',
   },
   {
     id: 12,
@@ -123,7 +123,43 @@ const FAQ_DATA: FaqItem[] = [
     iconClass: 'qc-green',
     question: 'How quickly can I receive an official technical scope and cost estimate?',
     answer:
-      'Submit your technical requirements through our interactive Quote Request modal or schedule a 1-on-1 consultation call. Our automated AI Brief Engine analyzes your tech stack and feature requirements immediately, and our solutions architects deliver a detailed architecture blueprint, sprint breakdown, and fixed-price quote within 24 business hours.',
+      'You can submit your requirements through our interactive Quote Request form or schedule a 1-on-1 discovery call. Our solutions architects analyze your needs and provide a clear roadmap, sprint breakdown, and tailored cost estimate within 24 business hours.',
+  },
+  {
+    id: 13,
+    category: 'pricing-process',
+    icon: 'fas fa-sliders',
+    iconClass: 'qc-blue',
+    question: 'Are your pricing and delivery schedules flexible, or are they rigidly fixed?',
+    answer:
+      'Our pricing and timelines are 100% flexible. The rates and turnaround times shown on our website are baseline starting points. Because every business has unique goals, feature scope, and integrations, we calculate a tailored milestone quote specifically for your needs. We adapt our deliverables to fit your exact budget comfortably with zero rigid constraints.',
+  },
+  {
+    id: 14,
+    category: 'pricing-process',
+    icon: 'fas fa-bolt',
+    iconClass: 'qc-amber',
+    question: 'Can SapCod deliver on an urgent basis if we have an immediate launch deadline?',
+    answer:
+      'Yes, absolutely! We understand that pressing investor meetings, product launches, or market windows sometimes require fast turnarounds. For priority projects, we assign dedicated fast-track sprint teams to deliver on an urgent basis—often shipping functional MVPs in 10 to 14 days without cutting corners on security or code quality. Simply let us know your deadline during consultation.',
+  },
+  {
+    id: 15,
+    category: 'services',
+    icon: 'fas fa-rotate',
+    iconClass: 'qc-green',
+    question: 'What happens if our project scope or requirements change mid-way through development?',
+    answer:
+      'We work in agile sprints designed for adaptability. If your business requirements evolve or user feedback reveals new opportunities mid-project, we discuss changes collaboratively and re-prioritize your development backlog. We adjust sprint tasks transparently so your software always moves in the direction that delivers the highest business value.',
+  },
+  {
+    id: 16,
+    category: 'security-support',
+    icon: 'fas fa-globe-americas',
+    iconClass: 'qc-purple',
+    question: 'How does SapCod work with international clients across different countries and timezones?',
+    answer:
+      'We collaborate smoothly with clients across the United States, United Kingdom, Canada, Europe, UAE, Singapore, and Australia. We communicate in clear, simple English without confusing jargon. Our team schedules regular updates in your working hours, provides 24/7 progress tracking through our Client Portal, and supports global invoicing in both USD ($) and INR (₹).',
   },
 ];
 

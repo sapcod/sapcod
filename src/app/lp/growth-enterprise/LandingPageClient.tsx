@@ -762,6 +762,26 @@ export default function LandingPageClient() {
                     <strong style={{ color: '#38bdf8' }}>100% Clean Handover</strong>
                   </div>
                 </div>
+
+                {/* 100% Flexible Pricing & Urgent Delivery Disclaimer */}
+                <div
+                  style={{
+                    marginTop: '16px',
+                    padding: '10px 12px',
+                    borderRadius: '8px',
+                    background: 'rgba(0, 102, 255, 0.08)',
+                    border: '1px dashed rgba(0, 102, 255, 0.3)',
+                    fontSize: '0.76rem',
+                    color: '#94a3b8',
+                    lineHeight: 1.4,
+                  }}
+                >
+                  <strong style={{ color: '#38bdf8' }}>
+                    <i className="fas fa-bolt" style={{ marginRight: '4px' }}></i>
+                    100% Scope Flexibility:
+                  </strong>{' '}
+                  All rates and timelines are baseline estimates. We adapt to your exact project scope and budget. <strong>Urgent fast-track delivery is available for priority launches.</strong>
+                </div>
               </div>
 
               <div style={{ marginTop: '24px' }}>

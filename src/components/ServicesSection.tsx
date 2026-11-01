@@ -80,7 +80,7 @@ export default function ServicesSection({ onOpenAppointment, onOpenQuote }: Serv
               gap: '6px',
             }}
           >
-            <i className="fas fa-tag" style={{ color: '#0066ff' }}></i> Basic Starting Price
+            <i className="fas fa-tag" style={{ color: '#0066ff' }}></i> Starting Investment Tier
             <span
               style={{
                 fontSize: '0.68rem',
@@ -91,7 +91,7 @@ export default function ServicesSection({ onOpenAppointment, onOpenQuote }: Serv
                 fontWeight: 600,
               }}
             >
-              Admin Managed
+              Direct Engineering Rates
             </span>
           </div>
           <div
@@ -114,8 +114,40 @@ export default function ServicesSection({ onOpenAppointment, onOpenQuote }: Serv
         </div>
 
         <div style={{ textAlign: 'right' }}>
-          <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'block' }}>Delivery Timeline</span>
+          <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'block' }}>Estimated Timeline</span>
           <strong style={{ fontSize: '0.86rem', color: 'var(--text-primary)' }}>{item.deliveryTimeline}</strong>
+        </div>
+
+        {/* 100% Flexible Pricing & Urgent Delivery Disclaimer */}
+        <div
+          style={{
+            width: '100%',
+            marginTop: '6px',
+            paddingTop: '8px',
+            borderTop: '1px dashed rgba(0, 102, 255, 0.16)',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '8px',
+            fontSize: '0.74rem',
+            color: 'var(--text-muted, #64748b)',
+            lineHeight: 1.45,
+          }}
+        >
+          <span
+            style={{
+              color: '#0066ff',
+              fontWeight: 800,
+              whiteSpace: 'nowrap',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+          >
+            <i className="fas fa-bolt"></i> 100% Flexible:
+          </span>
+          <span>
+            Every project is unique. Final prices and delivery schedules adapt to your exact scope and budget. <strong>For priority business launches, urgent fast-track delivery is available upon request.</strong>
+          </span>
         </div>
       </div>
     );

@@ -362,13 +362,28 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // Check if user was explicitly suspended in DB
+    if (user && user.isActive === false) {
+      return NextResponse.json(
+        { error: 'This account has been suspended by the administrator. Please contact support.' },
+        { status: 403 }
+      );
+    }
+
     // 3. Auto-provision pre-configured demo account on the fly if missing or unseeded in DB
-    if (!user || !user.isActive) {
+    if (!user) {
       user = await ensureDemoUser(resolvedEmail);
     }
 
+    if (user && user.isActive === false) {
+      return NextResponse.json(
+        { error: 'This account has been suspended by the administrator. Please contact support.' },
+        { status: 403 }
+      );
+    }
+
     // 4. Guaranteed in-memory fallback for zero-fail demo authentication even if DB is unavailable
-    if (!user || !user.isActive) {
+    if (!user) {
       const demoAccounts: Record<string, any> = {
         'superadmin@sapcod.com': {
           id: 'demo-superadmin-001',
@@ -458,8 +473,15 @@ export async function POST(req: NextRequest) {
 
     if (!passwordMatch) {
       return NextResponse.json(
-        { error: 'Invalid password. Please check your credentials or click a 1-Click Demo Profile.' },
+        { error: 'Invalid password. Please check your credentials.' },
         { status: 401 }
+      );
+    }
+
+    if (user.isActive === false) {
+      return NextResponse.json(
+        { error: 'This account has been suspended by the administrator. Please contact support.' },
+        { status: 403 }
       );
     }
 

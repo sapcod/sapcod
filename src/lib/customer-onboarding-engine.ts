@@ -96,17 +96,29 @@ export function extractCustomerName(text: string): string | null {
     cleaned = cleaned.substring(titlePrefix.length).trim();
   }
 
-  // Reject common non-name query words or consent phrases
+  // Reject common non-name query words, greetings, or consent phrases
   const nonNameKeywords = [
-    'services', 'service', 'pricing', 'price', 'cost', 'rates', 'rate', 'help', 'hello', 'hi', 'hey',
-    'what', 'how', 'why', 'who', 'sapcod', 'website', 'app', 'software', 'project',
+    // Greetings & pleasantries
+    'hello', 'heloo', 'hellow', 'hlw', 'hlo', 'hi', 'hii', 'hiii', 'heyy', 'hey', 'hiya',
+    'namaste', 'namaskar', 'pranam', 'pranaam', 'salaam', 'salam', 'adaab',
+    'good morning', 'good afternoon', 'good evening', 'good day', 'morning',
+    'yo', 'sup', 'hola', 'bonjour', 'howdy', 'test', 'testing', 'check',
+    // Inquiries & business terms
+    'services', 'service', 'pricing', 'price', 'cost', 'rates', 'rate', 'help',
+    'what', 'how', 'why', 'who', 'where', 'when', 'sapcod', 'website', 'app', 'software', 'project',
     'quote', 'quotation', 'brochure', 'portfolio', 'contact', 'demo', 'bot', 'assistant',
-    'kya', 'kaise', 'karo', 'chahiye', 'namaste', 'shukriya', 'good', 'morning',
-    'yes', 'no', 'just browse', 'browse', 'no thanks', 'agree', 'skip'
+    'kya', 'kaise', 'karo', 'chahiye', 'shukriya', 'good', 'fine', 'thanks', 'thank you',
+    // Consent & short confirmations
+    'yes', 'no', 'just browse', 'browse', 'no thanks', 'agree', 'skip', 'ok', 'okay', 'yup', 'nope'
   ];
 
   const lower = cleaned.toLowerCase();
   if (nonNameKeywords.includes(lower)) {
+    return null;
+  }
+
+  // Reject regex variations of greetings without explicit identity prefix (e.g. "heloooo", "hiiii", "hey there")
+  if (!hasPrefix && /^(?:hi+|he+l+o+|he+y+|namaste|hola|yo+|sup|greetings)\b/i.test(cleaned)) {
     return null;
   }
 
