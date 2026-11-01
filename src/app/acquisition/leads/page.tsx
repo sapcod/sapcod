@@ -18,6 +18,7 @@ export default function AcquisitionLeadsPage() {
   const [sourceFilter, setSourceFilter] = useState('ALL');
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ total: 0, totalPages: 1 });
+  const [servicesList, setServicesList] = useState<Array<{ id: string; name: string; badge?: string }>>([]);
 
   // Modal State for New Lead
   const [showNewModal, setShowNewModal] = useState(false);
@@ -27,8 +28,8 @@ export default function AcquisitionLeadsPage() {
     name: '',
     companyOrChannel: '',
     country: 'India',
-    prospectType: 'Trading Educator',
-    serviceInterest: 'Pine Script / TradingView',
+    prospectType: 'Startup Founder',
+    serviceInterest: 'Web & SaaS MVP',
     source: 'LinkedIn',
     status: 'NEW_LEAD',
     profileUrl: '',
@@ -40,6 +41,21 @@ export default function AcquisitionLeadsPage() {
     notes: '',
     painPoint: '',
   });
+
+  // Load dynamic services list
+  useEffect(() => {
+    fetch('/api/acquisition/services?active=true')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && d.services) {
+          setServicesList(d.services);
+          if (d.services.length > 0 && !formData.serviceInterest) {
+            setFormData((prev) => ({ ...prev, serviceInterest: d.services[0].name }));
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Open modal if URL has ?action=new
   useEffect(() => {
@@ -237,10 +253,22 @@ export default function AcquisitionLeadsPage() {
           style={{ background: '#070c18', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px', padding: '9px 12px', color: '#fff', fontSize: '0.84rem' }}
         >
           <option value="ALL">All Services</option>
-          <option value="Pine Script">Pine Script / TradingView</option>
-          <option value="AI Automation">AI Automation</option>
-          <option value="Web Development">Web Development</option>
-          <option value="Custom Software">Custom Core Software</option>
+          {servicesList.length > 0 ? (
+            servicesList.map((s) => (
+              <option key={s.id} value={s.name}>
+                {s.name} {s.badge ? `(${s.badge})` : ''}
+              </option>
+            ))
+          ) : (
+            <>
+              <option value="Web & SaaS MVP">Web &amp; SaaS MVP</option>
+              <option value="Custom Core Software">Custom Core Software</option>
+              <option value="Applied AI & Agents">Applied AI &amp; Agents</option>
+              <option value="FinTech & Auto Trading">FinTech &amp; Auto Trading</option>
+              <option value="Workflow Automation">Workflow Automation</option>
+              <option value="AI Marketing & GEO">AI Marketing &amp; GEO</option>
+            </>
+          )}
         </select>
 
         <select
@@ -478,10 +506,22 @@ export default function AcquisitionLeadsPage() {
                     onChange={(e) => setFormData({ ...formData, serviceInterest: e.target.value })}
                     style={{ width: '100%', background: '#070c18', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', padding: '9px 12px', color: '#fff', fontSize: '0.86rem' }}
                   >
-                    <option value="Pine Script / TradingView">Pine Script / TradingView</option>
-                    <option value="AI Automation">AI Automation</option>
-                    <option value="Web Development">Web Development (Next.js)</option>
-                    <option value="Custom Core Software">Custom Core Software</option>
+                    {servicesList.length > 0 ? (
+                      servicesList.map((s) => (
+                        <option key={s.id} value={s.name}>
+                          {s.name} {s.badge ? `(${s.badge})` : ''}
+                        </option>
+                      ))
+                    ) : (
+                      <>
+                        <option value="Web & SaaS MVP">Web &amp; SaaS MVP (Next.js 15)</option>
+                        <option value="Custom Core Software">Custom Core Software (ERP / CRM)</option>
+                        <option value="Applied AI & Agents">Applied AI &amp; Agents (AI / RAG)</option>
+                        <option value="FinTech & Auto Trading">FinTech &amp; Auto Trading (SUB-80MS)</option>
+                        <option value="Workflow Automation">Workflow Automation (N8N)</option>
+                        <option value="AI Marketing & GEO">AI Marketing &amp; GEO (GEO SEARCH)</option>
+                      </>
+                    )}
                   </select>
                 </div>
               </div>
@@ -626,3 +666,4 @@ export default function AcquisitionLeadsPage() {
     </div>
   );
 }
+

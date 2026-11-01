@@ -18,3 +18,4 @@ export default function RootAcquisitionLayout({
 }) {
   return <AcquisitionLayout>{children}</AcquisitionLayout>;
 }
+

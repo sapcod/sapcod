@@ -76,6 +76,7 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
     {
       group: 'Sales Execution & Tools',
       items: [
+        { href: '/acquisition/services', label: 'Services & Offerings', icon: 'fas fa-cubes', color: '#38bdf8' },
         { href: '/acquisition/proposals', label: 'Proposal Tracker', icon: 'fas fa-file-signature', color: '#60a5fa' },
         { href: '/acquisition/templates', label: 'Outreach Templates', icon: 'fas fa-envelope-open-text', color: '#c084fc' },
         { href: '/acquisition/budget', label: 'Monthly Spend Budget', icon: 'fas fa-wallet', color: '#34d399' },
@@ -204,3 +205,4 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
     </div>
   );
 }
+

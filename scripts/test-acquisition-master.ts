@@ -96,6 +96,23 @@ async function runTests() {
     const activities = await prisma.acquisitionDailyActivity.findMany({ where: { date: today } });
     assert(activities.length >= 1, `Found today's logged daily activity record (${today})`);
 
+    // TEST 8: Dynamic Core Enterprise Modules & Services Catalog
+    console.log('\n--- 8. Core Enterprise Modules & Services Catalog ---');
+    const services = await prisma.acquisitionService.findMany({ orderBy: { order: 'asc' } });
+    assert(services.length >= 6, `Expected at least 6 core enterprise modules, found ${services.length}`);
+    const webMvp = services.find((s) => s.slug === 'web-saas-mvp');
+    assert(!!webMvp && webMvp.badge === 'NEXT.JS 15', 'Web & SaaS MVP service configured with NEXT.JS 15 badge');
+    const customCore = services.find((s) => s.slug === 'custom-core-software');
+    assert(!!customCore && customCore.badge === 'ERP / CRM', 'Custom Core Software configured with ERP / CRM badge');
+    const appliedAi = services.find((s) => s.slug === 'applied-ai-agents');
+    assert(!!appliedAi && appliedAi.badge === 'AI / RAG', 'Applied AI & Agents configured with AI / RAG badge');
+    const autoTrade = services.find((s) => s.slug === 'fintech-auto-trading');
+    assert(!!autoTrade && autoTrade.badge === 'SUB-80MS', 'FinTech & Auto Trading configured with SUB-80MS badge');
+    const n8nWorkflow = services.find((s) => s.slug === 'workflow-automation');
+    assert(!!n8nWorkflow && n8nWorkflow.badge === 'N8N', 'Workflow Automation configured with N8N badge');
+    const aiGeo = services.find((s) => s.slug === 'ai-marketing-geo');
+    assert(!!aiGeo && aiGeo.badge === 'GEO SEARCH', 'AI Marketing & GEO configured with GEO SEARCH badge');
+
     console.log('\n====================================================');
     console.log(`📊 TEST SUMMARY: ${passed} PASSED | ${failed} FAILED`);
     console.log('====================================================');

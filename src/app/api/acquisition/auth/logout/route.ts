@@ -6,3 +6,4 @@ export async function POST() {
   response.cookies.delete(ACQ_TOKEN_COOKIE);
   return response;
 }
+

@@ -34,6 +34,7 @@ export default function ProposalsPage() {
   const [proposals, setProposals] = useState<ProposalItem[]>([]);
   const [metrics, setMetrics] = useState<any>(null);
   const [leads, setLeads] = useState<any[]>([]);
+  const [servicesList, setServicesList] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -42,9 +43,9 @@ export default function ProposalsPage() {
     leadId: '',
     clientOrCompany: '',
     projectName: '',
-    service: 'Pine Script / TradingView',
+    service: 'Web & SaaS MVP',
     scopeSummary: '',
-    quotedAmount: 25000,
+    quotedAmount: 45000,
     currency: 'INR',
     validUntil: '',
     status: 'SENT',
@@ -55,12 +56,14 @@ export default function ProposalsPage() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [pRes, lRes] = await Promise.all([
+      const [pRes, lRes, sRes] = await Promise.all([
         fetch('/api/acquisition/proposals'),
         fetch('/api/acquisition/leads?limit=100'),
+        fetch('/api/acquisition/services?active=true'),
       ]);
       const pData = await pRes.json();
       const lData = await lRes.json();
+      const sData = await sRes.json();
 
       if (pData.success) {
         setProposals(pData.proposals || []);
@@ -68,6 +71,16 @@ export default function ProposalsPage() {
       }
       if (lData.success) {
         setLeads(lData.leads || []);
+      }
+      if (sData.success && sData.services) {
+        setServicesList(sData.services);
+        if (sData.services.length > 0 && !form.service) {
+          setForm((prev) => ({
+            ...prev,
+            service: sData.services[0].name,
+            quotedAmount: sData.services[0].typicalPriceInr || 45000,
+          }));
+        }
       }
     } catch (err) {
       console.error(err);
@@ -420,7 +433,15 @@ export default function ProposalsPage() {
                   </label>
                   <select
                     value={form.service}
-                    onChange={(e) => setForm({ ...form, service: e.target.value })}
+                    onChange={(e) => {
+                      const selectedVal = e.target.value;
+                      const matched = servicesList.find((s) => s.name === selectedVal);
+                      setForm({
+                        ...form,
+                        service: selectedVal,
+                        quotedAmount: matched?.typicalPriceInr || form.quotedAmount,
+                      });
+                    }}
                     style={{
                       width: '100%',
                       background: 'rgba(255,255,255,0.06)',
@@ -430,11 +451,22 @@ export default function ProposalsPage() {
                       color: '#fff',
                     }}
                   >
-                    <option value="Pine Script / TradingView" style={{ background: '#0e172e' }}>Pine Script / TradingView</option>
-                    <option value="AI Workflow Automation" style={{ background: '#0e172e' }}>AI Workflow Automation</option>
-                    <option value="Web & SaaS MVP" style={{ background: '#0e172e' }}>Web &amp; SaaS MVP</option>
-                    <option value="Algorithmic Multi-Broker Bridge" style={{ background: '#0e172e' }}>Algorithmic Multi-Broker Bridge</option>
-                    <option value="Custom Core Software" style={{ background: '#0e172e' }}>Custom Core Software</option>
+                    {servicesList.length > 0 ? (
+                      servicesList.map((s) => (
+                        <option key={s.id} value={s.name} style={{ background: '#0e172e' }}>
+                          {s.name} {s.badge ? `(${s.badge})` : ''} — ₹{(s.typicalPriceInr || 0).toLocaleString()}
+                        </option>
+                      ))
+                    ) : (
+                      <>
+                        <option value="Web & SaaS MVP" style={{ background: '#0e172e' }}>Web &amp; SaaS MVP (NEXT.JS 15)</option>
+                        <option value="Custom Core Software" style={{ background: '#0e172e' }}>Custom Core Software (ERP / CRM)</option>
+                        <option value="Applied AI & Agents" style={{ background: '#0e172e' }}>Applied AI &amp; Agents (AI / RAG)</option>
+                        <option value="FinTech & Auto Trading" style={{ background: '#0e172e' }}>FinTech &amp; Auto Trading (SUB-80MS)</option>
+                        <option value="Workflow Automation" style={{ background: '#0e172e' }}>Workflow Automation (N8N)</option>
+                        <option value="AI Marketing & GEO" style={{ background: '#0e172e' }}>AI Marketing &amp; GEO (GEO SEARCH)</option>
+                      </>
+                    )}
                   </select>
                 </div>
 
@@ -548,3 +580,4 @@ export default function ProposalsPage() {
     </div>
   );
 }
+
