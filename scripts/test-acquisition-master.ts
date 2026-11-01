@@ -1,0 +1,114 @@
+import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
+import { signAcquisitionToken, verifyAcquisitionToken } from '../src/lib/acquisition-auth';
+
+const prisma = new PrismaClient();
+
+async function runTests() {
+  console.log('====================================================');
+  console.log('🧪 SAPCOD CLIENT ACQUISITION MASTER SYSTEM TEST SUITE');
+  console.log('====================================================\n');
+
+  let passed = 0;
+  let failed = 0;
+
+  function assert(condition: boolean, testName: string) {
+    if (condition) {
+      console.log(`  ✅ PASS: ${testName}`);
+      passed++;
+    } else {
+      console.error(`  ❌ FAIL: ${testName}`);
+      failed++;
+    }
+  }
+
+  try {
+    // TEST 1: Default Users
+    console.log('--- 1. Authentication & Multi-Role Fleet ---');
+    const users = await prisma.acquisitionUser.findMany();
+    assert(users.length >= 5, `Expected at least 5 default users, found ${users.length}`);
+
+    const superAdmin = users.find((u) => u.username === 'superadmin');
+    assert(!!superAdmin && superAdmin.role === 'SUPER_ADMIN', 'Super Admin account provisioned with SUPER_ADMIN role');
+
+    if (superAdmin) {
+      const pwMatch = await bcrypt.compare('SapCod@2026', superAdmin.passwordHash);
+      assert(pwMatch, 'Super Admin password "SapCod@2026" validates via bcrypt');
+
+      // JWT sign & verify
+      const token = await signAcquisitionToken({
+        userId: superAdmin.id,
+        email: superAdmin.email,
+        username: superAdmin.username,
+        role: superAdmin.role,
+        fullName: superAdmin.fullName,
+      });
+      assert(typeof token === 'string' && token.length > 20, 'JWT token signed successfully');
+
+      const verified = await verifyAcquisitionToken(token);
+      assert(!!verified && verified.userId === superAdmin.id, 'JWT token verified and payload extracted correctly');
+    }
+
+    // TEST 2: Sales Pipeline Leads
+    console.log('\n--- 2. Sales Pipeline & Leads Integrity ---');
+    const leads = await prisma.acquisitionLead.findMany({
+      include: { assignedUser: true, activities: true, followUps: true },
+    });
+    assert(leads.length >= 5, `Expected at least 5 sample leads, found ${leads.length}`);
+
+    const pineLead = leads.find((l) => l.serviceInterest?.includes('TradingView') || l.serviceInterest?.includes('Pine'));
+    assert(!!pineLead, 'Primary Offer "TradingView / Pine Script" lead exists');
+    assert(leads.every((l) => l.leadCustomId.startsWith('LEAD-')), 'All leads follow "LEAD-XXX" standardized custom ID format');
+
+    // TEST 3: Outreach & Follow-up Templates
+    console.log('\n--- 3. Master Outreach Templates ---');
+    const templates = await prisma.acquisitionTemplate.findMany();
+    assert(templates.length >= 7, `Expected 7 master outreach templates from Excel, found ${templates.length}`);
+    const tvTmpl = templates.find((t) => t.useCase.includes('TradingView') || t.content.includes('Pine Script'));
+    assert(!!tvTmpl && !!tvTmpl.content, 'TradingView & Pine Script outreach template loaded with valid copy');
+
+    // TEST 4: Monthly Spend Budget Guard
+    console.log('\n--- 4. Monthly Spend Budget & ₹5,000 Cap ---');
+    const budgetItems = await prisma.acquisitionBudget.findMany();
+    assert(budgetItems.length === 5, `Expected 5 budget categories, found ${budgetItems.length}`);
+    const totalPlanned = budgetItems.reduce((acc, b) => acc + b.plannedAmount, 0);
+    assert(totalPlanned <= 5000, `Total planned budget ₹${totalPlanned} respects hard ₹5,000 monthly spend cap`);
+
+    // TEST 5: 30-Day Execution Plan
+    console.log('\n--- 5. 30-Day Acquisition Plan ---');
+    const planDays = await prisma.acquisitionPlan.findMany({ orderBy: { day: 'asc' } });
+    assert(planDays.length === 30, `Expected exactly 30 days in execution plan, found ${planDays.length}`);
+    assert(planDays[0].day === 1 && planDays[29].day === 30, 'Plan days run sequentially from Day 1 to Day 30');
+
+    // TEST 6: 17-Item Onboarding Checklist
+    console.log('\n--- 6. Discovery Call & Client Onboarding (17 Items) ---');
+    const onboardingItems = await prisma.acquisitionOnboarding.findMany({ orderBy: { stepOrder: 'asc' } });
+    assert(onboardingItems.length >= 17, `Expected at least 17 onboarding items from Excel, found ${onboardingItems.length}`);
+    const contractItem = onboardingItems.find((o: any) => {
+      const q = o.questionOrChecklist || o.question || '';
+      return q.toLowerCase().includes('agreement') || q.toLowerCase().includes('contract');
+    });
+    assert(!!contractItem, 'Contract & agreement sign-off item verified in onboarding checklist');
+
+    // TEST 7: Daily Activity Tracking & Baseline
+    console.log('\n--- 7. Daily Sales Activity Log ---');
+    const today = new Date().toISOString().split('T')[0];
+    const activities = await prisma.acquisitionDailyActivity.findMany({ where: { date: today } });
+    assert(activities.length >= 1, `Found today's logged daily activity record (${today})`);
+
+    console.log('\n====================================================');
+    console.log(`📊 TEST SUMMARY: ${passed} PASSED | ${failed} FAILED`);
+    console.log('====================================================');
+
+    if (failed > 0) {
+      process.exit(1);
+    }
+  } catch (error) {
+    console.error('Test execution error:', error);
+    process.exit(1);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+runTests();

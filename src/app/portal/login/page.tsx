@@ -584,6 +584,38 @@ export default function PortalLoginPage() {
                 )}
               </button>
             </form>
+
+            {/* Direct Link to Client Acquisition Portal */}
+            <div
+              style={{
+                marginTop: '20px',
+                padding: '12px 14px',
+                borderRadius: '8px',
+                background: isDark ? 'rgba(2, 132, 199, 0.08)' : '#eff6ff',
+                border: isDark ? '1px solid rgba(56, 189, 248, 0.2)' : '1px solid #bfdbfe',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <i className="fas fa-bullseye" style={{ color: '#0284c7' }}></i>
+                <span style={{ fontSize: '0.82rem', color: isDark ? '#cbd5e1' : '#1e3a8a', fontWeight: 600 }}>
+                  Sales &amp; Acquisition Fleet
+                </span>
+              </div>
+              <Link
+                href="/acquisition/login"
+                style={{
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  color: '#0284c7',
+                  textDecoration: 'none',
+                }}
+              >
+                Acquisition Login &rarr;
+              </Link>
+            </div>
           </div>
 
           {/* Footer Info */}

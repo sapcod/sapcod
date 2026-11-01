@@ -706,6 +706,25 @@ export default function SuperAdminPortalPage() {
             <i className="fas fa-comments" style={{ color: '#a855f7' }}></i>
             <span>AI Chat Logs (Quality)</span>
           </button>
+
+          <Link
+            href="/acquisition/dashboard"
+            className="portal-nav-btn"
+            style={{
+              background: 'rgba(2, 132, 199, 0.15)',
+              border: '1px solid rgba(56, 189, 248, 0.35)',
+              color: '#38bdf8',
+              fontWeight: 700,
+              marginTop: '8px',
+              textDecoration: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+            }}
+          >
+            <i className="fas fa-bullseye" style={{ color: '#38bdf8' }}></i>
+            <span>Acquisition Master System &rarr;</span>
+          </Link>
         </nav>
 
         <div className="portal-sidebar-footer" style={{ marginTop: 'auto', paddingTop: '18px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>

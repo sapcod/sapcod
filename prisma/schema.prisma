@@ -680,6 +680,7 @@ model CustomerLead {
   updatedAt           DateTime           @updatedAt
   sessions            AiVisitorSession[]
   memories            CustomerMemory[]
+  acquisitionLeads    AcquisitionLead[]
 
   @@index([normalizedMobile])
   @@index([email])
@@ -700,6 +701,307 @@ model CustomerMemory {
 
   @@unique([customerLeadId, key])
   @@index([customerLeadId])
+}
+
+// ==========================================
+// 8. CLIENT ACQUISITION MASTER SYSTEM
+// ==========================================
+
+enum AcquisitionRole {
+  SUPER_ADMIN
+  ACQUISITION_ADMIN
+  SALES_MANAGER
+  SALES_EXECUTIVE
+  VIEWER
+}
+
+enum AcquisitionLeadStatus {
+  NEW_LEAD
+  RESEARCHED
+  CONTACTED
+  FOLLOW_UP
+  INTERESTED
+  QUALIFIED
+  MEETING_SCHEDULED
+  PROPOSAL_SENT
+  NEGOTIATION
+  WON
+  LOST
+}
+
+model AcquisitionUser {
+  id           String          @id @default(uuid())
+  username     String          @unique
+  email        String          @unique
+  passwordHash String
+  fullName     String
+  role         AcquisitionRole @default(SALES_EXECUTIVE)
+  teamId       String?
+  team         AcquisitionTeam? @relation("TeamMembers", fields: [teamId], references: [id], onDelete: SetNull)
+  phone        String?
+  avatar       String?
+  isActive     Boolean         @default(true)
+  lastLogin    DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  // Managed teams
+  managedTeams      AcquisitionTeam[]          @relation("TeamManager")
+  assignedLeads     AcquisitionLead[]          @relation("AssignedLeads")
+  activities        AcquisitionLeadActivity[]
+  dailyActivities   AcquisitionDailyActivity[]
+  followUps         AcquisitionFollowUp[]
+  proposals         AcquisitionProposal[]
+  assignedPlans     AcquisitionPlan[]
+  assignedTasks     AcquisitionTask[]
+  auditLogs         AcquisitionAuditLog[]
+
+  @@index([username])
+  @@index([email])
+  @@index([role])
+}
+
+model AcquisitionTeam {
+  id          String            @id @default(uuid())
+  name        String
+  description String?
+  managerId   String?
+  manager     AcquisitionUser?  @relation("TeamManager", fields: [managerId], references: [id], onDelete: SetNull)
+  members     AcquisitionUser[] @relation("TeamMembers")
+  leads       AcquisitionLead[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model AcquisitionLead {
+  id                 String                @id @default(uuid())
+  leadCustomId       String                @unique // e.g. "LEAD-1001"
+  name               String
+  companyOrChannel   String?
+  country            String?
+  prospectType       String?               // e.g. "Trader", "Educator", "Agency", "FinTech"
+  serviceInterest    String                // e.g. "Pine Script / TradingView"
+  source             String                // e.g. "LinkedIn", "YouTube", "Upwork"
+  status             AcquisitionLeadStatus @default(NEW_LEAD)
+  profileUrl         String?
+  email              String?
+  phone              String?
+  firstContacted     DateTime?
+  lastContacted      DateTime?
+  nextFollowUp       DateTime?
+  estimatedBudget    Float?
+  currency           String                @default("INR")
+  notes              String?
+  painPoint          String?
+  assignedUserId     String?
+  assignedUser       AcquisitionUser?      @relation("AssignedLeads", fields: [assignedUserId], references: [id], onDelete: SetNull)
+  teamId             String?
+  team               AcquisitionTeam?      @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  customerLeadId     String?
+  customerLead       CustomerLead?         @relation(fields: [customerLeadId], references: [id], onDelete: SetNull)
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+
+  activities         AcquisitionLeadActivity[]
+  followUps          AcquisitionFollowUp[]
+  proposals          AcquisitionProposal[]
+  onboardingSteps    AcquisitionOnboarding[]
+
+  @@index([leadCustomId])
+  @@index([status])
+  @@index([assignedUserId])
+  @@index([createdAt])
+  @@index([nextFollowUp])
+}
+
+model AcquisitionLeadActivity {
+  id          String           @id @default(uuid())
+  leadId      String
+  lead        AcquisitionLead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        AcquisitionUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type        String           // "CALL", "EMAIL", "LINKEDIN", "WHATSAPP", "MEETING", "NOTE", "STATUS_CHANGE", "PROPOSAL"
+  title       String
+  description String?
+  metadata    String?          // JSON
+  createdAt   DateTime         @default(now())
+
+  @@index([leadId])
+  @@index([userId])
+}
+
+model AcquisitionFollowUp {
+  id            String           @id @default(uuid())
+  leadId        String
+  lead          AcquisitionLead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId        String?
+  user          AcquisitionUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  scheduledDate DateTime
+  dueDate       DateTime?
+  status        String           @default("PENDING") // "PENDING", "COMPLETED", "OVERDUE", "CANCELLED"
+  priority      String           @default("MEDIUM")  // "LOW", "MEDIUM", "HIGH", "URGENT"
+  notes         String?
+  completedAt   DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([leadId])
+  @@index([userId])
+  @@index([scheduledDate])
+  @@index([status])
+}
+
+model AcquisitionTask {
+  id             String           @id @default(uuid())
+  title          String
+  description    String?
+  assignedUserId String?
+  assignedUser   AcquisitionUser? @relation(fields: [assignedUserId], references: [id], onDelete: SetNull)
+  priority       String           @default("MEDIUM")
+  dueDate        DateTime?
+  status         String           @default("TODO") // "TODO", "IN_PROGRESS", "COMPLETED"
+  category       String?          // "RESEARCH", "OUTREACH", "DEMO", "PROPOSAL", "ONBOARDING"
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([assignedUserId])
+  @@index([status])
+}
+
+model AcquisitionProposal {
+  id               String           @id @default(uuid())
+  proposalCustomId String           @unique // e.g. "PROP-101"
+  leadId           String?
+  lead             AcquisitionLead? @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  authorId         String?
+  author           AcquisitionUser? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  clientOrCompany  String
+  projectName      String
+  service          String
+  scopeSummary     String
+  quotedAmount     Float
+  currency         String           @default("INR")
+  sentDate         DateTime?
+  validUntil       DateTime?
+  status           String           @default("DRAFT") // "DRAFT", "SENT", "VIEWED", "NEGOTIATION", "ACCEPTED", "REJECTED", "EXPIRED"
+  nextFollowUp     DateTime?
+  notes            String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([proposalCustomId])
+  @@index([leadId])
+  @@index([status])
+}
+
+model AcquisitionTemplate {
+  id                      String   @id @default(uuid())
+  useCase                 String
+  channel                 String   // "LinkedIn / Email", "Email", "WhatsApp", "Call / Meeting"
+  content                 String
+  personalizationReminder String?
+  category                String   @default("OUTREACH") // "OUTREACH", "FOLLOW_UP", "DISCOVERY", "PROPOSAL"
+  isDefault               Boolean  @default(true)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  @@index([category])
+}
+
+model AcquisitionBudget {
+  id            String   @id @default(uuid())
+  category      String   // "Upwork Connects", "Email / domain / communication", etc.
+  plannedAmount Float
+  actualAmount  Float    @default(0)
+  currency      String   @default("INR")
+  purpose       String?
+  notes         String?
+  month         Int
+  year          Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([category, month, year])
+}
+
+model AcquisitionDailyActivity {
+  id                     String          @id @default(uuid())
+  userId                 String
+  user                   AcquisitionUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date                   String          // "YYYY-MM-DD"
+  prospectsResearched    Int             @default(0)
+  personalizedMessages   Int             @default(0)
+  followUps              Int             @default(0)
+  replies                Int             @default(0)
+  qualifiedConversations Int             @default(0)
+  callsMeetings          Int             @default(0)
+  proposalsSent          Int             @default(0)
+  demosContentTasks      Int             @default(0)
+  hoursSpent             Float           @default(0)
+  learningNotes          String?
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@index([date])
+}
+
+model AcquisitionPlan {
+  id             String           @id @default(uuid())
+  day            Int              @unique // 1..30
+  phase          String           // "Foundation", "Outreach", "Sales", "Conversion", etc.
+  action         String
+  deliverable    String
+  targetCheck    String
+  status         String           @default("NOT_STARTED") // "NOT_STARTED", "IN_PROGRESS", "DONE"
+  assignedUserId String?
+  assignedUser   AcquisitionUser? @relation(fields: [assignedUserId], references: [id], onDelete: SetNull)
+  completedDate  DateTime?
+  notes          String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([day])
+  @@index([status])
+}
+
+model AcquisitionOnboarding {
+  id                  String           @id @default(uuid())
+  leadId              String?
+  lead                AcquisitionLead? @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  stepOrder           Int
+  stage               String           // "Discovery", "Technical", "Proposal", "Contract", "Payment", "Kickoff", "Delivery"
+  questionOrChecklist String
+  clientAnswer        String?
+  isDone              Boolean          @default(false)
+  notes               String?
+  assignedStaff       String?
+  completedAt         DateTime?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  @@index([leadId])
+  @@index([stage])
+  @@index([stepOrder])
+}
+
+model AcquisitionAuditLog {
+  id        String           @id @default(uuid())
+  userId    String?
+  user      AcquisitionUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userEmail String?
+  action    String           // "LOGIN", "CREATE_LEAD", "STAGE_CHANGE", "UPDATE_BUDGET", etc.
+  entity    String           // "LEAD", "PROPOSAL", "USER", "BUDGET", "PLAN", "ONBOARDING"
+  entityId  String?
+  details   String?
+  ipAddress String?
+  timestamp DateTime         @default(now())
+
+  @@index([userId])
+  @@index([entity])
+  @@index([action])
+  @@index([timestamp])
 }
 
 
