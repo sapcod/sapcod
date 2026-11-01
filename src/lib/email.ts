@@ -37,9 +37,10 @@ function getEmailTransporter() {
       user,
       pass,
     },
-    // Useful for reliable connection handling on cloud/VPS environments
+    // Strict TLS certificate verification for enterprise communication
     tls: {
-      rejectUnauthorized: false,
+      rejectUnauthorized: true,
+      minVersion: 'TLSv1.2',
     },
   });
 }

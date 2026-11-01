@@ -3,6 +3,7 @@ import prisma from '@/lib/prisma';
 import { queryKnowledgeBase } from '@/lib/knowledge-base';
 import { sendAdminLeadAlert } from '@/lib/email';
 import { executeWorkflow } from '@/lib/workflow-engine';
+import { extractLeadInfo } from '@/lib/lead-extractor';
 
 interface ChatRequestPayload {
   sessionId?: string;
@@ -27,16 +28,6 @@ function detectLanguage(text: string): 'en' | 'hi' | 'hinglish' {
   if (matchCount >= 1) return 'hinglish';
 
   return 'en';
-}
-
-// Extract contact details if visitor provides email or phone in conversation
-function extractLeadInfo(text: string) {
-  const emailMatch = text.match(/([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/);
-  const phoneMatch = text.match(/(\+?\d{1,4}?[-.\s]?\(?\d{1,3}?\)?[-.\s]?\d{1,4}[-.\s]?\d{1,4}[-.\s]?\d{1,9})/);
-  return {
-    email: emailMatch ? emailMatch[0] : null,
-    phone: phoneMatch && phoneMatch[0].replace(/\D/g, '').length >= 10 ? phoneMatch[0] : null,
-  };
 }
 
 export async function POST(req: NextRequest) {
