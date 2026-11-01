@@ -38,8 +38,9 @@ export async function processStage1Inquiry(quotationId: string): Promise<LeadAna
     referralSource: quote.referralSource,
   });
 
-  const aiBrief = `[${aiResult.lead_status.toUpperCase()} LEAD] ${aiResult.qualification_reason} (Timeline: ${aiResult.estimated_timeline})`;
-  const aiScopeEstimate = `Lead Status: ${aiResult.lead_status.toUpperCase()}\nReason: ${aiResult.qualification_reason}\nRecommended Service: ${aiResult.recommended_service}\nEstimated Timeline: ${aiResult.estimated_timeline}\nSubject: ${aiResult.email_subject}`;
+  const engineTag = aiResult.source === 'GEMINI_AI' ? 'GEMINI_AI' : 'LOCAL_HEURISTIC_FALLBACK';
+  const aiBrief = `[${aiResult.lead_status.toUpperCase()} LEAD | ${engineTag}] ${aiResult.qualification_reason} (Timeline: ${aiResult.estimated_timeline})`;
+  const aiScopeEstimate = `Engine: ${engineTag}\nLead Status: ${aiResult.lead_status.toUpperCase()}\nReason: ${aiResult.qualification_reason}\nRecommended Service: ${aiResult.recommended_service}\nEstimated Timeline: ${aiResult.estimated_timeline}\nSubject: ${aiResult.email_subject}`;
   const aiTechStack = aiResult.recommended_tech_stack || suggestTechStack(quote.serviceCategory);
 
   // Find Sales Lead staff to auto-assign
@@ -110,7 +111,7 @@ export async function processStage1Inquiry(quotationId: string): Promise<LeadAna
   await prisma.activityLog.create({
     data: {
       action: 'LEAD_AUTO_QUALIFIED',
-      description: `Gemini AI qualified Quote ${quote.quoteRef} as [${aiResult.lead_status.toUpperCase()}] for ${quote.fullName} (${quote.companyName || 'Individual'})`,
+      description: `[${engineTag}] qualified Quote ${quote.quoteRef} as [${aiResult.lead_status.toUpperCase()}] for ${quote.fullName} (${quote.companyName || 'Individual'})`,
     },
   });
 

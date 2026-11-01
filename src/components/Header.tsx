@@ -362,17 +362,18 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                       <i className="fas fa-lock"></i> Zero Data Retention Private VPC
                     </div>
                     <Link href="/portal/login" className="dropdown-portal-link" onClick={closeMenus}>
-                      Client Portal Login <i className="fas fa-arrow-right"></i>
+                      Login <i className="fas fa-arrow-right"></i>
                     </Link>
                   </div>
                 </div>
               </li>
 
               <li className="sapcod-nav-item-v2">
-                <Link href="/#testimonials" className="sapcod-nav-link-v2" onClick={closeMenus}>
-                  Clients Say
+                <Link href="/portfolio" className="sapcod-nav-link-v2" onClick={closeMenus}>
+                  Portfolio
                 </Link>
               </li>
+
               <li className="sapcod-nav-item-v2">
                 <Link href="/#faq" className="sapcod-nav-link-v2" onClick={closeMenus}>
                   FAQ
@@ -440,9 +441,9 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                 </div>
               </div>
 
-              {/* Portal Login Button */}
-              <Link href="/portal/login" className="nav-client-btn" title="Unified Multi-Portal Access">
-                <i className="fas fa-shield-alt"></i> Portal Login
+              {/* Login Button */}
+              <Link href="/portal/login" className="nav-client-btn" title="Login">
+                <i className="fas fa-arrow-right-to-bracket"></i> Login
               </Link>
 
               {/* Schedule Appointment Trigger */}
@@ -605,13 +606,6 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
               )}
             </div>
 
-            <Link href="/#testimonials" className="mobile-nav-link" onClick={closeMenus}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <i className="fas fa-comment-dots"></i> Clients Say
-              </span>
-              <i className="fas fa-chevron-right" style={{ fontSize: '0.72rem', opacity: 0.4 }}></i>
-            </Link>
-
             <Link href="/#faq" className="mobile-nav-link" onClick={closeMenus}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <i className="fas fa-circle-question"></i> FAQ
@@ -668,7 +662,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                 borderColor: 'rgba(0, 102, 255, 0.3)',
               }}
             >
-              <i className="fas fa-shield-alt"></i> Portal Login
+              <i className="fas fa-arrow-right-to-bracket"></i> Login
             </Link>
           </div>
         </div>

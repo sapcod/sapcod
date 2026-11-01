@@ -169,7 +169,7 @@ export default function Footer() {
                 <Link href="/#services">What We Do</Link>
               </li>
               <li>
-                <Link href="/#testimonials">Client Stories</Link>
+                <Link href="/portfolio">Portfolio Marketplace</Link>
               </li>
               <li>
                 <Link href="/#faq">FAQs</Link>
@@ -178,7 +178,7 @@ export default function Footer() {
                 <Link href="/#contact">Connect With Us</Link>
               </li>
               <li>
-                <Link href="/portal/login">Client &amp; Staff Portal</Link>
+                <Link href="/portal/login">Login</Link>
               </li>
             </ul>
           </div>

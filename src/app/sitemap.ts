@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { SERVICES_CATALOG, SUPPORTED_LOCATIONS } from '@/lib/seo-data';
+import { PORTFOLIO_PROJECTS } from '@/lib/portfolio-data';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://sapcod.com';
@@ -12,6 +13,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: 'weekly',
       priority: 1.0,
+    },
+    {
+      url: `${baseUrl}/portfolio`,
+      lastModified,
+      changeFrequency: 'daily',
+      priority: 0.95,
     },
     {
       url: `${baseUrl}/privacy-policy`,
@@ -54,5 +61,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  return [...staticPages, ...servicePages, ...locationPages];
+  // 4. Portfolio Showcase Project Pages
+  const portfolioPages: MetadataRoute.Sitemap = PORTFOLIO_PROJECTS.map((project) => ({
+    url: `${baseUrl}/portfolio/${project.category}/${project.slug}`,
+    lastModified,
+    changeFrequency: 'weekly',
+    priority: 0.85,
+  }));
+
+  return [...staticPages, ...servicePages, ...locationPages, ...portfolioPages];
 }

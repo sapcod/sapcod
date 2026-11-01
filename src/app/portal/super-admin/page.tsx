@@ -574,6 +574,30 @@ export default function SuperAdminPortalPage() {
             <i className="fas fa-shield-halved"></i>
             <span>Activity &amp; Security Logs</span>
           </button>
+          <Link
+            href="/admin/demo-monitoring"
+            className="portal-nav-btn"
+            style={{ color: '#38bdf8', textDecoration: 'none' }}
+          >
+            <i className="fas fa-desktop" style={{ color: '#38bdf8' }}></i>
+            <span>Demo Sandbox Console</span>
+          </Link>
+          <Link
+            href="/admin/customers"
+            className="portal-nav-btn"
+            style={{ color: '#10b981', textDecoration: 'none' }}
+          >
+            <i className="fas fa-address-book" style={{ color: '#10b981' }}></i>
+            <span>AI Leads &amp; Phone Directory</span>
+          </Link>
+          <Link
+            href="/admin/ai-chats"
+            className="portal-nav-btn"
+            style={{ color: '#a855f7', textDecoration: 'none' }}
+          >
+            <i className="fas fa-comments" style={{ color: '#a855f7' }}></i>
+            <span>AI Chat Logs (Quality)</span>
+          </Link>
         </nav>
 
         <div className="portal-sidebar-footer" style={{ marginTop: 'auto', paddingTop: '18px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
@@ -744,6 +768,59 @@ export default function SuperAdminPortalPage() {
                 <div className="portal-telemetry-card">
                   <div className="portal-telemetry-label">RBAC Security Layer</div>
                   <div className="portal-telemetry-value" style={{ color: '#fbbf24' }}>Multi-Tenant JWT RS-256</div>
+                </div>
+              </div>
+            </div>
+
+            {/* AI Customer Leads & Conversational Intelligence Hub */}
+            <div className="portal-card" style={{ background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(168, 85, 247, 0.05) 100%)', border: '1px solid rgba(168, 85, 247, 0.2)' }}>
+              <div className="portal-card-header" style={{ flexWrap: 'wrap', gap: '12px' }}>
+                <div>
+                  <h2 className="portal-card-title">
+                    <i className="fas fa-brain" style={{ color: '#a855f7' }}></i>
+                    AI Customer Intelligence &amp; Live Conversational Vault
+                  </h2>
+                  <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: '#94a3b8' }}>
+                    Access captured customer identities, verified phone numbers, long-term memory facts, and full dual-column chat transcripts for quality auditing.
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  <Link
+                    href="/admin/customers"
+                    className="btn-portal-primary"
+                    style={{ textDecoration: 'none', background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)', display: 'flex', alignItems: 'center', gap: '8px' }}
+                  >
+                    <i className="fas fa-address-book"></i> Customer Directory &amp; Numbers
+                  </Link>
+                  <Link
+                    href="/admin/ai-chats"
+                    className="btn-portal-primary"
+                    style={{ textDecoration: 'none', background: 'linear-gradient(135deg, #7c3aed 0%, #a855f7 100%)', display: 'flex', alignItems: 'center', gap: '8px' }}
+                  >
+                    <i className="fas fa-comments"></i> AI Chat Logs (Quality)
+                  </Link>
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginTop: '14px' }}>
+                <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '14px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                  <div style={{ fontSize: '0.74rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>Lead Identity Storage</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#34d399', marginTop: '4px' }}>CustomerLead (dev.db)</div>
+                  <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '2px' }}>Standardized E.164 deduplication</div>
+                </div>
+                <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '14px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                  <div style={{ fontSize: '0.74rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>Chat Transcript Logging</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#38bdf8', marginTop: '4px' }}>AiVisitorMessage (100% Turns)</div>
+                  <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '2px' }}>Role, timestamp &amp; session linkage</div>
+                </div>
+                <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '14px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                  <div style={{ fontSize: '0.74rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>Conversational Memory</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#c084fc', marginTop: '4px' }}>CustomerMemory (Cross-Session)</div>
+                  <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '2px' }}>Warm welcome for returning users</div>
+                </div>
+                <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '14px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                  <div style={{ fontSize: '0.74rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>Quality Optimization</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#fbbf24', marginTop: '4px' }}>Quality Audit Lab</div>
+                  <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '2px' }}>Rating, tagging &amp; prompt notes</div>
                 </div>
               </div>
             </div>

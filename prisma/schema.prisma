@@ -70,6 +70,9 @@ model User {
   assignedInquiries    ContactInquiry[]      @relation("AssignedLeadStaff")
   clientProjects       Project[]             @relation("ClientProjects")
   createdQuotations    Quotation[]           @relation("ClientQuotations")
+  aiVisitorSessions    AiVisitorSession[]
+  userMemories         UserMemory[]
+  assignedCustomerLeads CustomerLead[]       @relation("AssignedCustomerStaff")
 }
 
 model StaffProfile {
@@ -232,10 +235,32 @@ model Appointment {
   status          AppointmentStatus @default(BOOKED)
   meetingLink     String?
   adminNotes      String?
+  reminderLogs    AppointmentReminderLog[]
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
   @@unique([scheduledDate, slotIndex])
+}
+
+model AppointmentReminderLog {
+  id             String      @id @default(uuid())
+  appointmentId  String
+  appointment    Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  reminderType   String      // "REMINDER_24H" | "REMINDER_2H"
+  recipientEmail String
+  scheduledDate  String      // Snapshot of date when reminder sent
+  slotIndex      Int         // Snapshot of slotIndex when reminder sent
+  status         String      @default("SENT") // "PROCESSING" | "SENT" | "FAILED"
+  messageId      String?
+  errorMessage   String?
+  attemptCount   Int         @default(1)
+  leaseExpiresAt DateTime?   // Processing lease timeout for crash recovery
+  sentAt         DateTime    @default(now())
+  updatedAt      DateTime    @default(now()) @updatedAt
+
+  @@unique([appointmentId, reminderType, scheduledDate, slotIndex])
+  @@index([appointmentId, reminderType])
+  @@index([sentAt])
 }
 
 // ==========================================
@@ -532,20 +557,35 @@ model ChatMessage {
 // ==========================================
 
 model AiVisitorSession {
-  id              String      @id @default(uuid())
-  sessionId       String      @unique
-  visitorIp       String?
-  visitorName     String?
-  visitorEmail    String?
-  visitorPhone    String?
-  serviceInterest String?
-  budgetRange     String?
-  language        String      @default("en") // en, hi, hinglish
-  leadCaptured    Boolean     @default(false)
-  summary         String?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
-  messages        AiVisitorMessage[]
+  id               String             @id @default(uuid())
+  sessionId        String             @unique
+  userId           String?
+  user             User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  customerLeadId   String?
+  customerLead     CustomerLead?      @relation(fields: [customerLeadId], references: [id], onDelete: SetNull)
+  onboardingStep   String             @default("INITIAL") // "INITIAL" | "AWAITING_NAME" | "AWAITING_PHONE" | "AWAITING_CONSENT" | "ONBOARDED" | "BROWSING"
+  consentGiven     Boolean            @default(false)
+  marketingConsent Boolean            @default(false)
+  title            String?
+  visitorIp        String?
+  visitorName      String?
+  visitorEmail     String?
+  visitorPhone     String?
+  serviceInterest  String?
+  budgetRange      String?
+  language         String             @default("en") // en, hi, hinglish
+  leadCaptured     Boolean            @default(false)
+  summary          String?
+  qualityRating    String?            // "EXCELLENT" | "GOOD" | "NEEDS_IMPROVEMENT" | "FLAGGED"
+  qualityNotes     String?
+  isArchived       Boolean            @default(false)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  messages         AiVisitorMessage[]
+  memories         UserMemory[]
+
+  @@index([userId])
+  @@index([customerLeadId])
 }
 
 model AiVisitorMessage {
@@ -555,6 +595,24 @@ model AiVisitorMessage {
   role      String           // "user" | "assistant" | "system"
   content   String
   createdAt DateTime         @default(now())
+}
+
+model UserMemory {
+  id          String            @id @default(uuid())
+  sessionId   String            // Guest session identifier
+  session     AiVisitorSession? @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade)
+  userId      String?           // Authenticated user ID if logged in
+  user        User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    String            @default("GENERAL") // "IDENTITY", "COMPANY", "PROJECT", "PREFERENCE", "TECH_STACK", "GENERAL"
+  key         String            // Normalized key (e.g. company_name)
+  value       String            // Memory content
+  source      String            @default("USER_EXPLICIT") // "USER_EXPLICIT" | "AI_EXTRACTED"
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@unique([sessionId, key])
+  @@index([sessionId])
+  @@index([userId])
 }
 
 // ==========================================
@@ -589,6 +647,61 @@ model KnowledgeBaseItem {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 }
+
+// ==========================================
+// 15. CUSTOMER CRM & INTELLIGENT LEAD MANAGEMENT
+// ==========================================
+
+model CustomerLead {
+  id                  String             @id @default(uuid())
+  fullName            String
+  mobile              String
+  normalizedMobile    String             @unique
+  email               String?
+  companyName         String?
+  requirements        String?
+  interestedServices  String?
+  customerType        String             @default("PROSPECT")
+  leadStatus          String             @default("NEW")
+  source              String             @default("AI_ASSISTANT")
+  firstInteractionAt  DateTime           @default(now())
+  lastInteractionAt   DateTime           @default(now())
+  consentGiven        Boolean            @default(false)
+  consentTimestamp    DateTime?
+  marketingConsent    Boolean            @default(false)
+  marketingConsentAt  DateTime?
+  assignedStaffId     String?
+  assignedStaff       User?              @relation("AssignedCustomerStaff", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  followUpStatus      String             @default("PENDING")
+  followUpDate        DateTime?
+  internalNotes       String?
+  customerPreferences String?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  sessions            AiVisitorSession[]
+  memories            CustomerMemory[]
+
+  @@index([normalizedMobile])
+  @@index([email])
+  @@index([leadStatus])
+  @@index([createdAt])
+}
+
+model CustomerMemory {
+  id             String       @id @default(uuid())
+  customerLeadId String
+  customerLead   CustomerLead @relation(fields: [customerLeadId], references: [id], onDelete: Cascade)
+  category       String       @default("GENERAL")
+  key            String
+  value          String
+  source         String       @default("CONVERSATION")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([customerLeadId, key])
+  @@index([customerLeadId])
+}
+
 
 
 

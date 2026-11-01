@@ -31,6 +31,7 @@ export interface LeadAnalysisOutput {
   email_draft_html: string;
   telegram_alert_text: string;
   recommended_tech_stack?: string;
+  source?: 'GEMINI_AI' | 'LOCAL_HEURISTIC_FALLBACK';
 }
 
 const MASTER_SYSTEM_PROMPT = `You are the Chief Solutions Architect and Proposal Specialist at "SapCod" (https://sapcod.com).
@@ -97,7 +98,7 @@ Return a single JSON object with the following schema:
  * Main AI Analysis: calls Google Gemini API (Free Tier) or falls back to intelligent heuristic engine
  */
 export async function analyzeLeadWithGemini(payload: LeadPayload): Promise<LeadAnalysisOutput> {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
   const calendarLink = process.env.CALENDAR_LINK || 'https://calendly.com/sapcod';
   const modelName = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
 
@@ -118,29 +119,29 @@ Incoming SapCod Quote Request Data:
 Analyze this lead thoroughly, qualify the priority (hot/warm/cold), recommend the technical stack, draft the customized HTML email proposal (with {{CALENDAR_LINK}} replaced with "${calendarLink}"), and compose the mobile alert text for the founder.
 `;
 
-  if (apiKey) {
+  if (apiKey && apiKey.length > 5 && !apiKey.includes('replace-with') && !apiKey.includes('YOUR_')) {
     try {
       const response = await callGeminiApi(modelName, apiKey, MASTER_SYSTEM_PROMPT, userPrompt);
       if (response) {
-        return sanitizeAndFormatOutput(response, payload, calendarLink);
+        return sanitizeAndFormatOutput(response, payload, calendarLink, 'GEMINI_AI');
       }
-    } catch (err) {
-      console.error('⚠️ Gemini API error in Lead Automation, switching to fallback engine:', err);
-      // Fallback to secondary model if primary 2.0-flash fails
-      if (modelName !== 'gemini-1.5-flash') {
+    } catch (err: any) {
+      console.error('⚠️ Gemini API error in Lead Automation, attempting fallback:', err.message);
+      // Fallback to secondary model if primary 2.0-flash fails and it is not a rate limit
+      if (modelName !== 'gemini-1.5-flash' && !err.message?.includes('429')) {
         try {
           console.log('🔄 Retrying with gemini-1.5-flash fallback model...');
           const retryResponse = await callGeminiApi('gemini-1.5-flash', apiKey, MASTER_SYSTEM_PROMPT, userPrompt);
           if (retryResponse) {
-            return sanitizeAndFormatOutput(retryResponse, payload, calendarLink);
+            return sanitizeAndFormatOutput(retryResponse, payload, calendarLink, 'GEMINI_AI');
           }
-        } catch (retryErr) {
-          console.error('⚠️ Gemini 1.5-flash fallback also failed:', retryErr);
+        } catch (retryErr: any) {
+          console.error('⚠️ Gemini 1.5-flash fallback also failed:', retryErr.message);
         }
       }
     }
   } else {
-    console.warn('ℹ️ GEMINI_API_KEY not found in environment. Using intelligent local rule engine.');
+    console.log('ℹ️ GEMINI_API_KEY unpopulated or placeholder. Utilizing intelligent local heuristic engine [LOCAL_HEURISTIC_FALLBACK].');
   }
 
   // Fallback intelligent heuristic generator if API key is not yet set or API temporarily unavailable
@@ -148,10 +149,15 @@ Analyze this lead thoroughly, qualify the priority (hot/warm/cold), recommend th
 }
 
 /**
- * Call Google Gemini REST API using generateContent
+ * Call Google Gemini REST API using generateContent with 10s timeout & error boundaries
  */
-async function callGeminiApi(model: string, apiKey: string, systemPrompt: string, userPrompt: string): Promise<LeadAnalysisOutput | null> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+async function callGeminiApi(
+  model: string,
+  apiKey: string,
+  systemPrompt: string,
+  userPrompt: string
+): Promise<LeadAnalysisOutput | null> {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   const requestBody = {
     contents: [
@@ -173,11 +179,12 @@ async function callGeminiApi(model: string, apiKey: string, systemPrompt: string
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(requestBody),
+    signal: AbortSignal.timeout(10000), // 10-second bounded timeout
   });
 
   if (!response.ok) {
     const errorBody = await response.text();
-    throw new Error(`Gemini API HTTP ${response.status}: ${errorBody}`);
+    throw new Error(`Gemini API HTTP ${response.status}: ${errorBody.slice(0, 300)}`);
   }
 
   const json = await response.json();
@@ -193,7 +200,25 @@ async function callGeminiApi(model: string, apiKey: string, systemPrompt: string
     .replace(/\s*```$/i, '')
     .trim();
 
-  return JSON.parse(cleaned) as LeadAnalysisOutput;
+  const parsed = JSON.parse(cleaned) as LeadAnalysisOutput;
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('Malformed JSON received from Gemini API');
+  }
+  return parsed;
+}
+
+/**
+ * Sanitize proposal HTML to prevent XSS injection
+ */
+function sanitizeHtmlProposal(html: string): string {
+  if (!html) return '';
+  return html
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '')
+    .replace(/<object\b[^<]*(?:(?!<\/object>)<[^<]*)*<\/object>/gi, '')
+    .replace(/<embed\b[^<]*(?:(?!<\/embed>)<[^<]*)*<\/embed>/gi, '')
+    .replace(/on\w+\s*=\s*["'][^"']*["']/gi, '')
+    .replace(/javascript:/gi, '');
 }
 
 /**
@@ -202,14 +227,15 @@ async function callGeminiApi(model: string, apiKey: string, systemPrompt: string
 function sanitizeAndFormatOutput(
   raw: LeadAnalysisOutput,
   payload: LeadPayload,
-  calendarLink: string
+  calendarLink: string,
+  source: 'GEMINI_AI' | 'LOCAL_HEURISTIC_FALLBACK' = 'GEMINI_AI'
 ): LeadAnalysisOutput {
   const lead_status = (['hot', 'warm', 'cold'].includes(raw.lead_status?.toLowerCase())
     ? raw.lead_status.toLowerCase()
     : 'warm') as 'hot' | 'warm' | 'cold';
 
   let email_draft_html = raw.email_draft_html || '';
-  email_draft_html = email_draft_html.replace(/\{\{CALENDAR_LINK\}\}/g, calendarLink);
+  email_draft_html = sanitizeHtmlProposal(email_draft_html.replace(/\{\{CALENDAR_LINK\}\}/g, calendarLink));
 
   let telegram_alert_text = raw.telegram_alert_text || '';
   if (!telegram_alert_text) {
@@ -226,19 +252,37 @@ function sanitizeAndFormatOutput(
     email_draft_html,
     telegram_alert_text,
     recommended_tech_stack: raw.recommended_tech_stack || suggestTechStackByService(raw.recommended_service || payload.serviceCategory),
+    source,
   };
 }
 
+// In-memory cache for recent Telegram alerts to prevent duplicate notifications
+const recentTelegramAlerts = new Map<string, number>();
+
 /**
  * Send Instant Mobile Alert to Founder via Telegram Bot API (₹0 Free)
+ * Safe credential validation, timeout protection, duplicate prevention & rate limit handling.
  */
 export async function sendTelegramLeadAlert(text: string): Promise<boolean> {
-  const botToken = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+  const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
 
-  if (!botToken || !chatId) {
-    console.log('ℹ️ Telegram bot credentials not set (TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID missing in .env). Alert preview:\n', text);
+  // Validate format of botToken (Telegram bot tokens follow format: digits:alphanumeric)
+  const isValidTokenFormat = Boolean(botToken && /^\d+:[A-Za-z0-9_-]{20,}$/.test(botToken));
+  const hasValidChatId = Boolean(chatId && chatId.length > 0 && !chatId.includes('YOUR_'));
+
+  if (!isValidTokenFormat || !hasValidChatId) {
+    console.log('ℹ️ [SIMULATED - TELEGRAM_BOT_TOKEN UNCONFIGURED] Founder alert preview:\n', text);
     return false;
+  }
+
+  // Deduplication check: prevent identical alerts within 10 minutes
+  const alertHash = `${chatId}_${text.trim().slice(0, 100)}`;
+  const now = Date.now();
+  const lastSent = recentTelegramAlerts.get(alertHash);
+  if (lastSent && now - lastSent < 10 * 60 * 1000) {
+    console.log('ℹ️ [Telegram Alert Skipped] Duplicate alert suppressed within 10-minute cooldown window.');
+    return true;
   }
 
   try {
@@ -251,47 +295,82 @@ export async function sendTelegramLeadAlert(text: string): Promise<boolean> {
         text: text,
         parse_mode: 'HTML',
       }),
+      signal: AbortSignal.timeout(6000), // 6-second bounded timeout
     });
 
     if (!response.ok) {
       const err = await response.text();
-      console.error('Telegram notification error:', err);
+      console.error(`[Telegram API Error ${response.status}]:`, err.slice(0, 200));
       return false;
     }
 
-    console.log('📱 [Telegram Alert Sent] Founder notified instantly.');
+    recentTelegramAlerts.set(alertHash, now);
+    console.log('📱 [Telegram Alert Sent] Founder notified instantly on mobile.');
     return true;
-  } catch (err) {
-    console.error('Error dispatching Telegram message:', err);
+  } catch (err: any) {
+    console.error('[Telegram Dispatch Failed]:', err.message);
     return false;
   }
 }
 
 /**
  * Dispatch to self-hosted n8n Webhook Node (₹0 Free Tier)
+ * Configurable URL, secret header authentication, outbound payload sanitization & non-blocking execution.
  */
 export async function sendToN8nWebhook(payload: Record<string, unknown>): Promise<boolean> {
-  const webhookUrl = process.env.N8N_WEBHOOK_URL;
-  if (!webhookUrl) {
+  const webhookUrl = process.env.N8N_WEBHOOK_URL?.trim();
+  if (!webhookUrl || webhookUrl.length === 0) {
     return false;
   }
 
+  let parsedUrl: URL;
   try {
-    const response = await fetch(webhookUrl, {
+    parsedUrl = new URL(webhookUrl);
+  } catch {
+    console.warn(`[n8n Webhook] Invalid URL format configured in N8N_WEBHOOK_URL: "${webhookUrl}"`);
+    return false;
+  }
+
+  // Sanitize payload to strip sensitive credentials or internal hash tokens
+  const sanitizedPayload = { ...payload };
+  const sensitiveKeys = ['password', 'passwordHash', 'tempPassword', 'token', 'secret', 'jwt'];
+  for (const key of Object.keys(sanitizedPayload)) {
+    if (sensitiveKeys.some((s) => key.toLowerCase().includes(s))) {
+      delete sanitizedPayload[key];
+    }
+  }
+
+  const webhookSecret = process.env.N8N_WEBHOOK_SECRET?.trim();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'User-Agent': 'SapCod-Engine/2.0',
+  };
+  if (webhookSecret && webhookSecret.length > 0) {
+    headers['X-Webhook-Secret'] = webhookSecret;
+    headers['Authorization'] = `Bearer ${webhookSecret}`;
+  }
+
+  try {
+    const response = await fetch(parsedUrl.toString(), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      headers,
+      body: JSON.stringify(sanitizedPayload),
+      signal: AbortSignal.timeout(5000), // 5-second bounded timeout
     });
 
     if (response.ok) {
-      console.log('🔗 [n8n Webhook Dispatched] Lead successfully routed to n8n workflow.');
+      console.log(`🔗 [n8n Webhook Accepted] Lead routed to ${parsedUrl.hostname} (HTTP ${response.status}).`);
       return true;
     } else {
-      console.warn(`n8n Webhook returned status ${response.status}`);
+      console.warn(`[n8n Webhook] Server returned HTTP ${response.status} from ${parsedUrl.hostname}`);
       return false;
     }
-  } catch (err) {
-    console.error('Failed to dispatch to n8n Webhook:', err);
+  } catch (err: any) {
+    if (err.name === 'TimeoutError') {
+      console.warn(`[n8n Webhook Timeout] Request timed out after 5000ms: ${parsedUrl.hostname}`);
+    } else {
+      console.warn(`[n8n Webhook Unreachable]: ${err.message}`);
+    }
     return false;
   }
 }
@@ -518,9 +597,10 @@ ${qualification_reason}
     recommended_service: service,
     estimated_timeline: timeline,
     email_subject: subject,
-    email_draft_html: emailDraftHtml,
+    email_draft_html: sanitizeHtmlProposal(emailDraftHtml),
     telegram_alert_text: telegramAlertText,
     recommended_tech_stack: techStack,
+    source: 'LOCAL_HEURISTIC_FALLBACK',
   };
 }
 

@@ -1,0 +1,666 @@
+/**
+ * SapCod Innovation Lab — Phase 3.3B
+ * QuantFlow Algo Trading Terminal Stylesheet
+ */
+
+.quantflow-terminal {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'SF Pro Display', monospace, sans-serif;
+  color: #e2e8f0;
+  background: #090d16;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* DISCLAIMER BANNERS */
+.qf-disclaimer-banner {
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.15) 0%, rgba(245, 158, 11, 0.15) 100%);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.3);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: #fca5a5;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.qf-disclaimer-badge {
+  background: #ef4444;
+  color: #ffffff;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.qf-persistent-footer-disclosure {
+  background: #060911;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 12px 20px;
+  font-size: 0.78rem;
+  color: #64748b;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* TOP METRICS STRIP */
+.qf-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.qf-metric-card {
+  background: #0d121f;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qf-metric-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: #94a3b8;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.qf-metric-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #f8fafc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.qf-val-green {
+  color: #10b981;
+}
+
+.qf-val-red {
+  color: #ef4444;
+}
+
+.qf-val-cyan {
+  color: #38bdf8;
+}
+
+.qf-val-amber {
+  color: #f59e0b;
+}
+
+/* TAB NAVIGATION */
+.qf-tab-nav {
+  display: flex;
+  align-items: center;
+  background: #0a0e1a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0 16px;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.qf-tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #94a3b8;
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.qf-tab-btn:hover {
+  color: #f1f5f9;
+}
+
+.qf-tab-btn.active {
+  color: #38bdf8;
+  border-bottom-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.04);
+}
+
+/* TERMINAL MAIN WORKSPACE */
+.qf-workspace-body {
+  padding: 20px;
+  background: #090d16;
+}
+
+/* CHART & ORDER ENTRY GRID */
+.qf-trading-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+}
+
+@media (max-width: 1024px) {
+  .qf-trading-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* CHART CONTAINER */
+.qf-chart-card {
+  background: #0c111d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qf-chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.qf-symbol-selector-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qf-select-pill {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  outline: none;
+  cursor: pointer;
+}
+
+.qf-timeframe-group {
+  display: flex;
+  gap: 4px;
+  background: #111827;
+  padding: 3px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.qf-tf-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qf-tf-btn.active {
+  background: #38bdf8;
+  color: #090d16;
+}
+
+.qf-indicator-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.qf-ind-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.qf-ind-checkbox input {
+  cursor: pointer;
+  accent-color: #38bdf8;
+}
+
+/* SVG CANDLESTICK VIEWPORT */
+.qf-chart-viewport {
+  position: relative;
+  width: 100%;
+  height: 380px;
+  background: #090d15;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.qf-ohlc-inspector-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  padding: 6px 10px;
+  background: #0b0f1a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.qf-ohlc-item b {
+  color: #f1f5f9;
+}
+
+/* ORDER ENTRY WIDGET */
+.qf-order-panel {
+  background: #0c111d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qf-side-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: #111827;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.qf-side-btn {
+  border: none;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.qf-side-btn.long {
+  background: transparent;
+  color: #94a3b8;
+}
+
+.qf-side-btn.long.active {
+  background: #10b981;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
+}
+
+.qf-side-btn.short {
+  background: transparent;
+  color: #94a3b8;
+}
+
+.qf-side-btn.short.active {
+  background: #ef4444;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(239, 68, 68, 0.3);
+}
+
+.qf-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qf-field-label {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+}
+
+.qf-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.qf-input-wrapper input {
+  width: 100%;
+  background: #131b2e;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  outline: none;
+}
+
+.qf-input-wrapper input:focus {
+  border-color: #38bdf8;
+}
+
+.qf-input-addon {
+  position: absolute;
+  right: 12px;
+  font-size: 0.8rem;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.qf-order-btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: opacity 0.15s ease;
+}
+
+.qf-order-btn.buy {
+  background: #10b981;
+  color: #ffffff;
+}
+
+.qf-order-btn.sell {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.qf-order-btn:hover {
+  opacity: 0.92;
+}
+
+.qf-order-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* RISK LIMIT ALERT BOX */
+.qf-risk-alert-box {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  color: #fbbf24;
+  line-height: 1.4;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+/* TABLES (POSITIONS & JOURNAL) */
+.qf-table-container {
+  margin-top: 24px;
+  background: #0c111d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.qf-table-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.qf-table-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qf-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.qf-data-table th {
+  background: #0f172a;
+  color: #94a3b8;
+  padding: 10px 14px;
+  font-weight: 700;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  white-space: nowrap;
+}
+
+.qf-data-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.qf-data-table tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.qf-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.qf-badge-long {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+}
+
+.qf-badge-short {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+.qf-btn-close-pos {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.qf-btn-close-pos:hover {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+/* STRATEGY BUILDER CARDS */
+.qf-strategy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.qf-strategy-card {
+  background: #0c111d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 0.15s ease;
+}
+
+.qf-strategy-card.selected {
+  border-color: #38bdf8;
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.15);
+}
+
+.qf-strat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.qf-strat-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.qf-strat-desc {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.qf-param-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+
+.qf-param-input {
+  width: 70px;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  padding: 4px 6px;
+  border-radius: 4px;
+  text-align: right;
+  font-family: monospace;
+}
+
+/* BACKTEST RESULT PANEL */
+.qf-backtest-results {
+  margin-top: 20px;
+  background: #0c111d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qf-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.qf-kpi-box {
+  background: #111827;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qf-kpi-title {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.qf-kpi-stat {
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-family: monospace;
+}
+
+/* SIGNAL LOG CARDS */
+.qf-signal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.qf-signal-item {
+  background: #0f1626;
+  border-left: 4px solid #38bdf8;
+  border-radius: 0 6px 6px 0;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qf-signal-item.buy {
+  border-left-color: #10b981;
+}
+
+.qf-signal-item.sell {
+  border-left-color: #ef4444;
+}
+
+.qf-sig-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.qf-sig-reason {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+/* JOURNAL INLINE EDITING */
+.qf-journal-notes-input {
+  background: transparent;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  color: #e2e8f0;
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  width: 100%;
+}
+
+.qf-journal-notes-input:focus {
+  background: #1e293b;
+  border-style: solid;
+  border-color: #38bdf8;
+  outline: none;
+}
