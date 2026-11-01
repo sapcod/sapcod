@@ -70,6 +70,8 @@ model User {
   assignedInquiries    ContactInquiry[]      @relation("AssignedLeadStaff")
   clientProjects       Project[]             @relation("ClientProjects")
   createdQuotations    Quotation[]           @relation("ClientQuotations")
+  aiVisitorSessions    AiVisitorSession[]
+  userMemories         UserMemory[]
 }
 
 model StaffProfile {
@@ -554,20 +556,27 @@ model ChatMessage {
 // ==========================================
 
 model AiVisitorSession {
-  id              String      @id @default(uuid())
-  sessionId       String      @unique
+  id              String             @id @default(uuid())
+  sessionId       String             @unique
+  userId          String?
+  user            User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  title           String?
   visitorIp       String?
   visitorName     String?
   visitorEmail    String?
   visitorPhone    String?
   serviceInterest String?
   budgetRange     String?
-  language        String      @default("en") // en, hi, hinglish
-  leadCaptured    Boolean     @default(false)
+  language        String             @default("en") // en, hi, hinglish
+  leadCaptured    Boolean            @default(false)
   summary         String?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  isArchived      Boolean            @default(false)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
   messages        AiVisitorMessage[]
+  memories        UserMemory[]
+
+  @@index([userId])
 }
 
 model AiVisitorMessage {
@@ -577,6 +586,24 @@ model AiVisitorMessage {
   role      String           // "user" | "assistant" | "system"
   content   String
   createdAt DateTime         @default(now())
+}
+
+model UserMemory {
+  id          String            @id @default(uuid())
+  sessionId   String            // Guest session identifier
+  session     AiVisitorSession? @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade)
+  userId      String?           // Authenticated user ID if logged in
+  user        User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    String            @default("GENERAL") // "IDENTITY", "COMPANY", "PROJECT", "PREFERENCE", "TECH_STACK", "GENERAL"
+  key         String            // Normalized key (e.g. company_name)
+  value       String            // Memory content
+  source      String            @default("USER_EXPLICIT") // "USER_EXPLICIT" | "AI_EXTRACTED"
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@unique([sessionId, key])
+  @@index([sessionId])
+  @@index([userId])
 }
 
 // ==========================================
