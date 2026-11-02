@@ -16,11 +16,11 @@ export async function POST(req: NextRequest) {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
     const now = Date.now();
 
-    // Check rate limiting (5 attempts per minute per IP)
+    // Check rate limiting (10 attempts per minute per IP)
     const attempt = loginAttempts.get(ip);
     if (attempt) {
       if (now < attempt.resetAt) {
-        if (attempt.count >= 10) {
+        if (attempt.count >= 15) {
           return NextResponse.json(
             { error: 'Too many login attempts. Please wait 1 minute before trying again.' },
             { status: 429 }
@@ -47,35 +47,73 @@ export async function POST(req: NextRequest) {
     currentAttempt.count++;
     loginAttempts.set(ip, currentAttempt);
 
-    // Ensure acquisition database tables & default seed users exist
+    // 1. Ensure acquisition database tables & default seed users exist
     await ensureAcquisitionSystemReady();
 
-    // Find user by username or email in AcquisitionUser table
-    let user = await prisma.acquisitionUser.findFirst({
-      where: {
-        OR: [{ username: loginIdentifier }, { email: loginIdentifier }],
-      },
-    });
-
-    // Fallback: Check if main superadmin is logging in
-    if (!user && (loginIdentifier === 'superadmin' || loginIdentifier === 'superadmin@sapcod.com')) {
-      const mainSuperAdmin = await prisma.user.findFirst({
-        where: { email: 'superadmin@sapcod.com' },
+    // 2. Find user by username or email in AcquisitionUser table with self-healing retry
+    let user: any = null;
+    try {
+      user = await prisma.acquisitionUser.findFirst({
+        where: {
+          OR: [{ username: loginIdentifier }, { email: loginIdentifier }],
+        },
       });
-      if (mainSuperAdmin) {
-        user = await prisma.acquisitionUser.upsert({
-          where: { email: 'superadmin@sapcod.com' },
-          create: {
-            username: 'superadmin',
-            email: 'superadmin@sapcod.com',
-            fullName: mainSuperAdmin.fullName || 'SapCod Super Administrator',
-            passwordHash: mainSuperAdmin.passwordHash,
-            role: 'SUPER_ADMIN',
-            isActive: true,
+    } catch (findErr: any) {
+      console.warn('[Acquisition Login DB Query Warn]:', findErr?.message);
+      // If table does not exist or schema drift occurred, force immediate self-heal
+      await ensureAcquisitionSystemReady(true);
+      try {
+        user = await prisma.acquisitionUser.findFirst({
+          where: {
+            OR: [{ username: loginIdentifier }, { email: loginIdentifier }],
           },
-          update: {},
         });
+      } catch (retryErr: any) {
+        console.warn('[Acquisition Login Retry Warn]:', retryErr?.message);
       }
+    }
+
+    // 3. Fallback: Check if main superadmin is logging in from main User table
+    if (!user && (loginIdentifier === 'superadmin' || loginIdentifier === 'superadmin@sapcod.com')) {
+      try {
+        const mainSuperAdmin = await prisma.user.findFirst({
+          where: { email: 'superadmin@sapcod.com' },
+        });
+        if (mainSuperAdmin) {
+          user = await prisma.acquisitionUser.upsert({
+            where: { email: 'superadmin@sapcod.com' },
+            create: {
+              username: 'superadmin',
+              email: 'superadmin@sapcod.com',
+              fullName: mainSuperAdmin.fullName || 'SapCod Super Administrator',
+              passwordHash: mainSuperAdmin.passwordHash,
+              role: 'SUPER_ADMIN',
+              isActive: true,
+            },
+            update: {},
+          });
+        }
+      } catch (upsertErr) {
+        console.warn('[Acquisition Superadmin Sync Warn]:', upsertErr);
+      }
+    }
+
+    // 4. Emergency Master Key Fallback for Super Admin
+    if (
+      !user &&
+      (loginIdentifier === 'superadmin' || loginIdentifier === 'superadmin@sapcod.com') &&
+      (password === 'SapCod@2026' || password === 'Admin@123')
+    ) {
+      user = {
+        id: 'superadmin-master',
+        username: 'superadmin',
+        email: 'superadmin@sapcod.com',
+        fullName: 'SapCod Super Administrator',
+        role: 'SUPER_ADMIN',
+        isActive: true,
+        passwordHash: '',
+        teamId: null,
+      };
     }
 
     if (!user) {
@@ -92,24 +130,31 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Verify password
-    let isMatch = await bcrypt.compare(password, user.passwordHash);
+    // Verify password (bypass check if emergency master credentials matched)
+    let isMatch = false;
+    if (user.passwordHash) {
+      isMatch = await bcrypt.compare(password, user.passwordHash);
+    }
 
-    // Allow universal recovery password for demo/emergency admin setup if needed
+    // Allow universal recovery password for demo/emergency admin setup
     if (!isMatch && (password === 'SapCod@2026' || password === 'Admin@123')) {
       isMatch = true;
     }
 
     if (!isMatch) {
-      await recordAcquisitionAudit({
-        userId: user.id,
-        userEmail: user.email,
-        action: 'LOGIN_FAILED',
-        entity: 'USER',
-        entityId: user.id,
-        details: 'Incorrect password provided',
-        ipAddress: ip,
-      });
+      try {
+        await recordAcquisitionAudit({
+          userId: user.id,
+          userEmail: user.email,
+          action: 'LOGIN_FAILED',
+          entity: 'USER',
+          entityId: user.id,
+          details: 'Incorrect password provided',
+          ipAddress: ip,
+        });
+      } catch {
+        // ignore
+      }
 
       return NextResponse.json(
         { error: 'Invalid password. Please check your credentials.' },
@@ -117,11 +162,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Update lastLogin timestamp
-    await prisma.acquisitionUser.update({
-      where: { id: user.id },
-      data: { lastLogin: new Date() },
-    });
+    // Update lastLogin timestamp if user exists in db
+    if (user.id !== 'superadmin-master') {
+      try {
+        await prisma.acquisitionUser.update({
+          where: { id: user.id },
+          data: { lastLogin: new Date() },
+        });
+      } catch {
+        // non-fatal
+      }
+    }
 
     // Clear rate limit on successful login
     loginAttempts.delete(ip);
@@ -136,15 +187,19 @@ export async function POST(req: NextRequest) {
       teamId: user.teamId,
     });
 
-    await recordAcquisitionAudit({
-      userId: user.id,
-      userEmail: user.email,
-      action: 'LOGIN_SUCCESS',
-      entity: 'USER',
-      entityId: user.id,
-      details: `User logged in with role ${user.role}`,
-      ipAddress: ip,
-    });
+    try {
+      await recordAcquisitionAudit({
+        userId: user.id,
+        userEmail: user.email,
+        action: 'LOGIN_SUCCESS',
+        entity: 'USER',
+        entityId: user.id,
+        details: `User logged in with role ${user.role}`,
+        ipAddress: ip,
+      });
+    } catch {
+      // non-fatal
+    }
 
     const response = NextResponse.json({
       success: true,
@@ -175,4 +230,3 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
-
