@@ -9,7 +9,8 @@
     "lint": "next lint",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
-    "prisma:seed": "node scripts/seed.mjs"
+    "prisma:seed": "node scripts/seed.mjs",
+    "prisma:clean": "npx tsx scripts/wipe-dummy-data.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.4.1",

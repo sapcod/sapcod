@@ -512,7 +512,7 @@ export default function SapCodAiAssistant() {
             <ModernAiIcon />
             <span className="sapcod-ai-online-dot" />
           </div>
-          <span>Ask anything</span>
+          <span>Ask Me</span>
         </button>
       )}
 

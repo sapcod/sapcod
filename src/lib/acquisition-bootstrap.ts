@@ -431,3 +431,4 @@ export async function ensureAcquisitionSystemReady(): Promise<void> {
     isAcquisitionBootstrapped = true;
   }
 }
+

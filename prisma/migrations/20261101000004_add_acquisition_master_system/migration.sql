@@ -310,3 +310,4 @@ CREATE UNIQUE INDEX IF NOT EXISTS "AcquisitionService_slug_key" ON "AcquisitionS
 CREATE INDEX IF NOT EXISTS "AcquisitionService_category_idx" ON "AcquisitionService"("category");
 CREATE INDEX IF NOT EXISTS "AcquisitionService_isActive_idx" ON "AcquisitionService"("isActive");
 CREATE INDEX IF NOT EXISTS "AcquisitionService_order_idx" ON "AcquisitionService"("order");
+

@@ -151,6 +151,21 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
     };
   }, []);
 
+  // Sync mobile drawer state to body attribute so floating AI assistant hides cleanly
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.setAttribute('data-mobile-menu-open', 'true');
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.removeAttribute('data-mobile-menu-open');
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.removeAttribute('data-mobile-menu-open');
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
+
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(nextTheme);
@@ -580,6 +595,30 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
 
               {mobileServicesOpen && (
                 <div className="mobile-services-list">
+                  {/* View All Header Link */}
+                  <Link
+                    href="/#services"
+                    className="mobile-service-card"
+                    style={{
+                      background: 'rgba(0, 102, 255, 0.08)',
+                      borderColor: 'rgba(0, 102, 255, 0.25)',
+                      padding: '10px 12px',
+                    }}
+                    onClick={closeMenus}
+                  >
+                    <div className="mobile-service-icon blue" style={{ width: '32px', height: '32px' }}>
+                      <i className="fas fa-arrow-right"></i>
+                    </div>
+                    <div className="mobile-service-info">
+                      <div className="mobile-service-name" style={{ color: '#0066ff' }}>
+                        All Enterprise Capabilities &rarr;
+                      </div>
+                      <div className="mobile-service-meta">
+                        <span>Browse complete engineering portfolio</span>
+                      </div>
+                    </div>
+                  </Link>
+
                   {CORE_SERVICES.map((service) => (
                     <Link
                       key={service.slug}
@@ -591,20 +630,121 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                         <i className={service.icon}></i>
                       </div>
                       <div className="mobile-service-info">
-                        <div className="mobile-service-name">{service.title}</div>
+                        <div className="mobile-service-name">
+                          {service.title}
+                          {service.badge && (
+                            <span
+                              style={{
+                                marginLeft: '8px',
+                                fontSize: '0.66rem',
+                                padding: '2px 6px',
+                                borderRadius: '4px',
+                                background: 'rgba(0, 102, 255, 0.1)',
+                                color: '#0066ff',
+                                fontWeight: 700,
+                              }}
+                            >
+                              {service.badge}
+                            </span>
+                          )}
+                        </div>
                         <div className="mobile-service-meta">
                           <span>{service.desc}</span>
                         </div>
                       </div>
                       <i
-                        className="fas fa-arrow-right"
-                        style={{ fontSize: '0.75rem', color: '#0066ff', opacity: 0.7 }}
+                        className="fas fa-chevron-right"
+                        style={{ fontSize: '0.72rem', color: '#64748b', opacity: 0.6 }}
                       ></i>
                     </Link>
                   ))}
+
+                  {/* Mobile Advisory Quick Card */}
+                  <div
+                    style={{
+                      margin: '10px 4px 6px',
+                      padding: '12px 14px',
+                      borderRadius: '10px',
+                      background: 'rgba(16, 185, 129, 0.06)',
+                      border: '1px solid rgba(16, 185, 129, 0.2)',
+                    }}
+                  >
+                    <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#10b981', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }}></span>
+                      Talk to Principal Engineer
+                    </div>
+                    <p style={{ fontSize: '0.74rem', color: 'var(--text-muted, #94a3b8)', margin: '0 0 10px 0', lineHeight: 1.4 }}>
+                      1-on-1 technical review, flexible scope &amp; fast-track delivery.
+                    </p>
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          closeMenus();
+                          if (onOpenAppointment) onOpenAppointment();
+                        }}
+                        style={{
+                          flex: 1,
+                          padding: '6px 10px',
+                          borderRadius: '6px',
+                          background: '#10b981',
+                          color: '#fff',
+                          border: 'none',
+                          fontSize: '0.74rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Book Call
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          closeMenus();
+                          if (onOpenQuote) onOpenQuote();
+                          else {
+                            const el = document.getElementById('quote');
+                            if (el) el.scrollIntoView({ behavior: 'smooth' });
+                          }
+                        }}
+                        style={{
+                          flex: 1,
+                          padding: '6px 10px',
+                          borderRadius: '6px',
+                          background: 'rgba(255, 255, 255, 0.08)',
+                          color: 'var(--text-main, #0f172a)',
+                          border: '1px solid rgba(0, 0, 0, 0.1)',
+                          fontSize: '0.74rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Quick Quote
+                      </button>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
+
+            {/* Portfolio Link - Identical to Desktop */}
+            <Link href="/portfolio" className="mobile-nav-link" onClick={closeMenus}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <i className="fas fa-briefcase"></i> Portfolio
+              </span>
+              <span
+                style={{
+                  fontSize: '0.68rem',
+                  fontWeight: 700,
+                  color: '#38bdf8',
+                  background: 'rgba(56, 189, 248, 0.1)',
+                  padding: '2px 8px',
+                  borderRadius: '10px',
+                }}
+              >
+                Case Studies
+              </span>
+            </Link>
 
             <Link href="/#faq" className="mobile-nav-link" onClick={closeMenus}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -619,6 +759,44 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
               </span>
               <i className="fas fa-chevron-right" style={{ fontSize: '0.72rem', opacity: 0.4 }}></i>
             </Link>
+
+            {/* Mobile Drawer Theme Switcher Row */}
+            <div
+              style={{
+                marginTop: '12px',
+                padding: '14px 16px',
+                borderRadius: '12px',
+                background: 'rgba(0, 102, 255, 0.04)',
+                border: '1px solid rgba(0, 102, 255, 0.12)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.86rem', fontWeight: 600 }}>
+                <i className={theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun'} style={{ color: theme === 'dark' ? '#fbbf24' : '#0284c7' }}></i>
+                <span>Appearance</span>
+              </div>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                style={{
+                  background: theme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+                  border: '1px solid rgba(0, 102, 255, 0.25)',
+                  color: theme === 'dark' ? '#fbbf24' : '#0284c7',
+                  padding: '6px 14px',
+                  borderRadius: '20px',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                {theme === 'dark' ? '🌙 Dark' : '☀️ Light'}
+              </button>
+            </div>
           </div>
         </div>
 
