@@ -10,7 +10,6 @@ export default function AcquisitionLoginPage() {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedRole, setSelectedRole] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -67,13 +66,6 @@ export default function AcquisitionLoginPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleFillDemo = (username: string, roleLabel: string) => {
-    setIdentifier(username);
-    setPassword('SapCod@2026');
-    setSelectedRole(roleLabel);
-    setError(null);
   };
 
   const isDark = theme === 'dark';
@@ -134,7 +126,7 @@ export default function AcquisitionLoginPage() {
           background: isDark ? 'rgba(11, 18, 33, 0.92)' : '#ffffff',
           border: isDark ? '1px solid rgba(56, 189, 248, 0.25)' : '1px solid #e2e8f0',
           borderRadius: '20px',
-          padding: '28px 28px',
+          padding: '32px 30px',
           backdropFilter: 'blur(24px)',
           boxShadow: isDark
             ? '0 25px 70px -15px rgba(0, 0, 0, 0.8), 0 0 40px rgba(2, 132, 199, 0.15)'
@@ -143,7 +135,7 @@ export default function AcquisitionLoginPage() {
         }}
       >
         {/* Top Control Bar: Back to Home + Light/Dark Toggle */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
           <Link
             href="/"
             style={{
@@ -185,23 +177,23 @@ export default function AcquisitionLoginPage() {
         </div>
 
         {/* Brand Header with Real SapCod Logo */}
-        <div style={{ textAlign: 'center', marginBottom: '18px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '22px' }}>
           <Link href="/" style={{ display: 'inline-block', textDecoration: 'none' }}>
             <img
               src="/assets/sapcod_logo.png"
               alt="SapCod Innovation Lab"
               style={{
-                height: '36px',
+                height: '38px',
                 width: 'auto',
-                maxWidth: '180px',
+                maxWidth: '190px',
                 objectFit: 'contain',
                 filter: isDark ? 'drop-shadow(0 4px 12px rgba(2, 132, 199, 0.35))' : 'none',
-                marginBottom: '10px',
+                marginBottom: '12px',
               }}
             />
           </Link>
 
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '10px' }}>
             <span
               style={{
                 display: 'inline-flex',
@@ -225,16 +217,16 @@ export default function AcquisitionLoginPage() {
 
           <h1
             style={{
-              fontSize: '1.45rem',
+              fontSize: '1.5rem',
               fontWeight: 800,
               color: isDark ? '#ffffff' : '#0f172a',
-              margin: '0 0 4px 0',
+              margin: '0 0 6px 0',
               letterSpacing: '-0.02em',
             }}
           >
             Acquisition Master Console
           </h1>
-          <p style={{ fontSize: '0.8rem', color: isDark ? '#94a3b8' : '#64748b', margin: 0, lineHeight: 1.4 }}>
+          <p style={{ fontSize: '0.82rem', color: isDark ? '#94a3b8' : '#64748b', margin: 0, lineHeight: 1.45 }}>
             Outreach management, Pine Script pipelines &amp; client conversion operations.
           </p>
         </div>
@@ -246,10 +238,10 @@ export default function AcquisitionLoginPage() {
               background: isDark ? 'rgba(239, 68, 68, 0.12)' : '#fee2e2',
               border: '1px solid rgba(239, 68, 68, 0.35)',
               color: isDark ? '#f87171' : '#b91c1c',
-              padding: '9px 12px',
+              padding: '10px 14px',
               borderRadius: '8px',
-              marginBottom: '14px',
-              fontSize: '0.8rem',
+              marginBottom: '16px',
+              fontSize: '0.82rem',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
@@ -261,9 +253,9 @@ export default function AcquisitionLoginPage() {
         )}
 
         {/* Login Form */}
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '0.78rem', color: isDark ? '#cbd5e1' : '#334155', fontWeight: 600, marginBottom: '5px' }}>
+            <label style={{ display: 'block', fontSize: '0.8rem', color: isDark ? '#cbd5e1' : '#334155', fontWeight: 600, marginBottom: '6px' }}>
               Username or Email
             </label>
             <div style={{ position: 'relative' }}>
@@ -275,26 +267,23 @@ export default function AcquisitionLoginPage() {
                   top: '50%',
                   transform: 'translateY(-50%)',
                   color: '#64748b',
-                  fontSize: '0.82rem',
+                  fontSize: '0.84rem',
                 }}
               />
               <input
                 type="text"
                 required
-                placeholder="superadmin, acqadmin, or salesexec"
+                placeholder="Enter username or work email"
                 value={identifier}
-                onChange={(e) => {
-                  setIdentifier(e.target.value);
-                  setSelectedRole(null);
-                }}
+                onChange={(e) => setIdentifier(e.target.value)}
                 style={{
                   width: '100%',
                   background: isDark ? 'rgba(7, 12, 24, 0.95)' : '#ffffff',
                   border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #cbd5e1',
                   borderRadius: '8px',
-                  padding: '10px 12px 10px 36px',
+                  padding: '11px 12px 11px 36px',
                   color: isDark ? '#fff' : '#0f172a',
-                  fontSize: '0.88rem',
+                  fontSize: '0.9rem',
                   outline: 'none',
                   transition: 'border-color 0.15s ease',
                   boxSizing: 'border-box',
@@ -306,8 +295,8 @@ export default function AcquisitionLoginPage() {
           </div>
 
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
-              <label style={{ fontSize: '0.78rem', color: isDark ? '#cbd5e1' : '#334155', fontWeight: 600, margin: 0 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.8rem', color: isDark ? '#cbd5e1' : '#334155', fontWeight: 600, margin: 0 }}>
                 Fleet Access Password
               </label>
               <a
@@ -326,7 +315,7 @@ export default function AcquisitionLoginPage() {
                   top: '50%',
                   transform: 'translateY(-50%)',
                   color: '#64748b',
-                  fontSize: '0.82rem',
+                  fontSize: '0.84rem',
                 }}
               />
               <input
@@ -340,9 +329,9 @@ export default function AcquisitionLoginPage() {
                   background: isDark ? 'rgba(7, 12, 24, 0.95)' : '#ffffff',
                   border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #cbd5e1',
                   borderRadius: '8px',
-                  padding: '10px 38px 10px 36px',
+                  padding: '11px 38px 11px 36px',
                   color: isDark ? '#fff' : '#0f172a',
-                  fontSize: '0.88rem',
+                  fontSize: '0.9rem',
                   outline: 'none',
                   transition: 'border-color 0.15s ease',
                   boxSizing: 'border-box',
@@ -362,7 +351,7 @@ export default function AcquisitionLoginPage() {
                   border: 'none',
                   color: '#64748b',
                   cursor: 'pointer',
-                  fontSize: '0.82rem',
+                  fontSize: '0.84rem',
                   padding: '4px',
                 }}
                 title={showPassword ? 'Hide password' : 'Show password'}
@@ -376,13 +365,13 @@ export default function AcquisitionLoginPage() {
             type="submit"
             disabled={loading}
             style={{
-              marginTop: '4px',
-              padding: '11px 16px',
+              marginTop: '6px',
+              padding: '12px 16px',
               borderRadius: '8px',
               background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 50%, #4f46e5 100%)',
               border: 'none',
               color: '#fff',
-              fontSize: '0.88rem',
+              fontSize: '0.9rem',
               fontWeight: 700,
               cursor: loading ? 'not-allowed' : 'pointer',
               display: 'flex',
@@ -408,173 +397,11 @@ export default function AcquisitionLoginPage() {
           </button>
         </form>
 
-        {/* Quick Demo Role Selector Chips */}
-        <div
-          style={{
-            marginTop: '16px',
-            paddingTop: '14px',
-            borderTop: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e2e8f0',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '8px',
-            }}
-          >
-            <span
-              style={{
-                fontSize: '0.7rem',
-                color: isDark ? '#94a3b8' : '#64748b',
-                fontWeight: 800,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-              }}
-            >
-              1-Click Demo Credentials
-            </span>
-            {selectedRole && (
-              <span style={{ fontSize: '0.7rem', color: '#10b981', fontWeight: 700 }}>
-                ✓ {selectedRole} filled
-              </span>
-            )}
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
-            <button
-              type="button"
-              onClick={() => handleFillDemo('superadmin', 'Super Admin')}
-              style={{
-                background: selectedRole === 'Super Admin'
-                  ? (isDark ? 'rgba(56, 189, 248, 0.25)' : 'rgba(2, 132, 199, 0.15)')
-                  : (isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc'),
-                border: selectedRole === 'Super Admin'
-                  ? '1px solid #0284c7'
-                  : (isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e2e8f0'),
-                color: isDark ? '#38bdf8' : '#0284c7',
-                padding: '6px 6px',
-                borderRadius: '6px',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              👑 Super Admin
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleFillDemo('acqadmin', 'Acq Admin')}
-              style={{
-                background: selectedRole === 'Acq Admin'
-                  ? (isDark ? 'rgba(168, 85, 247, 0.25)' : 'rgba(147, 51, 234, 0.15)')
-                  : (isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc'),
-                border: selectedRole === 'Acq Admin'
-                  ? '1px solid #a855f7'
-                  : (isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e2e8f0'),
-                color: isDark ? '#c084fc' : '#7e22ce',
-                padding: '6px 6px',
-                borderRadius: '6px',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              🛡️ Acq Admin
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleFillDemo('salesmanager', 'Sales Manager')}
-              style={{
-                background: selectedRole === 'Sales Manager'
-                  ? (isDark ? 'rgba(16, 185, 129, 0.25)' : 'rgba(16, 185, 129, 0.15)')
-                  : (isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc'),
-                border: selectedRole === 'Sales Manager'
-                  ? '1px solid #10b981'
-                  : (isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e2e8f0'),
-                color: isDark ? '#34d399' : '#059669',
-                padding: '6px 6px',
-                borderRadius: '6px',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              📊 Manager
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleFillDemo('salesexec', 'Sales Executive')}
-              style={{
-                background: selectedRole === 'Sales Executive'
-                  ? (isDark ? 'rgba(251, 191, 36, 0.25)' : 'rgba(217, 119, 6, 0.15)')
-                  : (isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc'),
-                border: selectedRole === 'Sales Executive'
-                  ? '1px solid #f59e0b'
-                  : (isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e2e8f0'),
-                color: isDark ? '#fbbf24' : '#d97706',
-                padding: '6px 6px',
-                borderRadius: '6px',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              💼 Sales Rep
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleFillDemo('viewer', 'Viewer')}
-              style={{
-                background: selectedRole === 'Viewer'
-                  ? (isDark ? 'rgba(148, 163, 184, 0.25)' : 'rgba(100, 116, 139, 0.15)')
-                  : (isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc'),
-                border: selectedRole === 'Viewer'
-                  ? '1px solid #94a3b8'
-                  : (isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e2e8f0'),
-                color: isDark ? '#94a3b8' : '#475569',
-                padding: '6px 6px',
-                borderRadius: '6px',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              👁️ Viewer
-            </button>
-
-            <div
-              style={{
-                display: 'grid',
-                placeItems: 'center',
-                fontSize: '0.68rem',
-                color: isDark ? '#64748b' : '#94a3b8',
-                fontFamily: 'monospace',
-                background: isDark ? 'transparent' : '#f8fafc',
-                borderRadius: '6px',
-                border: isDark ? 'none' : '1px dashed #cbd5e1',
-              }}
-            >
-              SapCod@2026
-            </div>
-          </div>
-        </div>
-
         {/* Cross Portal Navigation Switcher */}
         <div
           style={{
-            marginTop: '14px',
-            padding: '9px 12px',
+            marginTop: '20px',
+            padding: '10px 14px',
             borderRadius: '8px',
             background: isDark ? 'rgba(255, 255, 255, 0.03)' : '#f8fafc',
             border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #e2e8f0',
@@ -584,14 +411,14 @@ export default function AcquisitionLoginPage() {
             gap: '8px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.76rem', color: isDark ? '#94a3b8' : '#64748b' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: isDark ? '#94a3b8' : '#64748b' }}>
             <i className="fas fa-cube" style={{ color: '#0284c7' }}></i>
             <span>Client &amp; Engineering Portal:</span>
           </div>
           <Link
             href="/portal/login"
             style={{
-              fontSize: '0.76rem',
+              fontSize: '0.78rem',
               fontWeight: 700,
               color: isDark ? '#38bdf8' : '#0284c7',
               textDecoration: 'none',
@@ -607,12 +434,12 @@ export default function AcquisitionLoginPage() {
         {/* Security Trust Strip */}
         <div
           style={{
-            marginTop: '14px',
+            marginTop: '16px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             gap: '10px',
-            fontSize: '0.7rem',
+            fontSize: '0.72rem',
             color: isDark ? '#64748b' : '#94a3b8',
             flexWrap: 'wrap',
           }}
