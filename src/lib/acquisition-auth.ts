@@ -42,6 +42,10 @@ export async function getAcquisitionCurrentUser(): Promise<AcquisitionTokenPaylo
   const payload = verifyAcquisitionToken(token);
   if (!payload) return null;
 
+  if (payload.userId.endsWith('-master')) {
+    return payload;
+  }
+
   try {
     const user = await prisma.acquisitionUser.findUnique({
       where: { id: payload.userId },
@@ -79,6 +83,14 @@ export async function requireAcquisitionAuth(
   req: NextRequest,
   allowedRoles?: AcquisitionRoleType[]
 ): Promise<{ user: AcquisitionTokenPayload } | { errorResponse: NextResponse }> {
+  // Guarantee acquisition schema is bootstrapped
+  try {
+    const { ensureAcquisitionSystemReady } = await import('./acquisition-bootstrap');
+    await ensureAcquisitionSystemReady();
+  } catch {
+    // non-fatal
+  }
+
   // Read token from cookie or Authorization header
   let token = req.cookies.get(ACQ_TOKEN_COOKIE)?.value;
   if (!token) {

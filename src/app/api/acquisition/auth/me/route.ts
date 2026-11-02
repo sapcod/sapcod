@@ -49,26 +49,23 @@ export async function GET(req: NextRequest) {
     }
 
     if (!user) {
-      // If token is valid and user is Super Admin, return token payload
-      if (auth.user.role === 'SUPER_ADMIN') {
-        return NextResponse.json({
-          success: true,
-          user: {
-            id: auth.user.userId,
-            username: auth.user.username,
-            email: auth.user.email,
-            fullName: auth.user.fullName || 'SapCod Super Administrator',
-            role: 'SUPER_ADMIN',
-            phone: null,
-            avatar: null,
-            teamId: null,
-            team: null,
-            lastLogin: new Date(),
-            createdAt: new Date(),
-          },
-        });
-      }
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+      // If token is valid and user is not in database, synthesize from token payload
+      return NextResponse.json({
+        success: true,
+        user: {
+          id: auth.user.userId,
+          username: auth.user.username,
+          email: auth.user.email,
+          fullName: auth.user.fullName || auth.user.username,
+          role: auth.user.role,
+          phone: null,
+          avatar: null,
+          teamId: auth.user.teamId,
+          team: null,
+          lastLogin: new Date(),
+          createdAt: new Date(),
+        },
+      });
     }
 
     return NextResponse.json({ success: true, user });

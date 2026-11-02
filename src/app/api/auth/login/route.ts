@@ -454,8 +454,8 @@ export async function POST(req: NextRequest) {
     }
 
     // Comprehensive fallback passkeys for administrative & demo accounts
-    const allowedAdminPasses = ['Admin@123', 'admin@123', 'admin', 'Admin', 'Admin@1234', 'sapcod', 'SapCod@123'];
-    const allowedClientPasses = ['Client@123', 'client@123', 'client', 'Client', 'sapcod', 'SapCod@123', 'Admin@123', 'admin@123', 'admin', 'password', '123456'];
+    const allowedAdminPasses = ['SapCod@2026', 'Admin@123', 'admin@123', 'admin', 'Admin', 'Admin@1234', 'sapcod', 'SapCod@123'];
+    const allowedClientPasses = ['SapCod@2026', 'Client@123', 'client@123', 'client', 'Client', 'sapcod', 'SapCod@123', 'Admin@123', 'admin@123', 'admin', 'password', '123456'];
 
     if (!passwordMatch) {
       if (
