@@ -14,9 +14,27 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
   const router = useRouter();
   const [user, setUser] = useState<{ fullName: string; role: string; username: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // If on login page, don't show the dashboard shell
   const isLoginPage = pathname === '/acquisition/login';
+
+  // Automatically close mobile menu on route navigation
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  // Lock background scroll when mobile drawer is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (isLoginPage) {
@@ -96,19 +114,45 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
 
   return (
     <div className="acq-container">
-      {/* Sidebar */}
-      <aside className="acq-sidebar">
-        <Link href="/acquisition/dashboard" className="acq-brand" title="SapCod Acquisition Master Dashboard">
-          <img
-            src="/assets/sapcod_logo.png"
-            alt="SapCod Innovation Lab"
-            className="acq-brand-img"
-          />
-          <div className="acq-brand-badge">
-            <span className="acq-pulse-dot"></span>
-            <span>Acquisition Master</span>
-          </div>
-        </Link>
+      {/* Mobile Drawer Backdrop Overlay */}
+      {mobileMenuOpen && (
+        <div
+          className="acq-sidebar-backdrop"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Sidebar (Desktop Sticky / Mobile Off-Canvas Slide Drawer) */}
+      <aside className={`acq-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
+        <div className="acq-sidebar-header-row">
+          <Link
+            href="/acquisition/dashboard"
+            className="acq-brand"
+            title="SapCod Acquisition Master Dashboard"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <img
+              src="/assets/sapcod_logo.png"
+              alt="SapCod Innovation Lab"
+              className="acq-brand-img"
+            />
+            <div className="acq-brand-badge">
+              <span className="acq-pulse-dot"></span>
+              <span>Acquisition Master</span>
+            </div>
+          </Link>
+
+          {/* Close button for mobile drawer */}
+          <button
+            type="button"
+            className="acq-sidebar-close-btn"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close Navigation Menu"
+          >
+            <i className="fas fa-xmark"></i>
+          </button>
+        </div>
 
         <nav style={{ marginTop: '12px' }}>
           {navItems.map((group, idx) => (
@@ -121,6 +165,7 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
                     key={item.href}
                     href={item.href}
                     className={`acq-nav-link ${isActive ? 'active' : ''}`}
+                    onClick={() => setMobileMenuOpen(false)}
                   >
                     <i className={item.icon} style={{ color: isActive ? '#38bdf8' : item.color }}></i>
                     <span>{item.label}</span>
@@ -136,13 +181,17 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
             href="/portal/super-admin"
             className="acq-nav-link"
             style={{ color: '#94a3b8', fontSize: '0.82rem' }}
+            onClick={() => setMobileMenuOpen(false)}
           >
             <i className="fas fa-arrow-left"></i>
             <span>Main Website Portal</span>
           </Link>
           <button
             type="button"
-            onClick={handleLogout}
+            onClick={() => {
+              setMobileMenuOpen(false);
+              handleLogout();
+            }}
             className="acq-nav-link"
             style={{ width: '100%', background: 'none', border: 'none', color: '#f87171', cursor: 'pointer', textAlign: 'left' }}
           >
@@ -154,36 +203,48 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
 
       {/* Main Content Area */}
       <div className="acq-main">
-        {/* Top Header */}
+        {/* Top Header with Hamburger Toggle */}
         <header className="acq-header">
-          <div className="acq-header-title">
-            <h1>
-              {pathname === '/acquisition/dashboard' && 'Acquisition Command Center'}
-              {pathname === '/acquisition/leads' && 'Prospects & Lead Directory'}
-              {pathname.startsWith('/acquisition/leads/') && 'Lead 360° Profile'}
-              {pathname === '/acquisition/pipeline' && 'Sales Pipeline & Kanban Funnel'}
-              {pathname === '/acquisition/follow-ups' && 'Scheduled Follow-ups & Reminders'}
-              {pathname === '/acquisition/activities' && 'Daily Sales Work Tracker'}
-              {pathname === '/acquisition/proposals' && 'Client Proposals & Commercials'}
-              {pathname === '/acquisition/templates' && 'Outreach & Follow-up Scripts'}
-              {pathname === '/acquisition/budget' && 'Monthly Cash Spend Budget (₹5K Cap)'}
-              {pathname === '/acquisition/plan' && '30-Day Founder Execution Plan'}
-              {pathname === '/acquisition/onboarding' && 'Discovery Call & Client Onboarding'}
-              {pathname === '/acquisition/services' && 'Core Capabilities & Service Modules'}
-              {pathname === '/acquisition/team' && 'Acquisition Team & Access RBAC'}
-              {pathname === '/acquisition/reports' && 'Sales Analytics & Conversion Reports'}
-              {pathname === '/acquisition/settings' && 'Portal Preferences & Configuration'}
-            </h1>
-            <p>Founder-led sales operations &bull; Pine Script, AI Automation &amp; Web Development</p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+            {/* Hamburger Button for Mobile */}
+            <button
+              type="button"
+              className="acq-mobile-toggle-btn"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open Navigation Menu"
+            >
+              <i className="fas fa-bars"></i>
+            </button>
+
+            <div className="acq-header-title">
+              <h1>
+                {pathname === '/acquisition/dashboard' && 'Acquisition Command Center'}
+                {pathname === '/acquisition/leads' && 'Prospects & Lead Directory'}
+                {pathname.startsWith('/acquisition/leads/') && 'Lead 360° Profile'}
+                {pathname === '/acquisition/pipeline' && 'Sales Pipeline & Kanban Funnel'}
+                {pathname === '/acquisition/follow-ups' && 'Scheduled Follow-ups & Reminders'}
+                {pathname === '/acquisition/activities' && 'Daily Sales Work Tracker'}
+                {pathname === '/acquisition/proposals' && 'Client Proposals & Commercials'}
+                {pathname === '/acquisition/templates' && 'Outreach & Follow-up Scripts'}
+                {pathname === '/acquisition/budget' && 'Monthly Cash Spend Budget (₹5K Cap)'}
+                {pathname === '/acquisition/plan' && '30-Day Founder Execution Plan'}
+                {pathname === '/acquisition/onboarding' && 'Discovery Call & Client Onboarding'}
+                {pathname === '/acquisition/services' && 'Core Capabilities & Service Modules'}
+                {pathname === '/acquisition/team' && 'Acquisition Team & Access RBAC'}
+                {pathname === '/acquisition/reports' && 'Sales Analytics & Conversion Reports'}
+                {pathname === '/acquisition/settings' && 'Portal Preferences & Configuration'}
+              </h1>
+              <p>Founder-led sales operations &bull; Pine Script, AI Automation &amp; Web Development</p>
+            </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
             <Link
               href="/acquisition/leads?action=new"
-              className="acq-btn-primary"
+              className="acq-btn-primary acq-header-new-lead-btn"
               style={{ fontSize: '0.8rem', padding: '7px 14px' }}
             >
-              <i className="fas fa-plus"></i> + New Lead
+              <i className="fas fa-plus"></i> <span className="acq-btn-text">+ New Lead</span>
             </Link>
 
             {user && (
@@ -191,8 +252,8 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
                 <div className="acq-avatar">
                   {user.fullName.slice(0, 2).toUpperCase()}
                 </div>
-                <div>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#fff' }}>{user.fullName}</div>
+                <div className="acq-user-details">
+                  <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#fff', whiteSpace: 'nowrap' }}>{user.fullName}</div>
                   <div style={{ fontSize: '0.7rem', color: '#38bdf8', fontWeight: 600 }}>{user.role.replace('_', ' ')}</div>
                 </div>
               </div>
@@ -208,4 +269,3 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
     </div>
   );
 }
-
