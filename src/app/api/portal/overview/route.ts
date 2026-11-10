@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
+import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 
 export async function GET(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const user = await getCurrentUser();
     if (!user || (user.role !== 'MANAGER' && user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });

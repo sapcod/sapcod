@@ -7,6 +7,7 @@
 import prisma from './prisma';
 import { sendBrandedEmail } from './email';
 import { convertSlotToClientTime, IST_SLOTS } from './timezone';
+import { ensureCoreDatabaseReady } from './db-bootstrap';
 
 export interface ReminderProcessMetrics {
   totalChecked: number;
@@ -184,6 +185,7 @@ export async function processAppointmentReminders(options?: {
   };
 
   try {
+    await ensureCoreDatabaseReady();
     // 1. Fetch all appointments that are active (BOOKED or RESCHEDULED)
     // Completed, cancelled, or no-show appointments are strictly excluded
     const activeAppointments = await prisma.appointment.findMany({

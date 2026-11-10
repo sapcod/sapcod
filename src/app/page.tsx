@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import About from '@/components/About';
@@ -14,6 +14,23 @@ import PromoPopupModal from '@/components/PromoPopupModal';
 
 export default function HomePage() {
   const [appointmentModalOpen, setAppointmentModalOpen] = useState(false);
+
+  useEffect(() => {
+    const checkHash = () => {
+      if (window.location.hash === '#appointment-modal') {
+        setAppointmentModalOpen(true);
+      }
+    };
+    const handleOpenEvent = () => setAppointmentModalOpen(true);
+
+    checkHash();
+    window.addEventListener('hashchange', checkHash);
+    window.addEventListener('sapcod:open-appointment', handleOpenEvent);
+    return () => {
+      window.removeEventListener('hashchange', checkHash);
+      window.removeEventListener('sapcod:open-appointment', handleOpenEvent);
+    };
+  }, []);
 
   const handleOpenAppointment = () => {
     setAppointmentModalOpen(true);

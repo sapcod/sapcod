@@ -104,10 +104,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'leadId and scheduledDate are required' }, { status: 400 });
     }
 
+    let resolvedUserId: string | null = body.userId || caller.userId;
+    if (resolvedUserId && String(resolvedUserId).endsWith('-master')) {
+      const dbCaller = await prisma.acquisitionUser.findFirst({
+        where: { OR: [{ username: caller.username }, { email: caller.email }] },
+        select: { id: true },
+      });
+      resolvedUserId = dbCaller?.id || null;
+    }
+
     const followUp = await prisma.acquisitionFollowUp.create({
       data: {
         leadId,
-        userId: body.userId || caller.userId,
+        userId: resolvedUserId,
         scheduledDate: new Date(scheduledDate),
         notes: notes?.trim() || null,
         priority: priority || 'MEDIUM',

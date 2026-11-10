@@ -2,22 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import prisma from '@/lib/prisma';
 import { comparePassword, signToken, getAuthCookieName, hashPassword } from '@/lib/auth';
-
-// Helper with exponential backoff for SQLite transient locks
-async function withDbRetry<T>(fn: () => Promise<T>, retries = 3): Promise<T> {
-  let lastError: unknown;
-  for (let i = 0; i < retries; i++) {
-    try {
-      return await fn();
-    } catch (err) {
-      lastError = err;
-      if (i < retries - 1) {
-        await new Promise((r) => setTimeout(r, 60 * (i + 1)));
-      }
-    }
-  }
-throw lastError;
-}
+import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
 
 // Auto-provisions pre-configured demo users on demand if missing or unseeded in the database
 async function ensureDemoUser(targetEmail: string) {
@@ -298,6 +283,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Guarantee core database schema and default staff/admin accounts exist
+    await ensureCoreDatabaseReady();
+
     const emailTrimmed = rawEmail.trim();
     const emailLower = emailTrimmed.toLowerCase();
     const passwordTrimmed = rawPassword.trim();
@@ -569,7 +557,7 @@ export async function POST(req: NextRequest) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error('Unhandled Login route error:', err);
     return NextResponse.json(
-      { error: `Authentication failed (${msg}). Please verify your credentials or click a 1-Click Demo Profile.` },
+      { error: `Authentication failed (${msg}). Please verify your email/username and password.` },
       { status: 400 }
     );
   }

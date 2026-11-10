@@ -51,31 +51,59 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const count = await prisma.acquisitionProposal.count();
-    const proposalCustomId = `PROP-${100 + count + 1}`;
-
-    const newProposal = await prisma.acquisitionProposal.create({
-      data: {
-        proposalCustomId,
-        leadId: body.leadId || null,
-        authorId: caller.userId,
-        clientOrCompany: body.clientOrCompany?.trim() || 'Client Proposal',
-        projectName: body.projectName?.trim() || 'Software Implementation',
-        service: body.service?.trim() || 'Pine Script / TradingView',
-        scopeSummary: body.scopeSummary?.trim() || '',
-        quotedAmount: parseFloat(body.quotedAmount || 0),
-        currency: body.currency || 'INR',
-        sentDate: body.sentDate ? new Date(body.sentDate) : new Date(),
-        validUntil: body.validUntil ? new Date(body.validUntil) : null,
-        status: body.status || 'SENT',
-        nextFollowUp: body.nextFollowUp ? new Date(body.nextFollowUp) : null,
-        notes: body.notes?.trim() || null,
-      },
-      include: {
-        lead: true,
-        author: { select: { id: true, fullName: true } },
-      },
+    const existingProps = await prisma.acquisitionProposal.findMany({
+      select: { proposalCustomId: true },
     });
+    const maxPropNum = existingProps.reduce((max, row) => {
+      const m = row.proposalCustomId.match(/^PROP-(\d+)$/);
+      const num = m ? parseInt(m[1], 10) : 0;
+      return num > max ? num : max;
+    }, 100);
+    let proposalCustomId = `PROP-${maxPropNum + 1}`;
+
+    let resolvedAuthorId: string | null = caller.userId;
+    if (caller.userId.endsWith('-master')) {
+      const dbCaller = await prisma.acquisitionUser.findFirst({
+        where: { OR: [{ username: caller.username }, { email: caller.email }] },
+        select: { id: true },
+      });
+      resolvedAuthorId = dbCaller?.id || null;
+    }
+
+    let newProposal: any = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        newProposal = await prisma.acquisitionProposal.create({
+          data: {
+            proposalCustomId,
+            leadId: body.leadId || null,
+            authorId: resolvedAuthorId,
+            clientOrCompany: body.clientOrCompany?.trim() || 'Client Proposal',
+            projectName: body.projectName?.trim() || 'Software Implementation',
+            service: body.service?.trim() || 'Pine Script / TradingView',
+            scopeSummary: body.scopeSummary?.trim() || '',
+            quotedAmount: parseFloat(body.quotedAmount || 0),
+            currency: body.currency || 'INR',
+            sentDate: body.sentDate ? new Date(body.sentDate) : new Date(),
+            validUntil: body.validUntil ? new Date(body.validUntil) : null,
+            status: body.status || 'SENT',
+            nextFollowUp: body.nextFollowUp ? new Date(body.nextFollowUp) : null,
+            notes: body.notes?.trim() || null,
+          },
+          include: {
+            lead: true,
+            author: { select: { id: true, fullName: true } },
+          },
+        });
+        break;
+      } catch (cErr: any) {
+        if (cErr?.code === 'P2002' && attempt < 2) {
+          proposalCustomId = `PROP-${maxPropNum + 2 + attempt}`;
+          continue;
+        }
+        throw cErr;
+      }
+    }
 
     // If associated with a lead, update lead status to PROPOSAL_SENT
     if (body.leadId) {
@@ -90,7 +118,7 @@ export async function POST(req: NextRequest) {
       await prisma.acquisitionLeadActivity.create({
         data: {
           leadId: body.leadId,
-          userId: caller.userId,
+          userId: resolvedAuthorId,
           type: 'PROPOSAL',
           title: `Proposal Sent: ${newProposal.proposalCustomId}`,
           description: `Commercial proposal for ${newProposal.projectName} sent. Quoted: ${newProposal.currency} ${newProposal.quotedAmount}`,
@@ -99,7 +127,7 @@ export async function POST(req: NextRequest) {
     }
 
     await recordAcquisitionAudit({
-      userId: caller.userId,
+      userId: resolvedAuthorId,
       userEmail: caller.email,
       action: 'CREATE_PROPOSAL',
       entity: 'PROPOSAL',

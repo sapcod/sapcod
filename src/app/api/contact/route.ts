@@ -4,19 +4,24 @@ import { sendBrandedEmail, sendAdminLeadAlert } from '@/lib/email';
 import { getCurrentUser } from '@/lib/auth';
 import { processContactInquiryWithAi } from '@/lib/ai-engine';
 import { executeWorkflow } from '@/lib/workflow-engine';
+import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
 
 // GET: Fetch contact inquiries (Manager / Super Admin)
 export async function GET(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
+
     const user = await getCurrentUser();
     if (!user || (user.role !== 'MANAGER' && user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
     }
 
-    const inquiries = await prisma.contactInquiry.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-    });
+    const inquiries = await withDbRetry(() =>
+      prisma.contactInquiry.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+      })
+    );
 
     return NextResponse.json({
       success: true,
@@ -50,11 +55,13 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const name = (rawBody.name || rawBody.fullName || rawBody.full_name || '').trim();
-    const email = (rawBody.email || '').trim().toLowerCase();
-    const phone = (rawBody.phone || rawBody.phone_number || rawBody.mobile || '').trim();
-    const subject = (rawBody.subject || rawBody.serviceType || rawBody.service || 'General Technical Inquiry').trim();
-    const message = (rawBody.message || rawBody.comments || rawBody.projectDetails || '').trim();
+    const name = String(rawBody.name || rawBody.fullName || rawBody.full_name || '').trim();
+    const email = String(rawBody.email || '').trim().toLowerCase();
+    const phone = String(rawBody.phone || rawBody.phone_number || rawBody.mobile || '').trim();
+    const subject = String(
+      rawBody.subject || rawBody.serviceType || rawBody.service || 'General Technical Inquiry'
+    ).trim();
+    const message = String(rawBody.message || rawBody.comments || rawBody.projectDetails || '').trim();
 
     if (!name || !email || !message) {
       return NextResponse.json(
@@ -63,23 +70,48 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const ipAddress = req.headers.get('x-forwarded-for') || req.headers.get('remote-addr') || '127.0.0.1';
+    const ipAddress =
+      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+      req.headers.get('remote-addr') ||
+      '127.0.0.1';
+
+    await ensureCoreDatabaseReady();
 
     let inquiry: any = null;
     try {
-      inquiry = await prisma.contactInquiry.create({
-        data: {
-          name,
-          email,
-          phone: phone || null,
-          subject: subject || 'General Technical Inquiry',
-          message,
-          source: 'contact_section',
-          ipAddress,
-        },
-      });
+      inquiry = await withDbRetry(() =>
+        prisma.contactInquiry.create({
+          data: {
+            name,
+            email,
+            phone: phone || null,
+            subject: subject || 'General Technical Inquiry',
+            message,
+            source: 'contact_section',
+            ipAddress,
+          },
+        })
+      );
     } catch (dbErr) {
-      console.warn('Database write for contact inquiry failed (falling back to direct notification):', dbErr);
+      console.warn('Primary contact inquiry write failed, retrying after forced schema check:', dbErr);
+      try {
+        await ensureCoreDatabaseReady(true);
+        inquiry = await withDbRetry(() =>
+          prisma.contactInquiry.create({
+            data: {
+              name,
+              email,
+              phone: phone || null,
+              subject: subject || 'General Technical Inquiry',
+              message,
+              source: 'contact_section',
+              ipAddress,
+            },
+          })
+        );
+      } catch (retryErr) {
+        console.warn('Database write for contact inquiry failed (falling back to direct notification):', retryErr);
+      }
     }
 
     // AI Lead Evaluation & Instant Founder Notification (Safe non-blocking)
@@ -91,46 +123,44 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Send confirmation to client (Safe non-blocking)
+    // Send confirmation & team alerts (Safe non-blocking)
     try {
-      await sendBrandedEmail({
-        to: email,
-        subject: `Thank you for contacting SapCod [${subject || 'Inquiry'}]`,
-        html: `
-          <h2>We have received your message</h2>
-          <p>Dear ${name},</p>
-          <p>Thank you for reaching out to SapCod Technologies. An engineer has been notified and will reply to your inquiry within 24 hours.</p>
-          <div style="background:#0f172a; padding:12px; border-radius:6px; color:#94a3b8; font-size:0.9em; margin:14px 0;">
-            <strong>Your message:</strong><br/>
-            ${message}
-          </div>
-          <p>Best regards,<br/><strong>SapCod Support Team</strong><br/>info@sapcod.com</p>
-        `,
-      });
-
-      // Also alert internal info@sapcod.com team inbox
-      await sendAdminLeadAlert({
-        type: `Contact Form [${subject || 'General Inquiry'}]`,
-        senderName: name,
-        senderEmail: email,
-        senderPhone: phone || undefined,
-        details: message,
-      });
-
-      // Standard Central Workflow Engine Dispatch (WF-001 & WF-002)
-      await executeWorkflow({
-        workflowId: 'WF-001',
-        workflowName: 'Inbound Contact Lead Capture',
-        triggerType: 'FORM_SUBMIT',
-        payload: {
-          leadId: inquiry?.id,
-          fullName: name,
-          email,
-          phone,
-          message,
-          serviceCategory: subject || 'General',
-        },
-      });
+      await Promise.allSettled([
+        sendBrandedEmail({
+          to: email,
+          subject: `Thank you for contacting SapCod [${subject || 'Inquiry'}]`,
+          html: `
+            <h2>We have received your message</h2>
+            <p>Dear ${name},</p>
+            <p>Thank you for reaching out to SapCod Technologies. An engineer has been notified and will reply to your inquiry within 24 hours.</p>
+            <div style="background:#0f172a; padding:12px; border-radius:6px; color:#94a3b8; font-size:0.9em; margin:14px 0;">
+              <strong>Your message:</strong><br/>
+              ${message}
+            </div>
+            <p>Best regards,<br/><strong>SapCod Support Team</strong><br/>info@sapcod.com</p>
+          `,
+        }),
+        sendAdminLeadAlert({
+          type: `Contact Form [${subject || 'General Inquiry'}]`,
+          senderName: name,
+          senderEmail: email,
+          senderPhone: phone || undefined,
+          details: message,
+        }),
+        executeWorkflow({
+          workflowId: 'WF-001',
+          workflowName: 'Inbound Contact Lead Capture',
+          triggerType: 'FORM_SUBMIT',
+          payload: {
+            leadId: inquiry?.id,
+            fullName: name,
+            email,
+            phone,
+            message,
+            serviceCategory: subject || 'General',
+          },
+        }),
+      ]);
     } catch (mailErr) {
       console.warn('Email dispatch skipped or logged:', mailErr);
     }
@@ -152,6 +182,8 @@ export async function POST(req: NextRequest) {
 // PATCH: Update inquiry status or admin notes
 export async function PATCH(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
+
     const user = await getCurrentUser();
     if (!user || (user.role !== 'MANAGER' && user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
@@ -164,13 +196,15 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: 'inquiryId is required.' }, { status: 400 });
     }
 
-    const updated = await prisma.contactInquiry.update({
-      where: { id: inquiryId },
-      data: {
-        ...(status ? { status } : {}),
-        ...(adminNotes !== undefined ? { adminNotes } : {}),
-      },
-    });
+    const updated = await withDbRetry(() =>
+      prisma.contactInquiry.update({
+        where: { id: inquiryId },
+        data: {
+          ...(status ? { status } : {}),
+          ...(adminNotes !== undefined ? { adminNotes } : {}),
+        },
+      })
+    );
 
     return NextResponse.json({ success: true, inquiry: updated });
   } catch (err: unknown) {

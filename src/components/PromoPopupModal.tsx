@@ -125,6 +125,7 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
     if (link.includes('appointment') || link.includes('call')) {
       if (onOpenAppointment) onOpenAppointment();
       else {
+        window.dispatchEvent(new CustomEvent('sapcod:open-appointment'));
         const el = document.getElementById('appointment-modal');
         if (el) el.scrollIntoView({ behavior: 'smooth' });
       }

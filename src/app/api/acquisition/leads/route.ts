@@ -147,48 +147,79 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Lead name is required' }, { status: 400 });
     }
 
-    // Auto-generate next sequential leadCustomId
-    const count = await prisma.acquisitionLead.count();
-    const leadCustomId = `LEAD-${1000 + count + 1}`;
+    // Auto-generate next sequential leadCustomId safely (immune to deletions)
+    const existingIds = await prisma.acquisitionLead.findMany({
+      select: { leadCustomId: true },
+    });
+    const maxLeadNum = existingIds.reduce((max, row) => {
+      const m = row.leadCustomId.match(/^LEAD-(\d+)$/);
+      const num = m ? parseInt(m[1], 10) : 0;
+      return num > max ? num : max;
+    }, 1000);
+    let leadCustomId = `LEAD-${maxLeadNum + 1}`;
+
+    // Resolve valid AcquisitionUser IDs for FK fields even if token came from emergency -master fallback
+    let resolvedCallerId: string | null = caller.userId;
+    if (caller.userId.endsWith('-master')) {
+      const dbCaller = await prisma.acquisitionUser.findFirst({
+        where: { OR: [{ username: caller.username }, { email: caller.email }] },
+        select: { id: true },
+      });
+      resolvedCallerId = dbCaller?.id || null;
+    }
 
     const assignedUserId =
       caller.role === 'SALES_EXECUTIVE'
-        ? caller.userId
-        : body.assignedUserId || caller.userId;
+        ? resolvedCallerId
+        : (body.assignedUserId && !String(body.assignedUserId).endsWith('-master')
+            ? body.assignedUserId
+            : resolvedCallerId);
 
-    const newLead = await prisma.acquisitionLead.create({
-      data: {
-        leadCustomId,
-        name,
-        companyOrChannel: body.companyOrChannel?.trim() || null,
-        country: body.country?.trim() || 'India',
-        prospectType: body.prospectType?.trim() || 'General Prospect',
-        serviceInterest: body.serviceInterest?.trim() || 'Pine Script / TradingView',
-        source: body.source?.trim() || 'LinkedIn',
-        status: body.status || 'NEW_LEAD',
-        profileUrl: body.profileUrl?.trim() || null,
-        email: body.email?.trim() || null,
-        phone: body.phone?.trim() || null,
-        firstContacted: body.firstContacted ? new Date(body.firstContacted) : null,
-        lastContacted: body.lastContacted ? new Date(body.lastContacted) : null,
-        nextFollowUp: body.nextFollowUp ? new Date(body.nextFollowUp) : null,
-        estimatedBudget: body.estimatedBudget ? parseFloat(body.estimatedBudget) : null,
-        currency: body.currency || 'INR',
-        notes: body.notes?.trim() || null,
-        painPoint: body.painPoint?.trim() || null,
-        assignedUserId,
-        customerLeadId: body.customerLeadId || null,
-      },
-      include: {
-        assignedUser: { select: { id: true, fullName: true } },
-      },
-    });
+    let newLead: any = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        newLead = await prisma.acquisitionLead.create({
+          data: {
+            leadCustomId,
+            name,
+            companyOrChannel: body.companyOrChannel?.trim() || null,
+            country: body.country?.trim() || 'India',
+            prospectType: body.prospectType?.trim() || 'General Prospect',
+            serviceInterest: body.serviceInterest?.trim() || 'Pine Script / TradingView',
+            source: body.source?.trim() || 'LinkedIn',
+            status: body.status || 'NEW_LEAD',
+            profileUrl: body.profileUrl?.trim() || null,
+            email: body.email?.trim() || null,
+            phone: body.phone?.trim() || null,
+            firstContacted: body.firstContacted ? new Date(body.firstContacted) : null,
+            lastContacted: body.lastContacted ? new Date(body.lastContacted) : null,
+            nextFollowUp: body.nextFollowUp ? new Date(body.nextFollowUp) : null,
+            estimatedBudget: body.estimatedBudget ? parseFloat(body.estimatedBudget) : null,
+            currency: body.currency || 'INR',
+            notes: body.notes?.trim() || null,
+            painPoint: body.painPoint?.trim() || null,
+            assignedUserId,
+            customerLeadId: body.customerLeadId || null,
+          },
+          include: {
+            assignedUser: { select: { id: true, fullName: true } },
+          },
+        });
+        break;
+      } catch (createErr: any) {
+        if (createErr?.code === 'P2002' && attempt < 2) {
+          leadCustomId = `LEAD-${maxLeadNum + 2 + attempt}`;
+          continue;
+        }
+        throw createErr;
+      }
+    }
 
     // Create initial activity log
     await prisma.acquisitionLeadActivity.create({
       data: {
         leadId: newLead.id,
-        userId: caller.userId,
+        userId: resolvedCallerId,
         type: 'STATUS_CHANGE',
         title: 'Lead Created',
         description: `Lead created with status ${newLead.status} and assigned to ${newLead.assignedUser?.fullName || 'User'}`,
@@ -210,7 +241,7 @@ export async function POST(req: NextRequest) {
     }
 
     await recordAcquisitionAudit({
-      userId: caller.userId,
+      userId: resolvedCallerId,
       userEmail: caller.email,
       action: 'CREATE_LEAD',
       entity: 'LEAD',

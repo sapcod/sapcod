@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 import {
   getActiveMemories,
   persistMemory,
@@ -9,6 +10,7 @@ import {
 
 export async function GET(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const { searchParams } = new URL(req.url);
     const sessionId = searchParams.get('sessionId')?.trim();
 
@@ -28,6 +30,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const body = await req.json();
     const sessionId = body.sessionId?.trim();
     const key = body.key?.trim();
@@ -61,6 +64,7 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const { searchParams } = new URL(req.url);
     const sessionId = searchParams.get('sessionId')?.trim();
     const id = searchParams.get('id')?.trim();

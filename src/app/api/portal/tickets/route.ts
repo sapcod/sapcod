@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import crypto from 'crypto';
 import prisma from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
+import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 
 // GET: Fetch tickets
 export async function GET(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
 
@@ -51,8 +54,14 @@ export async function GET(req: NextRequest) {
 // POST: Create ticket or add message to thread
 export async function POST(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+
+    // Guarantee a backing User record exists before inserting foreign-keyed ticket/messages
+    const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: { id: true } })
+      || (user.email ? await prisma.user.findUnique({ where: { email: user.email }, select: { id: true } }) : null);
+    const actingUserId = dbUser?.id || user.id;
 
     const body = await req.json();
     const { action, ticketId, title, category, priority, message, projectId } = body;
@@ -71,7 +80,7 @@ export async function POST(req: NextRequest) {
       const newMsg = await prisma.ticketMessage.create({
         data: {
           ticketId,
-          senderUserId: user.id,
+          senderUserId: actingUserId,
           isStaff: user.role !== 'CLIENT',
           message,
           aiDraftReply,
@@ -95,8 +104,8 @@ export async function POST(req: NextRequest) {
     }
 
     const year = new Date().getFullYear();
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const ticketRef = `SAP-TK-${year}-${randomSuffix}`;
+    let randomHex = crypto.randomBytes(3).toString('hex').toUpperCase();
+    let ticketRef = `SAP-TK-${year}-${randomHex}`;
 
     // AI Classification of Concern Department
     const lowerText = `${title} ${message} ${category}`.toLowerCase();
@@ -118,8 +127,8 @@ export async function POST(req: NextRequest) {
     }
 
     // AI Auto-Response message
-    const aiAutoReply = `🤖 [SapCod Autonomous AI Dispatcher]:
-Hello ${user.fullName || 'Valued Client'}, your ticket #${ticketRef} has been analyzed with high confidence and automatically routed to our ${assignedDept} Department.
+    const buildAutoReply = (ref: string) => `🤖 [SapCod Autonomous AI Dispatcher]:
+Hello ${user.fullName || 'Valued Client'}, your ticket #${ref} has been analyzed with high confidence and automatically routed to our ${assignedDept} Department.
 
 Summary of Triage:
 • Target Department: ${assignedDept}
@@ -129,37 +138,50 @@ Summary of Triage:
 
 A dedicated specialist from ${assignedDept} has been notified with high priority. If this is an urgent production block, our automated failover protocols are already active.`;
 
-    const newTicket = await prisma.supportTicket.create({
-      data: {
-        ticketRef,
-        title,
-        category: category || 'GENERAL',
-        priority: priority || 'MEDIUM',
-        status: 'OPEN',
-        clientUserId: user.id,
-        projectId: projectId || null,
-        messages: {
-          create: [
-            {
-              senderUserId: user.id,
-              isStaff: user.role !== 'CLIENT',
-              message,
+    let newTicket: any = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        newTicket = await prisma.supportTicket.create({
+          data: {
+            ticketRef,
+            title,
+            category: category || 'GENERAL',
+            priority: priority || 'MEDIUM',
+            status: 'OPEN',
+            clientUserId: actingUserId,
+            projectId: projectId || null,
+            messages: {
+              create: [
+                {
+                  senderUserId: actingUserId,
+                  isStaff: user.role !== 'CLIENT',
+                  message,
+                },
+                {
+                  senderUserId: actingUserId, // Stored as system automated response
+                  isStaff: true,
+                  message: buildAutoReply(ticketRef),
+                  aiDraftReply: `Assigned Department: ${assignedDept}. Triage complete.`,
+                },
+              ],
             },
-            {
-              senderUserId: user.id, // Stored as system automated response
-              isStaff: true,
-              message: aiAutoReply,
-              aiDraftReply: `Assigned Department: ${assignedDept}. Triage complete.`,
+          },
+          include: {
+            messages: {
+              include: { senderUser: { select: { fullName: true, role: true } } },
             },
-          ],
-        },
-      },
-      include: {
-        messages: {
-          include: { senderUser: { select: { fullName: true, role: true } } },
-        },
-      },
-    });
+          },
+        });
+        break;
+      } catch (tErr: any) {
+        if (tErr?.code === 'P2002' && attempt < 2) {
+          randomHex = crypto.randomBytes(3).toString('hex').toUpperCase();
+          ticketRef = `SAP-TK-${year}-${randomHex}`;
+          continue;
+        }
+        throw tErr;
+      }
+    }
 
     return NextResponse.json({
       success: true,

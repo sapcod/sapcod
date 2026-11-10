@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { verifyToken, TokenPayload } from '@/lib/auth';
 import { cookies } from 'next/headers';
+import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 
 async function verifyAdminAuth(req: NextRequest): Promise<{ authorized: boolean; user?: TokenPayload; error?: string; status?: number }> {
   const authHeader = req.headers.get('authorization');
@@ -33,6 +34,7 @@ async function verifyAdminAuth(req: NextRequest): Promise<{ authorized: boolean;
 // GET: Retrieve all chat conversations or a specific session transcript
 export async function GET(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const auth = await verifyAdminAuth(req);
     if (!auth.authorized) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
@@ -203,6 +205,7 @@ export async function GET(req: NextRequest) {
 // PATCH: Update quality rating, quality notes, or archive status
 export async function PATCH(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const auth = await verifyAdminAuth(req);
     if (!auth.authorized) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
@@ -238,6 +241,7 @@ export async function PATCH(req: NextRequest) {
 // DELETE: Remove test or spam conversation
 export async function DELETE(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const auth = await verifyAdminAuth(req);
     if (!auth.authorized) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });

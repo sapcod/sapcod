@@ -83,7 +83,17 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const date = body.date || new Date().toISOString().split('T')[0];
-    const userId = body.userId || caller.userId;
+    let userId = body.userId || caller.userId;
+    if (String(userId).endsWith('-master')) {
+      const dbCaller = await prisma.acquisitionUser.findFirst({
+        where: { OR: [{ username: caller.username }, { email: caller.email }] },
+        select: { id: true },
+      });
+      if (!dbCaller) {
+        return NextResponse.json({ error: 'User profile not persisted yet in database.' }, { status: 400 });
+      }
+      userId = dbCaller.id;
+    }
 
     const upserted = await prisma.acquisitionDailyActivity.upsert({
       where: {

@@ -1,26 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getCurrentUser, hashPassword } from '@/lib/auth';
-
-// Helper with exponential backoff for SQLite transient locks
-async function withDbRetry<T>(fn: () => Promise<T>, retries = 3): Promise<T> {
-  let lastError: unknown;
-  for (let i = 0; i < retries; i++) {
-    try {
-      return await fn();
-    } catch (err) {
-      lastError = err;
-      if (i < retries - 1) {
-        await new Promise((r) => setTimeout(r, 60 * (i + 1)));
-      }
-    }
-  }
-  throw lastError;
-}
+import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
 
 // GET: Retrieve all users & staff with profiles and counts
 export async function GET(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const caller = await getCurrentUser();
     if (!caller || (caller.role !== 'SUPER_ADMIN' && caller.role !== 'MANAGER')) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
@@ -70,6 +56,7 @@ export async function GET(req: NextRequest) {
 // POST: Create a new user or staff member directly
 export async function POST(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const caller = await getCurrentUser();
     if (!caller || caller.role !== 'SUPER_ADMIN') {
       return NextResponse.json({ error: 'Only Super Administrators can create users and staff.' }, { status: 403 });
@@ -169,6 +156,7 @@ export async function POST(req: NextRequest) {
 // PATCH: Update user status (suspend / activate), department, role, or password
 export async function PATCH(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const caller = await getCurrentUser();
     if (!caller || caller.role !== 'SUPER_ADMIN') {
       return NextResponse.json({ error: 'Only Super Administrators can modify user accounts.' }, { status: 403 });
@@ -252,6 +240,7 @@ export async function PATCH(req: NextRequest) {
 // DELETE: Delete a user and cascade their profile
 export async function DELETE(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const caller = await getCurrentUser();
     if (!caller || caller.role !== 'SUPER_ADMIN') {
       return NextResponse.json({ error: 'Only Super Administrators can delete user accounts.' }, { status: 403 });

@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
+import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 
 // GET: Fetch chat messages for a channel
 export async function GET(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
@@ -34,6 +36,7 @@ export async function GET(req: NextRequest) {
 // POST: Post a message to a channel
 export async function POST(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });

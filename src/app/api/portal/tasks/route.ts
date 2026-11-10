@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
 import { processStage4TaskEscalation } from '@/lib/ai-engine';
+import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 
 // GET: Fetch tasks (filtered by role and department)
 export async function GET(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
 
@@ -54,6 +56,7 @@ export async function GET(req: NextRequest) {
 // POST: Create a new task (Manager / Super Admin)
 export async function POST(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const user = await getCurrentUser();
     if (!user || (user.role !== 'MANAGER' && user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
@@ -91,6 +94,7 @@ export async function POST(req: NextRequest) {
 // PATCH: Bottom-up Task Escalation and Status Transition
 export async function PATCH(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
 

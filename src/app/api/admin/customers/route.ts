@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { verifyToken, TokenPayload } from '@/lib/auth';
 import { cookies } from 'next/headers';
+import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 
 async function verifyAdminAuth(req: NextRequest): Promise<{ authorized: boolean; user?: TokenPayload; error?: string; status?: number }> {
   // Check Authorization Bearer header first
@@ -42,6 +43,7 @@ function escapeCsv(val: any): string {
 // GET: Retrieve customer leads, summary metrics, or export CSV
 export async function GET(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const auth = await verifyAdminAuth(req);
     if (!auth.authorized) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
@@ -60,16 +62,19 @@ export async function GET(req: NextRequest) {
 
     // Build Prisma query filter
     const where: any = {};
+    const andFilters: any[] = [];
 
     if (search) {
-      where.OR = [
-        { fullName: { contains: search } },
-        { mobile: { contains: search } },
-        { normalizedMobile: { contains: search } },
-        { email: { contains: search } },
-        { companyName: { contains: search } },
-        { requirements: { contains: search } },
-      ];
+      andFilters.push({
+        OR: [
+          { fullName: { contains: search } },
+          { mobile: { contains: search } },
+          { normalizedMobile: { contains: search } },
+          { email: { contains: search } },
+          { companyName: { contains: search } },
+          { requirements: { contains: search } },
+        ],
+      });
     }
 
     if (status !== 'ALL') {
@@ -77,11 +82,16 @@ export async function GET(req: NextRequest) {
     }
 
     if (service !== 'ALL') {
-      where.OR = [
-        ...(where.OR || []),
-        { interestedServices: { contains: service } },
-        { requirements: { contains: service } },
-      ];
+      andFilters.push({
+        OR: [
+          { interestedServices: { contains: service } },
+          { requirements: { contains: service } },
+        ],
+      });
+    }
+
+    if (andFilters.length > 0) {
+      where.AND = andFilters;
     }
 
     if (consent === 'true' || consent === 'CONSENTED') {
@@ -223,6 +233,7 @@ export async function GET(req: NextRequest) {
 // PATCH: Update customer lead details (status, staff assignment, notes, follow-up)
 export async function PATCH(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const auth = await verifyAdminAuth(req);
     if (!auth.authorized) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
@@ -273,6 +284,7 @@ export async function PATCH(req: NextRequest) {
 // DELETE: Remove customer lead and related records (GDPR erasure)
 export async function DELETE(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const auth = await verifyAdminAuth(req);
     if (!auth.authorized) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });

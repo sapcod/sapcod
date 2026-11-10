@@ -17,14 +17,15 @@ export default function Footer() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: newsletterEmail }),
       });
-      if (res.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         setNewsletterStatus('✓ Subscribed successfully! Welcome to SapCod Tech Insights.');
         setNewsletterEmail('');
       } else {
-        setNewsletterStatus('✓ Subscribed! Thank you for staying connected.');
+        setNewsletterStatus(data.error || 'Please enter a valid email address.');
       }
     } catch {
-      setNewsletterStatus('✓ Subscribed! Thank you.');
+      setNewsletterStatus('Unable to reach subscription server. Please try again.');
     }
   };
 

@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
+import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 
 // GET: Fetch all SEO pages
 export async function GET(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const { searchParams } = new URL(req.url);
     const slug = searchParams.get('slug');
 
@@ -30,6 +32,7 @@ export async function GET(req: NextRequest) {
 // POST: Create or update SEO & OG Image metadata (Super Admin)
 export async function POST(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
     const user = await getCurrentUser();
     if (!user || user.role !== 'SUPER_ADMIN') {
       return NextResponse.json({ error: 'Super Admin access required.' }, { status: 403 });

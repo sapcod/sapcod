@@ -1,4 +1,5 @@
 import prisma from './prisma';
+import crypto from 'crypto';
 import { sendBrandedEmail } from './email';
 import { hashPassword } from './auth';
 import {
@@ -268,7 +269,7 @@ export async function processStage3ProjectOnboarding(quotationId: string) {
   });
   if (!quote || !quote.clientUserId) return;
 
-  const projectCode = `SAP-PRJ-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
+  const projectCode = `SAP-PRJ-${new Date().getFullYear()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
   const project = await prisma.project.create({
     data: {
@@ -403,13 +404,20 @@ export async function processStage4TaskEscalation(taskId: string, staffUserId: s
     },
   });
 
+  // Verify staffUserId exists in User table before writing TaskEscalationLog FK
+  let validFromStaffId: string | null = staffUserId;
+  if (staffUserId) {
+    const exists = await prisma.user.findUnique({ where: { id: staffUserId }, select: { id: true } }).catch(() => null);
+    if (!exists) validFromStaffId = null;
+  }
+
   // Log Escalation
   await prisma.taskEscalationLog.create({
     data: {
       taskId: task.id,
       fromLevel: currentLevel,
       toLevel: nextLevel,
-      fromStaffId: staffUserId,
+      fromStaffId: validFromStaffId,
       toStaffId: nextReviewerUser?.id,
       action: nextStatus,
       comment: comment || `Auto-escalated from ${currentLevel} to ${nextLevel}`,
@@ -452,7 +460,7 @@ export async function processStage5ProjectDelivery(projectId: string) {
   });
 
   // Create welcome Support AMC maintenance ticket
-  const ticketRef = `SAP-TK-${Math.floor(1000 + Math.random() * 9000)}`;
+  const ticketRef = `SAP-TK-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
   await prisma.supportTicket.create({
     data: {
       ticketRef,

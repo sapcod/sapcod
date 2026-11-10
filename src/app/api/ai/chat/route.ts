@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 import { queryKnowledgeBase } from '@/lib/knowledge-base';
 import { sendAdminLeadAlert } from '@/lib/email';
 import { executeWorkflow } from '@/lib/workflow-engine';
@@ -226,6 +227,8 @@ export async function POST(req: NextRequest) {
     if (!userMessage) {
       return NextResponse.json({ error: 'Message cannot be empty.' }, { status: 400 });
     }
+
+    await ensureCoreDatabaseReady();
 
     const sessionId = body.sessionId?.trim() || `sess_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
     const detectedLang = body.language || detectLanguage(userMessage);
@@ -960,6 +963,8 @@ ${memoryContextBlock}
 // GET: Retrieve conversation history, session status, and active memories
 export async function GET(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
+
     const { searchParams } = new URL(req.url);
     const sessionId = searchParams.get('sessionId')?.trim();
 
@@ -1002,6 +1007,8 @@ export async function GET(req: NextRequest) {
 // DELETE: Clear conversation history for a session
 export async function DELETE(req: NextRequest) {
   try {
+    await ensureCoreDatabaseReady();
+
     const { searchParams } = new URL(req.url);
     const sessionId = searchParams.get('sessionId')?.trim();
 

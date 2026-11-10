@@ -117,19 +117,25 @@ export default function LandingPageClient() {
     setErrorMessage('');
 
     try {
+      const payload = {
+        ...formData,
+        projectDetails:
+          formData.projectDetails.trim() ||
+          `Priority PPC Campaign Inquiry for ${formData.serviceCategory} (Estimated Budget: ${formData.budgetRange}, Target Timeline: ${estimates.timeline}).`,
+        referralSource: `PPC_Ad_Campaign_${utmSource}`,
+        timeline: estimates.timeline,
+      };
+
       const res = await fetch('/api/quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...formData,
-          referralSource: `PPC_Ad_Campaign_${utmSource}`,
-          timeline: estimates.timeline,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
-      if (data.success && data.quotation) {
-        setSubmittedRef(data.quotation.quoteRef);
+      const quoteRef = data.quoteRef || data.quotation?.quoteRef;
+      if (res.ok && data.success && quoteRef) {
+        setSubmittedRef(quoteRef);
       } else {
         setErrorMessage(data.error || 'Failed to submit inquiry. Please try again.');
       }
