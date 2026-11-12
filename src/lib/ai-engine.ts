@@ -201,38 +201,51 @@ export async function processStage1Inquiry(
       </div>`;
 
   const clientEmailHtml = `
-    <h2>Quotation Received &amp; Confirmed</h2>
-    <p>Dear ${escapeHtml(quote.fullName)},</p>
-    <p>Thank you for submitting your project quotation request to <strong>SapCod</strong>. Our engineering leadership team has received your specifications and logged them under Reference <strong>${escapeHtml(quote.quoteRef)}</strong>.</p>
+    <h2>Project Quotation Received &amp; Registered</h2>
+    <p>Dear <strong>${escapeHtml(quote.fullName)}</strong>,</p>
+    <p>Thank you for consulting <strong>SapCod Innovation Lab Pvt Ltd</strong> for your upcoming engineering initiative. Our solutions architecture desk has formally logged your project brief under Reference ID <strong>#${escapeHtml(quote.quoteRef)}</strong>.</p>
 
-    <div style="background:#0f172a; padding:18px; border-radius:10px; color:#e2e8f0; margin:16px 0; border:1px solid #1e293b;">
-      <p style="margin:0 0 8px;"><strong>Quote Reference:</strong> ${escapeHtml(quote.quoteRef)}</p>
-      <p style="margin:0 0 8px;"><strong>Service Category:</strong> ${escapeHtml(quote.serviceCategory)}</p>
-      <p style="margin:0 0 8px;"><strong>Selected Investment Tier:</strong> ${escapeHtml(quote.budgetRange || 'Custom / Flexible')} (${escapeHtml(quote.currency || 'USD')})</p>
-      <p style="margin:0 0 8px;"><strong>Target Timeline:</strong> ${escapeHtml(quote.timeline || 'To be finalized on discovery call')}</p>
-      ${options?.assignedDepartment ? `<p style="margin:0 0 8px;"><strong>Assigned Department:</strong> ${escapeHtml(options.assignedDepartment)}</p>` : ''}
-      <p style="margin:8px 0 4px;"><strong>Submitted Requirements:</strong></p>
-      <p style="margin:0; font-size:0.9em; color:#94a3b8; white-space:pre-wrap;">${escapeHtml(quote.projectDetails.slice(0, 600))}${quote.projectDetails.length > 600 ? '...' : ''}</p>
-      <p style="margin:12px 0 0; font-size:0.85em; color:#38bdf8;"><strong>Initial Architecture Alignment:</strong> ${escapeHtml(aiTechStack)}</p>
+    <div style="background:#081120; border:1px solid #1e293b; border-left:4px solid #0066ff; border-radius:12px; padding:20px; color:#e2e8f0; margin:22px 0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px; margin-bottom:12px;">
+        <span style="font-size:12px; text-transform:uppercase; color:#38bdf8; font-weight:700; letter-spacing:1px;">Quotation Summary</span>
+        <span style="font-family:monospace; background:rgba(0,102,255,0.2); color:#60a5fa; padding:2px 8px; border-radius:4px; font-weight:700; font-size:12px;">#${escapeHtml(quote.quoteRef)}</span>
+      </div>
+      <p style="margin:4px 0 8px; font-size:14px;"><strong>Service Category:</strong> ${escapeHtml(quote.serviceCategory)}</p>
+      <p style="margin:4px 0 8px; font-size:14px;"><strong>Selected Investment Tier:</strong> ${escapeHtml(quote.budgetRange || 'Custom / Flexible')} (${escapeHtml(quote.currency || 'USD')})</p>
+      <p style="margin:4px 0 8px; font-size:14px;"><strong>Target Timeline:</strong> ${escapeHtml(quote.timeline || 'Discuss on Discovery Call')}</p>
+      ${options?.assignedDepartment ? `<p style="margin:4px 0 8px; font-size:14px;"><strong>Assigned Fleet:</strong> ${escapeHtml(options.assignedDepartment)}</p>` : ''}
+      <div style="margin-top:14px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.06);">
+        <strong style="font-size:13px; color:#94a3b8; display:block; margin-bottom:4px;">Submitted Requirements:</strong>
+        <p style="margin:0; font-size:13px; color:#cbd5e1; line-height:1.6; white-space:pre-wrap;">${escapeHtml(quote.projectDetails.slice(0, 600))}${quote.projectDetails.length > 600 ? '...' : ''}</p>
+      </div>
+      <div style="margin-top:12px; padding:10px 12px; background:rgba(56,189,248,0.06); border-radius:6px; font-size:12px; color:#38bdf8;">
+        <strong>Recommended Tech Stack:</strong> ${escapeHtml(aiTechStack)}
+      </div>
     </div>
 
     ${credentialsBlockHtml}
 
-    <p><strong>What Happens Next?</strong></p>
-    <ol style="padding-left:18px; color:#cbd5e1; font-size:14px;">
-      <li>A Senior Solutions Architect reviews your technical requirements and selected budget scope.</li>
-      <li>Within <strong>24 business hours</strong>, we publish your tailored proposal and milestone breakdown to your Client Portal and email you directly.</li>
-      <li>Once approved, your engineering sprint and milestone billing schedule go live.</li>
-    </ol>
-    <p>Need urgent assistance? Reply directly to this email or write to <a href="mailto:info@sapcod.com" style="color:#38bdf8;">info@sapcod.com</a>.</p>
-    <p>Best regards,<br/><strong>SapCod Engineering &amp; Solutions Team</strong><br/>https://sapcod.com</p>
+    <div style="background:rgba(0,102,255,0.06); border:1px solid rgba(0,102,255,0.2); border-radius:12px; padding:18px; margin:22px 0;">
+      <div style="font-weight:700; color:#38bdf8; font-size:14px; margin-bottom:8px;">Standard 24-Hour Review &amp; Onboarding Workflow:</div>
+      <ol style="margin:0; padding-left:20px; color:#cbd5e1; font-size:13px; line-height:1.75;">
+        <li><strong>Architecture Scoping:</strong> Our Lead Architect reviews your functional specifications, API needs, and concurrency model.</li>
+        <li><strong>Tailored Proposal &amp; Milestone Plan:</strong> Within <strong>24 business hours</strong>, a phased roadmap with commercial estimates is published directly to your Client Workspace.</li>
+        <li><strong>Sprint Kickoff:</strong> Upon mutual agreement, our developers and DevOps engineers initiate sprint milestone 1.</li>
+      </ol>
+    </div>
+
+    <p style="margin-top:20px;">Warm regards,<br/>
+    <strong>Solutions Architecture &amp; Delivery Fleet</strong><br/>
+    SapCod Innovation Lab Pvt Ltd<br/>
+    <a href="${siteUrl}" style="color:#0066ff; text-decoration:none;">${siteUrl}</a></p>
   `;
 
   // 5. Run All Outbound Automations in Parallel (Client Email, Admin Alert, Telegram, n8n, Gmail Draft, Activity Log)
   const [clientEmailRes, adminAlertRes, telegramRes, n8nRes, gmailRes, activityRes] = await Promise.allSettled([
     sendBrandedEmail({
       to: quote.email,
-      subject: `Quotation Confirmed [Ref: ${quote.quoteRef}] - SapCod Technologies`,
+      subject: `Quotation Received & Confirmed [Ref: ${quote.quoteRef}] - SapCod Innovation Lab`,
+      badge: 'Quotation Receipt',
       html: clientEmailHtml,
     }),
     sendAdminLeadAlert({

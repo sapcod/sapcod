@@ -306,21 +306,41 @@ export async function POST(req: NextRequest) {
       await Promise.allSettled([
         sendBrandedEmail({
           to: email,
-          subject: `Appointment Confirmed: Strategy Consultation [${appointmentRef}] - SapCod`,
+          subject: `Strategy Consultation Confirmed [${appointmentRef}] - SapCod Innovation Lab`,
+          badge: 'Consultation Confirmed',
           html: `
-            <h2>Strategy Consultation Confirmed</h2>
-            <p>Dear ${clientName},</p>
-            <p>Your 1-on-1 strategy consultation with SapCod senior IT architects has been confirmed.</p>
-            <div style="background:#0f172a; padding:18px; border-radius:10px; color:#e2e8f0; margin:18px 0; border:1px solid #339966;">
-              <p style="margin:0 0 6px;"><strong>Reference:</strong> ${appointmentRef}</p>
-              <p style="margin:0 0 6px;"><strong>Date:</strong> ${scheduledDate}</p>
-              <p style="margin:0 0 6px;"><strong>Your Local Time:</strong> ${clientTimeSlot} (${clientTimezone})</p>
-              <p style="margin:0 0 6px;"><strong>IST Time:</strong> ${istTimeSlot}</p>
-              <p style="margin:0 0 6px;"><strong>Service:</strong> ${serviceInterest}</p>
-              <p style="margin:12px 0 0;"><strong>Google Meet Link:</strong> <a href="${meetingLink}" style="color:#38bdf8;">${meetingLink}</a></p>
+            <h2>Technical Strategy Consultation Confirmed</h2>
+            <p>Dear <strong>${clientName}</strong>,</p>
+            <p>Your 1-on-1 technical strategy consultation with the senior architecture team at <strong>SapCod Innovation Lab Pvt Ltd</strong> has been scheduled and reserved.</p>
+            
+            <div style="background:#081120; border:1px solid #1e293b; border-left:4px solid #3b82f6; border-radius:12px; padding:20px; color:#e2e8f0; margin:20px 0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px; margin-bottom:12px;">
+                <span style="font-size:12px; text-transform:uppercase; color:#38bdf8; font-weight:700; letter-spacing:1px;">Booking Reference</span>
+                <span style="font-family:monospace; background:rgba(0,102,255,0.2); color:#60a5fa; padding:2px 8px; border-radius:4px; font-weight:700; font-size:12px;">#${appointmentRef}</span>
+              </div>
+              <p style="margin:4px 0 8px; font-size:14px;"><strong>Service Focus:</strong> ${serviceInterest}</p>
+              <p style="margin:4px 0 8px; font-size:14px;"><strong>Scheduled Date:</strong> ${scheduledDate}</p>
+              <p style="margin:4px 0 8px; font-size:14px;"><strong>Your Local Time:</strong> ${clientTimeSlot} (${clientTimezone})</p>
+              <p style="margin:4px 0 8px; font-size:14px;"><strong>Indian Standard Time (IST):</strong> ${istTimeSlot}</p>
+              
+              <div style="margin-top:16px; padding:12px 14px; background:rgba(56,189,248,0.08); border-radius:8px;">
+                <div style="font-size:13px; font-weight:700; color:#38bdf8; margin-bottom:4px;">Google Meet Conference Link:</div>
+                <a href="${meetingLink}" style="color:#ffffff; font-weight:700; text-decoration:none; font-size:14px; word-break:break-all;">${meetingLink}</a>
+              </div>
             </div>
-            <p>Please have any technical specifications or current architectural questions ready. We look forward to meeting with you.</p>
-            <p>Best regards,<br/><strong>SapCod Engineering Solutions Team</strong><br/>info@sapcod.com</p>
+
+            <div style="background:rgba(0,102,255,0.06); border:1px solid rgba(0,102,255,0.2); border-radius:10px; padding:16px; margin:18px 0;">
+              <div style="font-weight:700; color:#38bdf8; font-size:13px; margin-bottom:6px;">How to Prepare for the Discovery Session:</div>
+              <ul style="margin:0; padding-left:18px; font-size:13px; color:#cbd5e1; line-height:1.7;">
+                <li>Have high-level feature requirements, target users, or wireframes accessible if available.</li>
+                <li>We will conduct live system architecture scoping, discuss timeline constraints, and deliver honest technical advice.</li>
+              </ul>
+            </div>
+
+            <p style="margin-top:20px;">We look forward to meeting with you.<br/>
+            <strong>Engineering &amp; Solutions Consultation Desk</strong><br/>
+            SapCod Innovation Lab Pvt Ltd<br/>
+            <a href="https://sapcod.com" style="color:#0066ff; text-decoration:none;">https://sapcod.com</a></p>
           `,
         }),
         sendAdminLeadAlert({

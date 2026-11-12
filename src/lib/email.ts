@@ -1,6 +1,8 @@
 import nodemailer from 'nodemailer';
+import path from 'path';
+import fs from 'fs';
 
-// Branded Transactional Email System for SapCod (From: info@sapcod.com via Hostinger SMTP)
+// Branded Transactional Email System for SapCod Innovation Lab Pvt Ltd (From: info@sapcod.com via Hostinger SMTP)
 
 export interface EmailOptions {
   to: string;
@@ -8,6 +10,7 @@ export interface EmailOptions {
   html: string;
   text?: string;
   replyTo?: string;
+  badge?: string;
 }
 
 /**
@@ -64,42 +67,78 @@ function htmlToPlainText(html: string, fallbackSubject: string): string {
   return stripped || fallbackSubject;
 }
 
-export async function sendBrandedEmail({ to, subject, html, text, replyTo }: EmailOptions) {
+export async function sendBrandedEmail({ to, subject, html, text, replyTo, badge = 'Official Notification' }: EmailOptions) {
   const fromEmail = process.env.SMTP_USER || process.env.NEXT_PUBLIC_OFFICIAL_EMAIL || 'info@sapcod.com';
-  const companyName = process.env.NEXT_PUBLIC_COMPANY_NAME || 'SapCod';
-  const fromHeader = `"${companyName}" <${fromEmail}>`;
+  const legalCompanyName = 'SapCod Innovation Lab Pvt Ltd';
+  const fromHeader = `"${legalCompanyName}" <${fromEmail}>`;
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://sapcod.com').replace(/\/$/, '');
+
+  // Check if logo exists locally for CID inline attachment
+  const logoPath = path.join(process.cwd(), 'public', 'assets', 'sapcod_logo.png');
+  const hasLocalLogo = fs.existsSync(logoPath);
+
+  const attachments: Array<{ filename: string; path: string; cid: string }> = [];
+  let logoImgSrc = `${siteUrl}/assets/sapcod_logo.png`;
+
+  if (hasLocalLogo) {
+    attachments.push({
+      filename: 'sapcod_logo.png',
+      path: logoPath,
+      cid: 'sapcod-logo@cid',
+    });
+    logoImgSrc = 'cid:sapcod-logo@cid';
+  }
 
   const brandedTemplate = `
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
       <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>${subject}</title>
         <style>
-          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #040a14; color: #e2e8f0; margin: 0; padding: 24px; }
-          .container { max-width: 600px; margin: 0 auto; background: #0b1528; border: 1px solid rgba(0, 102, 255, 0.25); border-radius: 16px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
-          .header { background: linear-gradient(135deg, #07111f, #0f1d38); padding: 28px; text-align: center; border-bottom: 1px solid rgba(0,102,255,0.2); }
-          .header h1 { margin: 0; font-size: 24px; letter-spacing: 1.5px; color: #ffffff; }
-          .header span { color: #0066ff; }
-          .content { padding: 32px 28px; line-height: 1.6; color: #cbd5e1; }
-          .content h2 { color: #ffffff; margin-top: 0; font-size: 20px; }
-          .footer { background: #070d18; padding: 20px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid rgba(255,255,255,0.06); }
-          .footer a { color: #0066ff; text-decoration: none; }
+          body { margin: 0; padding: 24px 12px; background-color: #050b14; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #e2e8f0; }
+          .wrapper { max-width: 620px; margin: 0 auto; background: #0c1527; border: 1px solid rgba(0, 102, 255, 0.28); border-radius: 18px; overflow: hidden; box-shadow: 0 16px 48px rgba(0,0,0,0.6); }
+          .header { background: radial-gradient(circle at 50% 0%, #0d2347 0%, #081120 100%); padding: 32px 28px 24px; text-align: center; border-bottom: 1px solid rgba(0,102,255,0.22); }
+          .logo-img { max-height: 52px; width: auto; display: block; margin: 0 auto 12px; }
+          .brand-title { font-size: 21px; font-weight: 800; color: #ffffff; margin: 0; letter-spacing: 0.5px; }
+          .brand-subtitle { font-size: 11px; text-transform: uppercase; color: #38bdf8; font-weight: 700; letter-spacing: 2px; margin: 4px 0 0; }
+          .badge-pill { display: inline-block; background: rgba(0, 102, 255, 0.16); border: 1px solid #0066ff; color: #60a5fa; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 4px 12px; border-radius: 999px; margin-top: 12px; }
+          .content { padding: 36px 32px; line-height: 1.65; color: #cbd5e1; font-size: 15px; }
+          .content h2 { color: #ffffff; font-size: 22px; font-weight: 700; margin-top: 0; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px; }
+          .content p { margin: 0 0 16px; }
+          .content strong { color: #ffffff; }
+          .info-card { background: #081120; border: 1px solid #1e293b; border-left: 4px solid #0066ff; border-radius: 10px; padding: 18px; margin: 20px 0; }
+          .cta-btn { display: inline-block; background: linear-gradient(135deg, #0066ff, #0284c7); color: #ffffff !important; font-weight: 700; font-size: 14px; text-decoration: none; padding: 12px 26px; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,102,255,0.35); margin: 12px 0; }
+          .support-strip { background: rgba(56, 189, 248, 0.05); border: 1px dashed rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 14px 18px; margin-top: 24px; font-size: 13px; color: #94a3b8; }
+          .footer { background: #060b13; padding: 26px 24px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid rgba(255,255,255,0.06); line-height: 1.7; }
+          .footer a { color: #38bdf8; text-decoration: none; font-weight: 600; }
+          .footer a:hover { text-decoration: underline; }
+          .company-sign { font-weight: 700; color: #94a3b8; font-size: 13px; margin-bottom: 6px; }
         </style>
       </head>
       <body>
-        <div class="container">
+        <div class="wrapper">
           <div class="header">
-            <h1>SAP<span>COD</span></h1>
-            <p style="margin:4px 0 0; font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:2px;">AI-Powered IT Solutions & Enterprise Engineering</p>
+            <img src="${logoImgSrc}" alt="SapCod Innovation Lab" class="logo-img" />
+            <div class="brand-title">SapCod Innovation Lab Pvt Ltd</div>
+            <div class="brand-subtitle">Enterprise Software &bull; AI Agents &bull; FinTech Lab</div>
+            <div class="badge-pill">${badge}</div>
           </div>
           <div class="content">
             ${html}
+            <div class="support-strip">
+              &#128172; <strong>Direct Assistance:</strong> Reply directly to this email or reach our solutions team at <a href="mailto:${fromEmail}" style="color:#38bdf8; text-decoration:none;">${fromEmail}</a>.
+            </div>
           </div>
           <div class="footer">
-            <p>&copy; ${new Date().getFullYear()} ${companyName}. All rights reserved.</p>
-            <p>Official Contact: <a href="mailto:${fromEmail}">${fromEmail}</a> | <a href="https://sapcod.com">www.sapcod.com</a></p>
-            <p>ISO 27001 Certified • GDPR Compliant • 99.9% Uptime SLA</p>
+            <div class="company-sign">&copy; ${new Date().getFullYear()} ${legalCompanyName}. All rights reserved.</div>
+            <div>Registered Enterprise: New Delhi, India &bull; Serving Global Clients Across 15+ Countries</div>
+            <div style="margin-top:6px;">
+              <a href="${siteUrl}">Official Website</a> &bull; 
+              <a href="${siteUrl}/portal/login">Client Workspace Portal</a> &bull; 
+              <a href="mailto:${fromEmail}">${fromEmail}</a>
+            </div>
           </div>
         </div>
       </body>
@@ -121,6 +160,7 @@ export async function sendBrandedEmail({ to, subject, html, text, replyTo }: Ema
       html: brandedTemplate,
       text: text || htmlToPlainText(html, subject),
       replyTo: replyTo || fromEmail,
+      attachments: attachments.length > 0 ? attachments : undefined,
     });
 
     console.log(`✅ [Hostinger SMTP Email Sent] MessageId: ${info.messageId} | To: ${to} | Subject: "${subject}"`);
