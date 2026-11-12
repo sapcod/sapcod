@@ -33,6 +33,9 @@ function getEmailTransporter() {
     host,
     port,
     secure,
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 10000,
     auth: {
       user,
       pass,
@@ -43,6 +46,22 @@ function getEmailTransporter() {
       minVersion: 'TLSv1.2',
     },
   });
+}
+
+function htmlToPlainText(html: string, fallbackSubject: string): string {
+  const stripped = html
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|h1|h2|h3|h4|div|li|tr)>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return stripped || fallbackSubject;
 }
 
 export async function sendBrandedEmail({ to, subject, html, text, replyTo }: EmailOptions) {
@@ -100,7 +119,7 @@ export async function sendBrandedEmail({ to, subject, html, text, replyTo }: Ema
       to,
       subject,
       html: brandedTemplate,
-      text: text || subject,
+      text: text || htmlToPlainText(html, subject),
       replyTo: replyTo || fromEmail,
     });
 

@@ -24,18 +24,39 @@ const BUDGET_TIERS = [
   { range: '$15,000 - $35,000', inr: '₹12L - ₹28L', timeline: '5-8 Weeks', tag: 'Enterprise Grade' },
   { range: '$35,000 - $75,000', inr: '₹28L - ₹60L', timeline: '2-4 Months', tag: 'Custom Infrastructure' },
   { range: 'Enterprise ($75k+)', inr: '₹60L+', timeline: '3-6 Months Sprint', tag: 'Institutional Scale' },
+  { range: 'Flexible / Custom Scope', inr: 'Flexible / Custom Scope', timeline: 'Discuss on Discovery Call', tag: 'Guided Estimate' },
 ];
+
+interface QuoteSuccessState {
+  quoteRef: string;
+  email: string;
+  fullName: string;
+  serviceCategory: string;
+  budgetRange: string;
+  currency: string;
+  timeline: string;
+  assignedDepartment?: string;
+  leadStatus?: string;
+  clientAccountCreated?: boolean;
+  autoCredentials?: { email: string; tempPassword?: string } | null;
+  slaCountdownHours?: number;
+  portalUrl?: string;
+  automation?: {
+    aiEngine?: string;
+    clientEmailSent?: boolean;
+    clientEmailSimulated?: boolean;
+    clientEmailError?: string;
+    adminEmailSent?: boolean;
+    telegramSent?: boolean;
+    n8nTriggered?: boolean;
+    crmSynced?: boolean;
+  };
+}
 
 export default function QuoteSection() {
   const [step, setStep] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(false);
-  const [successData, setSuccessData] = useState<{
-    quoteRef: string;
-    clientAccountCreated?: boolean;
-    autoCredentials?: { email: string; tempPassword?: string } | null;
-    slaCountdownHours?: number;
-    portalUrl?: string;
-  } | null>(null);
+  const [successData, setSuccessData] = useState<QuoteSuccessState | null>(null);
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [toastMsg, setToastMsg] = useState<string>('');
 
@@ -50,9 +71,9 @@ export default function QuoteSection() {
     country: 'United States',
     serviceCategory: 'Next-Gen Web & SaaS Development',
     projectDetails: '',
-    budgetRange: '$15,000 - $35,000',
+    budgetRange: '',
     currency: 'USD',
-    timeline: '5-8 Weeks',
+    timeline: '',
     referralSource: '',
   });
 
@@ -115,11 +136,19 @@ export default function QuoteSection() {
   };
 
   const handleSelectBudgetTier = (tier: (typeof BUDGET_TIERS)[0]) => {
+    setErrorMsg('');
     setFormData((prev) => ({
       ...prev,
-      budgetRange: tier.range,
+      budgetRange: prev.currency === 'INR' && tier.inr !== tier.range ? `${tier.inr} (${tier.range})` : tier.range,
       timeline: tier.timeline,
     }));
+  };
+
+  const isTierSelected = (tier: (typeof BUDGET_TIERS)[0]) => {
+    return (
+      formData.budgetRange === tier.range ||
+      formData.budgetRange.startsWith(tier.inr)
+    );
   };
 
   const validateStep1 = () => {
@@ -145,7 +174,11 @@ export default function QuoteSection() {
     return null;
   };
 
-  const handleNext = () => {
+  const handleNext = (e?: React.MouseEvent<HTMLButtonElement>) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     setErrorMsg('');
     if (step === 1) {
       const err = validateStep1();
@@ -169,8 +202,26 @@ export default function QuoteSection() {
     if (step > 1) setStep(step - 1);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitQuotation = async () => {
+    if (step !== 3 || loading) return;
+
+    const err1 = validateStep1();
+    if (err1) {
+      setErrorMsg(err1);
+      setStep(1);
+      return;
+    }
+    const err2 = validateStep2();
+    if (err2) {
+      setErrorMsg(err2);
+      setStep(2);
+      return;
+    }
+    if (!formData.budgetRange.trim()) {
+      setErrorMsg('Please select an estimated investment tier (or Flexible / Custom Scope) before submitting.');
+      return;
+    }
+
     setErrorMsg('');
     setLoading(true);
 
@@ -185,13 +236,26 @@ export default function QuoteSection() {
       if (res.ok && data.success) {
         setSuccessData({
           quoteRef: data.quoteRef,
+          email: formData.email,
+          fullName: formData.fullName,
+          serviceCategory: data.quoteDetails?.serviceCategory || formData.serviceCategory,
+          budgetRange: data.quoteDetails?.budgetRange || formData.budgetRange,
+          currency: data.quoteDetails?.currency || formData.currency,
+          timeline: data.quoteDetails?.timeline || formData.timeline,
+          assignedDepartment: data.assignedDepartment,
+          leadStatus: data.leadStatus,
           clientAccountCreated: data.clientAccountCreated,
           autoCredentials: data.autoCredentials,
           slaCountdownHours: data.slaCountdownHours || 24,
-          portalUrl: data.portalUrl || '/portal/client',
+          portalUrl: data.portalUrl || '/portal/login',
+          automation: data.automation,
         });
-        setToastMsg(`Proposal Brief #${data.quoteRef} dispatched to Lead Architect queue!`);
-        setTimeout(() => setToastMsg(''), 6000);
+        setToastMsg(
+          data.automation?.clientEmailSent
+            ? `Quote #${data.quoteRef} confirmed! Receipt emailed to ${formData.email}.`
+            : `Quote #${data.quoteRef} confirmed and queued for Solutions Architect review!`
+        );
+        setTimeout(() => setToastMsg(''), 6500);
       } else {
         setErrorMsg(data.error || 'Failed to submit quote request. Please try again.');
       }
@@ -200,6 +264,70 @@ export default function QuoteSection() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (step < 3) {
+      handleNext();
+      return;
+    }
+    await submitQuotation();
+  };
+
+  const copyCredentials = async () => {
+    if (!successData?.autoCredentials) return;
+    const text = `SapCod Client Portal Login\nURL: ${window.location.origin}/portal/login\nEmail: ${successData.autoCredentials.email}\nPassword: ${successData.autoCredentials.tempPassword || ''}\nQuote Ref: #${successData.quoteRef}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setToastMsg('Client portal credentials copied to clipboard!');
+      setTimeout(() => setToastMsg(''), 3500);
+    } catch {
+      setToastMsg('Copy manually from the box below.');
+      setTimeout(() => setToastMsg(''), 3500);
+    }
+  };
+
+  const downloadQuoteReceipt = () => {
+    if (!successData) return;
+    const lines = [
+      'SAPCOD TECHNOLOGIES — QUOTATION CONFIRMATION RECEIPT',
+      '====================================================',
+      `Quote Reference: #${successData.quoteRef}`,
+      `Date: ${new Date().toLocaleString()}`,
+      `Client Name: ${successData.fullName}`,
+      `Client Email: ${successData.email}`,
+      `Service Category: ${successData.serviceCategory}`,
+      `Selected Budget Tier: ${successData.budgetRange} (${successData.currency})`,
+      `Estimated Timeline: ${successData.timeline || 'Discuss on call'}`,
+      `Assigned Department: ${successData.assignedDepartment || 'DEVELOPER'}`,
+      `Confirmation Email Status: ${successData.automation?.clientEmailSent ? 'Delivered' : 'Logged / Queued'}`,
+      '',
+      ...(successData.clientAccountCreated && successData.autoCredentials
+        ? [
+            'CLIENT PORTAL ACCESS',
+            '--------------------',
+            `Portal URL: ${window.location.origin}/portal/login`,
+            `Login Email: ${successData.autoCredentials.email}`,
+            `Temporary Password: ${successData.autoCredentials.tempPassword || ''}`,
+            '',
+          ]
+        : [
+            `Client Portal: ${window.location.origin}/portal/login (${successData.email})`,
+            '',
+          ]),
+      'Next Step: Our Solutions Architect reviews your brief and publishes your tailored proposal within 24 hours.',
+    ].join('\n');
+
+    const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `SapCod-Quote-${successData.quoteRef}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -356,11 +484,11 @@ export default function QuoteSection() {
                   <i className="fas fa-check"></i>
                 </div>
 
-                <h3 style={{ fontSize: '1.6rem', color: '#fff', margin: '0 0 8px' }}>
-                  Quote Request &amp; Workspace Initialized!
+                <h3 style={{ fontSize: '1.55rem', color: 'var(--text-primary, #f8fafc)', margin: '0 0 8px' }}>
+                  Quotation Confirmed &amp; Logged!
                 </h3>
-                <p style={{ color: '#94a3b8', fontSize: '0.92rem', margin: '0 0 16px' }}>
-                  Your technical brief has been assigned to a Senior Solution Architect under an active <strong>24-Hour Proposal SLA</strong>.
+                <p style={{ color: 'var(--text-muted, #94a3b8)', fontSize: '0.92rem', margin: '0 0 16px' }}>
+                  Your specifications for <strong>{successData.serviceCategory}</strong> ({successData.budgetRange}) have been routed under our <strong>24-Hour Proposal SLA</strong>.
                 </p>
 
                 <div
@@ -376,11 +504,64 @@ export default function QuoteSection() {
                     fontFamily: 'monospace',
                     fontSize: '1.25rem',
                     fontWeight: 800,
-                    margin: '10px 0 20px',
+                    margin: '8px 0 18px',
                     letterSpacing: '1px',
                   }}
                 >
                   #{successData.quoteRef}
+                </div>
+
+                {/* Live Automation Pipeline Status Card */}
+                <div
+                  style={{
+                    background: 'rgba(15, 23, 42, 0.7)',
+                    border: '1px solid rgba(56, 189, 248, 0.22)',
+                    borderRadius: '12px',
+                    padding: '14px 16px',
+                    maxWidth: '540px',
+                    margin: '0 auto 16px',
+                    textAlign: 'left',
+                    fontSize: '0.82rem',
+                    color: '#cbd5e1',
+                  }}
+                >
+                  <div style={{ fontWeight: 700, color: '#38bdf8', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <i className="fas fa-bolt"></i>
+                    <span>Automated Pipeline Receipt</span>
+                  </div>
+                  <div style={{ display: 'grid', gap: '6px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                      <span>
+                        <i className="fas fa-envelope-circle-check" style={{ color: successData.automation?.clientEmailSent ? '#10b981' : '#38bdf8', marginRight: '6px' }}></i>
+                        Confirmation Email
+                      </span>
+                      <strong style={{ color: successData.automation?.clientEmailSent ? '#10b981' : '#94a3b8' }}>
+                        {successData.automation?.clientEmailSent
+                          ? `Sent to ${successData.email}`
+                          : successData.automation?.clientEmailSimulated
+                            ? 'Logged (SMTP not active)'
+                            : `Queued for ${successData.email}`}
+                      </strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                      <span>
+                        <i className="fas fa-sliders" style={{ color: '#38bdf8', marginRight: '6px' }}></i>
+                        Budget &amp; Timeline
+                      </span>
+                      <strong style={{ color: '#f8fafc' }}>
+                        {successData.budgetRange} ({successData.currency}) • {successData.timeline || 'TBD'}
+                      </strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                      <span>
+                        <i className="fas fa-users-gear" style={{ color: '#10b981', marginRight: '6px' }}></i>
+                        Assigned Queue &amp; CRM
+                      </span>
+                      <strong style={{ color: '#10b981' }}>
+                        {successData.assignedDepartment || 'DEVELOPER'} {successData.automation?.crmSynced ? '• CRM Synced' : ''}
+                      </strong>
+                    </div>
+                  </div>
                 </div>
 
                 {successData.clientAccountCreated && successData.autoCredentials && (
@@ -390,19 +571,37 @@ export default function QuoteSection() {
                       border: '1px solid rgba(16, 185, 129, 0.3)',
                       borderRadius: '12px',
                       padding: '16px',
-                      maxWidth: '520px',
+                      maxWidth: '540px',
                       margin: '0 auto 20px',
                       textAlign: 'left',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#10b981', fontWeight: 700, fontSize: '0.88rem', marginBottom: '6px' }}>
-                      <i className="fas fa-shield-halved"></i>
-                      <span>Automated Client Portal Provisioned</span>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#10b981', fontWeight: 700, fontSize: '0.88rem' }}>
+                        <i className="fas fa-shield-halved"></i>
+                        <span>Client Portal Credentials Ready</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={copyCredentials}
+                        style={{
+                          background: 'rgba(16, 185, 129, 0.16)',
+                          border: '1px solid rgba(16, 185, 129, 0.35)',
+                          color: '#34d399',
+                          borderRadius: '6px',
+                          padding: '3px 10px',
+                          fontSize: '0.75rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <i className="fas fa-copy" style={{ marginRight: '5px' }}></i>Copy Login
+                      </button>
                     </div>
                     <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
-                      Your client account is ready. Log in anytime to check quote status — proposals, milestones, and invoices will appear here as our team publishes them.
+                      A private portal account has been provisioned (and emailed to you if SMTP is active). Proposals, milestones, and invoices appear here after team review.
                     </div>
-                    <div style={{ marginTop: '10px', fontSize: '0.8rem', fontFamily: 'monospace', color: '#38bdf8' }}>
+                    <div style={{ marginTop: '10px', fontSize: '0.82rem', fontFamily: 'monospace', color: '#38bdf8', background: 'rgba(2, 6, 23, 0.5)', padding: '8px 10px', borderRadius: '8px' }}>
                       Login: <strong>{successData.autoCredentials.email}</strong> • Password: <strong>{successData.autoCredentials.tempPassword}</strong>
                     </div>
                   </div>
@@ -429,8 +628,34 @@ export default function QuoteSection() {
 
                   <button
                     type="button"
+                    onClick={downloadQuoteReceipt}
+                    style={{
+                      background: 'rgba(56, 189, 248, 0.12)',
+                      border: '1px solid rgba(56, 189, 248, 0.35)',
+                      color: '#38bdf8',
+                      padding: '12px 18px',
+                      borderRadius: '10px',
+                      fontWeight: 700,
+                      fontSize: '0.88rem',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                    }}
+                  >
+                    <i className="fas fa-download"></i> Save Receipt
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() => {
                       setSuccessData(null);
+                      setFormData((prev) => ({
+                        ...prev,
+                        projectDetails: '',
+                        budgetRange: '',
+                        timeline: '',
+                      }));
                       setStep(1);
                     }}
                     style={{
@@ -748,12 +973,17 @@ export default function QuoteSection() {
                           <div style={{ display: 'flex', gap: '6px' }}>
                             <button
                               type="button"
-                              onClick={() => setFormData((prev) => ({ ...prev, currency: 'USD' }))}
+                              onClick={() =>
+                                setFormData((prev) => {
+                                  const matched = BUDGET_TIERS.find((t) => prev.budgetRange === t.range || (t.inr !== t.range && prev.budgetRange.startsWith(t.inr)));
+                                  return { ...prev, currency: 'USD', budgetRange: matched ? matched.range : prev.budgetRange };
+                                })
+                              }
                               style={{
-                                padding: '3px 10px',
+                                padding: '4px 12px',
                                 borderRadius: '6px',
-                                border: 'none',
-                                background: formData.currency === 'USD' ? '#0066ff' : 'rgba(255,255,255,0.1)',
+                                border: formData.currency === 'USD' ? '1px solid #3b82f6' : '1px solid rgba(148,163,184,0.35)',
+                                background: formData.currency === 'USD' ? '#0066ff' : 'rgba(15,23,42,0.7)',
                                 color: '#fff',
                                 fontSize: '0.74rem',
                                 fontWeight: 700,
@@ -764,12 +994,25 @@ export default function QuoteSection() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => setFormData((prev) => ({ ...prev, currency: 'INR' }))}
+                              onClick={() =>
+                                setFormData((prev) => {
+                                  const matched = BUDGET_TIERS.find((t) => prev.budgetRange === t.range || (t.inr !== t.range && prev.budgetRange.startsWith(t.inr)));
+                                  return {
+                                    ...prev,
+                                    currency: 'INR',
+                                    budgetRange: matched
+                                      ? matched.inr !== matched.range
+                                        ? `${matched.inr} (${matched.range})`
+                                        : matched.range
+                                      : prev.budgetRange,
+                                  };
+                                })
+                              }
                               style={{
-                                padding: '3px 10px',
+                                padding: '4px 12px',
                                 borderRadius: '6px',
-                                border: 'none',
-                                background: formData.currency === 'INR' ? '#0066ff' : 'rgba(255,255,255,0.1)',
+                                border: formData.currency === 'INR' ? '1px solid #3b82f6' : '1px solid rgba(148,163,184,0.35)',
+                                background: formData.currency === 'INR' ? '#0066ff' : 'rgba(15,23,42,0.7)',
                                 color: '#fff',
                                 fontSize: '0.74rem',
                                 fontWeight: 700,
@@ -781,47 +1024,87 @@ export default function QuoteSection() {
                           </div>
                         </div>
 
-                        {/* Interactive Budget Range Pill Selector */}
+                        {/* Interactive Budget Range Selector */}
                         <div style={{ marginTop: '14px', marginBottom: '18px' }}>
-                          <label style={{ display: 'block', fontSize: '0.82rem', color: '#94a3b8', marginBottom: '8px', fontWeight: 600 }}>
-                            Select Target Investment Scope:
+                          <label style={{ display: 'block', fontSize: '0.84rem', color: 'var(--text-secondary, #cbd5e1)', marginBottom: '10px', fontWeight: 700 }}>
+                            Select Target Investment Scope <span className="required-star">*</span>
                           </label>
 
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: '10px' }}>
                             {BUDGET_TIERS.map((tier) => {
-                              const isSelected = formData.budgetRange === tier.range;
+                              const selected = isTierSelected(tier);
                               return (
-                                <div
+                                <button
                                   key={tier.range}
+                                  type="button"
+                                  aria-pressed={selected}
                                   onClick={() => handleSelectBudgetTier(tier)}
                                   style={{
-                                    padding: '12px 14px',
+                                    textAlign: 'left',
+                                    padding: '13px 14px',
                                     borderRadius: '12px',
-                                    border: isSelected ? '1.5px solid #0066ff' : '1px solid rgba(255,255,255,0.08)',
-                                    background: isSelected ? 'rgba(0, 102, 255, 0.16)' : 'rgba(15, 23, 42, 0.6)',
+                                    border: selected ? '2px solid #0066ff' : '1px solid rgba(148,163,184,0.25)',
+                                    background: selected ? 'rgba(0, 102, 255, 0.2)' : 'rgba(15, 23, 42, 0.85)',
                                     cursor: 'pointer',
-                                    transition: 'all 0.18s ease',
-                                    boxShadow: isSelected ? '0 0 16px rgba(0, 102, 255, 0.3)' : 'none',
+                                    transition: 'all 0.16s ease',
+                                    boxShadow: selected ? '0 0 18px rgba(0, 102, 255, 0.32)' : 'none',
+                                    color: '#f8fafc',
                                   }}
                                 >
-                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                    <span style={{ fontSize: '0.7rem', color: isSelected ? '#38bdf8' : '#94a3b8', fontWeight: 700, textTransform: 'uppercase' }}>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px', gap: '6px' }}>
+                                    <span style={{ fontSize: '0.7rem', color: selected ? '#60a5fa' : '#94a3b8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.4px' }}>
                                       {tier.tag}
                                     </span>
-                                    {isSelected && <i className="fas fa-circle-check" style={{ color: '#0066ff', fontSize: '0.85rem' }}></i>}
+                                    {selected ? (
+                                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>
+                                        <i className="fas fa-circle-check"></i> SELECTED
+                                      </span>
+                                    ) : (
+                                      <span style={{ fontSize: '0.68rem', color: '#64748b' }}>Choose</span>
+                                    )}
                                   </div>
 
-                                  <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#f8fafc' }}>
+                                  <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#ffffff' }}>
                                     {formData.currency === 'USD' ? tier.range : tier.inr}
                                   </div>
 
-                                  <div style={{ fontSize: '0.72rem', color: '#10b981', marginTop: '4px', fontWeight: 600 }}>
+                                  {tier.inr !== tier.range && (
+                                    <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '2px' }}>
+                                      Approx: {formData.currency === 'USD' ? tier.inr : tier.range}
+                                    </div>
+                                  )}
+
+                                  <div style={{ fontSize: '0.72rem', color: '#10b981', marginTop: '6px', fontWeight: 600 }}>
                                     <i className="fas fa-hourglass-half" style={{ marginRight: '4px' }}></i>
                                     {tier.timeline}
                                   </div>
-                                </div>
+                                </button>
                               );
                             })}
+                          </div>
+
+                          {/* Selection Confirmation Strip */}
+                          <div
+                            style={{
+                              marginTop: '12px',
+                              padding: '10px 14px',
+                              borderRadius: '10px',
+                              background: formData.budgetRange ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)',
+                              border: formData.budgetRange ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid rgba(245, 158, 11, 0.35)',
+                              color: formData.budgetRange ? '#34d399' : '#fbbf24',
+                              fontSize: '0.82rem',
+                              fontWeight: 600,
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '8px',
+                            }}
+                          >
+                            <i className={formData.budgetRange ? 'fas fa-circle-check' : 'fas fa-hand-pointer'}></i>
+                            <span>
+                              {formData.budgetRange
+                                ? `Selected Investment Tier: ${formData.budgetRange} (${formData.currency}) • ${formData.timeline}`
+                                : 'Please click one of the budget options above to review and submit your quotation.'}
+                            </span>
                           </div>
                         </div>
 
@@ -832,15 +1115,15 @@ export default function QuoteSection() {
                             background: 'rgba(0, 102, 255, 0.05)',
                             border: '1px solid rgba(0, 102, 255, 0.25)',
                             borderRadius: '12px',
-                            marginTop: '16px',
+                            marginTop: '12px',
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#38bdf8', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>
                             <i className="fas fa-bolt"></i>
-                            <span>Instant Automated Workflow Pipeline</span>
+                            <span>Instant Automated Confirmation &amp; Routing</span>
                           </div>
-                          <p style={{ fontSize: '0.78rem', color: '#94a3b8', margin: 0, lineHeight: 1.5 }}>
-                            Upon submission, our engine validates your scope, calculates an initial architectural tier, automatically provisions your private Client Portal workspace, and assigns a Lead Solutions Architect under an active <strong>24-Hour Proposal SLA Countdown</strong>.
+                          <p style={{ fontSize: '0.78rem', color: 'var(--text-muted, #94a3b8)', margin: 0, lineHeight: 1.5 }}>
+                            Once you submit, we immediately send a confirmation email to <strong>{formData.email || 'your inbox'}</strong>, sync your scope to our Solutions Architect queue under a <strong>24-Hour SLA</strong>, and provision your Client Portal login.
                           </p>
                         </div>
                       </div>
@@ -851,6 +1134,7 @@ export default function QuoteSection() {
                   <div className="quote-v2-form-nav">
                     {step > 1 && (
                       <button
+                        key="quote-btn-back"
                         type="button"
                         className="quote-v2-btn-back"
                         onClick={handleBack}
@@ -862,6 +1146,7 @@ export default function QuoteSection() {
 
                     {step < 3 ? (
                       <button
+                        key="quote-btn-next"
                         type="button"
                         className="quote-v2-btn-next"
                         onClick={handleNext}
@@ -870,18 +1155,28 @@ export default function QuoteSection() {
                       </button>
                     ) : (
                       <button
-                        type="submit"
+                        key="quote-btn-submit"
+                        type="button"
+                        onClick={() => void submitQuotation()}
                         className="quote-v2-btn-submit"
-                        disabled={loading}
-                        style={{ display: 'inline-flex' }}
+                        disabled={loading || !formData.budgetRange}
+                        style={{
+                          display: 'inline-flex',
+                          opacity: loading || !formData.budgetRange ? 0.65 : 1,
+                          cursor: loading || !formData.budgetRange ? 'not-allowed' : 'pointer',
+                        }}
                       >
                         {loading ? (
                           <>
-                            <i className="fas fa-circle-notch fa-spin"></i> Encrypting &amp; Routing Project Brief...
+                            <i className="fas fa-circle-notch fa-spin"></i> Submitting &amp; Sending Confirmation...
+                          </>
+                        ) : !formData.budgetRange ? (
+                          <>
+                            <i className="fas fa-hand-pointer"></i> Select Budget Option Above First
                           </>
                         ) : (
                           <>
-                            <i className="fas fa-paper-plane"></i> Submit Quote &amp; Provision Workspace
+                            <i className="fas fa-paper-plane"></i> Confirm Scope &amp; Submit Quote
                           </>
                         )}
                       </button>

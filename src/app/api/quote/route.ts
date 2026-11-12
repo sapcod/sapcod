@@ -155,9 +155,9 @@ export async function POST(req: NextRequest) {
   const projectDetails = String(
     rawBody.projectDetails || rawBody.project_details || rawBody.details || rawBody.message || ''
   ).trim();
-  const budgetRange = String(rawBody.budgetRange || rawBody.budget_range || 'Under $5,000').trim();
+  const budgetRange = String(rawBody.budgetRange || rawBody.budget_range || '').trim();
   const currency = String(rawBody.currency || 'USD').trim();
-  const timeline = String(rawBody.timeline || '1-3 Months').trim();
+  const timeline = String(rawBody.timeline || 'To be finalized on call').trim();
   const referralSource = String(rawBody.referralSource || rawBody.referral_source || '').trim() || null;
 
   if (!fullName || !email || !phone || !serviceCategory || !projectDetails) {
@@ -165,6 +165,15 @@ export async function POST(req: NextRequest) {
       {
         error:
           'Please provide all mandatory fields (Full Name, Corporate Email, Phone, Service Category, and Project Details).',
+      },
+      { status: 400 }
+    );
+  }
+
+  if (!budgetRange) {
+    return NextResponse.json(
+      {
+        error: 'Please choose an estimated investment tier (or Flexible / Custom Scope) on Step 3.',
       },
       { status: 400 }
     );
@@ -285,15 +294,30 @@ export async function POST(req: NextRequest) {
 
     const { quotation, isNewClient, autoPassword } = result;
 
-    // 4. STAGE 1 AUTOMATED AI ANALYSIS & CLIENT EMAIL NOTIFICATION (Non-fatal)
-    let aiResult = null;
+    // 4. STAGE 1 AUTOMATED AI ANALYSIS, CRM SYNC & MULTI-CHANNEL EMAIL DISPATCH (Non-fatal)
+    let aiResult: Awaited<ReturnType<typeof processStage1Inquiry>> | null = null;
     if (quotation?.id) {
       try {
-        aiResult = await processStage1Inquiry(quotation.id);
+        aiResult = (await processStage1Inquiry(quotation.id, {
+          isNewClient,
+          tempPassword: autoPassword,
+          assignedDepartment: assignedDept,
+        })) ?? null;
       } catch (e) {
         console.error('Error during Stage 1 automated inquiry processing:', e);
       }
     }
+
+    const automation = aiResult?.automation ?? {
+      aiEngine: 'PENDING',
+      clientEmailSent: false,
+      clientEmailSimulated: false,
+      adminEmailSent: false,
+      telegramSent: false,
+      n8nTriggered: false,
+      gmailDraftCreated: false,
+      crmSynced: false,
+    };
 
     return NextResponse.json({
       success: true,
@@ -307,8 +331,17 @@ export async function POST(req: NextRequest) {
       assignedDepartment: assignedDept,
       slaCountdownHours: 24,
       portalUrl: '/portal/login',
-      message:
-        'Quote request encrypted and received! Client account is ready; proposals, milestones, and invoices will appear after team review.',
+      quoteDetails: {
+        serviceCategory,
+        budgetRange,
+        currency,
+        timeline,
+        recommendedTechStack: aiResult?.recommended_tech_stack || null,
+      },
+      automation,
+      message: automation.clientEmailSent
+        ? `Quotation confirmed and emailed to ${email}! Client Portal access is ready; proposals and milestones appear once reviewed by our team.`
+        : 'Quotation received and logged! Client Portal access is ready; proposals and milestones appear once reviewed by our team.',
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);

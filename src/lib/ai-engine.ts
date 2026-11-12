@@ -1,6 +1,6 @@
 import prisma from './prisma';
 import crypto from 'crypto';
-import { sendBrandedEmail } from './email';
+import { sendBrandedEmail, sendAdminLeadAlert } from './email';
 import { hashPassword } from './auth';
 import {
   analyzeLeadWithGemini,
@@ -10,17 +10,70 @@ import {
   LeadAnalysisOutput,
 } from './gemini-lead-engine';
 
+export interface Stage1Options {
+  isNewClient?: boolean;
+  tempPassword?: string;
+  assignedDepartment?: string;
+}
+
+export interface Stage1AutomationResult extends LeadAnalysisOutput {
+  automation: {
+    aiEngine: string;
+    clientEmailSent: boolean;
+    clientEmailSimulated: boolean;
+    clientEmailError?: string;
+    adminEmailSent: boolean;
+    telegramSent: boolean;
+    n8nTriggered: boolean;
+    gmailDraftCreated: boolean;
+    crmSynced: boolean;
+    crmLeadId?: string;
+  };
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function parseNumericBudgetEstimate(budgetRange: string | null | undefined, currency: string | null | undefined): number | null {
+  if (!budgetRange) return null;
+  const normalized = budgetRange.replace(/,/g, '');
+  const match = normalized.match(/\d+(?:\.\d+)?/);
+  if (!match) return null;
+  let num = parseFloat(match[0]);
+  if (Number.isNaN(num)) return null;
+  if (/k\b/i.test(normalized)) {
+    num *= 1000;
+  }
+  if (/l\b|lakh/i.test(normalized) || currency === 'INR') {
+    if (/l\b|lakh/i.test(normalized)) {
+      num *= 100000;
+    }
+  }
+  return num;
+}
+
 /**
- * Stage 1: Automated AI Analysis & Tailored Proposal Generator on Quote/Lead Submission
- * Powered by Google Gemini 2.0 Flash (Free Tier) + Telegram Alerts + Gmail Drafts
+ * Stage 1: Automated AI Analysis, CRM Sync & Multi-Channel Dispatch on Quote/Lead Submission
  */
-export async function processStage1Inquiry(quotationId: string): Promise<LeadAnalysisOutput | undefined> {
+export async function processStage1Inquiry(
+  quotationId: string,
+  options?: Stage1Options
+): Promise<Stage1AutomationResult | undefined> {
   const quote = await prisma.quotation.findUnique({
     where: { id: quotationId },
   });
   if (!quote) return;
 
-  // 1. Google Gemini 2.0 Flash AI Deep Analysis & Proposal Generation
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://sapcod.com').replace(/\/$/, '');
+  const portalLoginUrl = `${siteUrl}/portal/login`;
+
+  // 1. Google Gemini AI Analysis & Proposal Drafting (with local heuristic fallback)
   const aiResult = await analyzeLeadWithGemini({
     quoteRef: quote.quoteRef,
     fullName: quote.fullName,
@@ -44,15 +97,6 @@ export async function processStage1Inquiry(quotationId: string): Promise<LeadAna
   const aiScopeEstimate = `Engine: ${engineTag}\nLead Status: ${aiResult.lead_status.toUpperCase()}\nReason: ${aiResult.qualification_reason}\nRecommended Service: ${aiResult.recommended_service}\nEstimated Timeline: ${aiResult.estimated_timeline}\nSubject: ${aiResult.email_subject}`;
   const aiTechStack = aiResult.recommended_tech_stack || suggestTechStack(quote.serviceCategory);
 
-  // Find Sales Lead staff to auto-assign
-  const salesStaff = await prisma.user.findFirst({
-    where: {
-      role: 'STAFF',
-      staffProfile: { department: 'SALES' },
-      isActive: true,
-    },
-  });
-
   // 2. Persist AI analysis and drafted proposal in Database
   await prisma.quotation.update({
     where: { id: quote.id },
@@ -60,21 +104,158 @@ export async function processStage1Inquiry(quotationId: string): Promise<LeadAna
       aiBrief,
       aiScopeEstimate,
       aiTechStack,
-      proposalNotes: aiResult.email_draft_html, // Full HTML draft proposal stored for instant founder 1-click review
+      proposalNotes: aiResult.email_draft_html,
       status: aiResult.lead_status === 'hot' ? 'QUALIFIED' : 'AI_ANALYZED',
     },
   });
 
-  // 3. Instant Mobile Notification to Founder via Telegram Bot API (₹0 Free)
+  // 3. Auto-Sync Website Quote into CustomerLead + AcquisitionLead CRM Pipeline (non-blocking)
+  let crmSynced = false;
+  let crmLeadId: string | undefined;
   try {
-    await sendTelegramLeadAlert(aiResult.telegram_alert_text);
-  } catch (tgErr) {
-    console.error('Telegram notification dispatch failed:', tgErr);
+    const normalizedMobile = quote.phone.replace(/\D/g, '') || `EMAIL-${crypto.createHash('md5').update(quote.email).digest('hex').slice(0, 10)}`;
+    const customerLead = await prisma.customerLead.upsert({
+      where: { normalizedMobile },
+      update: {
+        fullName: quote.fullName,
+        email: quote.email,
+        companyName: quote.companyName,
+        requirements: quote.projectDetails,
+        interestedServices: quote.serviceCategory,
+        customerType: aiResult.lead_status === 'hot' ? 'HOT_QUOTE' : 'QUOTE_INQUIRY',
+        leadStatus: aiResult.lead_status.toUpperCase(),
+        lastInteractionAt: new Date(),
+        internalNotes: `Latest Quote Ref: ${quote.quoteRef} | Budget: ${quote.budgetRange} (${quote.currency}) | Timeline: ${quote.timeline}`,
+      },
+      create: {
+        fullName: quote.fullName,
+        mobile: quote.phone,
+        normalizedMobile,
+        email: quote.email,
+        companyName: quote.companyName,
+        requirements: quote.projectDetails,
+        interestedServices: quote.serviceCategory,
+        customerType: aiResult.lead_status === 'hot' ? 'HOT_QUOTE' : 'QUOTE_INQUIRY',
+        leadStatus: aiResult.lead_status.toUpperCase(),
+        source: 'WEBSITE_QUOTE',
+        consentGiven: true,
+        consentTimestamp: new Date(),
+        internalNotes: `Quote Ref: ${quote.quoteRef} | Budget: ${quote.budgetRange} (${quote.currency}) | Timeline: ${quote.timeline}`,
+      },
+    });
+
+    const leadCustomId = `LEAD-${quote.quoteRef.replace(/[^A-Z0-9]/gi, '').slice(-8).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+    const acqLead = await prisma.acquisitionLead.create({
+      data: {
+        leadCustomId,
+        name: quote.fullName,
+        companyOrChannel: quote.companyName || null,
+        country: quote.country || null,
+        prospectType: quote.industry || 'Website Quote',
+        serviceInterest: quote.serviceCategory,
+        source: quote.referralSource || 'Website Quote Form',
+        status: 'NEW_LEAD',
+        email: quote.email,
+        phone: quote.phone,
+        firstContacted: new Date(),
+        lastContacted: new Date(),
+        estimatedBudget: parseNumericBudgetEstimate(quote.budgetRange, quote.currency),
+        currency: quote.currency || 'USD',
+        notes: `[Quote Ref: ${quote.quoteRef}] Budget: ${quote.budgetRange || 'Custom'} | Timeline: ${quote.timeline || 'TBD'}\n\nRequirements:\n${quote.projectDetails}`,
+        painPoint: aiResult.qualification_reason,
+        customerLeadId: customerLead.id,
+      },
+    });
+
+    await prisma.acquisitionLeadActivity.create({
+      data: {
+        leadId: acqLead.id,
+        type: 'NOTE',
+        title: `Website Quotation Submitted (${quote.quoteRef})`,
+        description: `Automated capture from Website Quote Form. Tier: ${quote.budgetRange} (${quote.currency}) | AI Priority: ${aiResult.lead_status.toUpperCase()}`,
+      },
+    });
+
+    crmSynced = true;
+    crmLeadId = acqLead.id;
+  } catch (crmErr) {
+    console.error('[Stage1 Automation] Non-fatal CRM lead sync failed:', crmErr);
   }
 
-  // 4. Dispatch to n8n Webhook Node (Self-Hosted / Local - ₹0)
-  try {
-    await sendToN8nWebhook({
+  // 4. Build Rich Client Confirmation Email (Receipt + Scope + Portal Login Credentials)
+  const credentialsBlockHtml =
+    options?.isNewClient && options?.tempPassword
+      ? `
+      <div style="background:#071324; padding:18px; border-radius:10px; border:1px solid rgba(16,185,129,0.35); margin:18px 0;">
+        <p style="margin:0 0 8px; color:#34d399; font-weight:700; font-size:14px;">🔐 Your Client Portal Account Has Been Created</p>
+        <p style="margin:0 0 10px; font-size:13px; color:#cbd5e1;">Track your quotation review, proposals, project milestones, and invoices from your private portal:</p>
+        <p style="margin:4px 0; font-size:13px;"><strong>Portal URL:</strong> <a href="${portalLoginUrl}" style="color:#38bdf8;">${portalLoginUrl}</a></p>
+        <p style="margin:4px 0; font-size:13px;"><strong>Login Email:</strong> <code>${escapeHtml(quote.email)}</code></p>
+        <p style="margin:4px 0; font-size:13px;"><strong>Temporary Password:</strong> <code>${escapeHtml(options.tempPassword)}</code></p>
+        <p style="margin:10px 0 0; font-size:12px; color:#94a3b8;">Note: Project milestones and invoices will populate automatically after our solutions team reviews your brief.</p>
+      </div>`
+      : `
+      <div style="background:#071324; padding:16px; border-radius:10px; border:1px solid rgba(56,189,248,0.28); margin:18px 0;">
+        <p style="margin:0 0 6px; color:#38bdf8; font-weight:700; font-size:14px;">🔐 Client Portal Access</p>
+        <p style="margin:0; font-size:13px; color:#cbd5e1;">Sign in at <a href="${portalLoginUrl}" style="color:#38bdf8;">${portalLoginUrl}</a> with <strong>${escapeHtml(quote.email)}</strong> to track your quotation status (Ref: <strong>${escapeHtml(quote.quoteRef)}</strong>).</p>
+      </div>`;
+
+  const clientEmailHtml = `
+    <h2>Quotation Received &amp; Confirmed</h2>
+    <p>Dear ${escapeHtml(quote.fullName)},</p>
+    <p>Thank you for submitting your project quotation request to <strong>SapCod</strong>. Our engineering leadership team has received your specifications and logged them under Reference <strong>${escapeHtml(quote.quoteRef)}</strong>.</p>
+
+    <div style="background:#0f172a; padding:18px; border-radius:10px; color:#e2e8f0; margin:16px 0; border:1px solid #1e293b;">
+      <p style="margin:0 0 8px;"><strong>Quote Reference:</strong> ${escapeHtml(quote.quoteRef)}</p>
+      <p style="margin:0 0 8px;"><strong>Service Category:</strong> ${escapeHtml(quote.serviceCategory)}</p>
+      <p style="margin:0 0 8px;"><strong>Selected Investment Tier:</strong> ${escapeHtml(quote.budgetRange || 'Custom / Flexible')} (${escapeHtml(quote.currency || 'USD')})</p>
+      <p style="margin:0 0 8px;"><strong>Target Timeline:</strong> ${escapeHtml(quote.timeline || 'To be finalized on discovery call')}</p>
+      ${options?.assignedDepartment ? `<p style="margin:0 0 8px;"><strong>Assigned Department:</strong> ${escapeHtml(options.assignedDepartment)}</p>` : ''}
+      <p style="margin:8px 0 4px;"><strong>Submitted Requirements:</strong></p>
+      <p style="margin:0; font-size:0.9em; color:#94a3b8; white-space:pre-wrap;">${escapeHtml(quote.projectDetails.slice(0, 600))}${quote.projectDetails.length > 600 ? '...' : ''}</p>
+      <p style="margin:12px 0 0; font-size:0.85em; color:#38bdf8;"><strong>Initial Architecture Alignment:</strong> ${escapeHtml(aiTechStack)}</p>
+    </div>
+
+    ${credentialsBlockHtml}
+
+    <p><strong>What Happens Next?</strong></p>
+    <ol style="padding-left:18px; color:#cbd5e1; font-size:14px;">
+      <li>A Senior Solutions Architect reviews your technical requirements and selected budget scope.</li>
+      <li>Within <strong>24 business hours</strong>, we publish your tailored proposal and milestone breakdown to your Client Portal and email you directly.</li>
+      <li>Once approved, your engineering sprint and milestone billing schedule go live.</li>
+    </ol>
+    <p>Need urgent assistance? Reply directly to this email or write to <a href="mailto:info@sapcod.com" style="color:#38bdf8;">info@sapcod.com</a>.</p>
+    <p>Best regards,<br/><strong>SapCod Engineering &amp; Solutions Team</strong><br/>https://sapcod.com</p>
+  `;
+
+  // 5. Run All Outbound Automations in Parallel (Client Email, Admin Alert, Telegram, n8n, Gmail Draft, Activity Log)
+  const [clientEmailRes, adminAlertRes, telegramRes, n8nRes, gmailRes, activityRes] = await Promise.allSettled([
+    sendBrandedEmail({
+      to: quote.email,
+      subject: `Quotation Confirmed [Ref: ${quote.quoteRef}] - SapCod Technologies`,
+      html: clientEmailHtml,
+    }),
+    sendAdminLeadAlert({
+      type: `New Quote [${quote.quoteRef}] • ${aiResult.lead_status.toUpperCase()}`,
+      senderName: quote.fullName,
+      senderEmail: quote.email,
+      senderPhone: quote.phone,
+      details: [
+        `Quote Reference: ${quote.quoteRef}`,
+        `Service Category: ${quote.serviceCategory}`,
+        `Selected Budget: ${quote.budgetRange || 'Custom'} (${quote.currency || 'USD'})`,
+        `Target Timeline: ${quote.timeline || 'TBD'}`,
+        `Company: ${quote.companyName || 'Individual'}`,
+        `Assigned Dept: ${options?.assignedDepartment || 'DEVELOPER'}`,
+        `AI Qualification: ${aiResult.lead_status.toUpperCase()} — ${aiResult.qualification_reason}`,
+        `CRM Pipeline Sync: ${crmSynced ? `Synced (${crmLeadId})` : 'Pending'}`,
+        '',
+        'Client Project Requirements:',
+        quote.projectDetails,
+      ].join('\n'),
+    }),
+    sendTelegramLeadAlert(aiResult.telegram_alert_text),
+    sendToN8nWebhook({
       event: 'new_quote_submitted',
       quotation_id: quote.id,
       quote_ref: quote.quoteRef,
@@ -85,6 +266,7 @@ export async function processStage1Inquiry(quotationId: string): Promise<LeadAna
       email_subject: aiResult.email_subject,
       email_draft_html: aiResult.email_draft_html,
       telegram_alert_text: aiResult.telegram_alert_text,
+      crm_lead_id: crmLeadId || null,
       client: {
         full_name: quote.fullName,
         company_name: quote.companyName,
@@ -93,49 +275,42 @@ export async function processStage1Inquiry(quotationId: string): Promise<LeadAna
         service_type: quote.serviceCategory,
         project_details: quote.projectDetails,
         budget_range: quote.budgetRange,
+        currency: quote.currency,
         timeline: quote.timeline,
       },
       submitted_at: new Date().toISOString(),
-    });
-  } catch (n8nErr) {
-    console.error('n8n Webhook dispatch failed:', n8nErr);
+    }),
+    createGmailDraftDirectly(quote.email, aiResult.email_subject, aiResult.email_draft_html),
+    prisma.activityLog.create({
+      data: {
+        action: 'LEAD_AUTO_QUALIFIED',
+        description: `[${engineTag}] Quote ${quote.quoteRef} (${quote.budgetRange} ${quote.currency}) qualified [${aiResult.lead_status.toUpperCase()}] for ${quote.fullName}${crmSynced ? ' & synced to CRM' : ''}`,
+      },
+    }),
+  ]);
+
+  if (activityRes.status === 'rejected') {
+    console.error('[Stage1 Automation] ActivityLog error:', activityRes.reason);
   }
 
-  // 5. Create Draft in Gmail if Direct OAuth Credentials are Provided
-  try {
-    await createGmailDraftDirectly(quote.email, aiResult.email_subject, aiResult.email_draft_html);
-  } catch (gmailErr) {
-    console.error('Direct Gmail Draft creation skipped or failed:', gmailErr);
-  }
+  const clientEmailVal = clientEmailRes.status === 'fulfilled' ? clientEmailRes.value : { success: false, error: String(clientEmailRes.reason) };
+  const adminAlertVal = adminAlertRes.status === 'fulfilled' ? adminAlertRes.value : { success: false };
 
-  // 6. Log Activity in Audit Trail
-  await prisma.activityLog.create({
-    data: {
-      action: 'LEAD_AUTO_QUALIFIED',
-      description: `[${engineTag}] qualified Quote ${quote.quoteRef} as [${aiResult.lead_status.toUpperCase()}] for ${quote.fullName} (${quote.companyName || 'Individual'})`,
+  return {
+    ...aiResult,
+    automation: {
+      aiEngine: engineTag,
+      clientEmailSent: Boolean(clientEmailVal?.success && !('simulated' in clientEmailVal && clientEmailVal.simulated)),
+      clientEmailSimulated: Boolean('simulated' in clientEmailVal && clientEmailVal.simulated),
+      clientEmailError: 'error' in clientEmailVal ? clientEmailVal.error : undefined,
+      adminEmailSent: Boolean(adminAlertVal?.success && !('simulated' in adminAlertVal && adminAlertVal.simulated)),
+      telegramSent: telegramRes.status === 'fulfilled' && Boolean(telegramRes.value),
+      n8nTriggered: n8nRes.status === 'fulfilled' && Boolean(n8nRes.value),
+      gmailDraftCreated: gmailRes.status === 'fulfilled' && Boolean(gmailRes.value),
+      crmSynced,
+      crmLeadId,
     },
-  });
-
-  // 7. Send Branded Client Acknowledgment Email
-  await sendBrandedEmail({
-    to: quote.email,
-    subject: `Quote Request Confirmed [Ref: ${quote.quoteRef}] - SapCod Technologies`,
-    html: `
-      <h2>Thank You for Consulting SapCod</h2>
-      <p>Dear ${quote.fullName},</p>
-      <p>We have successfully received your project inquiry for <strong>${quote.serviceCategory}</strong>.</p>
-      <div style="background:#0f172a; padding:16px; border-radius:8px; color:#e2e8f0; margin:16px 0; border: 1px solid #1e293b;">
-        <p style="margin:0 0 8px;"><strong>Reference ID:</strong> ${quote.quoteRef}</p>
-        <p style="margin:0 0 8px;"><strong>Understood Focus:</strong></p>
-        <p style="margin:0; font-size:0.9em; color:#94a3b8;">${quote.projectDetails.slice(0, 200)}...</p>
-        <p style="margin:8px 0 0; font-size:0.85em; color:#38bdf8;"><strong>Recommended Architecture:</strong> ${aiTechStack}</p>
-      </div>
-      <p>Our solutions architecture team has drafted your tailored milestone plan. You will receive the comprehensive engineering roadmap within 24 hours.</p>
-      <p>Best regards,<br/><strong>SapCod Engineering & Solutions Team</strong><br/>info@sapcod.com</p>
-    `,
-  });
-
-  return aiResult;
+  };
 }
 
 /**
