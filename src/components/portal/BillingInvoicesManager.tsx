@@ -1,13 +1,10 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { fetchJsonSafe } from '@/lib/fetch-safe';
+import ClientAccountPicker, { ClientCandidateOption, PortalClientOption } from './ClientAccountPicker';
 
-interface ClientOption {
-  id: string;
-  fullName: string;
-  email: string;
-  role?: string;
-}
+type ClientOption = PortalClientOption;
 
 interface ProjectOption {
   id: string;
@@ -53,6 +50,9 @@ export default function BillingInvoicesManager({
 }: BillingInvoicesManagerProps) {
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([]);
   const [clients, setClients] = useState<ClientOption[]>([]);
+  const [clientCandidates, setClientCandidates] = useState<ClientCandidateOption[]>([]);
+  const [clientsError, setClientsError] = useState<string | null>(null);
+  const [refreshingClients, setRefreshingClients] = useState(false);
   const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -75,17 +75,67 @@ export default function BillingInvoicesManager({
     currentUserRole === 'MANAGER' ||
     (currentUserRole === 'STAFF' && ['ACCOUNTS', 'SALES', 'MANAGEMENT'].includes(currentUserDepartment || ''));
 
+  const refreshClients = async () => {
+    setRefreshingClients(true);
+    try {
+      const userRes = await fetchJsonSafe<{
+        success?: boolean;
+        users?: ClientOption[];
+        candidates?: ClientCandidateOption[];
+        error?: string;
+      }>('/api/portal/users?role=CLIENT&includeCandidates=true');
+      if (userRes.ok && userRes.data?.success) {
+        setClients((userRes.data.users || []).filter((u) => !u.role || u.role === 'CLIENT'));
+        setClientCandidates(userRes.data.candidates || []);
+        setClientsError(null);
+      } else {
+        setClientsError(userRes.error || 'Could not load client accounts.');
+      }
+    } finally {
+      setRefreshingClients(false);
+    }
+  };
+
   const loadData = async () => {
     setLoading(true);
     try {
       const [invRes, userRes, projRes] = await Promise.all([
-        fetch('/api/portal/invoices').then((r) => r.json()),
-        fetch('/api/portal/users').then((r) => r.json()),
-        fetch('/api/portal/projects').then((r) => r.json()),
+        fetchJsonSafe<{ success?: boolean; invoices?: InvoiceRecord[]; error?: string }>('/api/portal/invoices'),
+        fetchJsonSafe<{
+          success?: boolean;
+          users?: ClientOption[];
+          candidates?: ClientCandidateOption[];
+          error?: string;
+        }>('/api/portal/users?role=CLIENT&includeCandidates=true'),
+        fetchJsonSafe<{ success?: boolean; projects?: ProjectOption[]; error?: string }>('/api/portal/projects'),
       ]);
-      if (invRes.success) setInvoices(invRes.invoices || []);
-      if (userRes.success) setClients((userRes.users || []).filter((u: any) => !u.role || u.role === 'CLIENT'));
-      if (projRes.success) setProjects(projRes.projects || []);
+
+      const errors: string[] = [];
+      if (invRes.ok && invRes.data?.success) {
+        setInvoices(invRes.data.invoices || []);
+      } else {
+        errors.push(invRes.error || 'Failed to load invoices.');
+      }
+
+      if (userRes.ok && userRes.data?.success) {
+        setClients((userRes.data.users || []).filter((u) => !u.role || u.role === 'CLIENT'));
+        setClientCandidates(userRes.data.candidates || []);
+        setClientsError(null);
+      } else {
+        const msg = userRes.error || 'Could not load client accounts.';
+        setClientsError(msg);
+        errors.push(msg);
+      }
+
+      if (projRes.ok && projRes.data?.success) {
+        setProjects(projRes.data.projects || []);
+      } else {
+        errors.push(projRes.error || 'Failed to load client projects.');
+      }
+
+      if (errors.length > 0) {
+        setNotice((prev) => prev || { type: 'error', text: errors[0] });
+      }
     } finally {
       setLoading(false);
     }
@@ -199,7 +249,14 @@ export default function BillingInvoicesManager({
             </p>
           </div>
           {canManageBilling ? (
-            <button type="button" className="btn-portal-primary" onClick={() => setCreateOpen(true)}>
+            <button
+              type="button"
+              className="btn-portal-primary"
+              onClick={() => {
+                refreshClients();
+                setCreateOpen(true);
+              }}
+            >
               <i className="fas fa-plus"></i> Issue Client Invoice
             </button>
           ) : (
@@ -321,20 +378,26 @@ export default function BillingInvoicesManager({
               </button>
             </div>
             <form onSubmit={handleCreateInvoice} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Client Account *</label>
-                <select
-                  value={form.clientUserId}
-                  onChange={(e) => setForm({ ...form, clientUserId: e.target.value, projectId: '' })}
-                  style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)' }}
-                  required
-                >
-                  <option value="">-- Choose Client --</option>
-                  {clients.map((c) => (
-                    <option key={c.id} value={c.id}>{c.fullName} ({c.email})</option>
-                  ))}
-                </select>
-              </div>
+              <ClientAccountPicker
+                label="Client Account *"
+                value={form.clientUserId}
+                onChange={(clientUserId) => setForm({ ...form, clientUserId, projectId: '' })}
+                clients={clients}
+                candidates={clientCandidates}
+                errorMessage={clientsError}
+                refreshing={refreshingClients}
+                onRefresh={refreshClients}
+                onClientCreated={(client, tempPassword) => {
+                  setClients((prev) => (prev.some((c) => c.id === client.id) ? prev : [...prev, client]));
+                  setClientCandidates((prev) => prev.filter((cand) => cand.email !== client.email));
+                  if (tempPassword) {
+                    setNotice({
+                      type: 'success',
+                      text: `Client account created for ${client.email} (Temporary password: ${tempPassword}).`,
+                    });
+                  }
+                }}
+              />
               <div>
                 <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Link Project (Optional)</label>
                 <select

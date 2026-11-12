@@ -360,6 +360,44 @@ async function repairLegacyBaselineDrift() {
     { name: 'ndaSignedAt', ddl: '"ndaSignedAt" DATETIME' },
     { name: 'ndaHash', ddl: '"ndaHash" TEXT' },
   ]);
+
+  // 10. User, StaffProfile, ClientProfile, Invoice: prevent column drift on legacy DBs
+  await ensureColumnsExist('User', [
+    { name: 'phone', ddl: '"phone" TEXT' },
+    { name: 'avatar', ddl: '"avatar" TEXT' },
+    { name: 'isActive', ddl: '"isActive" BOOLEAN NOT NULL DEFAULT 1' },
+    { name: 'lastLogin', ddl: '"lastLogin" DATETIME' },
+  ]);
+
+  await ensureColumnsExist('StaffProfile', [
+    { name: 'department', ddl: `"department" TEXT NOT NULL DEFAULT 'DEVELOPER'` },
+    { name: 'escalationLevel', ddl: `"escalationLevel" TEXT NOT NULL DEFAULT 'JUNIOR'` },
+    { name: 'designation', ddl: `"designation" TEXT NOT NULL DEFAULT 'Software Specialist'` },
+    { name: 'skills', ddl: '"skills" TEXT' },
+    { name: 'maxActiveTasks', ddl: '"maxActiveTasks" INTEGER NOT NULL DEFAULT 5' },
+  ]);
+
+  await ensureColumnsExist('ClientProfile', [
+    { name: 'companyName', ddl: '"companyName" TEXT' },
+    { name: 'designation', ddl: '"designation" TEXT' },
+    { name: 'companySize', ddl: '"companySize" TEXT' },
+    { name: 'industry', ddl: '"industry" TEXT' },
+    { name: 'country', ddl: '"country" TEXT' },
+    { name: 'timezone', ddl: `"timezone" TEXT NOT NULL DEFAULT 'Asia/Kolkata'` },
+    { name: 'websiteUrl', ddl: '"websiteUrl" TEXT' },
+    { name: 'billingAddress', ddl: '"billingAddress" TEXT' },
+  ]);
+
+  await ensureColumnsExist('Invoice', [
+    { name: 'projectId', ddl: '"projectId" TEXT' },
+    { name: 'currency', ddl: `"currency" TEXT NOT NULL DEFAULT 'USD'` },
+    { name: 'status', ddl: `"status" TEXT NOT NULL DEFAULT 'UNPAID'` },
+    { name: 'dueDate', ddl: '"dueDate" DATETIME' },
+    { name: 'paidAt', ddl: '"paidAt" DATETIME' },
+    { name: 'paymentRail', ddl: '"paymentRail" TEXT' },
+    { name: 'transactionRef', ddl: '"transactionRef" TEXT' },
+    { name: 'notes', ddl: '"notes" TEXT' },
+  ]);
 }
 
 /**

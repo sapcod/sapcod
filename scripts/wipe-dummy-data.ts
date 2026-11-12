@@ -19,7 +19,10 @@ async function purgeAllDummyData() {
   const appointments = await prisma.appointment.deleteMany({});
   console.log(`✓ Deleted ${appointments.count} Appointments`);
 
-  // 3. Dummy Projects, Milestones, Tasks, Escalations
+  // 3. Dummy Invoices, Projects, Milestones, Tasks, Escalations
+  const invoices = await prisma.invoice.deleteMany({});
+  console.log(`✓ Deleted ${invoices.count} Invoices`);
+
   const escalations = await prisma.taskEscalationLog.deleteMany({});
   console.log(`✓ Deleted ${escalations.count} TaskEscalationLogs`);
 

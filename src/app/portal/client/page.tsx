@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import RemotionPlayerCard from '@/components/remotion/RemotionPlayerCard';
 import { ClientLifecycleComposition } from '@/components/remotion/ClientLifecycleComposition';
+import { fetchJsonSafe } from '@/lib/fetch-safe';
 
 interface ProjectMilestoneData {
   id: string;
@@ -155,31 +156,60 @@ export default function ClientPortalPage() {
     return () => window.removeEventListener('sapcod-theme-change', handleThemeEvent);
   }, [router]);
 
-  const loadData = () => {
+  const loadData = async () => {
     setLoading(true);
-    Promise.all([
-      fetch('/api/portal/projects').then((res) => res.json()),
-      fetch('/api/portal/tickets').then((res) => res.json()),
-      fetch('/api/quote').then((res) => res.json()),
-      fetch('/api/appointment').then((res) => res.json()),
-      fetch('/api/portal/invoices').then((res) => res.json()),
-    ])
-      .then(([projData, tickData, quoteData, aptData, invData]) => {
-        if (projData.success) {
-          const list: ProjectData[] = projData.projects || [];
-          setProjects(list);
-          if (list.length > 0) {
-            setSelectedProjectId((prev) => (prev && list.some((p) => p.id === prev) ? prev : list[0].id));
-          } else {
-            setSelectedProjectId('');
-          }
+    try {
+      const [projRes, tickRes, quoteRes, aptRes, invRes] = await Promise.all([
+        fetchJsonSafe<{ success?: boolean; projects?: ProjectData[]; error?: string }>('/api/portal/projects'),
+        fetchJsonSafe<{ success?: boolean; tickets?: TicketData[]; error?: string }>('/api/portal/tickets'),
+        fetchJsonSafe<{ success?: boolean; quotations?: any[]; error?: string }>('/api/quote'),
+        fetchJsonSafe<{ success?: boolean; appointments?: any[]; error?: string }>('/api/appointment'),
+        fetchJsonSafe<{ success?: boolean; invoices?: InvoiceData[]; error?: string }>('/api/portal/invoices'),
+      ]);
+
+      const errors: string[] = [];
+      if (projRes.ok && projRes.data?.success) {
+        const list: ProjectData[] = projRes.data.projects || [];
+        setProjects(list);
+        if (list.length > 0) {
+          setSelectedProjectId((prev) => (prev && list.some((p) => p.id === prev) ? prev : list[0].id));
+        } else {
+          setSelectedProjectId('');
         }
-        if (tickData.success) setTickets(tickData.tickets || []);
-        if (quoteData.success) setProposals(quoteData.quotations || []);
-        if (aptData.success) setAppointments(aptData.appointments || []);
-        if (invData.success) setInvoices(invData.invoices || []);
-      })
-      .finally(() => setLoading(false));
+      } else {
+        errors.push(projRes.error || 'Failed to load projects');
+      }
+
+      if (tickRes.ok && tickRes.data?.success) {
+        setTickets(tickRes.data.tickets || []);
+      } else {
+        errors.push(tickRes.error || 'Failed to load support tickets');
+      }
+
+      if (quoteRes.ok && quoteRes.data?.success) {
+        setProposals(quoteRes.data.quotations || []);
+      } else {
+        errors.push(quoteRes.error || 'Failed to load proposals');
+      }
+
+      if (aptRes.ok && aptRes.data?.success) {
+        setAppointments(aptRes.data.appointments || []);
+      } else {
+        errors.push(aptRes.error || 'Failed to load consultations');
+      }
+
+      if (invRes.ok && invRes.data?.success) {
+        setInvoices(invRes.data.invoices || []);
+      } else {
+        errors.push(invRes.error || 'Failed to load invoices');
+      }
+
+      if (errors.length > 0) {
+        setNotice(`❌ ${errors[0]}`);
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSignNda = async (e: React.FormEvent) => {
@@ -424,17 +454,27 @@ export default function ClientPortalPage() {
         {notice && (
           <div
             style={{
-              background: 'rgba(16, 185, 129, 0.15)',
-              border: '1px solid rgba(16, 185, 129, 0.4)',
-              color: '#10b981',
+              background: notice.startsWith('❌') ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+              border: notice.startsWith('❌') ? '1px solid rgba(239, 68, 68, 0.4)' : '1px solid rgba(16, 185, 129, 0.4)',
+              color: notice.startsWith('❌') ? '#f87171' : '#10b981',
               padding: '12px 18px',
               borderRadius: '12px',
               marginBottom: '24px',
               fontWeight: 600,
               fontSize: '0.88rem',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
             }}
           >
-            {notice}
+            <span>{notice}</span>
+            <button
+              type="button"
+              onClick={() => setNotice('')}
+              style={{ background: 'transparent', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: '1rem' }}
+            >
+              ×
+            </button>
           </div>
         )}
 

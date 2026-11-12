@@ -8,6 +8,7 @@ import TaskKanbanBoard from '@/components/TaskKanbanBoard';
 import TeamChatWidget from '@/components/TeamChatWidget';
 import ProjectDeliveryManager from '@/components/portal/ProjectDeliveryManager';
 import BillingInvoicesManager from '@/components/portal/BillingInvoicesManager';
+import { fetchJsonSafe } from '@/lib/fetch-safe';
 
 export default function ManagerPortalPage() {
   const router = useRouter();
@@ -137,42 +138,59 @@ export default function ManagerPortalPage() {
     window.dispatchEvent(new CustomEvent('sapcod-theme-change', { detail: { theme: nextTheme } }));
   };
 
-  const loadManagerData = () => {
+  const loadManagerData = async () => {
     setLoading(true);
-    Promise.all([
-      fetch('/api/portal/tasks').then((r) => r.json()),
-      fetch('/api/portal/projects').then((r) => r.json()),
-      fetch('/api/popups').then((r) => r.json()),
-    ])
-      .then(([tData, pData, popData]) => {
-        if (tData.success) setTasks(tData.tasks || []);
-        if (pData.success) {
-          setProjects(pData.projects || []);
-          if (pData.projects && pData.projects[0] && !newTask.projectId) {
-            setNewTask((prev) => ({ ...prev, projectId: pData.projects[0].id }));
-          }
+    try {
+      const [tRes, pRes, popRes] = await Promise.all([
+        fetchJsonSafe<{ success?: boolean; tasks?: any[]; error?: string }>('/api/portal/tasks'),
+        fetchJsonSafe<{ success?: boolean; projects?: any[]; error?: string }>('/api/portal/projects'),
+        fetchJsonSafe<{ success?: boolean; popup?: any; error?: string }>('/api/popups'),
+      ]);
+
+      const errors: string[] = [];
+      if (tRes.ok && tRes.data?.success) {
+        setTasks(tRes.data.tasks || []);
+      } else {
+        errors.push(tRes.error || 'Failed to load department tasks');
+      }
+
+      if (pRes.ok && pRes.data?.success) {
+        const list = pRes.data.projects || [];
+        setProjects(list);
+        if (list[0] && !newTask.projectId) {
+          setNewTask((prev) => ({ ...prev, projectId: list[0].id }));
         }
-        if (popData.success && popData.popup) {
-          setPopups([popData.popup]);
-          let bList = popData.popup.bulletList || '';
-          try {
-            const parsed = JSON.parse(bList);
-            if (Array.isArray(parsed)) bList = parsed.join('\n');
-          } catch {}
-          setNewPopup({
-            id: popData.popup.id,
-            title: popData.popup.title || '',
-            subtitle: popData.popup.subtitle || '',
-            badgeText: popData.popup.badgeText || '',
-            bulletList: bList,
-            ctaText: popData.popup.ctaText || 'Schedule Consultation Now',
-            ctaLink: popData.popup.ctaLink || '#appointment-modal',
-            bannerImage: popData.popup.bannerImage || '',
-            isActive: Boolean(popData.popup.isActive),
-          });
-        }
-      })
-      .finally(() => setLoading(false));
+      } else {
+        errors.push(pRes.error || 'Failed to load projects');
+      }
+
+      if (popRes.ok && popRes.data?.success && popRes.data.popup) {
+        const popup = popRes.data.popup;
+        setPopups([popup]);
+        let bList = popup.bulletList || '';
+        try {
+          const parsed = JSON.parse(bList);
+          if (Array.isArray(parsed)) bList = parsed.join('\n');
+        } catch {}
+        setNewPopup({
+          id: popup.id,
+          title: popup.title || '',
+          subtitle: popup.subtitle || '',
+          badgeText: popup.badgeText || '',
+          bulletList: bList,
+          ctaText: popup.ctaText || 'Schedule Consultation Now',
+          ctaLink: popup.ctaLink || '#appointment-modal',
+          bannerImage: popup.bannerImage || '',
+          isActive: Boolean(popup.isActive),
+        });
+      }
+
+      if (errors.length > 0) {
+        setNotice(`❌ ${errors[0]}`);
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const loadAppointments = () => {
@@ -732,6 +750,11 @@ export default function ManagerPortalPage() {
                       style={{ width: '100%', padding: '12px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '10px', color: '#fff' }}
                       required
                     >
+                      <option value="">
+                        {projects.length === 0
+                          ? '-- No Client Projects Available (Create in Client Projects tab) --'
+                          : '-- Select Target Project --'}
+                      </option>
                       {projects.map((p) => (
                         <option key={p.id} value={p.id}>{p.title} ({p.projectCode})</option>
                       ))}

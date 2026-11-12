@@ -8,6 +8,7 @@ import TaskKanbanBoard from '@/components/TaskKanbanBoard';
 import SlaCountdownBadge from '@/components/SlaCountdownBadge';
 import ProjectDeliveryManager from '@/components/portal/ProjectDeliveryManager';
 import BillingInvoicesManager from '@/components/portal/BillingInvoicesManager';
+import { fetchJsonSafe } from '@/lib/fetch-safe';
 
 interface TaskItem {
   id: string;
@@ -93,17 +94,30 @@ export default function StaffPortalPage() {
     window.dispatchEvent(new CustomEvent('sapcod-theme-change', { detail: { theme: nextTheme } }));
   };
 
-  const loadStaffData = () => {
+  const loadStaffData = async () => {
     setLoading(true);
-    Promise.all([
-      fetch('/api/portal/tasks').then((res) => res.json()),
-      fetch('/api/portal/tickets').then((res) => res.json()),
-    ])
-      .then(([tasksData, tickData]) => {
-        if (tasksData.success) setTasks(tasksData.tasks || []);
-        if (tickData.success) setTickets(tickData.tickets || []);
-      })
-      .finally(() => setLoading(false));
+    try {
+      const [tasksRes, tickRes] = await Promise.all([
+        fetchJsonSafe<{ success?: boolean; tasks?: TaskItem[]; error?: string }>('/api/portal/tasks'),
+        fetchJsonSafe<{ success?: boolean; tickets?: TicketItem[]; error?: string }>('/api/portal/tickets'),
+      ]);
+      const errors: string[] = [];
+      if (tasksRes.ok && tasksRes.data?.success) {
+        setTasks(tasksRes.data.tasks || []);
+      } else {
+        errors.push(tasksRes.error || 'Failed to load staff tasks');
+      }
+      if (tickRes.ok && tickRes.data?.success) {
+        setTickets(tickRes.data.tickets || []);
+      } else {
+        errors.push(tickRes.error || 'Failed to load support tickets');
+      }
+      if (errors.length > 0) {
+        setEscalationNotice(`❌ ${errors[0]}`);
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleEscalateTask = async (taskId: string) => {

@@ -1,14 +1,10 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { fetchJsonSafe } from '@/lib/fetch-safe';
+import ClientAccountPicker, { ClientCandidateOption, PortalClientOption } from './ClientAccountPicker';
 
-interface ClientOption {
-  id: string;
-  fullName: string;
-  email: string;
-  role?: string;
-  clientProfile?: { companyName?: string | null } | null;
-}
+type ClientOption = PortalClientOption;
 
 interface MilestoneItem {
   id: string;
@@ -81,6 +77,9 @@ export default function ProjectDeliveryManager({
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
   const [quotations, setQuotations] = useState<QuotationRecord[]>([]);
   const [clients, setClients] = useState<ClientOption[]>([]);
+  const [clientCandidates, setClientCandidates] = useState<ClientCandidateOption[]>([]);
+  const [clientsError, setClientsError] = useState<string | null>(null);
+  const [refreshingClients, setRefreshingClients] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -146,25 +145,71 @@ export default function ProjectDeliveryManager({
     currentUserRole === 'MANAGER' ||
     (currentUserRole === 'STAFF' && ['SALES', 'MANAGEMENT'].includes(currentUserDepartment || ''));
 
+  const refreshClients = async () => {
+    setRefreshingClients(true);
+    try {
+      const usersRes = await fetchJsonSafe<{
+        success?: boolean;
+        users?: ClientOption[];
+        candidates?: ClientCandidateOption[];
+        error?: string;
+      }>('/api/portal/users?role=CLIENT&includeCandidates=true');
+      if (usersRes.ok && usersRes.data?.success) {
+        setClients((usersRes.data.users || []).filter((u) => !u.role || u.role === 'CLIENT'));
+        setClientCandidates(usersRes.data.candidates || []);
+        setClientsError(null);
+      } else {
+        setClientsError(usersRes.error || 'Could not load client accounts.');
+      }
+    } finally {
+      setRefreshingClients(false);
+    }
+  };
+
   const loadAll = async () => {
     setLoading(true);
     try {
       const [projRes, quoteRes, usersRes] = await Promise.all([
-        fetch('/api/portal/projects').then((r) => r.json()),
-        fetch('/api/quote').then((r) => r.json()),
-        fetch('/api/portal/users').then((r) => r.json()),
+        fetchJsonSafe<{ success?: boolean; projects?: ProjectRecord[]; error?: string }>('/api/portal/projects'),
+        fetchJsonSafe<{ success?: boolean; quotations?: QuotationRecord[]; error?: string }>('/api/quote'),
+        fetchJsonSafe<{
+          success?: boolean;
+          users?: ClientOption[];
+          candidates?: ClientCandidateOption[];
+          error?: string;
+        }>('/api/portal/users?role=CLIENT&includeCandidates=true'),
       ]);
-      if (projRes.success) {
-        const list: ProjectRecord[] = projRes.projects || [];
+
+      const errors: string[] = [];
+      if (projRes.ok && projRes.data?.success) {
+        const list: ProjectRecord[] = projRes.data.projects || [];
         setProjects(list);
         if (editingProject) {
           const refreshed = list.find((p) => p.id === editingProject.id);
           if (refreshed) syncEditorForm(refreshed);
         }
+      } else {
+        errors.push(projRes.error || 'Failed to load projects.');
       }
-      if (quoteRes.success) setQuotations(quoteRes.quotations || []);
-      if (usersRes.success) {
-        setClients((usersRes.users || []).filter((u: any) => !u.role || u.role === 'CLIENT'));
+
+      if (quoteRes.ok && quoteRes.data?.success) {
+        setQuotations(quoteRes.data.quotations || []);
+      } else if (quoteRes.status !== 403) {
+        errors.push(quoteRes.error || 'Failed to load quotations.');
+      }
+
+      if (usersRes.ok && usersRes.data?.success) {
+        setClients((usersRes.data.users || []).filter((u) => !u.role || u.role === 'CLIENT'));
+        setClientCandidates(usersRes.data.candidates || []);
+        setClientsError(null);
+      } else {
+        const msg = usersRes.error || 'Could not load client accounts.';
+        setClientsError(msg);
+        errors.push(msg);
+      }
+
+      if (errors.length > 0) {
+        setNotice((prev) => prev || { type: 'error', text: errors[0] });
       }
     } finally {
       setLoading(false);
@@ -336,12 +381,38 @@ export default function ProjectDeliveryManager({
       } else {
         setNotice({ type: 'error', text: data.error || 'Could not approve quote.' });
       }
-    } else if (q.clientUserId) {
+    } else {
+      let targetClientUserId = q.clientUserId;
+      if (!targetClientUserId) {
+        const provisionRes = await fetchJsonSafe<{ success?: boolean; user?: { id: string }; error?: string }>(
+          '/api/portal/users',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fullName: q.fullName,
+              email: q.email,
+              companyName: q.companyName || 'Private Client',
+              role: 'CLIENT',
+              returnExistingIfClient: true,
+            }),
+          }
+        );
+        if (!provisionRes.ok || !provisionRes.data?.success || !provisionRes.data.user?.id) {
+          setNotice({
+            type: 'error',
+            text: provisionRes.error || 'Could not auto-link client account for this quotation.',
+          });
+          return;
+        }
+        targetClientUserId = provisionRes.data.user.id;
+      }
+
       const res = await fetch('/api/portal/projects', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          clientUserId: q.clientUserId,
+          clientUserId: targetClientUserId,
           quotationId: q.id,
           title: `${q.companyName || q.fullName} - ${q.serviceCategory}`,
           serviceCategory: q.serviceCategory,
@@ -581,7 +652,10 @@ export default function ProjectDeliveryManager({
               type="button"
               className="btn-portal-primary"
               style={{ padding: '8px 14px', fontSize: '0.82rem' }}
-              onClick={() => setCreateModalOpen(true)}
+              onClick={() => {
+                refreshClients();
+                setCreateModalOpen(true);
+              }}
             >
               <i className="fas fa-plus"></i> New Client Project
             </button>
@@ -932,22 +1006,26 @@ export default function ProjectDeliveryManager({
               </button>
             </div>
             <form onSubmit={handleCreateProject} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Select Client Account *</label>
-                <select
-                  value={createForm.clientUserId}
-                  onChange={(e) => setCreateForm({ ...createForm, clientUserId: e.target.value })}
-                  style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)' }}
-                  required
-                >
-                  <option value="">-- Choose Client --</option>
-                  {clients.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.fullName} ({c.email})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <ClientAccountPicker
+                label="Select Client Account *"
+                value={createForm.clientUserId}
+                onChange={(clientUserId) => setCreateForm({ ...createForm, clientUserId })}
+                clients={clients}
+                candidates={clientCandidates}
+                errorMessage={clientsError}
+                refreshing={refreshingClients}
+                onRefresh={refreshClients}
+                onClientCreated={(client, tempPassword) => {
+                  setClients((prev) => (prev.some((c) => c.id === client.id) ? prev : [...prev, client]));
+                  setClientCandidates((prev) => prev.filter((cand) => cand.email !== client.email));
+                  if (tempPassword) {
+                    setNotice({
+                      type: 'success',
+                      text: `Client account created for ${client.email} (Temporary password: ${tempPassword}).`,
+                    });
+                  }
+                }}
+              />
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Project Title *</label>

@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import crypto from 'crypto';
 import prisma from '@/lib/prisma';
 import { getCurrentUser, hashPassword } from '@/lib/auth';
 import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
+import { ensureAcquisitionSystemReady } from '@/lib/acquisition-bootstrap';
 
-// GET: Retrieve all users & staff with profiles and counts
+// GET: Retrieve all users & staff (or filtered by role, plus optional lead/quote candidates)
 export async function GET(req: NextRequest) {
   try {
     await ensureCoreDatabaseReady();
@@ -12,57 +14,216 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
     }
 
-    if (caller.role === 'STAFF') {
-      const clients = await withDbRetry(() =>
+    const { searchParams } = new URL(req.url);
+    const roleFilter = searchParams.get('role')?.toUpperCase();
+    const includeCandidates = searchParams.get('includeCandidates') === 'true';
+
+    let users: any[] = [];
+
+    if (caller.role === 'STAFF' || roleFilter === 'CLIENT') {
+      users = await withDbRetry(() =>
         prisma.user.findMany({
-          where: { role: 'CLIENT', isActive: true },
+          where: {
+            role: 'CLIENT',
+            ...(caller.role === 'STAFF' ? { isActive: true } : {}),
+          },
           select: {
             id: true,
             email: true,
             fullName: true,
+            phone: true,
             role: true,
-            clientProfile: { select: { companyName: true } },
+            isActive: true,
+            lastLogin: true,
+            createdAt: true,
+            clientProfile: {
+              select: {
+                companyName: true,
+                designation: true,
+              },
+            },
+            _count: {
+              select: {
+                clientProjects: true,
+              },
+            },
           },
           orderBy: { createdAt: 'desc' },
         })
       );
-      return NextResponse.json({ success: true, users: clients });
+    } else {
+      const whereClause: Record<string, unknown> = {};
+      if (roleFilter && ['SUPER_ADMIN', 'MANAGER', 'STAFF', 'CLIENT'].includes(roleFilter)) {
+        whereClause.role = roleFilter;
+      }
+
+      users = await withDbRetry(() =>
+        prisma.user.findMany({
+          where: whereClause,
+          select: {
+            id: true,
+            email: true,
+            fullName: true,
+            phone: true,
+            role: true,
+            isActive: true,
+            lastLogin: true,
+            createdAt: true,
+            staffProfile: {
+              select: {
+                department: true,
+                designation: true,
+                escalationLevel: true,
+              },
+            },
+            clientProfile: {
+              select: {
+                companyName: true,
+                designation: true,
+              },
+            },
+            _count: {
+              select: {
+                assignedTasks: true,
+                clientProjects: true,
+              },
+            },
+          },
+          orderBy: { createdAt: 'desc' },
+        })
+      );
     }
 
-    const users = await withDbRetry(() =>
-      prisma.user.findMany({
-        select: {
-          id: true,
-          email: true,
-          fullName: true,
-          role: true,
-          isActive: true,
-          lastLogin: true,
-          createdAt: true,
-          staffProfile: {
-            select: {
-              department: true,
-              designation: true,
-              escalationLevel: true,
-            },
-          },
-          clientProfile: {
-            select: {
-              companyName: true,
-            },
-          },
-          _count: {
-            select: {
-              assignedTasks: true,
-              clientProjects: true,
-            },
-          },
-        },
-        orderBy: { createdAt: 'desc' },
-      })
-    );
+    let candidates: Array<{
+      key: string;
+      fullName: string;
+      email: string;
+      phone: string | null;
+      companyName: string | null;
+      source: string;
+    }> = [];
 
-    return NextResponse.json({ success: true, users });
+    if (includeCandidates) {
+      const existingEmails = new Set(users.map((u) => String(u.email || '').toLowerCase()));
+      const seenCandidateEmails = new Set<string>();
+
+      const addCandidate = (item: {
+        fullName?: string | null;
+        email?: string | null;
+        phone?: string | null;
+        companyName?: string | null;
+        source: string;
+      }) => {
+        const cleanEmail = String(item.email || '').trim().toLowerCase();
+        if (!cleanEmail || !cleanEmail.includes('@')) return;
+        if (existingEmails.has(cleanEmail) || seenCandidateEmails.has(cleanEmail)) return;
+        seenCandidateEmails.add(cleanEmail);
+        candidates.push({
+          key: cleanEmail,
+          fullName: String(item.fullName || cleanEmail.split('@')[0]).trim(),
+          email: cleanEmail,
+          phone: item.phone ? String(item.phone).trim() : null,
+          companyName: item.companyName ? String(item.companyName).trim() : null,
+          source: item.source,
+        });
+      };
+
+      const [quotes, customerLeads, inquiries, appointments] = await Promise.allSettled([
+        prisma.quotation.findMany({
+          select: { fullName: true, email: true, phone: true, companyName: true, quoteRef: true },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+        }),
+        prisma.customerLead.findMany({
+          where: { email: { not: null } },
+          select: { fullName: true, email: true, mobile: true, companyName: true, source: true },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+        }),
+        prisma.contactInquiry.findMany({
+          select: { name: true, email: true, phone: true, subject: true },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+        }),
+        prisma.appointment.findMany({
+          select: { clientName: true, email: true, phone: true, companyName: true, appointmentRef: true },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+        }),
+      ]);
+
+      if (quotes.status === 'fulfilled') {
+        quotes.value.forEach((q) =>
+          addCandidate({
+            fullName: q.fullName,
+            email: q.email,
+            phone: q.phone,
+            companyName: q.companyName,
+            source: `Quote ${q.quoteRef}`,
+          })
+        );
+      }
+      if (customerLeads.status === 'fulfilled') {
+        customerLeads.value.forEach((l) =>
+          addCandidate({
+            fullName: l.fullName,
+            email: l.email,
+            phone: l.mobile,
+            companyName: l.companyName,
+            source: `CRM (${l.source})`,
+          })
+        );
+      }
+      if (inquiries.status === 'fulfilled') {
+        inquiries.value.forEach((i) =>
+          addCandidate({
+            fullName: i.name,
+            email: i.email,
+            phone: i.phone,
+            companyName: null,
+            source: 'Contact Inquiry',
+          })
+        );
+      }
+      if (appointments.status === 'fulfilled') {
+        appointments.value.forEach((a) =>
+          addCandidate({
+            fullName: a.clientName,
+            email: a.email,
+            phone: a.phone,
+            companyName: a.companyName,
+            source: `Meeting ${a.appointmentRef}`,
+          })
+        );
+      }
+
+      try {
+        await ensureAcquisitionSystemReady();
+        const acqLeads = await prisma.acquisitionLead.findMany({
+          where: { email: { not: null } },
+          select: { name: true, email: true, phone: true, companyOrChannel: true, leadCustomId: true, status: true },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+        });
+        acqLeads.forEach((al) =>
+          addCandidate({
+            fullName: al.name,
+            email: al.email,
+            phone: al.phone,
+            companyName: al.companyOrChannel,
+            source: `Acquisition ${al.leadCustomId} (${al.status})`,
+          })
+        );
+      } catch {
+        // Acquisition system optional here
+      }
+    }
+
+    return NextResponse.json({
+      success: true,
+      users,
+      ...(includeCandidates ? { candidates } : {}),
+    });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error('Error fetching portal users:', err);
@@ -70,23 +231,38 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST: Create a new user or staff member directly
+// POST: Create a new user or staff member directly (SUPER_ADMIN for any role; MANAGER/STAFF for CLIENT onboarding)
 export async function POST(req: NextRequest) {
   try {
     await ensureCoreDatabaseReady();
     const caller = await getCurrentUser();
-    if (!caller || caller.role !== 'SUPER_ADMIN') {
-      return NextResponse.json({ error: 'Only Super Administrators can create users and staff.' }, { status: 403 });
+    if (!caller || !['SUPER_ADMIN', 'MANAGER', 'STAFF'].includes(caller.role)) {
+      return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
     }
 
     const body = await req.json();
     const fullName = (body.fullName || '').trim();
     const email = (body.email || '').trim().toLowerCase();
-    const password = (body.password || '').trim();
+    const rawPassword = (body.password || '').trim();
     const role = (body.role || 'STAFF').toUpperCase();
+    const phone = body.phone ? String(body.phone).trim() : null;
+    const companyName = body.companyName ? String(body.companyName).trim() : null;
     const department = (body.department || 'DEVELOPER').toUpperCase();
     const designation = (body.designation || 'Software Specialist').trim();
     const escalationLevel = (body.escalationLevel || 'JUNIOR').toUpperCase();
+
+    if (role !== 'CLIENT' && caller.role !== 'SUPER_ADMIN') {
+      return NextResponse.json(
+        { error: 'Only Super Administrators can create staff, manager, or admin accounts.' },
+        { status: 403 }
+      );
+    }
+
+    const validRoles = ['CLIENT', 'STAFF', 'MANAGER', 'SUPER_ADMIN'];
+    if (!validRoles.includes(role)) {
+      return NextResponse.json({ error: 'Invalid user role specified.' }, { status: 400 });
+    }
+
     const validEscalationLevels = ['JUNIOR', 'SENIOR_QA', 'DEPT_LEAD', 'MANAGER_ADMIN'];
     const safeEscalationLevel = validEscalationLevels.includes(escalationLevel)
       ? escalationLevel
@@ -96,6 +272,12 @@ export async function POST(req: NextRequest) {
 
     const validDepartments = ['SALES', 'DEVELOPER', 'AI_TRADING', 'QA', 'MARKETING', 'SUPPORT', 'MANAGEMENT', 'HR', 'OPERATIONS', 'ACCOUNTS'];
     const safeDepartment = validDepartments.includes(department) ? department : 'DEVELOPER';
+
+    const autoGeneratedPassword =
+      role === 'CLIENT' && !rawPassword
+        ? `SapCod#${crypto.randomBytes(4).toString('hex')}`
+        : '';
+    const password = rawPassword || autoGeneratedPassword;
 
     if (!fullName || !email || !password) {
       return NextResponse.json({ error: 'Full name, email/username, and password are required.' }, { status: 400 });
@@ -109,10 +291,26 @@ export async function POST(req: NextRequest) {
     const existing = await withDbRetry(() =>
       prisma.user.findFirst({
         where: { email },
+        include: { staffProfile: true, clientProfile: true },
       })
     );
 
     if (existing) {
+      if (body.returnExistingIfClient && existing.role === 'CLIENT') {
+        return NextResponse.json({
+          success: true,
+          existing: true,
+          user: {
+            id: existing.id,
+            email: existing.email,
+            fullName: existing.fullName,
+            phone: existing.phone,
+            role: existing.role,
+            isActive: existing.isActive,
+            clientProfile: existing.clientProfile,
+          },
+        });
+      }
       return NextResponse.json({ error: 'A user with this email or username already exists.' }, { status: 409 });
     }
 
@@ -124,6 +322,7 @@ export async function POST(req: NextRequest) {
         data: {
           fullName,
           email,
+          phone,
           passwordHash,
           role: role as any,
           isActive: true,
@@ -140,7 +339,7 @@ export async function POST(req: NextRequest) {
             : {
                 clientProfile: {
                   create: {
-                    companyName: body.companyName || 'Private Client',
+                    companyName: companyName || 'Private Client',
                   },
                 },
               }),
@@ -154,13 +353,16 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
+      temporaryPassword: autoGeneratedPassword || undefined,
       user: {
         id: newUser.id,
         email: newUser.email,
         fullName: newUser.fullName,
+        phone: newUser.phone,
         role: newUser.role,
         isActive: newUser.isActive,
         staffProfile: newUser.staffProfile,
+        clientProfile: newUser.clientProfile,
       },
     });
   } catch (err: unknown) {

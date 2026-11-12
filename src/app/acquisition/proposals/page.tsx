@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { fetchJsonSafe } from '@/lib/fetch-safe';
 
 interface ProposalItem {
   id: string;
@@ -36,6 +37,7 @@ export default function ProposalsPage() {
   const [leads, setLeads] = useState<any[]>([]);
   const [servicesList, setServicesList] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -56,34 +58,43 @@ export default function ProposalsPage() {
   const loadData = async () => {
     try {
       setLoading(true);
+      setErrorMessage(null);
       const [pRes, lRes, sRes] = await Promise.all([
-        fetch('/api/acquisition/proposals'),
-        fetch('/api/acquisition/leads?limit=100'),
-        fetch('/api/acquisition/services?active=true'),
+        fetchJsonSafe<{ success?: boolean; proposals?: ProposalItem[]; metrics?: any; error?: string }>('/api/acquisition/proposals'),
+        fetchJsonSafe<{ success?: boolean; leads?: any[]; error?: string }>('/api/acquisition/leads?limit=100'),
+        fetchJsonSafe<{ success?: boolean; services?: any[]; error?: string }>('/api/acquisition/services?active=true'),
       ]);
-      const pData = await pRes.json();
-      const lData = await lRes.json();
-      const sData = await sRes.json();
 
-      if (pData.success) {
-        setProposals(pData.proposals || []);
-        setMetrics(pData.metrics);
+      const errors: string[] = [];
+      if (pRes.ok && pRes.data?.success) {
+        setProposals(pRes.data.proposals || []);
+        setMetrics(pRes.data.metrics);
+      } else {
+        errors.push(pRes.error || 'Failed to load proposals');
       }
-      if (lData.success) {
-        setLeads(lData.leads || []);
+
+      if (lRes.ok && lRes.data?.success) {
+        setLeads(lRes.data.leads || []);
+      } else {
+        errors.push(lRes.error || 'Failed to load leads directory');
       }
-      if (sData.success && sData.services) {
-        setServicesList(sData.services);
-        if (sData.services.length > 0 && !form.service) {
+
+      if (sRes.ok && sRes.data?.success && sRes.data.services) {
+        setServicesList(sRes.data.services);
+        if (sRes.data.services.length > 0 && !form.service) {
           setForm((prev) => ({
             ...prev,
-            service: sData.services[0].name,
-            quotedAmount: sData.services[0].typicalPriceInr || 45000,
+            service: sRes.data!.services![0].name,
+            quotedAmount: sRes.data!.services![0].typicalPriceInr || 45000,
           }));
         }
+      } else if (!sRes.ok) {
+        errors.push(sRes.error || 'Failed to load services catalog');
       }
-    } catch (err) {
-      console.error(err);
+
+      if (errors.length > 0) {
+        setErrorMessage(errors[0]);
+      }
     } finally {
       setLoading(false);
     }
@@ -163,6 +174,28 @@ export default function ProposalsPage() {
       </header>
 
       <div className="acq-content">
+        {errorMessage && (
+          <div
+            style={{
+              background: 'rgba(239, 68, 68, 0.14)',
+              border: '1px solid rgba(239, 68, 68, 0.35)',
+              color: '#fca5a5',
+              padding: '12px 16px',
+              borderRadius: '10px',
+              marginBottom: '16px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              fontSize: '0.84rem',
+              fontWeight: 600,
+            }}
+          >
+            <span><i className="fas fa-triangle-exclamation" style={{ marginRight: '8px' }}></i>{errorMessage}</span>
+            <button type="button" onClick={loadData} className="acq-btn-secondary" style={{ fontSize: '0.76rem', padding: '5px 10px' }}>
+              Retry
+            </button>
+          </div>
+        )}
         {/* KPI Metrics Grid */}
         <div className="acq-grid-4">
           <div className="acq-card">

@@ -3,19 +3,26 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import '@/styles/acquisition.css';
+import { fetchJsonSafe } from '@/lib/fetch-safe';
 
 export default function AcquisitionFollowUpsPage() {
   const [data, setData] = useState<any>({ overdue: [], today: [], upcoming: [], completed: [] });
   const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const fetchFollowUps = () => {
+  const fetchFollowUps = async () => {
     setLoading(true);
-    fetch('/api/acquisition/follow-ups')
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.success) setData(json);
-      })
-      .finally(() => setLoading(false));
+    setErrorMessage(null);
+    try {
+      const res = await fetchJsonSafe<{ success?: boolean; overdue?: any[]; today?: any[]; upcoming?: any[]; completed?: any[]; error?: string }>('/api/acquisition/follow-ups');
+      if (res.ok && res.data?.success) {
+        setData(res.data);
+      } else {
+        setErrorMessage(res.error || 'Could not load follow-up schedules.');
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -23,16 +30,16 @@ export default function AcquisitionFollowUpsPage() {
   }, []);
 
   const handleMarkDone = async (id: string) => {
-    try {
-      await fetch('/api/acquisition/follow-ups', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status: 'COMPLETED', logActivity: true }),
-      });
-      fetchFollowUps();
-    } catch (err) {
-      console.error(err);
+    const res = await fetchJsonSafe<{ success?: boolean; error?: string }>('/api/acquisition/follow-ups', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status: 'COMPLETED', logActivity: true }),
+    });
+    if (!res.ok) {
+      setErrorMessage(res.error || 'Could not update follow-up status.');
+      return;
     }
+    fetchFollowUps();
   };
 
   const renderItem = (item: any, isOverdue = false) => (
@@ -127,6 +134,24 @@ export default function AcquisitionFollowUpsPage() {
           <i className="fas fa-rotate"></i> Refresh
         </button>
       </div>
+
+      {errorMessage && (
+        <div
+          style={{
+            background: 'rgba(239, 68, 68, 0.14)',
+            border: '1px solid rgba(239, 68, 68, 0.35)',
+            color: '#fca5a5',
+            padding: '12px 16px',
+            borderRadius: '10px',
+            marginBottom: '16px',
+            fontSize: '0.84rem',
+            fontWeight: 600,
+          }}
+        >
+          <i className="fas fa-triangle-exclamation" style={{ marginRight: '8px' }}></i>
+          {errorMessage}
+        </div>
+      )}
 
       {loading ? (
         <div style={{ textAlign: 'center', padding: '60px 0', color: '#38bdf8' }}>

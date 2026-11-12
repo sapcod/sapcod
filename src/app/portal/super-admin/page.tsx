@@ -11,6 +11,7 @@ import AdminCustomersView from '@/components/admin/AdminCustomersView';
 import AdminAiChatsView from '@/components/admin/AdminAiChatsView';
 import ProjectDeliveryManager from '@/components/portal/ProjectDeliveryManager';
 import BillingInvoicesManager from '@/components/portal/BillingInvoicesManager';
+import { fetchJsonSafe } from '@/lib/fetch-safe';
 
 export default function SuperAdminPortalPage() {
   const router = useRouter();
@@ -59,6 +60,8 @@ export default function SuperAdminPortalPage() {
     department: 'DEVELOPER',
     designation: 'Software Specialist',
     escalationLevel: 'JUNIOR',
+    companyName: '',
+    phone: '',
   });
 
   // Quotations Pipeline State
@@ -167,79 +170,89 @@ export default function SuperAdminPortalPage() {
     window.dispatchEvent(new CustomEvent('sapcod-theme-change', { detail: { theme: nextTheme } }));
   };
 
-  const loadSuperAdminData = () => {
+  const loadSuperAdminData = async () => {
     setLoading(true);
-    Promise.all([
-      fetch('/api/portal/overview').then((r) => r.json()),
-      fetch('/api/portal/seo').then((r) => r.json()),
-      fetch('/api/portal/tasks').then((r) => r.json()),
-    ])
-      .then(([overviewData, seoData, taskData]) => {
-        if (overviewData.success) {
-          setOverview(overviewData);
-          if (overviewData.todaySlotsLeft !== undefined) {
-            setTodaySlotsLeft(overviewData.todaySlotsLeft);
-          }
+    try {
+      const [overviewRes, seoRes, taskRes] = await Promise.all([
+        fetchJsonSafe<{ success?: boolean; todaySlotsLeft?: number; error?: string }>('/api/portal/overview'),
+        fetchJsonSafe<{ success?: boolean; pages?: any[]; error?: string }>('/api/portal/seo'),
+        fetchJsonSafe<{ success?: boolean; tasks?: any[]; error?: string }>('/api/portal/tasks'),
+      ]);
+
+      const errors: string[] = [];
+      if (overviewRes.ok && overviewRes.data?.success) {
+        setOverview(overviewRes.data);
+        if (overviewRes.data.todaySlotsLeft !== undefined) {
+          setTodaySlotsLeft(overviewRes.data.todaySlotsLeft);
         }
-        if (seoData.success && seoData.pages) {
-          setSeoPages(seoData.pages);
-        }
-        if (taskData.success && taskData.tasks) {
-          setTasks(taskData.tasks);
-        }
-      })
-      .finally(() => setLoading(false));
+      } else {
+        errors.push(overviewRes.error || 'Failed to load executive overview');
+      }
+
+      if (seoRes.ok && seoRes.data?.success && seoRes.data.pages) {
+        setSeoPages(seoRes.data.pages);
+      } else if (!seoRes.ok) {
+        errors.push(seoRes.error || 'Failed to load SEO pages');
+      }
+
+      if (taskRes.ok && taskRes.data?.success && taskRes.data.tasks) {
+        setTasks(taskRes.data.tasks);
+      } else if (!taskRes.ok) {
+        errors.push(taskRes.error || 'Failed to load sprint tasks');
+      }
+
+      if (errors.length > 0) {
+        setNotice(`❌ ${errors[0]}`);
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const loadQuotes = () => {
-    fetch('/api/quote')
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success && data.quotations) {
-          setQuotations(data.quotations);
-        }
-      })
-      .catch(() => {});
+  const loadQuotes = async () => {
+    const res = await fetchJsonSafe<{ success?: boolean; quotations?: any[]; error?: string }>('/api/quote');
+    if (res.ok && res.data?.success && res.data.quotations) {
+      setQuotations(res.data.quotations);
+    } else if (!res.ok) {
+      setNotice(`❌ Could not load quotations: ${res.error || 'Server error'}`);
+    }
   };
 
-  const loadAppointments = () => {
-    fetch('/api/appointment')
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success && data.appointments) {
-          setAppointments(data.appointments);
-          if (data.todaySlotsLeft !== undefined) {
-            setTodaySlotsLeft(data.todaySlotsLeft);
-          }
-        }
-      })
-      .catch(() => {});
+  const loadAppointments = async () => {
+    const res = await fetchJsonSafe<{ success?: boolean; appointments?: any[]; todaySlotsLeft?: number; error?: string }>('/api/appointment');
+    if (res.ok && res.data?.success && res.data.appointments) {
+      setAppointments(res.data.appointments);
+      if (res.data.todaySlotsLeft !== undefined) {
+        setTodaySlotsLeft(res.data.todaySlotsLeft);
+      }
+    } else if (!res.ok) {
+      setNotice(`❌ Could not load appointments: ${res.error || 'Server error'}`);
+    }
   };
 
-  const loadPopupsData = () => {
-    fetch('/api/popups?admin=true')
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success && data.popup) {
-          let bList = data.popup.bulletList || '';
-          try {
-            const parsed = JSON.parse(bList);
-            if (Array.isArray(parsed)) bList = parsed.join('\n');
-          } catch {}
-          setPromoPopup({
-            id: data.popup.id,
-            title: data.popup.title || '',
-            subtitle: data.popup.subtitle || '',
-            badgeText: data.popup.badgeText || '',
-            bulletList: bList,
-            ctaText: data.popup.ctaText || 'Schedule Consultation Now',
-            ctaLink: data.popup.ctaLink || '#appointment-modal',
-            bannerImage: data.popup.bannerImage || '/assets/og-image.jpg',
-            isActive: Boolean(data.popup.isActive),
-          });
-        }
-      })
-      .catch(() => {});
+  const loadPopupsData = async () => {
+    const res = await fetchJsonSafe<{ success?: boolean; popup?: any; error?: string }>('/api/popups?admin=true');
+    if (res.ok && res.data?.success && res.data.popup) {
+      const popup = res.data.popup;
+      let bList = popup.bulletList || '';
+      try {
+        const parsed = JSON.parse(bList);
+        if (Array.isArray(parsed)) bList = parsed.join('\n');
+      } catch {}
+      setPromoPopup({
+        id: popup.id,
+        title: popup.title || '',
+        subtitle: popup.subtitle || '',
+        badgeText: popup.badgeText || '',
+        bulletList: bList,
+        ctaText: popup.ctaText || 'Schedule Consultation Now',
+        ctaLink: popup.ctaLink || '#appointment-modal',
+        bannerImage: popup.bannerImage || '/assets/og-image.jpg',
+        isActive: Boolean(popup.isActive),
+      });
+    } else if (!res.ok) {
+      setNotice(`❌ Could not load popup settings: ${res.error || 'Server error'}`);
+    }
   };
 
   const handleSavePromoPopup = async (e?: React.FormEvent, customActiveState?: boolean) => {
@@ -305,19 +318,17 @@ export default function SuperAdminPortalPage() {
     }
   };
 
-  const loadPricingData = () => {
-    fetch('/api/pricing')
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success && data.pricingList) {
-          setPricingList(data.pricingList);
-          const found = data.pricingList.find((p: any) => p.serviceSlug === selectedPricingSlug);
-          if (found) {
-            populatePricingForm(found);
-          }
-        }
-      })
-      .catch(() => {});
+  const loadPricingData = async () => {
+    const res = await fetchJsonSafe<{ success?: boolean; pricingList?: any[]; error?: string }>('/api/pricing');
+    if (res.ok && res.data?.success && res.data.pricingList) {
+      setPricingList(res.data.pricingList);
+      const found = res.data.pricingList.find((p: any) => p.serviceSlug === selectedPricingSlug);
+      if (found) {
+        populatePricingForm(found);
+      }
+    } else if (!res.ok) {
+      setNotice(`❌ Could not load service pricing: ${res.error || 'Server error'}`);
+    }
   };
 
   const populatePricingForm = (item: any) => {
@@ -486,6 +497,8 @@ export default function SuperAdminPortalPage() {
         department: 'DEVELOPER',
         designation: 'Software Specialist',
         escalationLevel: 'JUNIOR',
+        companyName: '',
+        phone: '',
       });
       loadSuperAdminData();
     } catch (err: any) {
@@ -679,15 +692,15 @@ export default function SuperAdminPortalPage() {
             className={`portal-nav-btn ${activeTab === 'workflows' ? 'active' : ''}`}
             onClick={() => {
               setActiveTab('workflows');
-              fetch('/api/portal/workflows')
-                .then((r) => r.json())
-                .then((d) => {
-                  if (d.success) {
-                    setWorkflows(d.executions || []);
-                    setWorkflowMetrics(d.metrics);
+              fetchJsonSafe<{ success?: boolean; executions?: any[]; metrics?: any; error?: string }>('/api/portal/workflows')
+                .then((res) => {
+                  if (res.ok && res.data?.success) {
+                    setWorkflows(res.data.executions || []);
+                    setWorkflowMetrics(res.data.metrics);
+                  } else if (!res.ok) {
+                    setNotice(`❌ Could not load workflow logs: ${res.error || 'Server error'}`);
                   }
-                })
-                .catch(() => {});
+                });
             }}
           >
             <i className="fas fa-brain" style={{ color: '#38bdf8' }}></i>
@@ -1014,7 +1027,7 @@ export default function SuperAdminPortalPage() {
                       gap: '6px',
                     }}
                   >
-                    <i className="fas fa-user-plus"></i> + Add Staff / User
+                    <i className="fas fa-user-plus"></i> + Add Staff / Client
                   </button>
                   <button
                     type="button"
@@ -1290,7 +1303,7 @@ export default function SuperAdminPortalPage() {
                       </div>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: newUserData.role === 'CLIENT' ? '1fr' : '1fr 1fr', gap: '12px' }}>
                       <div>
                         <label style={{ display: 'block', fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '6px' }}>
                           Role
@@ -1302,41 +1315,72 @@ export default function SuperAdminPortalPage() {
                         >
                           <option value="STAFF">Staff (Operational)</option>
                           <option value="MANAGER">Manager (Department Lead)</option>
-                          <option value="CLIENT">Client</option>
+                          <option value="CLIENT">Client Account</option>
                         </select>
                       </div>
-                      <div>
-                        <label style={{ display: 'block', fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '6px' }}>
-                          Department Fleet
-                        </label>
-                        <select
-                          value={newUserData.department}
-                          onChange={(e) => setNewUserData({ ...newUserData, department: e.target.value })}
-                          style={{ width: '100%', background: '#070c1a', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', padding: '9px 12px', color: '#fff', fontSize: '0.88rem' }}
-                        >
-                          <option value="DEVELOPER">Development &amp; Architecture</option>
-                          <option value="AI_TRADING">AI &amp; Algorithmic Trading</option>
-                          <option value="OPERATIONS">Operations &amp; DevOps</option>
-                          <option value="SALES">Sales &amp; Enterprise Solutions</option>
-                          <option value="ACCOUNTS">Accounts &amp; Billing</option>
-                          <option value="MARKETING">Growth &amp; GEO Marketing</option>
-                          <option value="MANAGEMENT">Executive Management</option>
-                        </select>
-                      </div>
+                      {newUserData.role !== 'CLIENT' && (
+                        <div>
+                          <label style={{ display: 'block', fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '6px' }}>
+                            Department Fleet
+                          </label>
+                          <select
+                            value={newUserData.department}
+                            onChange={(e) => setNewUserData({ ...newUserData, department: e.target.value })}
+                            style={{ width: '100%', background: '#070c1a', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', padding: '9px 12px', color: '#fff', fontSize: '0.88rem' }}
+                          >
+                            <option value="DEVELOPER">Development &amp; Architecture</option>
+                            <option value="AI_TRADING">AI &amp; Algorithmic Trading</option>
+                            <option value="OPERATIONS">Operations &amp; DevOps</option>
+                            <option value="SALES">Sales &amp; Enterprise Solutions</option>
+                            <option value="ACCOUNTS">Accounts &amp; Billing</option>
+                            <option value="MARKETING">Growth &amp; GEO Marketing</option>
+                            <option value="MANAGEMENT">Executive Management</option>
+                          </select>
+                        </div>
+                      )}
                     </div>
 
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '6px' }}>
-                        Designation / Job Title
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Senior Full-Stack Engineer"
-                        value={newUserData.designation}
-                        onChange={(e) => setNewUserData({ ...newUserData, designation: e.target.value })}
-                        style={{ width: '100%', background: '#070c1a', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', padding: '9px 12px', color: '#fff', fontSize: '0.88rem' }}
-                      />
-                    </div>
+                    {newUserData.role === 'CLIENT' ? (
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '6px' }}>
+                            Company / Organization Name
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="e.g. Acme Capital Pvt Ltd"
+                            value={newUserData.companyName}
+                            onChange={(e) => setNewUserData({ ...newUserData, companyName: e.target.value })}
+                            style={{ width: '100%', background: '#070c1a', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', padding: '9px 12px', color: '#fff', fontSize: '0.88rem' }}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '6px' }}>
+                            Phone / WhatsApp (Optional)
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="+91 98..."
+                            value={newUserData.phone}
+                            onChange={(e) => setNewUserData({ ...newUserData, phone: e.target.value })}
+                            style={{ width: '100%', background: '#070c1a', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', padding: '9px 12px', color: '#fff', fontSize: '0.88rem' }}
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '6px' }}>
+                          Designation / Job Title
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Senior Full-Stack Engineer"
+                          value={newUserData.designation}
+                          onChange={(e) => setNewUserData({ ...newUserData, designation: e.target.value })}
+                          style={{ width: '100%', background: '#070c1a', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', padding: '9px 12px', color: '#fff', fontSize: '0.88rem' }}
+                        />
+                      </div>
+                    )}
 
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '12px' }}>
                       <button
@@ -2812,12 +2856,13 @@ export default function SuperAdminPortalPage() {
                   type="button"
                   className="btn-portal-secondary"
                   onClick={() => {
-                    fetch('/api/portal/workflows')
-                      .then((r) => r.json())
-                      .then((d) => {
-                        if (d.success) {
-                          setWorkflows(d.executions || []);
-                          setWorkflowMetrics(d.metrics);
+                    fetchJsonSafe<{ success?: boolean; executions?: any[]; metrics?: any; error?: string }>('/api/portal/workflows')
+                      .then((res) => {
+                        if (res.ok && res.data?.success) {
+                          setWorkflows(res.data.executions || []);
+                          setWorkflowMetrics(res.data.metrics);
+                        } else if (!res.ok) {
+                          setNotice(`❌ Could not refresh workflow logs: ${res.error || 'Server error'}`);
                         }
                       });
                   }}
