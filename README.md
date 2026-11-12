@@ -94,18 +94,19 @@ npm start
 
 ---
 
-## 🧪 Testing
-
-Run the automated customer onboarding and CRM test suite:
-
-```bash
-npx tsx scripts/test-ai-customer-onboarding.ts
-```
+## 🧪 Verification & Maintenance
 
 Run TypeScript compilation check:
 
 ```bash
 npx tsc --noEmit
+```
+
+Verify Hostinger SMTP handshake and clean test/dummy records:
+
+```bash
+npx tsx scripts/verify-smtp-connection.ts
+npm run prisma:clean
 ```
 
 ---
@@ -114,18 +115,19 @@ npx tsc --noEmit
 
 ```
 sapcod/
-├── prisma/               # Prisma schema & SQLite database (dev.db)
+├── prisma/               # Prisma schema, migrations & SQLite database (dev.db)
 ├── public/               # Static assets, branding, and icons
-├── scripts/              # Automated test suites and verification runners
+├── scripts/              # Database seeding, dummy cleanup, SMTP check & reminder scheduler
 ├── src/
 │   ├── app/              # Next.js 15 App Router pages & API routes
-│   │   ├── admin/        # Customer directory & AI chat quality audit pages
-│   │   ├── api/          # Chat, CRM, auth, quote, and appointment APIs
+│   │   ├── acquisition/  # B2B Client Acquisition Master Console (15 modules)
+│   │   ├── admin/        # Customer directory, AI chat audit & demo monitoring
+│   │   ├── api/          # Chat, CRM, auth, quote, appointment & acquisition APIs
 │   │   ├── demo/         # Interactive showcase applications
 │   │   ├── portal/       # Super Admin, Manager, Staff, and Client portals
 │   │   └── portfolio/    # Portfolio showcase pages
 │   ├── components/       # Reusable UI components & AI widget
-│   ├── lib/              # Auth, AI engine, onboarding logic, and Prisma client
+│   ├── lib/              # Auth, DB self-healing, AI engine, onboarding logic & Prisma client
 │   └── styles/           # Global and modular stylesheets
 └── README.md
 ```

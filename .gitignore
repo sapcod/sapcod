@@ -12,6 +12,5 @@ yarn-error.log*
 .env*.production
 .env.production
 .env
-.backup_phase5_1/
 prisma/*.db-journal
 *.tsbuildinfo
