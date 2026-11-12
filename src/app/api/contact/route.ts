@@ -136,15 +136,15 @@ export async function POST(req: NextRequest) {
             <p>Dear <strong>${name}</strong>,</p>
             <p>We have successfully received your project inquiry regarding <strong>${subject || 'Enterprise Solutions'}</strong>. Our engineering consultation desk has logged your request and assigned it to a dedicated solutions specialist.</p>
             
-            <div style="background:#081120; border:1px solid #1e293b; border-left:4px solid #0066ff; border-radius:10px; padding:18px; margin:20px 0;">
-              <div style="font-size:12px; text-transform:uppercase; color:#38bdf8; font-weight:700; letter-spacing:1px; margin-bottom:8px;">Your Submitted Brief:</div>
-              <p style="margin:0; font-size:14px; color:#e2e8f0; line-height:1.6; white-space:pre-wrap;">${message}</p>
-              ${phone ? `<div style="margin-top:10px; font-size:12px; color:#94a3b8;">Registered Contact Phone: <strong>${phone}</strong></div>` : ''}
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #0066ff; border-radius:10px; padding:18px; margin:20px 0;">
+              <div style="font-size:12px; text-transform:uppercase; color:#0284c7; font-weight:700; letter-spacing:1px; margin-bottom:8px;">Your Submitted Brief:</div>
+              <p style="margin:0; font-size:14px; color:#1e293b; line-height:1.6; white-space:pre-wrap;">${message}</p>
+              ${phone ? `<div style="margin-top:10px; font-size:12px; color:#64748b;">Registered Contact Phone: <strong>${phone}</strong></div>` : ''}
             </div>
 
-            <div style="background:rgba(0,102,255,0.08); border:1px solid rgba(0,102,255,0.25); border-radius:10px; padding:16px; margin:18px 0;">
-              <div style="font-weight:700; color:#38bdf8; margin-bottom:6px; font-size:14px;">Next Steps from Our Solutions Team:</div>
-              <ul style="margin:0; padding-left:20px; font-size:13px; color:#cbd5e1; line-height:1.7;">
+            <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:16px; margin:18px 0;">
+              <div style="font-weight:700; color:#0369a1; margin-bottom:6px; font-size:14px;">Next Steps from Our Solutions Team:</div>
+              <ul style="margin:0; padding-left:20px; font-size:13px; color:#334155; line-height:1.7;">
                 <li><strong>Architectural Review:</strong> Our senior tech leads review your scope and suggest optimal tech stack/milestones.</li>
                 <li><strong>Direct Response:</strong> You will receive a direct technical email or phone call within <strong>24 business hours</strong>.</li>
                 <li><strong>Need Urgent Scoping?</strong> Book a priority strategy call directly via our portal or reply to this email.</li>

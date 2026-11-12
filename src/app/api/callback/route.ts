@@ -96,13 +96,13 @@ export async function POST(req: NextRequest) {
             <p>Dear <strong>${fullName}</strong>,</p>
             <p>Thank you for requesting a direct technical consultation with <strong>SapCod Innovation Lab Pvt Ltd</strong>. We have prioritized your callback request in our system.</p>
             
-            <div style="background:#081120; border:1px solid #1e293b; border-left:4px solid #10b981; border-radius:10px; padding:18px; margin:20px 0;">
-              <div style="font-size:12px; text-transform:uppercase; color:#34d399; font-weight:700; letter-spacing:1px; margin-bottom:8px;">Callback Booking Details:</div>
-              <p style="margin:4px 0; font-size:14px; color:#e2e8f0;">&bull; <strong>Registered Phone:</strong> ${phone}</p>
-              <p style="margin:4px 0; font-size:14px; color:#e2e8f0;">&bull; <strong>Preferred Time Window:</strong> ${preferredTime}</p>
-              <p style="margin:4px 0; font-size:14px; color:#e2e8f0;">&bull; <strong>Timezone:</strong> ${timezone}</p>
-              ${requirement ? `<p style="margin:4px 0; font-size:14px; color:#e2e8f0;">&bull; <strong>Requirement Focus:</strong> ${requirement}</p>` : ''}
-              <p style="margin:4px 0; font-size:14px; color:#38bdf8;">&bull; <strong>Request Reference ID:</strong> ${callbackId}</p>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #10b981; border-radius:10px; padding:18px; margin:20px 0;">
+              <div style="font-size:12px; text-transform:uppercase; color:#059669; font-weight:700; letter-spacing:1px; margin-bottom:8px;">Callback Booking Details:</div>
+              <p style="margin:4px 0; font-size:14px; color:#1e293b;">&bull; <strong>Registered Phone:</strong> ${phone}</p>
+              <p style="margin:4px 0; font-size:14px; color:#1e293b;">&bull; <strong>Preferred Time Window:</strong> ${preferredTime}</p>
+              <p style="margin:4px 0; font-size:14px; color:#1e293b;">&bull; <strong>Timezone:</strong> ${timezone}</p>
+              ${requirement ? `<p style="margin:4px 0; font-size:14px; color:#1e293b;">&bull; <strong>Requirement Focus:</strong> ${requirement}</p>` : ''}
+              <p style="margin:4px 0; font-size:14px; color:#0284c7;">&bull; <strong>Request Reference ID:</strong> ${callbackId}</p>
             </div>
 
             <p>A Senior Solutions Architect or Department Lead will call you at <strong>${phone}</strong> during your requested window to discuss requirements, feasibility, and architecture options.</p>

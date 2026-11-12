@@ -186,18 +186,18 @@ export async function processStage1Inquiry(
   const credentialsBlockHtml =
     options?.isNewClient && options?.tempPassword
       ? `
-      <div style="background:#071324; padding:18px; border-radius:10px; border:1px solid rgba(16,185,129,0.35); margin:18px 0;">
-        <p style="margin:0 0 8px; color:#34d399; font-weight:700; font-size:14px;">🔐 Your Client Portal Account Has Been Created</p>
-        <p style="margin:0 0 10px; font-size:13px; color:#cbd5e1;">Track your quotation review, proposals, project milestones, and invoices from your private portal:</p>
-        <p style="margin:4px 0; font-size:13px;"><strong>Portal URL:</strong> <a href="${portalLoginUrl}" style="color:#38bdf8;">${portalLoginUrl}</a></p>
-        <p style="margin:4px 0; font-size:13px;"><strong>Login Email:</strong> <code>${escapeHtml(quote.email)}</code></p>
-        <p style="margin:4px 0; font-size:13px;"><strong>Temporary Password:</strong> <code>${escapeHtml(options.tempPassword)}</code></p>
-        <p style="margin:10px 0 0; font-size:12px; color:#94a3b8;">Note: Project milestones and invoices will populate automatically after our solutions team reviews your brief.</p>
+      <div style="background:#f0fdf4; padding:18px; border-radius:10px; border:1px solid #bbf7d0; border-left:4px solid #10b981; margin:18px 0; color:#14532d;">
+        <p style="margin:0 0 8px; color:#15803d; font-weight:700; font-size:14px;">🔐 Your Client Portal Account Has Been Created</p>
+        <p style="margin:0 0 10px; font-size:13px; color:#166534;">Track your quotation review, proposals, project milestones, and invoices from your private portal:</p>
+        <p style="margin:4px 0; font-size:13px;"><strong>Portal URL:</strong> <a href="${portalLoginUrl}" style="color:#0284c7; text-decoration:underline;">${portalLoginUrl}</a></p>
+        <p style="margin:4px 0; font-size:13px;"><strong>Login Email:</strong> <code style="background:#dcfce7; padding:2px 6px; border-radius:4px; color:#15803d;">${escapeHtml(quote.email)}</code></p>
+        <p style="margin:4px 0; font-size:13px;"><strong>Temporary Password:</strong> <code style="background:#dcfce7; padding:2px 6px; border-radius:4px; color:#15803d;">${escapeHtml(options.tempPassword)}</code></p>
+        <p style="margin:10px 0 0; font-size:12px; color:#15803d;">Note: Project milestones and invoices will populate automatically after our solutions team reviews your brief.</p>
       </div>`
       : `
-      <div style="background:#071324; padding:16px; border-radius:10px; border:1px solid rgba(56,189,248,0.28); margin:18px 0;">
-        <p style="margin:0 0 6px; color:#38bdf8; font-weight:700; font-size:14px;">🔐 Client Portal Access</p>
-        <p style="margin:0; font-size:13px; color:#cbd5e1;">Sign in at <a href="${portalLoginUrl}" style="color:#38bdf8;">${portalLoginUrl}</a> with <strong>${escapeHtml(quote.email)}</strong> to track your quotation status (Ref: <strong>${escapeHtml(quote.quoteRef)}</strong>).</p>
+      <div style="background:#f8fafc; padding:16px; border-radius:10px; border:1px solid #e2e8f0; border-left:4px solid #0284c7; margin:18px 0; color:#1e293b;">
+        <p style="margin:0 0 6px; color:#0369a1; font-weight:700; font-size:14px;">🔐 Client Portal Access</p>
+        <p style="margin:0; font-size:13px; color:#334155;">Sign in at <a href="${portalLoginUrl}" style="color:#0284c7; font-weight:600;">${portalLoginUrl}</a> with <strong>${escapeHtml(quote.email)}</strong> to track your quotation status (Ref: <strong>${escapeHtml(quote.quoteRef)}</strong>).</p>
       </div>`;
 
   const clientEmailHtml = `
@@ -205,29 +205,29 @@ export async function processStage1Inquiry(
     <p>Dear <strong>${escapeHtml(quote.fullName)}</strong>,</p>
     <p>Thank you for consulting <strong>SapCod Innovation Lab Pvt Ltd</strong> for your upcoming engineering initiative. Our solutions architecture desk has formally logged your project brief under Reference ID <strong>#${escapeHtml(quote.quoteRef)}</strong>.</p>
 
-    <div style="background:#081120; border:1px solid #1e293b; border-left:4px solid #0066ff; border-radius:12px; padding:20px; color:#e2e8f0; margin:22px 0;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px; margin-bottom:12px;">
-        <span style="font-size:12px; text-transform:uppercase; color:#38bdf8; font-weight:700; letter-spacing:1px;">Quotation Summary</span>
-        <span style="font-family:monospace; background:rgba(0,102,255,0.2); color:#60a5fa; padding:2px 8px; border-radius:4px; font-weight:700; font-size:12px;">#${escapeHtml(quote.quoteRef)}</span>
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #0066ff; border-radius:12px; padding:20px; color:#1e293b; margin:22px 0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
+        <span style="font-size:12px; text-transform:uppercase; color:#0369a1; font-weight:700; letter-spacing:1px;">Quotation Summary</span>
+        <span style="font-family:monospace; background:#eff6ff; color:#0066ff; border:1px solid #bfdbfe; padding:2px 8px; border-radius:4px; font-weight:700; font-size:12px;">#${escapeHtml(quote.quoteRef)}</span>
       </div>
       <p style="margin:4px 0 8px; font-size:14px;"><strong>Service Category:</strong> ${escapeHtml(quote.serviceCategory)}</p>
       <p style="margin:4px 0 8px; font-size:14px;"><strong>Selected Investment Tier:</strong> ${escapeHtml(quote.budgetRange || 'Custom / Flexible')} (${escapeHtml(quote.currency || 'USD')})</p>
       <p style="margin:4px 0 8px; font-size:14px;"><strong>Target Timeline:</strong> ${escapeHtml(quote.timeline || 'Discuss on Discovery Call')}</p>
       ${options?.assignedDepartment ? `<p style="margin:4px 0 8px; font-size:14px;"><strong>Assigned Fleet:</strong> ${escapeHtml(options.assignedDepartment)}</p>` : ''}
-      <div style="margin-top:14px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.06);">
-        <strong style="font-size:13px; color:#94a3b8; display:block; margin-bottom:4px;">Submitted Requirements:</strong>
-        <p style="margin:0; font-size:13px; color:#cbd5e1; line-height:1.6; white-space:pre-wrap;">${escapeHtml(quote.projectDetails.slice(0, 600))}${quote.projectDetails.length > 600 ? '...' : ''}</p>
+      <div style="margin-top:14px; padding-top:10px; border-top:1px solid #e2e8f0;">
+        <strong style="font-size:13px; color:#475569; display:block; margin-bottom:4px;">Submitted Requirements:</strong>
+        <p style="margin:0; font-size:13px; color:#334155; line-height:1.6; white-space:pre-wrap;">${escapeHtml(quote.projectDetails.slice(0, 600))}${quote.projectDetails.length > 600 ? '...' : ''}</p>
       </div>
-      <div style="margin-top:12px; padding:10px 12px; background:rgba(56,189,248,0.06); border-radius:6px; font-size:12px; color:#38bdf8;">
+      <div style="margin-top:12px; padding:10px 12px; background:#eff6ff; border:1px solid #dbeafe; border-radius:6px; font-size:12px; color:#0369a1;">
         <strong>Recommended Tech Stack:</strong> ${escapeHtml(aiTechStack)}
       </div>
     </div>
 
     ${credentialsBlockHtml}
 
-    <div style="background:rgba(0,102,255,0.06); border:1px solid rgba(0,102,255,0.2); border-radius:12px; padding:18px; margin:22px 0;">
-      <div style="font-weight:700; color:#38bdf8; font-size:14px; margin-bottom:8px;">Standard 24-Hour Review &amp; Onboarding Workflow:</div>
-      <ol style="margin:0; padding-left:20px; color:#cbd5e1; font-size:13px; line-height:1.75;">
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:18px; margin:22px 0;">
+      <div style="font-weight:700; color:#0f172a; font-size:14px; margin-bottom:8px;">Standard 24-Hour Review &amp; Onboarding Workflow:</div>
+      <ol style="margin:0; padding-left:20px; color:#334155; font-size:13px; line-height:1.75;">
         <li><strong>Architecture Scoping:</strong> Our Lead Architect reviews your functional specifications, API needs, and concurrency model.</li>
         <li><strong>Tailored Proposal &amp; Milestone Plan:</strong> Within <strong>24 business hours</strong>, a phased roadmap with commercial estimates is published directly to your Client Workspace.</li>
         <li><strong>Sprint Kickoff:</strong> Upon mutual agreement, our developers and DevOps engineers initiate sprint milestone 1.</li>
@@ -434,8 +434,8 @@ export async function processStage2ProposalSent(quotationId: string, proposalUrl
       <h2>Your Tailored Project Proposal & Client Workspace</h2>
       <p>Dear ${quote.fullName},</p>
       <p>Our solutions architecture team has completed the technical proposal for your project: <strong>${quote.serviceCategory}</strong>.</p>
-      <div style="background:#0f172a; padding:18px; border-radius:10px; color:#e2e8f0; margin:18px 0; border:1px solid #0066ff;">
-        <h4 style="margin:0 0 10px; color:#38bdf8;">Client Portal Access Details</h4>
+      <div style="background:#f8fafc; padding:18px; border-radius:10px; color:#1e293b; margin:18px 0; border:1px solid #e2e8f0; border-left:4px solid #0066ff;">
+        <h4 style="margin:0 0 10px; color:#0f172a;">Client Portal Access Details</h4>
         <p style="margin:0 0 6px;"><strong>Portal URL:</strong> https://sapcod.com/portal/login</p>
         <p style="margin:0 0 6px;"><strong>Username / Email:</strong> ${quote.email}</p>
         <p style="margin:0 0 6px;"><strong>Temporary Password:</strong> ${generatedPass}</p>

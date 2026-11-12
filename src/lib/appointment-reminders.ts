@@ -272,7 +272,7 @@ export async function processAppointmentReminders(options?: {
                     <h2>Consultation Reminder — Tomorrow</h2>
                     <p>Dear ${apt.clientName},</p>
                     <p>This is a reminder that your 1-on-1 strategy consultation with SapCod Senior Solutions Architects is scheduled for tomorrow.</p>
-                    <div style="background:#0f172a; padding:18px; border-radius:10px; color:#e2e8f0; margin:18px 0; border:1px solid #0066ff;">
+                    <div style="background:#f8fafc; padding:18px; border-radius:10px; color:#1e293b; margin:18px 0; border:1px solid #e2e8f0; border-left:4px solid #0066ff;">
                       <p style="margin:0 0 6px;"><strong>Reference:</strong> ${apt.appointmentRef}</p>
                       <p style="margin:0 0 6px;"><strong>Date:</strong> ${apt.scheduledDate}</p>
                       <p style="margin:0 0 6px;"><strong>Your Local Time:</strong> ${apt.clientTimeSlot || timeInfo.clientDisplay} (${apt.clientTimezone})</p>
@@ -377,7 +377,7 @@ export async function processAppointmentReminders(options?: {
                     <h2>Consultation Starting in ~2 Hours</h2>
                     <p>Dear ${apt.clientName},</p>
                     <p>Your 1-on-1 strategy consultation with SapCod Senior Solutions Architects begins in approximately two hours.</p>
-                    <div style="background:#0f172a; padding:18px; border-radius:10px; color:#e2e8f0; margin:18px 0; border:1px solid #10b981;">
+                    <div style="background:#f8fafc; padding:18px; border-radius:10px; color:#1e293b; margin:18px 0; border:1px solid #e2e8f0; border-left:4px solid #10b981;">
                       <p style="margin:0 0 6px;"><strong>Reference:</strong> ${apt.appointmentRef}</p>
                       <p style="margin:0 0 6px;"><strong>Scheduled Date:</strong> ${apt.scheduledDate}</p>
                       <p style="margin:0 0 6px;"><strong>Your Local Time:</strong> ${apt.clientTimeSlot || timeInfo.clientDisplay} (${apt.clientTimezone})</p>
