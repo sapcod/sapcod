@@ -129,7 +129,7 @@ export async function PATCH(req: NextRequest) {
         where: { projectId: task.projectId },
       });
       const completedCount = allTasks.filter((t) => t.status === 'COMPLETED' || t.status === 'APPROVED').length;
-      const progress = Math.min(100, Math.max(20, Math.round((completedCount / (allTasks.length || 1)) * 80) + 20));
+      const progress = allTasks.length > 0 ? Math.min(100, Math.round((completedCount / allTasks.length) * 100)) : 0;
 
       const updatedProject = await prisma.project.update({
         where: { id: task.projectId },

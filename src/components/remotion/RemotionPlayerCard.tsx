@@ -50,6 +50,7 @@ export default function RemotionPlayerCard({
   compositionWidth = 560,
   compositionHeight = 440,
   fps = 60,
+  inputProps,
   className = '',
   style = {},
 }: RemotionPlayerCardProps) {
@@ -164,7 +165,7 @@ export default function RemotionPlayerCard({
           position: 'relative',
         }}
       >
-        <Component frame={frame} theme={theme} />
+        <Component frame={frame} theme={theme} {...(inputProps || {})} />
       </div>
     </div>
   );

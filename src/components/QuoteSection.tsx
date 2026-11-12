@@ -400,7 +400,7 @@ export default function QuoteSection() {
                       <span>Automated Client Portal Provisioned</span>
                     </div>
                     <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
-                      We have auto-generated your secure workspace where you can review your live architecture proposal, digital NDA, and sprint telemetry.
+                      Your client account is ready. Log in anytime to check quote status — proposals, milestones, and invoices will appear here as our team publishes them.
                     </div>
                     <div style={{ marginTop: '10px', fontSize: '0.8rem', fontFamily: 'monospace', color: '#38bdf8' }}>
                       Login: <strong>{successData.autoCredentials.email}</strong> • Password: <strong>{successData.autoCredentials.tempPassword}</strong>

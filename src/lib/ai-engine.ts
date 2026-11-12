@@ -260,15 +260,40 @@ export async function processStage2ProposalSent(quotationId: string, proposalUrl
   return { clientUserId: clientUser.id };
 }
 
+function resolveDepartmentFromService(serviceCategory: string) {
+  const s = (serviceCategory || '').toUpperCase();
+  if (s.includes('AI') || s.includes('TRADING') || s.includes('ALGO')) return 'AI_TRADING' as const;
+  if (s.includes('MARKETING') || s.includes('SEO') || s.includes('GROWTH')) return 'MARKETING' as const;
+  if (s.includes('OPERATIONS') || s.includes('CLOUD') || s.includes('DEVOPS') || s.includes('INFRA')) return 'OPERATIONS' as const;
+  return 'DEVELOPER' as const;
+}
+
 /**
- * Stage 3: Quote Approved -> Auto Project Workspace + AI Milestones Breakdown
+ * Stage 3: Client Approval -> Project Workspace Creation (Zero Fake Progress / No Unsolicited Milestones)
  */
-export async function processStage3ProjectOnboarding(quotationId: string) {
+export async function processStage3ProjectOnboarding(
+  quotationId: string,
+  options?: { initialProgress?: number; createDefaultMilestones?: boolean; startProject?: boolean }
+) {
   const quote = await prisma.quotation.findUnique({
     where: { id: quotationId },
   });
-  if (!quote || !quote.clientUserId) return;
+  if (!quote || !quote.clientUserId) return null;
 
+  // Idempotent: if a Project already exists for this quotation, return it instead of throwing P2002
+  const existing = await prisma.project.findUnique({
+    where: { quotationId: quote.id },
+    include: { milestones: { orderBy: { orderIndex: 'asc' } } },
+  });
+  if (existing) {
+    await prisma.quotation.update({
+      where: { id: quote.id },
+      data: { status: 'APPROVED' },
+    });
+    return existing;
+  }
+
+  const assignedDepartment = resolveDepartmentFromService(quote.serviceCategory);
   const projectCode = `SAP-PRJ-${new Date().getFullYear()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
   const project = await prisma.project.create({
@@ -277,61 +302,57 @@ export async function processStage3ProjectOnboarding(quotationId: string) {
       title: `${quote.companyName ? quote.companyName + ' - ' : ''}${quote.serviceCategory}`,
       description: quote.projectDetails,
       serviceCategory: quote.serviceCategory,
-      status: 'IN_PROGRESS',
-      progressPct: 10,
+      department: assignedDepartment,
+      status: options?.startProject ? 'IN_PROGRESS' : 'ONBOARDING',
+      progressPct: options?.initialProgress ?? 0,
       clientUserId: quote.clientUserId,
       quotationId: quote.id,
-      startDate: new Date(),
-      targetDeliveryDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days default
+      startDate: options?.startProject ? new Date() : null,
+      targetDeliveryDate: null,
     },
   });
 
-  // AI Milestones Breakdown
-  const milestones = [
-    { title: 'Project Initialization & Technical Spec Architecture', order: 1, isCompleted: true },
-    { title: 'Core Business Logic & Backend API Integration', order: 2, isCompleted: false },
-    { title: 'Frontend UI/UX Implementation & High-Performance Optimization', order: 3, isCompleted: false },
-    { title: 'Quality Assurance, Security Audits & UAT Testing', order: 4, isCompleted: false },
-    { title: 'Production Deployment, CI/CD Setup & Handover Documentation', order: 5, isCompleted: false },
-  ];
+  // Optionally create starter milestone checklist (all unchecked until completed by team)
+  if (options?.createDefaultMilestones) {
+    const milestones = [
+      { title: 'Project Initialization & Technical Spec Architecture', order: 1 },
+      { title: 'Core Business Logic & Backend API Integration', order: 2 },
+      { title: 'Frontend UI/UX Implementation & High-Performance Optimization', order: 3 },
+      { title: 'Quality Assurance, Security Audits & UAT Testing', order: 4 },
+      { title: 'Production Deployment, CI/CD Setup & Handover Documentation', order: 5 },
+    ];
 
-  for (const m of milestones) {
-    await prisma.milestone.create({
-      data: {
-        projectId: project.id,
-        title: m.title,
-        orderIndex: m.order,
-        isCompleted: m.isCompleted,
-      },
-    });
+    for (const m of milestones) {
+      await prisma.milestone.create({
+        data: {
+          projectId: project.id,
+          title: m.title,
+          orderIndex: m.order,
+          isCompleted: false,
+        },
+      });
+    }
   }
 
-  // Auto assign initial tasks to Developer department
-  const juniorDev = await prisma.user.findFirst({
+  // Auto assign initial internal task to concerned department
+  const deptStaff = await prisma.user.findFirst({
     where: {
       role: 'STAFF',
-      staffProfile: { department: 'DEVELOPER', escalationLevel: 'JUNIOR' },
-    },
-  });
-
-  const seniorDev = await prisma.user.findFirst({
-    where: {
-      role: 'STAFF',
-      staffProfile: { department: 'DEVELOPER', escalationLevel: 'SENIOR_QA' },
+      staffProfile: { department: assignedDepartment },
+      isActive: true,
     },
   });
 
   await prisma.task.create({
     data: {
       projectId: project.id,
-      title: 'Initialize Repository & Setup Architecture Modules',
-      description: `Setup foundational code architecture, secure environment variables, and initial schema for ${project.title}`,
-      department: 'DEVELOPER',
+      title: 'Initialize Project Milestones, Timeline & Staging Setup',
+      description: `Configure official project roadmap, milestones, staging links, and client-facing updates for ${project.title}`,
+      department: assignedDepartment,
       priority: 'HIGH',
-      status: 'IN_PROGRESS',
+      status: 'TODO',
       escalationLevel: 'JUNIOR',
-      assignedStaffId: juniorDev?.id,
-      currentReviewerId: seniorDev?.id,
+      assignedStaffId: deptStaff?.id,
     },
   });
 
@@ -430,11 +451,13 @@ export async function processStage4TaskEscalation(taskId: string, staffUserId: s
   });
   if (allTasks.length > 0) {
     const completedCount = allTasks.filter((t) => t.status === 'COMPLETED' || t.status === 'APPROVED').length;
-    const progress = Math.min(100, Math.round((completedCount / allTasks.length) * 85) + 15);
-    await prisma.project.update({
-      where: { id: task.projectId },
-      data: { progressPct: progress },
-    });
+    if (completedCount > 0) {
+      const progress = Math.min(100, Math.round((completedCount / allTasks.length) * 100));
+      await prisma.project.update({
+        where: { id: task.projectId },
+        data: { progressPct: progress },
+      });
+    }
   }
 
   return updatedTask;

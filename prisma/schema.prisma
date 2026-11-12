@@ -69,6 +69,7 @@ model User {
   createdPopups        PromoPopup[]          @relation("PopupCreator")
   assignedInquiries    ContactInquiry[]      @relation("AssignedLeadStaff")
   clientProjects       Project[]             @relation("ClientProjects")
+  clientInvoices       Invoice[]             @relation("ClientInvoices")
   createdQuotations    Quotation[]           @relation("ClientQuotations")
   aiVisitorSessions    AiVisitorSession[]
   userMemories         UserMemory[]
@@ -189,9 +190,10 @@ model Quotation {
   aiScopeEstimate String?
   aiTechStack     String?
   
-  proposalUrl     String?
-  proposalNotes   String?
-  proposalSentAt  DateTime?
+  proposalUrl           String?
+  proposalNotes         String?
+  clientProposalSummary String?
+  proposalSentAt        DateTime?
 
   clientUserId    String?
   clientUser      User?       @relation("ClientQuotations", fields: [clientUserId], references: [id], onDelete: SetNull)
@@ -283,9 +285,28 @@ model Project {
   title              String
   description        String
   serviceCategory    String
+  department         DepartmentType  @default(DEVELOPER)
   status             ProjectStatus   @default(ONBOARDING)
   progressPct        Int             @default(0)
   
+  // Client-facing delivery updates (only populated when updated by Admin / Dept)
+  sprintLabel        String?
+  buildStatus        String?
+  stagingUrl         String?
+  productionUrl      String?
+  docsUrl            String?
+  clientUpdateNote   String?
+  warrantyStatus     String?
+
+  // Project Mutual NDA state
+  ndaRequired        Boolean         @default(false)
+  ndaSigned          Boolean         @default(false)
+  ndaSignerName      String?
+  ndaSignerTitle     String?
+  ndaSignerCompany   String?
+  ndaSignedAt        DateTime?
+  ndaHash            String?
+
   clientUserId       String
   clientUser         User            @relation("ClientProjects", fields: [clientUserId], references: [id], onDelete: Cascade)
   
@@ -299,9 +320,43 @@ model Project {
   milestones         Milestone[]
   tasks              Task[]
   supportTickets     SupportTicket[]
+  invoices           Invoice[]
   
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
+}
+
+enum InvoiceStatus {
+  UNPAID
+  PAYMENT_SUBMITTED
+  PAID
+  SCHEDULED
+  CANCELLED
+}
+
+model Invoice {
+  id             String        @id @default(uuid())
+  invoiceRef     String        @unique // e.g. SAP-INV-2026-A1B2
+  clientUserId   String
+  clientUser     User          @relation("ClientInvoices", fields: [clientUserId], references: [id], onDelete: Cascade)
+  projectId      String?
+  project        Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  description    String
+  amount         Float
+  currency       String        @default("USD")
+  status         InvoiceStatus @default(UNPAID)
+  dueDate        DateTime?
+  paidAt         DateTime?
+  paymentRail    String?
+  transactionRef String?
+  notes          String?
+  createdByEmail String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([clientUserId])
+  @@index([projectId])
+  @@index([status])
 }
 
 model Milestone {

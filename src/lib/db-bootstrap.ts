@@ -336,9 +336,29 @@ async function repairLegacyBaselineDrift() {
     { name: 'aiTechStack', ddl: '"aiTechStack" TEXT' },
     { name: 'proposalUrl', ddl: '"proposalUrl" TEXT' },
     { name: 'proposalNotes', ddl: '"proposalNotes" TEXT' },
+    { name: 'clientProposalSummary', ddl: '"clientProposalSummary" TEXT' },
     { name: 'proposalSentAt', ddl: '"proposalSentAt" DATETIME' },
     { name: 'clientUserId', ddl: '"clientUserId" TEXT' },
     { name: 'ipAddress', ddl: '"ipAddress" TEXT' },
+  ]);
+
+  // 9. Project: ensure client-facing update, department & NDA columns exist
+  await ensureColumnsExist('Project', [
+    { name: 'department', ddl: `"department" TEXT NOT NULL DEFAULT 'DEVELOPER'` },
+    { name: 'sprintLabel', ddl: '"sprintLabel" TEXT' },
+    { name: 'buildStatus', ddl: '"buildStatus" TEXT' },
+    { name: 'stagingUrl', ddl: '"stagingUrl" TEXT' },
+    { name: 'productionUrl', ddl: '"productionUrl" TEXT' },
+    { name: 'docsUrl', ddl: '"docsUrl" TEXT' },
+    { name: 'clientUpdateNote', ddl: '"clientUpdateNote" TEXT' },
+    { name: 'warrantyStatus', ddl: '"warrantyStatus" TEXT' },
+    { name: 'ndaRequired', ddl: '"ndaRequired" BOOLEAN NOT NULL DEFAULT 0' },
+    { name: 'ndaSigned', ddl: '"ndaSigned" BOOLEAN NOT NULL DEFAULT 0' },
+    { name: 'ndaSignerName', ddl: '"ndaSignerName" TEXT' },
+    { name: 'ndaSignerTitle', ddl: '"ndaSignerTitle" TEXT' },
+    { name: 'ndaSignerCompany', ddl: '"ndaSignerCompany" TEXT' },
+    { name: 'ndaSignedAt', ddl: '"ndaSignedAt" DATETIME' },
+    { name: 'ndaHash', ddl: '"ndaHash" TEXT' },
   ]);
 }
 
@@ -540,8 +560,23 @@ export async function ensureCoreDatabaseReady(force = false): Promise<boolean> {
           "title" TEXT NOT NULL,
           "description" TEXT NOT NULL,
           "serviceCategory" TEXT NOT NULL,
+          "department" TEXT NOT NULL DEFAULT 'DEVELOPER',
           "status" TEXT NOT NULL DEFAULT 'ONBOARDING',
           "progressPct" INTEGER NOT NULL DEFAULT 0,
+          "sprintLabel" TEXT,
+          "buildStatus" TEXT,
+          "stagingUrl" TEXT,
+          "productionUrl" TEXT,
+          "docsUrl" TEXT,
+          "clientUpdateNote" TEXT,
+          "warrantyStatus" TEXT,
+          "ndaRequired" BOOLEAN NOT NULL DEFAULT 0,
+          "ndaSigned" BOOLEAN NOT NULL DEFAULT 0,
+          "ndaSignerName" TEXT,
+          "ndaSignerTitle" TEXT,
+          "ndaSignerCompany" TEXT,
+          "ndaSignedAt" DATETIME,
+          "ndaHash" TEXT,
           "clientUserId" TEXT NOT NULL,
           "quotationId" TEXT,
           "startDate" DATETIME,
@@ -887,6 +922,29 @@ export async function ensureCoreDatabaseReady(force = false): Promise<boolean> {
         'Create KnowledgeBaseItem'
       );
 
+      // 28. Invoice
+      await safeExecute(
+        `CREATE TABLE IF NOT EXISTS "Invoice" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "invoiceRef" TEXT NOT NULL,
+          "clientUserId" TEXT NOT NULL,
+          "projectId" TEXT,
+          "description" TEXT NOT NULL,
+          "amount" REAL NOT NULL,
+          "currency" TEXT NOT NULL DEFAULT 'USD',
+          "status" TEXT NOT NULL DEFAULT 'UNPAID',
+          "dueDate" DATETIME,
+          "paidAt" DATETIME,
+          "paymentRail" TEXT,
+          "transactionRef" TEXT,
+          "notes" TEXT,
+          "createdByEmail" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );`,
+        'Create Invoice'
+      );
+
       // Repair any drifted legacy columns on pre-existing DBs
       await repairLegacyBaselineDrift();
 
@@ -903,6 +961,10 @@ export async function ensureCoreDatabaseReady(force = false): Promise<boolean> {
         `CREATE INDEX IF NOT EXISTS "AppointmentReminderLog_sentAt_idx" ON "AppointmentReminderLog"("sentAt");`,
         `CREATE UNIQUE INDEX IF NOT EXISTS "Project_projectCode_key" ON "Project"("projectCode");`,
         `CREATE UNIQUE INDEX IF NOT EXISTS "Project_quotationId_key" ON "Project"("quotationId");`,
+        `CREATE UNIQUE INDEX IF NOT EXISTS "Invoice_invoiceRef_key" ON "Invoice"("invoiceRef");`,
+        `CREATE INDEX IF NOT EXISTS "Invoice_clientUserId_idx" ON "Invoice"("clientUserId");`,
+        `CREATE INDEX IF NOT EXISTS "Invoice_projectId_idx" ON "Invoice"("projectId");`,
+        `CREATE INDEX IF NOT EXISTS "Invoice_status_idx" ON "Invoice"("status");`,
         `CREATE UNIQUE INDEX IF NOT EXISTS "SupportTicket_ticketRef_key" ON "SupportTicket"("ticketRef");`,
         `CREATE UNIQUE INDEX IF NOT EXISTS "SeoPage_slug_key" ON "SeoPage"("slug");`,
         `CREATE UNIQUE INDEX IF NOT EXISTS "SeoPage_path_key" ON "SeoPage"("path");`,

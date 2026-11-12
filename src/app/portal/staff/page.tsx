@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import TeamChatWidget from '@/components/TeamChatWidget';
 import TaskKanbanBoard from '@/components/TaskKanbanBoard';
 import SlaCountdownBadge from '@/components/SlaCountdownBadge';
+import ProjectDeliveryManager from '@/components/portal/ProjectDeliveryManager';
+import BillingInvoicesManager from '@/components/portal/BillingInvoicesManager';
 
 interface TaskItem {
   id: string;
@@ -270,6 +272,22 @@ export default function StaffPortalPage() {
           </button>
           <button
             type="button"
+            className={`portal-nav-btn ${activeDept === 'CLIENT_PROJECTS' ? 'active' : ''}`}
+            onClick={() => setActiveDept('CLIENT_PROJECTS')}
+          >
+            <i className="fas fa-diagram-project" style={{ color: '#06b6d4' }}></i>
+            <span>Client Projects</span>
+          </button>
+          <button
+            type="button"
+            className={`portal-nav-btn ${activeDept === 'CLIENT_BILLING' ? 'active' : ''}`}
+            onClick={() => setActiveDept('CLIENT_BILLING')}
+          >
+            <i className="fas fa-receipt" style={{ color: '#fbbf24' }}></i>
+            <span>Client Billing</span>
+          </button>
+          <button
+            type="button"
             className={`portal-nav-btn ${activeDept === 'TEAM_CHAT' ? 'active' : ''}`}
             onClick={() => setActiveDept('TEAM_CHAT')}
             style={{ borderLeft: activeDept === 'TEAM_CHAT' ? '3px solid #0066ff' : 'none' }}
@@ -305,7 +323,15 @@ export default function StaffPortalPage() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <h1 className="portal-page-title">
-                {activeDept === 'SUPPORT' ? 'Support Desk' : activeDept === 'TEAM_CHAT' ? 'Team Chat' : `${activeDept.replace(/_/g, ' ')} Workspace`}
+                {activeDept === 'SUPPORT'
+                  ? 'Support Desk'
+                  : activeDept === 'TEAM_CHAT'
+                    ? 'Team Chat'
+                    : activeDept === 'CLIENT_PROJECTS'
+                      ? 'Client Projects & Milestones'
+                      : activeDept === 'CLIENT_BILLING'
+                        ? 'Client Billing & Invoices'
+                        : `${activeDept.replace(/_/g, ' ')} Workspace`}
               </h1>
               <span className="pulse-indicator" style={{ color: '#10b981' }}>
                 <span className="pulse-dot pulse-dot-green"></span>
@@ -398,8 +424,23 @@ export default function StaffPortalPage() {
           </div>
         </div>
 
-        {/* WORKSPACE: LIVE TEAM CHAT */}
-        {activeDept === 'TEAM_CHAT' ? (
+        {/* WORKSPACE: CLIENT PROJECTS / BILLING / TEAM CHAT */}
+        {activeDept === 'CLIENT_PROJECTS' ? (
+          <div style={{ marginBottom: '32px' }}>
+            <ProjectDeliveryManager
+              currentUserRole={user.role}
+              currentUserDepartment={user.department}
+              onDataChanged={() => loadStaffData()}
+            />
+          </div>
+        ) : activeDept === 'CLIENT_BILLING' ? (
+          <div style={{ marginBottom: '32px' }}>
+            <BillingInvoicesManager
+              currentUserRole={user.role}
+              currentUserDepartment={user.department}
+            />
+          </div>
+        ) : activeDept === 'TEAM_CHAT' ? (
           <div style={{ marginBottom: '32px' }}>
             <TeamChatWidget currentUser={user} defaultChannel="general" />
           </div>

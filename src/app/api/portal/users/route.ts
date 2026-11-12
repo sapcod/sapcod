@@ -8,8 +8,25 @@ export async function GET(req: NextRequest) {
   try {
     await ensureCoreDatabaseReady();
     const caller = await getCurrentUser();
-    if (!caller || (caller.role !== 'SUPER_ADMIN' && caller.role !== 'MANAGER')) {
+    if (!caller || (caller.role !== 'SUPER_ADMIN' && caller.role !== 'MANAGER' && caller.role !== 'STAFF')) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
+    }
+
+    if (caller.role === 'STAFF') {
+      const clients = await withDbRetry(() =>
+        prisma.user.findMany({
+          where: { role: 'CLIENT', isActive: true },
+          select: {
+            id: true,
+            email: true,
+            fullName: true,
+            role: true,
+            clientProfile: { select: { companyName: true } },
+          },
+          orderBy: { createdAt: 'desc' },
+        })
+      );
+      return NextResponse.json({ success: true, users: clients });
     }
 
     const users = await withDbRetry(() =>

@@ -9,6 +9,8 @@ import TeamChatWidget from '@/components/TeamChatWidget';
 import DemoMonitoringConsole from '@/components/admin/DemoMonitoringConsole';
 import AdminCustomersView from '@/components/admin/AdminCustomersView';
 import AdminAiChatsView from '@/components/admin/AdminAiChatsView';
+import ProjectDeliveryManager from '@/components/portal/ProjectDeliveryManager';
+import BillingInvoicesManager from '@/components/portal/BillingInvoicesManager';
 
 export default function SuperAdminPortalPage() {
   const router = useRouter();
@@ -19,6 +21,8 @@ export default function SuperAdminPortalPage() {
     | 'kanban'
     | 'team-chat'
     | 'quotes-pipeline'
+    | 'client-projects'
+    | 'client-billing'
     | 'appointments'
     | 'pricing-manager'
     | 'seo-manager'
@@ -63,6 +67,7 @@ export default function SuperAdminPortalPage() {
   const [selectedQuote, setSelectedQuote] = useState<any | null>(null);
   const [quoteStatusUpdate, setQuoteStatusUpdate] = useState('');
   const [quoteProposalUrl, setQuoteProposalUrl] = useState('');
+  const [quoteClientSummary, setQuoteClientSummary] = useState('');
   const [copiedProposal, setCopiedProposal] = useState(false);
   const [showDraftPreview, setShowDraftPreview] = useState(false);
 
@@ -379,6 +384,7 @@ export default function SuperAdminPortalPage() {
         quoteId: selectedQuote.id,
         status: quoteStatusUpdate || selectedQuote.status,
         proposalUrl: quoteProposalUrl,
+        clientProposalSummary: quoteClientSummary,
       }),
     });
 
@@ -614,6 +620,22 @@ export default function SuperAdminPortalPage() {
           </button>
           <button
             type="button"
+            className={`portal-nav-btn ${activeTab === 'client-projects' ? 'active' : ''}`}
+            onClick={() => setActiveTab('client-projects')}
+          >
+            <i className="fas fa-diagram-project" style={{ color: '#06b6d4' }}></i>
+            <span>Client Projects &amp; Delivery</span>
+          </button>
+          <button
+            type="button"
+            className={`portal-nav-btn ${activeTab === 'client-billing' ? 'active' : ''}`}
+            onClick={() => setActiveTab('client-billing')}
+          >
+            <i className="fas fa-receipt" style={{ color: '#10b981' }}></i>
+            <span>Client Billing &amp; Invoices</span>
+          </button>
+          <button
+            type="button"
             className={`portal-nav-btn ${activeTab === 'appointments' ? 'active' : ''}`}
             onClick={() => setActiveTab('appointments')}
           >
@@ -756,6 +778,8 @@ export default function SuperAdminPortalPage() {
                 {activeTab === 'kanban' && 'Task & Sprint Board'}
                 {activeTab === 'team-chat' && 'Team Chat & Discussions'}
                 {activeTab === 'quotes-pipeline' && 'Client Proposals & Leads'}
+                {activeTab === 'client-projects' && 'Client Projects & Delivery Control'}
+                {activeTab === 'client-billing' && 'Client Billing & Milestone Invoices'}
                 {activeTab === 'appointments' && 'Scheduled Meetings'}
                 {activeTab === 'pricing-manager' && 'Service Pricing & Packages'}
                 {activeTab === 'seo-manager' && 'SEO & Social Media Previews'}
@@ -1292,10 +1316,10 @@ export default function SuperAdminPortalPage() {
                         >
                           <option value="DEVELOPER">Development &amp; Architecture</option>
                           <option value="AI_TRADING">AI &amp; Algorithmic Trading</option>
+                          <option value="OPERATIONS">Operations &amp; DevOps</option>
                           <option value="SALES">Sales &amp; Enterprise Solutions</option>
-                          <option value="QA">QA &amp; Security Auditing</option>
+                          <option value="ACCOUNTS">Accounts &amp; Billing</option>
                           <option value="MARKETING">Growth &amp; GEO Marketing</option>
-                          <option value="SUPPORT">Client Success &amp; Support</option>
                           <option value="MANAGEMENT">Executive Management</option>
                         </select>
                       </div>
@@ -1477,6 +1501,7 @@ export default function SuperAdminPortalPage() {
                                 setSelectedQuote(q);
                                 setQuoteStatusUpdate(q.status);
                                 setQuoteProposalUrl(q.proposalUrl || '');
+                                setQuoteClientSummary(q.clientProposalSummary || '');
                               }}
                             >
                               Inspect Scope
@@ -1628,6 +1653,19 @@ export default function SuperAdminPortalPage() {
                       style={{ width: '100%', padding: '10px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', color: '#fff' }}
                     />
                   </div>
+                </div>
+
+                <div style={{ marginBottom: '18px' }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '4px' }}>
+                    Client-Facing Proposal Summary (Visible in Client Portal when status is PROPOSAL_SENT or APPROVED)
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder="Official scope breakdown, milestone timeline, and deliverables to show client..."
+                    value={quoteClientSummary}
+                    onChange={(e) => setQuoteClientSummary(e.target.value)}
+                    style={{ width: '100%', padding: '10px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', color: '#fff', fontSize: '0.85rem' }}
+                  />
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
@@ -2881,6 +2919,33 @@ export default function SuperAdminPortalPage() {
         {activeTab === 'customers' && (
           <div style={{ marginBottom: '32px' }}>
             <AdminCustomersView embedded={true} />
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB: CLIENT PROJECTS & DELIVERY CONTROL */}
+        {/* ========================================================================= */}
+        {activeTab === 'client-projects' && (
+          <div style={{ marginBottom: '32px' }}>
+            <ProjectDeliveryManager
+              currentUserRole={user?.role}
+              onDataChanged={() => {
+                loadSuperAdminData();
+                loadQuotes();
+              }}
+            />
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB: CLIENT BILLING & INVOICES */}
+        {/* ========================================================================= */}
+        {activeTab === 'client-billing' && (
+          <div style={{ marginBottom: '32px' }}>
+            <BillingInvoicesManager
+              currentUserRole={user?.role}
+              onDataChanged={() => loadSuperAdminData()}
+            />
           </div>
         )}
 

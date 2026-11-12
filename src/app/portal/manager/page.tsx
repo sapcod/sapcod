@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { DEFAULT_SERVICE_PRICING, ServicePriceItem } from '@/lib/pricing-data';
 import TaskKanbanBoard from '@/components/TaskKanbanBoard';
 import TeamChatWidget from '@/components/TeamChatWidget';
+import ProjectDeliveryManager from '@/components/portal/ProjectDeliveryManager';
+import BillingInvoicesManager from '@/components/portal/BillingInvoicesManager';
 
 export default function ManagerPortalPage() {
   const router = useRouter();
@@ -16,7 +18,16 @@ export default function ManagerPortalPage() {
   const [quotes, setQuotes] = useState<any[]>([]);
   const [popups, setPopups] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState<
-    'command-center' | 'kanban' | 'assign-task' | 'team-chat' | 'appointments-desk' | 'quotes-leads' | 'pricing-manager' | 'popups'
+    | 'command-center'
+    | 'kanban'
+    | 'assign-task'
+    | 'client-projects'
+    | 'client-billing'
+    | 'team-chat'
+    | 'appointments-desk'
+    | 'quotes-leads'
+    | 'pricing-manager'
+    | 'popups'
   >('command-center');
   const [loading, setLoading] = useState(true);
 
@@ -424,6 +435,22 @@ export default function ManagerPortalPage() {
           </button>
           <button
             type="button"
+            className={`portal-nav-btn ${activeTab === 'client-projects' ? 'active' : ''}`}
+            onClick={() => setActiveTab('client-projects')}
+          >
+            <i className="fas fa-diagram-project" style={{ color: '#06b6d4' }}></i>
+            <span>Client Projects</span>
+          </button>
+          <button
+            type="button"
+            className={`portal-nav-btn ${activeTab === 'client-billing' ? 'active' : ''}`}
+            onClick={() => setActiveTab('client-billing')}
+          >
+            <i className="fas fa-receipt" style={{ color: '#10b981' }}></i>
+            <span>Client Billing</span>
+          </button>
+          <button
+            type="button"
             className={`portal-nav-btn ${activeTab === 'pricing-manager' ? 'active' : ''}`}
             onClick={() => setActiveTab('pricing-manager')}
           >
@@ -471,6 +498,8 @@ export default function ManagerPortalPage() {
                 {activeTab === 'team-chat' && 'Team Chat'}
                 {activeTab === 'appointments-desk' && 'Booked Meetings'}
                 {activeTab === 'quotes-leads' && 'Client Leads & Inquiries'}
+                {activeTab === 'client-projects' && 'Client Projects & Delivery Updates'}
+                {activeTab === 'client-billing' && 'Client Billing & Invoices'}
                 {activeTab === 'pricing-manager' && 'Service Pricing'}
                 {activeTab === 'popups' && 'Promo Banners'}
               </h1>
@@ -1346,6 +1375,24 @@ export default function ManagerPortalPage() {
                 </div>
               </div>
             </div>
+          </div>
+        )}
+        {activeTab === 'client-projects' && (
+          <div style={{ marginBottom: '32px' }}>
+            <ProjectDeliveryManager
+              currentUserRole={user?.role}
+              currentUserDepartment={user?.department}
+              onDataChanged={() => loadQuotes()}
+            />
+          </div>
+        )}
+
+        {activeTab === 'client-billing' && (
+          <div style={{ marginBottom: '32px' }}>
+            <BillingInvoicesManager
+              currentUserRole={user?.role}
+              currentUserDepartment={user?.department}
+            />
           </div>
         )}
       </main>

@@ -6,16 +6,58 @@ import { useRouter } from 'next/navigation';
 import RemotionPlayerCard from '@/components/remotion/RemotionPlayerCard';
 import { ClientLifecycleComposition } from '@/components/remotion/ClientLifecycleComposition';
 
+interface ProjectMilestoneData {
+  id: string;
+  title: string;
+  description?: string | null;
+  orderIndex: number;
+  isCompleted: boolean;
+  dueDate?: string | null;
+}
+
 interface ProjectData {
   id: string;
   projectCode: string;
   title: string;
+  description?: string;
   serviceCategory: string;
+  department?: string;
   status: string;
   progressPct: number;
-  startDate?: string;
-  targetDeliveryDate?: string;
-  milestones: { id: string; title: string; orderIndex: number; isCompleted: boolean }[];
+  sprintLabel?: string | null;
+  buildStatus?: string | null;
+  stagingUrl?: string | null;
+  productionUrl?: string | null;
+  docsUrl?: string | null;
+  clientUpdateNote?: string | null;
+  warrantyStatus?: string | null;
+  ndaRequired?: boolean;
+  ndaSigned?: boolean;
+  ndaSignerName?: string | null;
+  ndaSignerTitle?: string | null;
+  ndaSignerCompany?: string | null;
+  ndaSignedAt?: string | null;
+  ndaHash?: string | null;
+  startDate?: string | null;
+  targetDeliveryDate?: string | null;
+  milestones: ProjectMilestoneData[];
+}
+
+interface InvoiceData {
+  id: string;
+  invoiceRef: string;
+  projectId?: string | null;
+  project?: { id: string; projectCode: string; title: string } | null;
+  description: string;
+  amount: number;
+  currency: string;
+  status: string;
+  dueDate?: string | null;
+  paidAt?: string | null;
+  paymentRail?: string | null;
+  transactionRef?: string | null;
+  notes?: string | null;
+  createdAt: string;
 }
 
 interface TicketData {
@@ -29,13 +71,26 @@ interface TicketData {
   messages: { id: string; senderUser: { fullName: string }; isStaff: boolean; message: string; createdAt: string }[];
 }
 
+function formatMoney(amount: number, currency: string = 'USD'): string {
+  const symbol = currency === 'INR' ? '₹' : '$';
+  return `${symbol}${Number(amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
 export default function ClientPortalPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'projects' | 'tickets' | 'proposals' | 'appointments' | 'billing'>('projects');
-  const [user, setUser] = useState<{ fullName: string; email: string; role: string } | null>(null);
+  const [user, setUser] = useState<{
+    fullName: string;
+    email: string;
+    role: string;
+    companyName?: string | null;
+    designation?: string | null;
+  } | null>(null);
   const [projects, setProjects] = useState<ProjectData[]>([]);
+  const [selectedProjectId, setSelectedProjectId] = useState<string>('');
   const [tickets, setTickets] = useState<TicketData[]>([]);
   const [proposals, setProposals] = useState<any[]>([]);
+  const [selectedScopeQuote, setSelectedScopeQuote] = useState<any>(null);
   const [appointments, setAppointments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -52,44 +107,22 @@ export default function ClientPortalPage() {
   const [replyMessage, setReplyMessage] = useState('');
   const [notice, setNotice] = useState('');
 
-  // Digital NDA State
+  // Digital NDA State (strictly per-project DB persisted)
   const [ndaModalOpen, setNdaModalOpen] = useState(false);
-  const [ndaSigned, setNdaSigned] = useState(false);
   const [ndaSignerName, setNdaSignerName] = useState('');
-  const [ndaSignerTitle, setNdaSignerTitle] = useState('Chief Technology Officer');
-  const [ndaSignerCompany, setNdaSignerCompany] = useState('Enterprise Client Corp');
+  const [ndaSignerTitle, setNdaSignerTitle] = useState('');
+  const [ndaSignerCompany, setNdaSignerCompany] = useState('');
   const [ndaAgreed, setNdaAgreed] = useState(false);
-  const [ndaHash, setNdaHash] = useState('');
+  const [ndaSubmitting, setNdaSubmitting] = useState(false);
 
-  // Multi-Rail Billing State
+  // Real DB Invoices & Payment Submission State
+  const [invoices, setInvoices] = useState<InvoiceData[]>([]);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
-  const [selectedInvoice, setSelectedInvoice] = useState<any>(null);
-  const [paymentRail, setPaymentRail] = useState<'CARD' | 'UPI' | 'WIRE' | 'CRYPTO'>('CARD');
+  const [selectedInvoice, setSelectedInvoice] = useState<InvoiceData | null>(null);
+  const [paymentRail, setPaymentRail] = useState<'CARD' | 'UPI' | 'WIRE' | 'CRYPTO'>('UPI');
+  const [paymentTxnInput, setPaymentTxnInput] = useState('');
   const [paymentProcessing, setPaymentProcessing] = useState(false);
   const [paymentSuccessRef, setPaymentSuccessRef] = useState<string | null>(null);
-  const [invoices, setInvoices] = useState([
-    {
-      ref: 'SAP-INV-001',
-      desc: 'Phase 1: Architecture Blueprint & Technical Specifications',
-      amount: '$1,299.00',
-      status: 'PAID',
-      date: '2026-09-12',
-    },
-    {
-      ref: 'SAP-INV-002',
-      desc: 'Phase 2: MVP Core Frontend & Algorithmic Microservices',
-      amount: '$1,299.00',
-      status: 'UNPAID',
-      date: '2026-10-20',
-    },
-    {
-      ref: 'SAP-INV-003',
-      desc: 'Phase 3: Security QA, Load Penetration Testing & SLA Launch',
-      amount: '$999.00',
-      status: 'SCHEDULED',
-      date: '2026-11-05',
-    },
-  ]);
 
   useEffect(() => {
     const savedTheme = (localStorage.getItem('sapcod-theme') as 'dark' | 'light') || 'dark';
@@ -111,57 +144,16 @@ export default function ClientPortalPage() {
           router.push('/portal/login');
         } else {
           setUser(data.user);
+          setNdaSignerName(data.user.fullName || '');
+          setNdaSignerTitle(data.user.designation || '');
+          setNdaSignerCompany(data.user.companyName || '');
           loadData();
         }
       })
       .catch(() => router.push('/portal/login'));
 
-    // Initialize NDA status if previously signed
-    const savedNda = localStorage.getItem('sapcod_nda_signed') === 'true';
-    if (savedNda) {
-      setNdaSigned(true);
-      setNdaSignerName(localStorage.getItem('sapcod_nda_signer') || 'Enterprise Client');
-      setNdaHash(localStorage.getItem('sapcod_nda_hash') || '0x7F9B4D2C1E8A53B2');
-    }
-
     return () => window.removeEventListener('sapcod-theme-change', handleThemeEvent);
   }, [router]);
-
-  const handleSignNda = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!ndaSignerName.trim() || !ndaAgreed) return;
-
-    const hash = '0x' + Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
-    setNdaSigned(true);
-    setNdaHash(hash);
-    localStorage.setItem('sapcod_nda_signed', 'true');
-    localStorage.setItem('sapcod_nda_signer', ndaSignerName);
-    localStorage.setItem('sapcod_nda_hash', hash);
-    setNdaModalOpen(false);
-    setNotice(`Mutual Non-Disclosure Agreement executed successfully! Cryptographic SHA-256: ${hash.slice(0, 16)}...`);
-  };
-
-  const handleProcessPayment = () => {
-    if (!selectedInvoice) return;
-    setPaymentProcessing(true);
-    setTimeout(() => {
-      setPaymentProcessing(false);
-      const txnRef = 'TXN-' + Math.floor(100000 + Math.random() * 900000);
-      setPaymentSuccessRef(txnRef);
-      setInvoices((prev) =>
-        prev.map((inv) => (inv.ref === selectedInvoice.ref ? { ...inv, status: 'PAID' } : inv))
-      );
-      setNotice(`Milestone invoice ${selectedInvoice.ref} settled successfully via ${paymentRail}! Reference: ${txnRef}`);
-    }, 1200);
-  };
-
-  const toggleTheme = () => {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
-    document.documentElement.setAttribute('data-theme', nextTheme);
-    localStorage.setItem('sapcod-theme', nextTheme);
-    window.dispatchEvent(new CustomEvent('sapcod-theme-change', { detail: { theme: nextTheme } }));
-  };
 
   const loadData = () => {
     setLoading(true);
@@ -170,14 +162,91 @@ export default function ClientPortalPage() {
       fetch('/api/portal/tickets').then((res) => res.json()),
       fetch('/api/quote').then((res) => res.json()),
       fetch('/api/appointment').then((res) => res.json()),
+      fetch('/api/portal/invoices').then((res) => res.json()),
     ])
-      .then(([projData, tickData, quoteData, aptData]) => {
-        if (projData.success) setProjects(projData.projects || []);
+      .then(([projData, tickData, quoteData, aptData, invData]) => {
+        if (projData.success) {
+          const list: ProjectData[] = projData.projects || [];
+          setProjects(list);
+          if (list.length > 0) {
+            setSelectedProjectId((prev) => (prev && list.some((p) => p.id === prev) ? prev : list[0].id));
+          } else {
+            setSelectedProjectId('');
+          }
+        }
         if (tickData.success) setTickets(tickData.tickets || []);
         if (quoteData.success) setProposals(quoteData.quotations || []);
         if (aptData.success) setAppointments(aptData.appointments || []);
+        if (invData.success) setInvoices(invData.invoices || []);
       })
       .finally(() => setLoading(false));
+  };
+
+  const handleSignNda = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetProject = projects.find((p) => p.id === selectedProjectId) || projects[0];
+    if (!targetProject || !ndaSignerName.trim() || !ndaAgreed) return;
+
+    setNdaSubmitting(true);
+    try {
+      const res = await fetch('/api/portal/projects', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId: targetProject.id,
+          action: 'SIGN_NDA',
+          signerName: ndaSignerName.trim(),
+          signerTitle: ndaSignerTitle.trim() || 'Authorized Signatory',
+          signerCompany: ndaSignerCompany.trim() || user?.companyName || 'Client Organization',
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setNdaModalOpen(false);
+        setNotice(`Mutual Non-Disclosure Agreement executed for ${targetProject.projectCode} (${data.project?.ndaHash}).`);
+        loadData();
+      } else {
+        setNotice(data.error || 'Could not execute NDA. Please retry.');
+      }
+    } finally {
+      setNdaSubmitting(false);
+    }
+  };
+
+  const handleProcessPayment = async () => {
+    if (!selectedInvoice) return;
+    setPaymentProcessing(true);
+    try {
+      const res = await fetch('/api/portal/invoices', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          invoiceId: selectedInvoice.id,
+          action: 'SUBMIT_PAYMENT',
+          paymentRail,
+          transactionRef: paymentTxnInput.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        const ref = data.invoice?.transactionRef || 'SUBMITTED';
+        setPaymentSuccessRef(ref);
+        setNotice(`Payment reference ${ref} submitted for ${selectedInvoice.invoiceRef}. Accounts/Admin will verify & issue receipt.`);
+        loadData();
+      } else {
+        setNotice(data.error || 'Could not submit payment confirmation.');
+      }
+    } finally {
+      setPaymentProcessing(false);
+    }
+  };
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    localStorage.setItem('sapcod-theme', nextTheme);
+    window.dispatchEvent(new CustomEvent('sapcod-theme-change', { detail: { theme: nextTheme } }));
   };
 
   const handleLogout = async () => {
@@ -243,7 +312,7 @@ export default function ClientPortalPage() {
     );
   }
 
-  const activeProject = projects[0] || null;
+  const activeProject = projects.find((p) => p.id === selectedProjectId) || projects[0] || null;
 
   return (
     <div className="portal-root">
@@ -381,11 +450,16 @@ export default function ClientPortalPage() {
                   <div className="portal-stat-lbl">Active Project</div>
                   <div className="portal-stat-icon psi-blue"><i className="fas fa-layer-group"></i></div>
                 </div>
-                <div className="portal-stat-val" style={{ color: '#38bdf8' }}>
-                  {activeProject ? activeProject.projectCode : 'SAP-PRJ-001'}
+                <div className="portal-stat-val" style={{ color: activeProject ? '#38bdf8' : 'var(--portal-text-muted)', fontSize: activeProject ? undefined : '1.15rem' }}>
+                  {activeProject ? activeProject.projectCode : 'Pending Review'}
                 </div>
-                <div className="stat-trend trend-up">
-                  <i className="fas fa-circle-check"></i> On-Time Delivery
+                <div className={`stat-trend ${activeProject ? 'trend-up' : 'trend-neutral'}`}>
+                  <i className={activeProject ? 'fas fa-circle-check' : 'fas fa-clock'}></i>{' '}
+                  {activeProject
+                    ? `Status: ${activeProject.status.replace(/_/g, ' ')}`
+                    : proposals.length > 0
+                      ? `${proposals.length} Quote${proposals.length > 1 ? 's' : ''} Submitted`
+                      : 'No Active Assignment'}
                 </div>
               </div>
 
@@ -395,9 +469,13 @@ export default function ClientPortalPage() {
                   <div className="portal-stat-icon psi-green"><i className="fas fa-chart-pie"></i></div>
                 </div>
                 <div className="portal-stat-val text-gradient">
-                  {activeProject ? activeProject.progressPct : 65}%
+                  {activeProject ? `${activeProject.progressPct}%` : '0%'}
                 </div>
-                <div className="stat-trend trend-up">Phase 3 In Progress</div>
+                <div className={`stat-trend ${activeProject && activeProject.progressPct > 0 ? 'trend-up' : 'trend-neutral'}`}>
+                  {activeProject
+                    ? activeProject.sprintLabel || activeProject.status.replace(/_/g, ' ')
+                    : 'Awaiting Department Kickoff'}
+                </div>
               </div>
 
               <div className="portal-stat-box">
@@ -405,8 +483,15 @@ export default function ClientPortalPage() {
                   <div className="portal-stat-lbl">Support Warranty</div>
                   <div className="portal-stat-icon psi-purple"><i className="fas fa-shield-heart"></i></div>
                 </div>
-                <div className="portal-stat-val" style={{ color: '#c084fc' }}>99.9% Uptime</div>
-                <div className="stat-trend trend-neutral">30-Day Free Post-Launch Support</div>
+                <div
+                  className="portal-stat-val"
+                  style={{ color: activeProject?.warrantyStatus ? '#c084fc' : 'var(--portal-text-muted)', fontSize: activeProject?.warrantyStatus ? '1.15rem' : '1.05rem' }}
+                >
+                  {activeProject?.warrantyStatus || 'Not Active Yet'}
+                </div>
+                <div className="stat-trend trend-neutral">
+                  {activeProject?.warrantyStatus ? 'Published by Engineering' : 'Activates upon project delivery'}
+                </div>
               </div>
 
               <div className="portal-stat-box">
@@ -417,65 +502,107 @@ export default function ClientPortalPage() {
                 <div className="portal-stat-val" style={{ color: '#fbbf24' }}>
                   {tickets.filter((t) => t.status === 'OPEN').length} Open
                 </div>
-                <div className="stat-trend trend-neutral">Quick Response Within 24 Hours</div>
+                <div className="stat-trend trend-neutral">Raise tickets anytime for support</div>
               </div>
             </div>
 
-            {/* Live Continuous Delivery & NDA Access */}
-            <div style={{ marginBottom: '28px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div className="icon-glow-badge" style={{ width: '32px', height: '32px', fontSize: '0.9rem' }}>
-                    <i className="fas fa-play-circle" style={{ color: '#06b6d4' }}></i>
+            {projects.length > 1 && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--portal-text-muted)', fontWeight: 700 }}>Select Project:</span>
+                <select
+                  value={activeProject?.id || ''}
+                  onChange={(e) => setSelectedProjectId(e.target.value)}
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: '10px',
+                    background: 'var(--portal-surface)',
+                    border: '1px solid var(--portal-border)',
+                    color: 'var(--portal-text-main)',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.projectCode} — {p.title} ({p.progressPct}%)
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {/* Live Continuous Delivery Telemetry & NDA (shown ONLY when a real project exists) */}
+            {activeProject && (
+              <div style={{ marginBottom: '28px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div className="icon-glow-badge" style={{ width: '32px', height: '32px', fontSize: '0.9rem' }}>
+                      <i className="fas fa-play-circle" style={{ color: '#06b6d4' }}></i>
+                    </div>
+                    <div>
+                      <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--portal-text-main)' }}>
+                        Live Project Progress &amp; Updates
+                      </h3>
+                      <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: 'var(--portal-text-muted)' }}>
+                        Real-time view synced directly from updates published by your assigned department.
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--portal-text-main)' }}>
-                      Live Project Progress &amp; Updates
-                    </h3>
-                    <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: 'var(--portal-text-muted)' }}>
-                      Real-time interactive preview of your project development stages.
-                    </p>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '0.72rem', color: '#10b981', background: 'rgba(16, 185, 129, 0.12)', padding: '5px 12px', borderRadius: '20px', border: '1px solid rgba(16, 185, 129, 0.3)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <i className="fas fa-circle-dot" style={{ fontSize: '0.65rem' }}></i>
+                      {activeProject.progressPct > 0 ? 'DEPARTMENT UPDATES ACTIVE' : 'PROJECT INITIALIZED'}
+                    </span>
+                    {(activeProject.ndaRequired || activeProject.ndaSigned) && (
+                      <button
+                        type="button"
+                        onClick={() => setNdaModalOpen(true)}
+                        className="btn-portal-secondary"
+                        style={{ fontSize: '0.78rem', padding: '6px 14px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                      >
+                        <i className={activeProject.ndaSigned ? 'fas fa-shield-check' : 'fas fa-file-signature'} style={{ color: activeProject.ndaSigned ? '#10b981' : '#38bdf8' }}></i>
+                        <span>{activeProject.ndaSigned ? 'Project Agreement Signed' : 'View & Sign Agreement (NDA)'}</span>
+                      </button>
+                    )}
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ fontSize: '0.72rem', color: '#10b981', background: 'rgba(16, 185, 129, 0.12)', padding: '5px 12px', borderRadius: '20px', border: '1px solid rgba(16, 185, 129, 0.3)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <i className="fas fa-circle-dot fa-beat" style={{ fontSize: '0.65rem' }}></i>
-                    LIVE STATUS: SYNCHRONIZED
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setNdaModalOpen(true)}
-                    className="btn-portal-secondary"
-                    style={{ fontSize: '0.78rem', padding: '6px 14px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                  >
-                    <i className={ndaSigned ? "fas fa-shield-check" : "fas fa-file-signature"} style={{ color: ndaSigned ? '#10b981' : '#38bdf8' }}></i>
-                    <span>{ndaSigned ? 'Project Agreement Signed' : 'View & Sign Agreement (NDA)'}</span>
-                  </button>
+                <div style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--portal-border)', width: '100%' }}>
+                  <RemotionPlayerCard
+                    component={ClientLifecycleComposition as any}
+                    durationInFrames={480}
+                    compositionWidth={1040}
+                    compositionHeight={320}
+                    fps={60}
+                    inputProps={{
+                      projectCode: activeProject.projectCode,
+                      status: activeProject.status,
+                      progressPct: activeProject.progressPct,
+                      sprintLabel: activeProject.sprintLabel,
+                      buildStatus: activeProject.buildStatus,
+                      stagingUrl: activeProject.stagingUrl,
+                      productionUrl: activeProject.productionUrl,
+                      targetDeliveryDate: activeProject.targetDeliveryDate,
+                    }}
+                    style={{ width: '100%', maxWidth: '100%', height: '320px', border: 'none', boxShadow: 'none' }}
+                  />
                 </div>
               </div>
-
-              <div style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--portal-border)', width: '100%' }}>
-                <RemotionPlayerCard
-                  component={ClientLifecycleComposition as any}
-                  durationInFrames={480}
-                  compositionWidth={1040}
-                  compositionHeight={320}
-                  fps={60}
-                  style={{ width: '100%', maxWidth: '100%', height: '320px', border: 'none', boxShadow: 'none' }}
-                />
-              </div>
-            </div>
+            )}
 
             {/* Active Project Card */}
             {activeProject ? (
               <div className="portal-card">
                 <div className="portal-card-header">
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', flexWrap: 'wrap' }}>
                       <span className="pbadge pb-blue">{activeProject.projectCode}</span>
                       <span className="pbadge pb-green">{activeProject.status}</span>
                       <span className="pbadge pb-purple">{activeProject.serviceCategory}</span>
+                      {activeProject.department && (
+                        <span className="pbadge pb-amber">Dept: {activeProject.department}</span>
+                      )}
                     </div>
                     <h2 style={{ fontSize: '1.4rem', color: 'var(--portal-text-main)', margin: '4px 0', fontWeight: 800 }}>
                       {activeProject.title}
@@ -485,64 +612,154 @@ export default function ClientPortalPage() {
                     <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0066ff' }}>
                       {activeProject.progressPct}% Complete
                     </div>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--portal-text-muted)' }}>Current Project Stage</span>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--portal-text-muted)' }}>
+                      {activeProject.sprintLabel || 'Published Project Progress'}
+                    </span>
                   </div>
                 </div>
 
                 {/* Progress Bar */}
-                <div className="portal-progress-bar" style={{ height: '10px', marginBottom: '32px' }}>
+                <div className="portal-progress-bar" style={{ height: '10px', marginBottom: '24px' }}>
                   <div className="portal-progress-fill" style={{ width: `${activeProject.progressPct}%` }}></div>
                 </div>
 
-                {/* Milestone Stepper */}
-                <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--portal-text-muted)', margin: '0 0 16px', fontWeight: 700 }}>
-                  Key Project Milestones &amp; Deliverables:
-                </h4>
-                <div className="milestone-stepper">
-                  {[
-                    { step: 1, title: 'Scope & Architecture', done: true },
-                    { step: 2, title: 'Design & Prototypes', done: true },
-                    { step: 3, title: 'Development & APIs', done: true },
-                    { step: 4, title: 'Testing & Quality Check', active: true },
-                    { step: 5, title: 'Live Launch', done: false },
-                  ].map((m) => (
-                    <div key={m.step} className={`milestone-step ${m.done ? 'done' : m.active ? 'active' : ''}`}>
-                      <div className="milestone-circle">
-                        {m.done ? <i className="fas fa-check"></i> : m.step}
-                      </div>
-                      <div className="milestone-title">{m.title}</div>
+                {activeProject.clientUpdateNote && (
+                  <div
+                    style={{
+                      background: 'rgba(0, 102, 255, 0.08)',
+                      border: '1px solid rgba(0, 102, 255, 0.25)',
+                      borderRadius: '12px',
+                      padding: '14px 16px',
+                      marginBottom: '24px',
+                      color: 'var(--portal-text-main)',
+                      fontSize: '0.86rem',
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#38bdf8', textTransform: 'uppercase', marginBottom: '4px' }}>
+                      <i className="fas fa-bullhorn" style={{ marginRight: '6px' }}></i> Latest Update From Your Delivery Team
                     </div>
-                  ))}
-                </div>
+                    {activeProject.clientUpdateNote}
+                  </div>
+                )}
 
-                {/* Engineering Staging & Environments */}
+                {/* Real DB Milestone Stepper */}
+                <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--portal-text-muted)', margin: '0 0 16px', fontWeight: 700 }}>
+                  Project Milestones &amp; Deliverables:
+                </h4>
+                {activeProject.milestones && activeProject.milestones.length > 0 ? (
+                  <div className="milestone-stepper">
+                    {(() => {
+                      const firstOpenIdx = activeProject.milestones.findIndex((m) => !m.isCompleted);
+                      return activeProject.milestones.map((m, idx) => {
+                        const isActive = !m.isCompleted && activeProject.progressPct > 0 && idx === firstOpenIdx;
+                        return (
+                          <div key={m.id} className={`milestone-step ${m.isCompleted ? 'done' : isActive ? 'active' : ''}`}>
+                            <div className="milestone-circle">
+                              {m.isCompleted ? <i className="fas fa-check"></i> : m.orderIndex || idx + 1}
+                            </div>
+                            <div className="milestone-title">{m.title}</div>
+                            {m.dueDate && (
+                              <div style={{ fontSize: '0.7rem', color: 'var(--portal-text-muted)', marginTop: '4px' }}>
+                                Target: {new Date(m.dueDate).toLocaleDateString()}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      });
+                    })()}
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      background: 'var(--portal-surface-hover)',
+                      border: '1px dashed var(--portal-border)',
+                      borderRadius: '12px',
+                      padding: '18px',
+                      fontSize: '0.85rem',
+                      color: 'var(--portal-text-muted)',
+                    }}
+                  >
+                    No milestones have been published yet. Your project lead will add approved milestones once engineering planning is complete.
+                  </div>
+                )}
+
+                {/* Real Published Links & Environments */}
                 <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '14px', padding: '18px', marginTop: '24px' }}>
                   <h4 style={{ margin: '0 0 12px', fontSize: '0.9rem', color: 'var(--portal-text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <i className="fas fa-link" style={{ color: '#0066ff' }}></i>
                     Active Project Links &amp; Previews
                   </h4>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
-                    <div style={{ background: 'rgba(0, 102, 255, 0.08)', border: '1px solid rgba(0, 102, 255, 0.2)', padding: '12px', borderRadius: '10px' }}>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Testing Preview Link</div>
-                      <div style={{ color: '#0066ff', fontWeight: 600, fontSize: '0.85rem' }}>https://staging-app.sapcod.com</div>
+                  {activeProject.stagingUrl || activeProject.productionUrl || activeProject.docsUrl ? (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
+                      {activeProject.stagingUrl && (
+                        <a
+                          href={activeProject.stagingUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ background: 'rgba(0, 102, 255, 0.08)', border: '1px solid rgba(0, 102, 255, 0.25)', padding: '12px', borderRadius: '10px', textDecoration: 'none' }}
+                        >
+                          <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Testing Preview Link</div>
+                          <div style={{ color: '#0066ff', fontWeight: 600, fontSize: '0.85rem', wordBreak: 'break-all' }}>{activeProject.stagingUrl}</div>
+                        </a>
+                      )}
+                      {activeProject.productionUrl && (
+                        <a
+                          href={activeProject.productionUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '12px', borderRadius: '10px', textDecoration: 'none' }}
+                        >
+                          <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Live Production Domain</div>
+                          <div style={{ color: '#10b981', fontWeight: 600, fontSize: '0.85rem', wordBreak: 'break-all' }}>{activeProject.productionUrl}</div>
+                        </a>
+                      )}
+                      {activeProject.docsUrl && (
+                        <a
+                          href={activeProject.docsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ background: 'rgba(139, 92, 246, 0.08)', border: '1px solid rgba(139, 92, 246, 0.25)', padding: '12px', borderRadius: '10px', textDecoration: 'none' }}
+                        >
+                          <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>API &amp; Developer Guides</div>
+                          <div style={{ color: '#8b5cf6', fontWeight: 600, fontSize: '0.85rem', wordBreak: 'break-all' }}>{activeProject.docsUrl}</div>
+                        </a>
+                      )}
                     </div>
-                    <div style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.2)', padding: '12px', borderRadius: '10px' }}>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Live Production Domain</div>
-                      <div style={{ color: '#10b981', fontWeight: 600, fontSize: '0.85rem' }}>Configured &amp; Secured</div>
+                  ) : (
+                    <div style={{ fontSize: '0.84rem', color: 'var(--portal-text-muted)' }}>
+                      No preview, production, or documentation links have been published yet by your engineering team.
                     </div>
-                    <div style={{ background: 'rgba(139, 92, 246, 0.08)', border: '1px solid rgba(139, 92, 246, 0.2)', padding: '12px', borderRadius: '10px' }}>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>API &amp; Developer Guides</div>
-                      <div style={{ color: '#8b5cf6', fontWeight: 600, fontSize: '0.85rem' }}>Documented &amp; Ready</div>
-                    </div>
-                  </div>
+                  )}
                 </div>
               </div>
             ) : (
-              <div className="portal-card" style={{ textAlign: 'center', padding: '40px' }}>
-                <p style={{ color: '#94a3b8' }}>No active project is currently linked to your email address.</p>
-                <Link href="/#quote" className="btn-portal-primary" style={{ display: 'inline-flex', marginTop: '12px' }}>
-                  Request Technical Quotation
-                </Link>
+              <div className="portal-card" style={{ textAlign: 'center', padding: '44px 28px' }}>
+                <div style={{ width: '56px', height: '56px', borderRadius: '14px', background: 'rgba(0, 102, 255, 0.1)', border: '1px solid rgba(0, 102, 255, 0.25)', display: 'grid', placeItems: 'center', margin: '0 auto 14px', color: '#38bdf8', fontSize: '1.4rem' }}>
+                  <i className="fas fa-hourglass-half"></i>
+                </div>
+                <h3 style={{ margin: '0 0 8px', color: 'var(--portal-text-main)', fontSize: '1.2rem', fontWeight: 800 }}>
+                  {proposals.length > 0 ? 'Quotation Received — Pending Team Review' : 'No Active Project Assigned Yet'}
+                </h3>
+                <p style={{ color: 'var(--portal-text-muted)', maxWidth: '580px', margin: '0 auto 18px', fontSize: '0.88rem', lineHeight: 1.6 }}>
+                  {proposals.length > 0
+                    ? `Your quotation (${proposals[0].quoteRef}) is currently marked "${proposals[0].status}". Project milestones, staging telemetry links, and invoices remain blank until Admin or your concerned engineering department publishes official updates.`
+                    : 'Submit a quotation request or consult with our engineering team to provision your custom project workspace.'}
+                </p>
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                  {proposals.length > 0 && (
+                    <button
+                      type="button"
+                      className="btn-portal-secondary"
+                      onClick={() => setActiveTab('proposals')}
+                    >
+                      <i className="fas fa-file-signature"></i> Check Submitted Quotes
+                    </button>
+                  )}
+                  <Link href="/#quote" className="btn-portal-primary" style={{ display: 'inline-flex' }}>
+                    Request New Technical Quotation
+                  </Link>
+                </div>
               </div>
             )}
           </div>
@@ -831,11 +1048,9 @@ export default function ClientPortalPage() {
                               type="button"
                               className="btn-portal-secondary"
                               style={{ padding: '4px 10px', fontSize: '0.75rem' }}
-                              onClick={() => {
-                                alert(`AI Scope Overview:\n${prop.aiBrief || prop.projectDetails}`);
-                              }}
+                              onClick={() => setSelectedScopeQuote(prop)}
                             >
-                              <i className="fas fa-eye"></i> View Scope
+                              <i className="fas fa-eye"></i> View Details
                             </button>
                           </td>
                         </tr>
@@ -931,17 +1146,33 @@ export default function ClientPortalPage() {
         {/* ========================================================================= */}
         {/* TAB 5: MILESTONE BILLING & INVOICING */}
         {/* ========================================================================= */}
-        {activeTab === 'billing' && (
+        {activeTab === 'billing' && (() => {
+          const primaryCurrency = invoices[0]?.currency || 'USD';
+          const totalAmount = invoices.reduce((acc, inv) => acc + (inv.status !== 'CANCELLED' ? Number(inv.amount || 0) : 0), 0);
+          const paidAmount = invoices.reduce((acc, inv) => acc + (inv.status === 'PAID' ? Number(inv.amount || 0) : 0), 0);
+          const unpaidAmount = invoices.reduce(
+            (acc, inv) => acc + (inv.status === 'UNPAID' || inv.status === 'PAYMENT_SUBMITTED' ? Number(inv.amount || 0) : 0),
+            0
+          );
+          const paidCount = invoices.filter((i) => i.status === 'PAID').length;
+          const unpaidCount = invoices.filter((i) => i.status === 'UNPAID').length;
+          const submittedCount = invoices.filter((i) => i.status === 'PAYMENT_SUBMITTED').length;
+
+          return (
           <div>
-            {/* Billing Summary Cards */}
+            {/* Real DB Billing Summary Cards */}
             <div className="portal-stats-grid">
               <div className="portal-stat-box">
                 <div className="portal-stat-top">
-                  <div className="portal-stat-lbl">Total Project Value</div>
+                  <div className="portal-stat-lbl">Total Invoiced</div>
                   <div className="portal-stat-icon psi-blue"><i className="fas fa-file-invoice-dollar"></i></div>
                 </div>
-                <div className="portal-stat-val" style={{ color: '#38bdf8' }}>$3,597.00</div>
-                <div className="stat-trend trend-up">3 Project Milestones</div>
+                <div className="portal-stat-val" style={{ color: '#38bdf8' }}>
+                  {invoices.length > 0 ? formatMoney(totalAmount, primaryCurrency) : formatMoney(0, 'USD')}
+                </div>
+                <div className="stat-trend trend-neutral">
+                  {invoices.length} {invoices.length === 1 ? 'Invoice Issued' : 'Invoices Issued'}
+                </div>
               </div>
 
               <div className="portal-stat-box">
@@ -949,8 +1180,12 @@ export default function ClientPortalPage() {
                   <div className="portal-stat-lbl">Paid Amount</div>
                   <div className="portal-stat-icon psi-green"><i className="fas fa-circle-check"></i></div>
                 </div>
-                <div className="portal-stat-val" style={{ color: '#10b981' }}>$1,299.00</div>
-                <div className="stat-trend trend-up">Milestone 1 Completed</div>
+                <div className="portal-stat-val" style={{ color: '#10b981' }}>
+                  {formatMoney(paidAmount, primaryCurrency)}
+                </div>
+                <div className="stat-trend trend-neutral">
+                  {paidCount} {paidCount === 1 ? 'Invoice Settled' : 'Invoices Settled'}
+                </div>
               </div>
 
               <div className="portal-stat-box">
@@ -958,8 +1193,12 @@ export default function ClientPortalPage() {
                   <div className="portal-stat-lbl">Pending Payment</div>
                   <div className="portal-stat-icon psi-amber"><i className="fas fa-hourglass-half"></i></div>
                 </div>
-                <div className="portal-stat-val" style={{ color: '#fbbf24' }}>$1,299.00</div>
-                <div className="stat-trend trend-neutral">Phase 2 In Progress</div>
+                <div className="portal-stat-val" style={{ color: '#fbbf24' }}>
+                  {formatMoney(unpaidAmount, primaryCurrency)}
+                </div>
+                <div className="stat-trend trend-neutral">
+                  {unpaidCount} Due{submittedCount > 0 ? ` • ${submittedCount} Awaiting Verification` : ''}
+                </div>
               </div>
 
               <div className="portal-stat-box">
@@ -979,13 +1218,13 @@ export default function ClientPortalPage() {
                     <i className="fas fa-receipt" style={{ color: '#10b981' }}></i>
                     Invoices &amp; Receipts
                   </h2>
-                  <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: '#94a3b8' }}>
-                    Transparent milestone invoices with instant receipt download.
+                  <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--portal-text-muted)' }}>
+                    Official milestone invoices published by Accounts / Administration.
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <span style={{ fontSize: '0.72rem', color: '#38bdf8', background: 'rgba(56, 189, 248, 0.1)', padding: '5px 10px', borderRadius: '6px', border: '1px solid rgba(56, 189, 248, 0.25)', fontWeight: 700 }}>
-                    <i className="fas fa-lock" style={{ marginRight: '5px' }}></i> Secure Payment Gateway
+                    <i className="fas fa-lock" style={{ marginRight: '5px' }}></i> Accounts-Verified Billing
                   </span>
                 </div>
               </div>
@@ -1003,64 +1242,99 @@ export default function ClientPortalPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {invoices.map((inv) => (
-                      <tr key={inv.ref}>
-                        <td style={{ fontFamily: 'var(--font-code)', color: '#0066ff', fontWeight: 700 }}>{inv.ref}</td>
-                        <td style={{ color: 'var(--portal-text-main)', fontWeight: 600 }}>{inv.desc}</td>
-                        <td style={{ color: inv.status === 'PAID' ? '#10b981' : inv.status === 'UNPAID' ? '#fbbf24' : '#94a3b8', fontWeight: 700 }}>
-                          {inv.amount}
-                        </td>
-                        <td>
-                          <span className={`pbadge ${inv.status === 'PAID' ? 'pb-green' : inv.status === 'UNPAID' ? 'pb-amber' : 'pb-blue'}`}>
-                            {inv.status}
-                          </span>
-                        </td>
-                        <td style={{ fontSize: '0.8rem', color: '#94a3b8' }}>{inv.date}</td>
-                        <td>
-                          {inv.status === 'PAID' ? (
-                            <button
-                              type="button"
-                              className="btn-portal-secondary"
-                              style={{ padding: '5px 12px', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                              onClick={() => alert(`Official Receipt for ${inv.ref} generated.\nBeneficiary: SapCod Innovation Lab Pvt. Ltd.\nStatus: SETTLED IN ESCROW`)}
-                            >
-                              <i className="fas fa-file-arrow-down" style={{ color: '#10b981' }}></i> Receipt
-                            </button>
-                          ) : inv.status === 'UNPAID' ? (
-                            <button
-                              type="button"
-                              className="btn-portal-primary"
-                              style={{ padding: '5px 14px', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                              onClick={() => {
-                                setSelectedInvoice(inv);
-                                setPaymentSuccessRef(null);
-                                setPaymentModalOpen(true);
-                              }}
-                            >
-                              <i className="fas fa-credit-card"></i> Pay Milestone
-                            </button>
-                          ) : (
-                            <span style={{ fontSize: '0.78rem', color: '#64748b' }}>Scheduled</span>
-                          )}
+                    {invoices.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} style={{ textAlign: 'center', padding: '28px', color: 'var(--portal-text-muted)' }}>
+                          No invoices issued yet. Milestone invoices will appear here once generated by Admin / Accounts department.
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      invoices.map((inv) => (
+                        <tr key={inv.id}>
+                          <td style={{ fontFamily: 'var(--font-code)', color: '#0066ff', fontWeight: 700 }}>{inv.invoiceRef}</td>
+                          <td style={{ color: 'var(--portal-text-main)', fontWeight: 600 }}>
+                            {inv.description}
+                            {inv.project && (
+                              <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)', fontWeight: 500 }}>
+                                Project: {inv.project.projectCode}
+                              </div>
+                            )}
+                          </td>
+                          <td style={{ color: inv.status === 'PAID' ? '#10b981' : inv.status === 'UNPAID' ? '#fbbf24' : 'var(--portal-text-muted)', fontWeight: 700 }}>
+                            {formatMoney(inv.amount, inv.currency)}
+                          </td>
+                          <td>
+                            <span
+                              className={`pbadge ${
+                                inv.status === 'PAID'
+                                  ? 'pb-green'
+                                  : inv.status === 'UNPAID'
+                                    ? 'pb-amber'
+                                    : inv.status === 'PAYMENT_SUBMITTED'
+                                      ? 'pb-purple'
+                                      : 'pb-blue'
+                              }`}
+                            >
+                              {inv.status.replace(/_/g, ' ')}
+                            </span>
+                          </td>
+                          <td style={{ fontSize: '0.8rem', color: 'var(--portal-text-muted)' }}>
+                            {inv.dueDate ? new Date(inv.dueDate).toLocaleDateString() : new Date(inv.createdAt).toLocaleDateString()}
+                          </td>
+                          <td>
+                            {inv.status === 'PAID' ? (
+                              <button
+                                type="button"
+                                className="btn-portal-secondary"
+                                style={{ padding: '5px 12px', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                                onClick={() => setNotice(`Receipt Verified for ${inv.invoiceRef} (${formatMoney(inv.amount, inv.currency)}) — Txn: ${inv.transactionRef || 'SETTLED'}`)}
+                              >
+                                <i className="fas fa-circle-check" style={{ color: '#10b981' }}></i> Verified Receipt
+                              </button>
+                            ) : inv.status === 'UNPAID' ? (
+                              <button
+                                type="button"
+                                className="btn-portal-primary"
+                                style={{ padding: '5px 14px', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                                onClick={() => {
+                                  setSelectedInvoice(inv);
+                                  setPaymentSuccessRef(null);
+                                  setPaymentTxnInput('');
+                                  setPaymentModalOpen(true);
+                                }}
+                              >
+                                <i className="fas fa-credit-card"></i> Pay Invoice
+                              </button>
+                            ) : inv.status === 'PAYMENT_SUBMITTED' ? (
+                              <span style={{ fontSize: '0.76rem', color: '#c084fc', fontWeight: 600 }}>
+                                Pending Verification
+                              </span>
+                            ) : (
+                              <span style={{ fontSize: '0.78rem', color: 'var(--portal-text-muted)' }}>
+                                {inv.status === 'CANCELLED' ? 'Cancelled' : 'Scheduled'}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {/* ========================================================================= */}
-        {/* MODAL 1: DIGITAL MUTUAL NDA SIGNATURE SIMULATOR */}
+        {/* MODAL 1: PROJECT MUTUAL NDA EXECUTION */}
         {/* ========================================================================= */}
-        {ndaModalOpen && (
+        {ndaModalOpen && activeProject && (
           <div className="portal-modal-backdrop" onClick={() => setNdaModalOpen(false)}>
             <div className="portal-modal-card" style={{ maxWidth: '640px' }} onClick={(e) => e.stopPropagation()}>
               <div className="portal-modal-header">
                 <div>
-                  <span className="pbadge pb-blue">LEGAL FRAMEWORK</span>
+                  <span className="pbadge pb-blue">LEGAL FRAMEWORK • {activeProject.projectCode}</span>
                   <h3 style={{ margin: '6px 0 0', fontSize: '1.25rem', color: 'var(--portal-text-main)' }}>
                     Mutual Non-Disclosure &amp; IP Protection Agreement
                   </h3>
@@ -1074,51 +1348,49 @@ export default function ClientPortalPage() {
                 </button>
               </div>
 
-              {ndaSigned ? (
+              {activeProject.ndaSigned ? (
                 <div style={{ textAlign: 'center', padding: '24px 0' }}>
                   <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'rgba(16, 185, 129, 0.15)', border: '2px solid #10b981', display: 'grid', placeItems: 'center', margin: '0 auto 16px', color: '#10b981', fontSize: '1.8rem' }}>
                     <i className="fas fa-shield-check"></i>
                   </div>
                   <h4 style={{ color: 'var(--portal-text-main)', fontSize: '1.2rem', margin: '0 0 6px' }}>
-                    Agreement Fully Executed &amp; Cryptographically Sealed
+                    Agreement Executed &amp; Recorded
                   </h4>
-                  <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '0 0 16px' }}>
-                    Signed by <strong>{ndaSignerName || user?.fullName}</strong> ({ndaSignerTitle}) for <strong>{ndaSignerCompany}</strong>.
+                  <p style={{ color: 'var(--portal-text-muted)', fontSize: '0.85rem', margin: '0 0 16px' }}>
+                    Signed by <strong>{activeProject.ndaSignerName || user?.fullName}</strong> ({activeProject.ndaSignerTitle || 'Authorized Signatory'}) for <strong>{activeProject.ndaSignerCompany || user?.companyName || 'Client Organization'}</strong>.
                   </p>
-                  <div style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '10px', padding: '12px', fontFamily: 'var(--font-code)', fontSize: '0.78rem', color: '#38bdf8', marginBottom: '20px', wordBreak: 'break-all' }}>
-                    SHA-256 Proof: {ndaHash || '0x7F9B4D2C1E8A53B2F04198D654E'}
+                  <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '10px', padding: '12px', fontFamily: 'var(--font-code)', fontSize: '0.78rem', color: '#38bdf8', marginBottom: '20px', wordBreak: 'break-all' }}>
+                    NDA Verification Ref: {activeProject.ndaHash || activeProject.projectCode}
                   </div>
                   <button
                     type="button"
-                    className="btn-portal-primary"
-                    onClick={() => {
-                      alert(`Downloading executed NDA Certificate.\nCertificate Ref: #NDA-2026-SAPCOD\nParty 1: SapCod Innovation Lab Pvt. Ltd.\nParty 2: ${ndaSignerCompany}`);
-                    }}
+                    className="btn-portal-secondary"
+                    onClick={() => setNdaModalOpen(false)}
                   >
-                    <i className="fas fa-download"></i> Download Executed NDA Certificate (PDF)
+                    Close
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleSignNda}>
-                  <div style={{ maxHeight: '200px', overflowY: 'auto', background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '10px', padding: '14px', fontSize: '0.8rem', color: '#cbd5e1', lineHeight: 1.6, marginBottom: '16px' }}>
+                  <div style={{ maxHeight: '200px', overflowY: 'auto', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '10px', padding: '14px', fontSize: '0.8rem', color: 'var(--portal-text-main)', lineHeight: 1.6, marginBottom: '16px' }}>
                     <p style={{ margin: '0 0 8px' }}>
-                      <strong>1. Confidentiality:</strong> SapCod Innovation Lab Pvt. Ltd. (&quot;Discloser/Recipient&quot;) and the undersigned entity agree to treat all algorithmic trading logic, proprietary models, codebase, API schemas, and architecture blueprints as strictly confidential.
+                      <strong>1. Confidentiality:</strong> SapCod Innovation Lab Pvt. Ltd. (&quot;Discloser/Recipient&quot;) and the undersigned entity agree to treat all algorithmic logic, proprietary models, codebase, API schemas, and architecture blueprints as strictly confidential.
                     </p>
                     <p style={{ margin: '0 0 8px' }}>
-                      <strong>2. Intellectual Property:</strong> All bespoke software engineering deliverables, smart contracts, microservices, and AI integrations created under funded milestones transfer 100% to the Client upon milestone settlement.
+                      <strong>2. Intellectual Property:</strong> All bespoke software engineering deliverables, microservices, and AI integrations created under funded milestones transfer 100% to the Client upon milestone settlement.
                     </p>
                     <p style={{ margin: '0' }}>
-                      <strong>3. Jurisdiction &amp; Validity:</strong> This digital instrument is executed under applicable Information Technology and electronic signature legal standards with tamper-evident cryptographic fingerprinting.
+                      <strong>3. Jurisdiction &amp; Validity:</strong> This digital instrument is executed under applicable electronic signature legal standards with timestamped verification on {activeProject.projectCode}.
                     </p>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '4px' }}>Legal Full Name *</label>
+                      <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Legal Full Name *</label>
                       <input
                         type="text"
-                        placeholder="e.g. Johnathan Vance"
-                        value={ndaSignerName || user?.fullName}
+                        placeholder="Enter full legal name"
+                        value={ndaSignerName}
                         onChange={(e) => setNdaSignerName(e.target.value)}
                         style={{ width: '100%', padding: '10px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '8px', color: 'var(--portal-text-main)', fontSize: '0.85rem' }}
                         required
@@ -1128,7 +1400,7 @@ export default function ClientPortalPage() {
                       <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Signatory Designation *</label>
                       <input
                         type="text"
-                        placeholder="e.g. Chief Technology Officer"
+                        placeholder="e.g. Founder / Director / CTO"
                         value={ndaSignerTitle}
                         onChange={(e) => setNdaSignerTitle(e.target.value)}
                         style={{ width: '100%', padding: '10px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '8px', color: 'var(--portal-text-main)', fontSize: '0.85rem' }}
@@ -1141,7 +1413,7 @@ export default function ClientPortalPage() {
                     <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Corporate / Entity Name *</label>
                     <input
                       type="text"
-                      placeholder="e.g. Vance Global Capital LLC"
+                      placeholder="Enter your company or entity name"
                       value={ndaSignerCompany}
                       onChange={(e) => setNdaSignerCompany(e.target.value)}
                       style={{ width: '100%', padding: '10px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '8px', color: 'var(--portal-text-main)', fontSize: '0.85rem' }}
@@ -1158,8 +1430,8 @@ export default function ClientPortalPage() {
                       style={{ marginTop: '3px', cursor: 'pointer' }}
                       required
                     />
-                    <label htmlFor="ndaCheck" style={{ fontSize: '0.78rem', color: '#cbd5e1', cursor: 'pointer', lineHeight: 1.4 }}>
-                      I legally attest that I have the executive authority to bind my entity to this Mutual Non-Disclosure Agreement and affix my verified digital signature.
+                    <label htmlFor="ndaCheck" style={{ fontSize: '0.78rem', color: 'var(--portal-text-main)', cursor: 'pointer', lineHeight: 1.4 }}>
+                      I legally attest that I have authority to bind my entity to this Mutual Non-Disclosure Agreement and affix my verified digital signature.
                     </label>
                   </div>
 
@@ -1167,8 +1439,8 @@ export default function ClientPortalPage() {
                     <button type="button" className="btn-portal-secondary" onClick={() => setNdaModalOpen(false)}>
                       Cancel
                     </button>
-                    <button type="submit" className="btn-portal-primary" disabled={!ndaAgreed}>
-                      <i className="fas fa-signature"></i> Affix Signature &amp; Seal Agreement
+                    <button type="submit" className="btn-portal-primary" disabled={!ndaAgreed || ndaSubmitting}>
+                      <i className="fas fa-signature"></i> {ndaSubmitting ? 'Signing...' : 'Affix Signature & Seal Agreement'}
                     </button>
                   </div>
                 </form>
@@ -1178,7 +1450,7 @@ export default function ClientPortalPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* MODAL 2: INSTITUTIONAL MULTI-RAIL BILLING & SETTLEMENT DRAWER */}
+        {/* MODAL 2: INSTITUTIONAL MULTI-RAIL BILLING & PAYMENT CONFIRMATION */}
         {/* ========================================================================= */}
         {paymentModalOpen && selectedInvoice && (
           <div className="portal-modal-backdrop" onClick={() => setPaymentModalOpen(false)}>
@@ -1186,11 +1458,11 @@ export default function ClientPortalPage() {
               <div className="portal-modal-header">
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                    <span className="pbadge pb-blue">{selectedInvoice.ref}</span>
-                    <span className="pbadge pb-green">256-BIT ESCROW ENCRYPTED</span>
+                    <span className="pbadge pb-blue">{selectedInvoice.invoiceRef}</span>
+                    <span className="pbadge pb-green">ACCOUNTS VERIFIED</span>
                   </div>
                   <h3 style={{ margin: '6px 0 0', fontSize: '1.25rem', color: 'var(--portal-text-main)' }}>
-                    Institutional Milestone Payment Gateway
+                    Submit Invoice Settlement Details
                   </h3>
                 </div>
                 <button
@@ -1208,169 +1480,79 @@ export default function ClientPortalPage() {
                     <i className="fas fa-circle-check"></i>
                   </div>
                   <h4 style={{ color: 'var(--portal-text-main)', fontSize: '1.2rem', margin: '0 0 6px' }}>
-                    Payment Authorized &amp; Escrow Locked!
+                    Payment Confirmation Submitted!
                   </h4>
                   <p style={{ color: 'var(--portal-text-muted)', fontSize: '0.85rem', margin: '0 0 16px' }}>
-                    Amount: <strong style={{ color: '#10b981' }}>{selectedInvoice.amount}</strong> • Milestone: {selectedInvoice.desc}
+                    Amount: <strong style={{ color: '#10b981' }}>{formatMoney(selectedInvoice.amount, selectedInvoice.currency)}</strong> • {selectedInvoice.description}
                   </p>
                   <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '10px', padding: '12px', fontFamily: 'var(--font-code)', fontSize: '0.85rem', color: '#0066ff', marginBottom: '20px' }}>
-                    Transaction Reference: {paymentSuccessRef}
+                    Submitted Reference: {paymentSuccessRef}
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
-                    <button
-                      type="button"
-                      className="btn-portal-secondary"
-                      onClick={() => setPaymentModalOpen(false)}
-                    >
-                      Done
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-portal-primary"
-                      onClick={() => {
-                        alert(`Downloading official tax receipt for ${selectedInvoice.ref}.\nTransaction ID: ${paymentSuccessRef}\nBeneficiary: SapCod Innovation Lab Pvt. Ltd.`);
-                      }}
-                    >
-                      <i className="fas fa-download"></i> Download Tax Receipt
-                    </button>
-                  </div>
+                  <p style={{ color: 'var(--portal-text-muted)', fontSize: '0.8rem', margin: '0 0 18px' }}>
+                    Status is now &quot;Pending Verification&quot;. Once verified by Accounts/Admin, the invoice will update to PAID.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn-portal-primary"
+                    onClick={() => setPaymentModalOpen(false)}
+                  >
+                    Done
+                  </button>
                 </div>
               ) : (
                 <div>
-                  {/* Amount Due Header */}
-                  <div style={{ background: 'rgba(0, 102, 255, 0.08)', border: '1px solid rgba(0, 102, 255, 0.25)', borderRadius: '12px', padding: '16px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ background: 'rgba(0, 102, 255, 0.08)', border: '1px solid rgba(0, 102, 255, 0.25)', borderRadius: '12px', padding: '16px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
                     <div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--portal-text-muted)' }}>Milestone Due for Settlement</div>
-                      <div style={{ fontWeight: 700, color: 'var(--portal-text-main)', fontSize: '0.95rem' }}>{selectedInvoice.desc}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--portal-text-muted)' }}>Invoice Description</div>
+                      <div style={{ fontWeight: 700, color: 'var(--portal-text-main)', fontSize: '0.95rem' }}>{selectedInvoice.description}</div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#38bdf8' }}>{selectedInvoice.amount}</div>
-                      <div style={{ fontSize: '0.7rem', color: '#10b981' }}>SLA Release on Completion</div>
+                      <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#38bdf8' }}>{formatMoney(selectedInvoice.amount, selectedInvoice.currency)}</div>
                     </div>
                   </div>
 
                   {/* Payment Rail Selectors */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '20px' }}>
-                    <button
-                      type="button"
-                      onClick={() => setPaymentRail('CARD')}
-                      style={{
-                        padding: '12px 8px',
-                        borderRadius: '10px',
-                        border: paymentRail === 'CARD' ? '2px solid #0066ff' : '1px solid rgba(255, 255, 255, 0.08)',
-                        background: paymentRail === 'CARD' ? 'rgba(0, 102, 255, 0.15)' : 'rgba(255, 255, 255, 0.02)',
-                        color: paymentRail === 'CARD' ? '#fff' : '#94a3b8',
-                        cursor: 'pointer',
-                        textAlign: 'center',
-                      }}
-                    >
-                      <i className="fab fa-cc-visa" style={{ fontSize: '1.2rem', marginBottom: '6px', display: 'block', color: '#38bdf8' }}></i>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, display: 'block' }}>Card / Stripe</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setPaymentRail('UPI')}
-                      style={{
-                        padding: '12px 8px',
-                        borderRadius: '10px',
-                        border: paymentRail === 'UPI' ? '2px solid #10b981' : '1px solid rgba(255, 255, 255, 0.08)',
-                        background: paymentRail === 'UPI' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.02)',
-                        color: paymentRail === 'UPI' ? '#fff' : '#94a3b8',
-                        cursor: 'pointer',
-                        textAlign: 'center',
-                      }}
-                    >
-                      <i className="fas fa-qrcode" style={{ fontSize: '1.2rem', marginBottom: '6px', display: 'block', color: '#10b981' }}></i>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, display: 'block' }}>Instant UPI</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setPaymentRail('WIRE')}
-                      style={{
-                        padding: '12px 8px',
-                        borderRadius: '10px',
-                        border: paymentRail === 'WIRE' ? '2px solid #8b5cf6' : '1px solid rgba(255, 255, 255, 0.08)',
-                        background: paymentRail === 'WIRE' ? 'rgba(139, 92, 246, 0.15)' : 'rgba(255, 255, 255, 0.02)',
-                        color: paymentRail === 'WIRE' ? '#fff' : '#94a3b8',
-                        cursor: 'pointer',
-                        textAlign: 'center',
-                      }}
-                    >
-                      <i className="fas fa-building-columns" style={{ fontSize: '1.2rem', marginBottom: '6px', display: 'block', color: '#a78bfa' }}></i>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, display: 'block' }}>Bank Wire</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setPaymentRail('CRYPTO')}
-                      style={{
-                        padding: '12px 8px',
-                        borderRadius: '10px',
-                        border: paymentRail === 'CRYPTO' ? '2px solid #f59e0b' : '1px solid rgba(255, 255, 255, 0.08)',
-                        background: paymentRail === 'CRYPTO' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(255, 255, 255, 0.02)',
-                        color: paymentRail === 'CRYPTO' ? '#fff' : '#94a3b8',
-                        cursor: 'pointer',
-                        textAlign: 'center',
-                      }}
-                    >
-                      <i className="fab fa-bitcoin" style={{ fontSize: '1.2rem', marginBottom: '6px', display: 'block', color: '#fbbf24' }}></i>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, display: 'block' }}>Web3 / Crypto</span>
-                    </button>
+                    {([
+                      { id: 'UPI', label: 'Instant UPI', icon: 'fas fa-qrcode', color: '#10b981' },
+                      { id: 'WIRE', label: 'Bank Wire', icon: 'fas fa-building-columns', color: '#a78bfa' },
+                      { id: 'CARD', label: 'Card / Link', icon: 'fab fa-cc-visa', color: '#38bdf8' },
+                      { id: 'CRYPTO', label: 'Web3 / Crypto', icon: 'fab fa-bitcoin', color: '#fbbf24' },
+                    ] as const).map((rail) => (
+                      <button
+                        key={rail.id}
+                        type="button"
+                        onClick={() => setPaymentRail(rail.id)}
+                        style={{
+                          padding: '12px 8px',
+                          borderRadius: '10px',
+                          border: paymentRail === rail.id ? `2px solid ${rail.color}` : '1px solid var(--portal-border)',
+                          background: paymentRail === rail.id ? 'rgba(0, 102, 255, 0.12)' : 'var(--portal-surface-hover)',
+                          color: paymentRail === rail.id ? 'var(--portal-text-main)' : 'var(--portal-text-muted)',
+                          cursor: 'pointer',
+                          textAlign: 'center',
+                        }}
+                      >
+                        <i className={rail.icon} style={{ fontSize: '1.2rem', marginBottom: '6px', display: 'block', color: rail.color }}></i>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 700, display: 'block' }}>{rail.label}</span>
+                      </button>
+                    ))}
                   </div>
 
-                  {/* Rail Content Details */}
                   {paymentRail === 'CARD' && (
-                    <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '12px', padding: '16px', marginBottom: '20px' }}>
-                      <div style={{ marginBottom: '12px' }}>
-                        <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Cardholder Name</label>
-                        <input
-                          type="text"
-                          defaultValue={user?.fullName || 'Johnathan Vance'}
-                          style={{ width: '100%', padding: '10px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '8px', color: 'var(--portal-text-main)' }}
-                        />
-                      </div>
-                      <div style={{ marginBottom: '12px' }}>
-                        <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Card Number</label>
-                        <input
-                          type="text"
-                          defaultValue="•••• •••• •••• 4821"
-                          style={{ width: '100%', padding: '10px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '8px', color: 'var(--portal-text-main)', fontFamily: 'var(--font-code)' }}
-                        />
-                      </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                        <div>
-                          <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Expiry</label>
-                          <input
-                            type="text"
-                            defaultValue="08/29"
-                            style={{ width: '100%', padding: '10px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '8px', color: 'var(--portal-text-main)' }}
-                          />
-                        </div>
-                        <div>
-                          <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>CVC</label>
-                          <input
-                            type="password"
-                            defaultValue="882"
-                            style={{ width: '100%', padding: '10px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '8px', color: 'var(--portal-text-main)' }}
-                          />
-                        </div>
-                      </div>
+                    <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '12px', padding: '16px', marginBottom: '16px', fontSize: '0.84rem', color: 'var(--portal-text-main)' }}>
+                      Contact Accounts team or use your official Stripe/Razorpay link provided on the invoice, then enter the payment confirmation ID below.
                     </div>
                   )}
 
                   {paymentRail === 'UPI' && (
-                    <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '12px', padding: '18px', marginBottom: '20px', textAlign: 'center' }}>
-                      <div style={{ width: '130px', height: '130px', margin: '0 auto 12px', background: '#fff', borderRadius: '10px', padding: '8px', display: 'grid', placeItems: 'center' }}>
-                        <i className="fas fa-qrcode" style={{ fontSize: '100px', color: '#0f172a' }}></i>
-                      </div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--portal-text-muted)', marginBottom: '6px' }}>Scan with GPay, PhonePe, Paytm or any BHIM UPI app</div>
+                    <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '12px', padding: '16px', marginBottom: '16px', textAlign: 'center' }}>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--portal-text-muted)', marginBottom: '8px' }}>Pay via GPay, PhonePe, Paytm or BHIM UPI to:</div>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(16, 185, 129, 0.12)', padding: '6px 14px', borderRadius: '8px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
                         <span style={{ fontFamily: 'var(--font-code)', color: '#10b981', fontWeight: 700, fontSize: '0.85rem' }}>sapcod.labs@icici</span>
                         <button
                           type="button"
-                          onClick={() => alert('VPA sapcod.labs@icici copied to clipboard!')}
+                          onClick={() => { navigator.clipboard?.writeText('sapcod.labs@icici'); setNotice('UPI VPA copied to clipboard.'); }}
                           style={{ background: 'none', border: 'none', color: '#0066ff', cursor: 'pointer', fontSize: '0.85rem' }}
                           title="Copy VPA"
                         >
@@ -1381,7 +1563,7 @@ export default function ClientPortalPage() {
                   )}
 
                   {paymentRail === 'WIRE' && (
-                    <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '12px', padding: '16px', marginBottom: '20px', fontSize: '0.82rem' }}>
+                    <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '12px', padding: '16px', marginBottom: '16px', fontSize: '0.82rem' }}>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                         <div>
                           <div style={{ color: 'var(--portal-text-muted)', fontSize: '0.72rem' }}>Beneficiary Entity</div>
@@ -1396,7 +1578,7 @@ export default function ClientPortalPage() {
                           <div style={{ color: '#0066ff', fontWeight: 700, fontFamily: 'var(--font-code)' }}>ICICINBBCTS</div>
                         </div>
                         <div>
-                          <div style={{ color: 'var(--portal-text-muted)', fontSize: '0.72rem' }}>IBAN / Account Number</div>
+                          <div style={{ color: 'var(--portal-text-muted)', fontSize: '0.72rem' }}>Account Number</div>
                           <div style={{ color: '#0066ff', fontWeight: 700, fontFamily: 'var(--font-code)' }}>IN82 0002 0182 9940 12</div>
                         </div>
                       </div>
@@ -1404,25 +1586,29 @@ export default function ClientPortalPage() {
                   )}
 
                   {paymentRail === 'CRYPTO' && (
-                    <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '12px', padding: '16px', marginBottom: '20px', textAlign: 'center' }}>
-                      <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginBottom: '8px' }}>
-                        Supported Assets: <strong>USDT (ERC-20 &amp; TRC-20)</strong> • <strong>BTC</strong>
+                    <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '12px', padding: '16px', marginBottom: '16px', textAlign: 'center' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '8px' }}>
+                        Supported Assets: <strong>USDT (ERC-20 / TRC-20)</strong> • <strong>BTC</strong>
                       </div>
-                      <div style={{ background: 'rgba(0,0,0,0.4)', padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)', fontFamily: 'var(--font-code)', fontSize: '0.78rem', color: '#fbbf24', wordBreak: 'break-all', marginBottom: '10px' }}>
+                      <div style={{ background: 'var(--portal-surface)', padding: '10px', borderRadius: '8px', border: '1px solid var(--portal-border)', fontFamily: 'var(--font-code)', fontSize: '0.78rem', color: '#fbbf24', wordBreak: 'break-all' }}>
                         0x71C8366420A85E1A02ed308643879280e59938A9
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => alert('Crypto deposit address copied!')}
-                        className="btn-portal-secondary"
-                        style={{ fontSize: '0.75rem', padding: '4px 10px' }}
-                      >
-                        <i className="fas fa-copy"></i> Copy Deposit Address
-                      </button>
                     </div>
                   )}
 
-                  {/* Submit Action */}
+                  <div style={{ marginBottom: '18px' }}>
+                    <label style={{ display: 'block', fontSize: '0.76rem', color: 'var(--portal-text-muted)', marginBottom: '6px' }}>
+                      UTR / Wire Reference / Transaction ID
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Enter your bank/UPI/card transaction ID for verification"
+                      value={paymentTxnInput}
+                      onChange={(e) => setPaymentTxnInput(e.target.value)}
+                      style={{ width: '100%', padding: '10px 12px', background: 'var(--portal-surface)', border: '1px solid var(--portal-border)', borderRadius: '8px', color: 'var(--portal-text-main)', fontFamily: 'var(--font-code)', fontSize: '0.85rem' }}
+                    />
+                  </div>
+
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                     <button type="button" className="btn-portal-secondary" onClick={() => setPaymentModalOpen(false)}>
                       Cancel
@@ -1435,17 +1621,93 @@ export default function ClientPortalPage() {
                     >
                       {paymentProcessing ? (
                         <>
-                          <i className="fas fa-spinner fa-spin"></i> Authorizing Escrow...
+                          <i className="fas fa-spinner fa-spin"></i> Recording...
                         </>
                       ) : (
                         <>
-                          <i className="fas fa-shield-halved"></i> Authorize Settlement ({selectedInvoice.amount})
+                          <i className="fas fa-shield-halved"></i> Submit Payment Confirmation
                         </>
                       )}
                     </button>
                   </div>
                 </div>
               )}
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* MODAL 3: CLIENT-SAFE QUOTATION & PROPOSAL INSPECTOR */}
+        {/* ========================================================================= */}
+        {selectedScopeQuote && (
+          <div className="portal-modal-backdrop" onClick={() => setSelectedScopeQuote(null)}>
+            <div className="portal-modal-card" style={{ maxWidth: '640px' }} onClick={(e) => e.stopPropagation()}>
+              <div className="portal-modal-header">
+                <div>
+                  <span className="pbadge pb-blue">{selectedScopeQuote.quoteRef}</span>
+                  <h3 style={{ margin: '6px 0 0', fontSize: '1.2rem', color: 'var(--portal-text-main)' }}>
+                    {selectedScopeQuote.serviceCategory}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedScopeQuote(null)}
+                  style={{ background: 'none', border: 'none', color: 'var(--portal-text-muted)', fontSize: '1.2rem', cursor: 'pointer' }}
+                >
+                  <i className="fas fa-times"></i>
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  <span className="pbadge pb-green">Status: {selectedScopeQuote.status}</span>
+                  <span className="pbadge pb-purple">Budget: {selectedScopeQuote.budgetRange} ({selectedScopeQuote.currency})</span>
+                  {selectedScopeQuote.timeline && <span className="pbadge pb-amber">Timeline: {selectedScopeQuote.timeline}</span>}
+                </div>
+
+                <div>
+                  <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--portal-text-muted)', textTransform: 'uppercase', marginBottom: '6px' }}>
+                    Submitted Requirements
+                  </div>
+                  <div style={{ background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', borderRadius: '10px', padding: '12px', fontSize: '0.85rem', color: 'var(--portal-text-main)', whiteSpace: 'pre-wrap' }}>
+                    {selectedScopeQuote.projectDetails}
+                  </div>
+                </div>
+
+                {(selectedScopeQuote.clientProposalSummary || selectedScopeQuote.proposalUrl) ? (
+                  <div>
+                    <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#10b981', textTransform: 'uppercase', marginBottom: '6px' }}>
+                      Official Proposal From SapCod Team
+                    </div>
+                    <div style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.25)', borderRadius: '10px', padding: '12px', fontSize: '0.85rem', color: 'var(--portal-text-main)', whiteSpace: 'pre-wrap' }}>
+                      {selectedScopeQuote.clientProposalSummary || 'Official proposal document attached below.'}
+                      {selectedScopeQuote.proposalUrl && (
+                        <div style={{ marginTop: '10px' }}>
+                          <a
+                            href={selectedScopeQuote.proposalUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-portal-primary"
+                            style={{ display: 'inline-flex', padding: '6px 14px', fontSize: '0.8rem', textDecoration: 'none' }}
+                          >
+                            <i className="fas fa-arrow-up-right-from-square"></i> Open Official Proposal Document
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ background: 'var(--portal-surface-hover)', border: '1px dashed var(--portal-border)', borderRadius: '10px', padding: '12px', fontSize: '0.83rem', color: 'var(--portal-text-muted)' }}>
+                    Official proposal &amp; roadmap will appear here once reviewed and published by Admin or Sales department.
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <button type="button" className="btn-portal-secondary" onClick={() => setSelectedScopeQuote(null)}>
+                    Close
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         )}

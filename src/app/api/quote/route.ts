@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import prisma from '@/lib/prisma';
-import { processStage1Inquiry } from '@/lib/ai-engine';
+import { processStage1Inquiry, processStage3ProjectOnboarding } from '@/lib/ai-engine';
 import { analyzeLeadWithGemini } from '@/lib/gemini-lead-engine';
 import { sendBrandedEmail, sendAdminLeadAlert } from '@/lib/email';
 import { sendTelegramLeadAlert, sendToN8nWebhook } from '@/lib/gemini-lead-engine';
@@ -29,7 +29,24 @@ function resolveDepartment(serviceCategory: string): DepartmentType {
   return DepartmentType.DEVELOPER;
 }
 
-// GET: Fetch quotations for Client, Manager, or Super Admin
+function sanitizeQuoteForClient<T extends Record<string, any>>(q: T): T {
+  const isPublished = q.status === 'PROPOSAL_SENT' || q.status === 'APPROVED';
+  const clientStatus =
+    q.status === 'AI_ANALYZED' || q.status === 'QUALIFIED' ? 'UNDER_REVIEW' : q.status;
+
+  return {
+    ...q,
+    status: clientStatus,
+    aiBrief: null,
+    aiScopeEstimate: null,
+    aiTechStack: null,
+    proposalNotes: null,
+    proposalUrl: isPublished ? q.proposalUrl : null,
+    clientProposalSummary: isPublished ? q.clientProposalSummary : null,
+  };
+}
+
+// GET: Fetch quotations for Client, Staff, Manager, or Super Admin
 export async function GET(req: NextRequest) {
   try {
     await ensureCoreDatabaseReady();
@@ -49,6 +66,15 @@ export async function GET(req: NextRequest) {
           include: { project: true, clientUser: { select: { fullName: true, email: true } } },
         })
       );
+      if (!quote) {
+        return NextResponse.json({ error: 'Quotation not found.' }, { status: 404 });
+      }
+      if (user.role === 'CLIENT') {
+        if (quote.clientUserId !== user.id && quote.email !== user.email) {
+          return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
+        }
+        return NextResponse.json({ success: true, quote: sanitizeQuoteForClient(quote) });
+      }
       return NextResponse.json({ success: true, quote });
     }
 
@@ -57,16 +83,19 @@ export async function GET(req: NextRequest) {
       whereClause.OR = [{ clientUserId: user.id }, { email: user.email }];
     }
 
-    const quotations = await withDbRetry(() =>
+    const rawQuotations = await withDbRetry(() =>
       prisma.quotation.findMany({
         where: whereClause,
         include: {
-          project: { select: { id: true, projectCode: true, title: true, progressPct: true } },
+          project: { select: { id: true, projectCode: true, title: true, progressPct: true, status: true } },
         },
         orderBy: { createdAt: 'desc' },
         take: 100,
       })
     );
+
+    const quotations =
+      user.role === 'CLIENT' ? rawQuotations.map((q) => sanitizeQuoteForClient(q)) : rawQuotations;
 
     const totalQuotes = quotations.length;
     const approvedQuotes = quotations.filter((q) => q.status === 'APPROVED').length;
@@ -79,7 +108,10 @@ export async function GET(req: NextRequest) {
         totalQuotes,
         approvedQuotes,
         proposalSentQuotes,
-        pendingReview: quotations.filter((q) => q.status === 'SUBMITTED' || q.status === 'AI_ANALYZED').length,
+        pendingReview: quotations.filter((q) => {
+          const st = String(q.status);
+          return st === 'SUBMITTED' || st === 'UNDER_REVIEW' || st === 'AI_ANALYZED';
+        }).length,
       },
     });
   } catch (err: unknown) {
@@ -231,68 +263,8 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 3. AUTO-PROVISION ONBOARDING PROJECT & 24-HOUR SLA TASK (non-fatal to quotation)
-    if (quotation && clientUser) {
-      let project: any = null;
-      let projectCode = generateUniqueRef('PRJ');
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          project = await withDbRetry(() =>
-            prisma.project.create({
-              data: {
-                projectCode,
-                title: `${companyName || fullName} - ${serviceCategory}`,
-                description: projectDetails.slice(0, 300),
-                serviceCategory,
-                status: 'ONBOARDING',
-                progressPct: 10,
-                clientUserId: clientUser!.id,
-                quotationId: quotation.id,
-                targetDeliveryDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-                milestones: {
-                  create: [
-                    { title: 'Phase 1: Architecture Blueprint & Mutual NDA', orderIndex: 1, isCompleted: false },
-                    { title: 'Phase 2: Core Engineering & Security Staging', orderIndex: 2, isCompleted: false },
-                    { title: 'Phase 3: QA Penetration Testing & SLA Verification', orderIndex: 3, isCompleted: false },
-                    { title: 'Phase 4: Production Edge Deployment & Handoff', orderIndex: 4, isCompleted: false },
-                  ],
-                },
-              },
-            })
-          );
-          break;
-        } catch (projErr: any) {
-          if (projErr?.code === 'P2002' && attempt < 2) {
-            projectCode = generateUniqueRef('PRJ');
-            continue;
-          }
-          console.warn('Non-fatal: project auto-provisioning skipped:', projErr?.message || projErr);
-          break;
-        }
-      }
-
-      if (project) {
-        try {
-          const slaDueDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
-          await withDbRetry(() =>
-            prisma.task.create({
-              data: {
-                projectId: project.id,
-                title: `[24-HR SLA] Review RFQ & Custom Proposal: ${fullName}`,
-                description: `Lead from ${fullName} (${email}, ${phone}). Service: ${serviceCategory}. Estimated Budget: ${budgetRange || 'Flexible'}. Deliver tailored architectural proposal before countdown expires.`,
-                department: assignedDept,
-                priority: 'URGENT',
-                status: 'TODO',
-                escalationLevel: 'JUNIOR',
-                dueDate: slaDueDate,
-              },
-            })
-          );
-        } catch (taskErr: any) {
-          console.warn('Non-fatal: SLA task creation skipped:', taskErr?.message || taskErr);
-        }
-      }
-    }
+    // Note: Do NOT auto-provision fake/default Project progress, milestones, or invoices on form submission.
+    // A real project, milestones, proposal, and billing schedule are provisioned only when Admin / Manager / Concerned Department approves or updates the quote.
 
     return { quotation, isNewClient, autoPassword };
   };
@@ -334,9 +306,9 @@ export async function POST(req: NextRequest) {
       autoCredentials: isNewClient ? { email, tempPassword: autoPassword } : null,
       assignedDepartment: assignedDept,
       slaCountdownHours: 24,
-      portalUrl: '/portal/client',
+      portalUrl: '/portal/login',
       message:
-        'Quote request encrypted and received! Client workspace provisioned and 24-Hour Proposal SLA assigned to Senior Lead Architect.',
+        'Quote request encrypted and received! Client account is ready; proposals, milestones, and invoices will appear after team review.',
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
@@ -412,18 +384,33 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// PATCH: Update quotation status or proposal details (Manager / Super Admin)
+// PATCH: Update quotation status or publish proposal details (Manager / Super Admin / Sales & Management Staff)
 export async function PATCH(req: NextRequest) {
   try {
     await ensureCoreDatabaseReady();
 
     const user = await getCurrentUser();
-    if (!user || (user.role !== 'MANAGER' && user.role !== 'SUPER_ADMIN')) {
+    const canManageQuote =
+      !!user &&
+      (user.role === 'MANAGER' ||
+        user.role === 'SUPER_ADMIN' ||
+        (user.role === 'STAFF' && ['SALES', 'MANAGEMENT'].includes(user.department || '')));
+
+    if (!canManageQuote) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
     }
 
     const body = await req.json();
-    const { quoteId, status, proposalUrl, proposalNotes, aiScopeEstimate } = body;
+    const {
+      quoteId,
+      status,
+      proposalUrl,
+      proposalNotes,
+      clientProposalSummary,
+      aiScopeEstimate,
+      createProjectOnApprove,
+      createDefaultMilestones,
+    } = body;
 
     if (!quoteId) {
       return NextResponse.json({ error: 'quoteId is required.' }, { status: 400 });
@@ -436,13 +423,30 @@ export async function PATCH(req: NextRequest) {
           ...(status ? { status } : {}),
           ...(proposalUrl !== undefined ? { proposalUrl } : {}),
           ...(proposalNotes !== undefined ? { proposalNotes } : {}),
+          ...(clientProposalSummary !== undefined ? { clientProposalSummary } : {}),
           ...(aiScopeEstimate !== undefined ? { aiScopeEstimate } : {}),
           ...(status === 'PROPOSAL_SENT' ? { proposalSentAt: new Date() } : {}),
+        },
+        include: {
+          project: { select: { id: true, projectCode: true, title: true, progressPct: true, status: true } },
         },
       })
     );
 
-    return NextResponse.json({ success: true, quotation: updated });
+    let createdProject = updated.project || null;
+    if (status === 'APPROVED' && createProjectOnApprove !== false && !createdProject) {
+      try {
+        createdProject = await processStage3ProjectOnboarding(quoteId, {
+          initialProgress: 0,
+          createDefaultMilestones: Boolean(createDefaultMilestones),
+          startProject: false,
+        });
+      } catch (projErr) {
+        console.warn('Non-fatal: Project creation on quote approval failed:', projErr);
+      }
+    }
+
+    return NextResponse.json({ success: true, quotation: updated, project: createdProject });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : 'Unknown error';
     return NextResponse.json({ error: msg }, { status: 500 });
