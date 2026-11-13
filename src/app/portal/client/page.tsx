@@ -459,7 +459,7 @@ export default function ClientPortalPage() {
               color: notice.startsWith('❌') ? '#f87171' : '#10b981',
               padding: '12px 18px',
               borderRadius: '12px',
-              marginBottom: '24px',
+              marginBottom: '20px',
               fontWeight: 600,
               fontSize: '0.88rem',
               display: 'flex',
@@ -477,6 +477,124 @@ export default function ClientPortalPage() {
             </button>
           </div>
         )}
+
+        {/* Quick Action Navigation Bar */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            gap: '12px',
+            marginBottom: '24px',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => { setActiveTab('projects'); setSelectedTicket(null); }}
+            style={{
+              padding: '14px 16px',
+              borderRadius: '12px',
+              border: activeTab === 'projects' ? '2px solid #0066ff' : '1px solid var(--portal-border)',
+              background: activeTab === 'projects' ? (theme === 'dark' ? 'rgba(0,102,255,0.15)' : 'rgba(0,102,255,0.08)') : 'var(--portal-surface)',
+              cursor: 'pointer',
+              textAlign: 'left',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '4px',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--portal-text-main)' }}>
+                1. Project Status
+              </span>
+              <i className="fas fa-layer-group" style={{ color: '#0066ff', fontSize: '0.9rem' }}></i>
+            </div>
+            <span style={{ fontSize: '0.74rem', color: 'var(--portal-text-muted)' }}>
+              {projects.length > 0 ? `${projects[0].progressPct}% Delivered` : 'Under Review'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { setActiveTab('proposals'); setSelectedTicket(null); }}
+            style={{
+              padding: '14px 16px',
+              borderRadius: '12px',
+              border: activeTab === 'proposals' ? '2px solid #0066ff' : '1px solid var(--portal-border)',
+              background: activeTab === 'proposals' ? (theme === 'dark' ? 'rgba(0,102,255,0.15)' : 'rgba(0,102,255,0.08)') : 'var(--portal-surface)',
+              cursor: 'pointer',
+              textAlign: 'left',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '4px',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--portal-text-main)' }}>
+                2. Proposals &amp; Quotes
+              </span>
+              <i className="fas fa-file-contract" style={{ color: '#8b5cf6', fontSize: '0.9rem' }}></i>
+            </div>
+            <span style={{ fontSize: '0.74rem', color: 'var(--portal-text-muted)' }}>
+              {proposals.length > 0 ? `${proposals.length} Submitted` : 'None'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { setActiveTab('billing'); setSelectedTicket(null); }}
+            style={{
+              padding: '14px 16px',
+              borderRadius: '12px',
+              border: activeTab === 'billing' ? '2px solid #0066ff' : '1px solid var(--portal-border)',
+              background: activeTab === 'billing' ? (theme === 'dark' ? 'rgba(0,102,255,0.15)' : 'rgba(0,102,255,0.08)') : 'var(--portal-surface)',
+              cursor: 'pointer',
+              textAlign: 'left',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '4px',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--portal-text-main)' }}>
+                3. Invoices &amp; Receipts
+              </span>
+              <i className="fas fa-receipt" style={{ color: '#10b981', fontSize: '0.9rem' }}></i>
+            </div>
+            <span style={{ fontSize: '0.74rem', color: 'var(--portal-text-muted)' }}>
+              {invoices.length > 0 ? `${invoices.length} Invoices` : 'Nil Due'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { setActiveTab('tickets'); setSelectedTicket(null); }}
+            style={{
+              padding: '14px 16px',
+              borderRadius: '12px',
+              border: activeTab === 'tickets' ? '2px solid #0066ff' : '1px solid var(--portal-border)',
+              background: activeTab === 'tickets' ? (theme === 'dark' ? 'rgba(0,102,255,0.15)' : 'rgba(0,102,255,0.08)') : 'var(--portal-surface)',
+              cursor: 'pointer',
+              textAlign: 'left',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '4px',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--portal-text-main)' }}>
+                4. Help &amp; Tickets
+              </span>
+              <i className="fas fa-headset" style={{ color: '#fbbf24', fontSize: '0.9rem' }}></i>
+            </div>
+            <span style={{ fontSize: '0.74rem', color: 'var(--portal-text-muted)' }}>
+              {tickets.length > 0 ? `${tickets.filter(t => t.status === 'OPEN').length} Open` : '24/7 Desk'}
+            </span>
+          </button>
+        </div>
 
         {/* ========================================================================= */}
         {/* TAB 1: LIVE PROJECT ROADMAP */}

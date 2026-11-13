@@ -599,6 +599,10 @@ export default function SuperAdminPortalPage() {
         </div>
 
         <nav className="portal-sidebar-nav">
+          <div style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--portal-text-muted)', margin: '4px 0 6px 10px' }}>
+            Operations &amp; Delivery
+          </div>
+
           <button
             type="button"
             className={`portal-nav-btn ${activeTab === 'god-mode' ? 'active' : ''}`}
@@ -609,11 +613,27 @@ export default function SuperAdminPortalPage() {
           </button>
           <button
             type="button"
+            className={`portal-nav-btn ${activeTab === 'client-projects' ? 'active' : ''}`}
+            onClick={() => setActiveTab('client-projects')}
+          >
+            <i className="fas fa-diagram-project" style={{ color: '#06b6d4' }}></i>
+            <span>Client Projects</span>
+          </button>
+          <button
+            type="button"
+            className={`portal-nav-btn ${activeTab === 'client-billing' ? 'active' : ''}`}
+            onClick={() => setActiveTab('client-billing')}
+          >
+            <i className="fas fa-receipt" style={{ color: '#10b981' }}></i>
+            <span>Client Invoices &amp; Billing</span>
+          </button>
+          <button
+            type="button"
             className={`portal-nav-btn ${activeTab === 'kanban' ? 'active' : ''}`}
             onClick={() => setActiveTab('kanban')}
           >
             <i className="fas fa-table-columns" style={{ color: '#0066ff' }}></i>
-            <span>Task Board</span>
+            <span>Internal Tasks</span>
           </button>
           <button
             type="button"
@@ -623,29 +643,18 @@ export default function SuperAdminPortalPage() {
             <i className="fas fa-comments" style={{ color: '#38bdf8' }}></i>
             <span>Team Chat</span>
           </button>
+
+          <div style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--portal-text-muted)', margin: '14px 0 6px 10px' }}>
+            Growth &amp; Client Inquiries
+          </div>
+
           <button
             type="button"
             className={`portal-nav-btn ${activeTab === 'quotes-pipeline' ? 'active' : ''}`}
             onClick={() => setActiveTab('quotes-pipeline')}
           >
             <i className="fas fa-file-invoice-dollar"></i>
-            <span>Leads &amp; Inquiries</span>
-          </button>
-          <button
-            type="button"
-            className={`portal-nav-btn ${activeTab === 'client-projects' ? 'active' : ''}`}
-            onClick={() => setActiveTab('client-projects')}
-          >
-            <i className="fas fa-diagram-project" style={{ color: '#06b6d4' }}></i>
-            <span>Client Projects &amp; Delivery</span>
-          </button>
-          <button
-            type="button"
-            className={`portal-nav-btn ${activeTab === 'client-billing' ? 'active' : ''}`}
-            onClick={() => setActiveTab('client-billing')}
-          >
-            <i className="fas fa-receipt" style={{ color: '#10b981' }}></i>
-            <span>Client Billing &amp; Invoices</span>
+            <span>Quotes &amp; Leads</span>
           </button>
           <button
             type="button"
@@ -663,13 +672,18 @@ export default function SuperAdminPortalPage() {
             <i className="fas fa-tags"></i>
             <span>Service Pricing</span>
           </button>
+
+          <div style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--portal-text-muted)', margin: '14px 0 6px 10px' }}>
+            Marketing, SEO &amp; AI OS
+          </div>
+
           <button
             type="button"
             className={`portal-nav-btn ${activeTab === 'seo-manager' ? 'active' : ''}`}
             onClick={() => setActiveTab('seo-manager')}
           >
             <i className="fas fa-share-nodes"></i>
-            <span>SEO &amp; Social Previews</span>
+            <span>SEO &amp; Meta</span>
           </button>
           <button
             type="button"
@@ -685,7 +699,7 @@ export default function SuperAdminPortalPage() {
             onClick={() => setActiveTab('popups')}
           >
             <i className="fas fa-bullhorn" style={{ color: '#f59e0b' }}></i>
-            <span>Promotional Banners</span>
+            <span>Promo Banners</span>
           </button>
           <button
             type="button"
@@ -704,7 +718,7 @@ export default function SuperAdminPortalPage() {
             }}
           >
             <i className="fas fa-brain" style={{ color: '#38bdf8' }}></i>
-            <span>AI OS &amp; Workflows</span>
+            <span>AI OS Workflows</span>
           </button>
           <button
             type="button"
@@ -712,7 +726,7 @@ export default function SuperAdminPortalPage() {
             onClick={() => setActiveTab('system-logs')}
           >
             <i className="fas fa-shield-halved"></i>
-            <span>Activity &amp; Security Logs</span>
+            <span>Security &amp; Audit Logs</span>
           </button>
           <button
             type="button"
@@ -721,7 +735,7 @@ export default function SuperAdminPortalPage() {
             style={{ color: '#38bdf8' }}
           >
             <i className="fas fa-desktop" style={{ color: '#38bdf8' }}></i>
-            <span>Demo Sandbox Console</span>
+            <span>Demo Sandbox</span>
           </button>
           <button
             type="button"
@@ -730,7 +744,7 @@ export default function SuperAdminPortalPage() {
             style={{ color: '#10b981' }}
           >
             <i className="fas fa-address-book" style={{ color: '#10b981' }}></i>
-            <span>AI Leads &amp; Phone Directory</span>
+            <span>Leads &amp; Directory</span>
           </button>
           <button
             type="button"
@@ -739,7 +753,7 @@ export default function SuperAdminPortalPage() {
             style={{ color: '#a855f7' }}
           >
             <i className="fas fa-comments" style={{ color: '#a855f7' }}></i>
-            <span>AI Chat Logs (Quality)</span>
+            <span>AI Chat Logs</span>
           </button>
 
           <Link
@@ -750,7 +764,7 @@ export default function SuperAdminPortalPage() {
               border: '1px solid rgba(56, 189, 248, 0.35)',
               color: '#38bdf8',
               fontWeight: 700,
-              marginTop: '8px',
+              marginTop: '12px',
               textDecoration: 'none',
               display: 'flex',
               alignItems: 'center',
@@ -758,7 +772,7 @@ export default function SuperAdminPortalPage() {
             }}
           >
             <i className="fas fa-bullseye" style={{ color: '#38bdf8' }}></i>
-            <span>Acquisition Master System &rarr;</span>
+            <span>Acquisition Master &rarr;</span>
           </Link>
         </nav>
 
