@@ -554,6 +554,10 @@
         bottom: -16px;
         left: 0px;
     }
+    .hero-tech-float-card.fc-3 {
+        right: 0px !important;
+        transform: none !important;
+    }
     .fc-icon {
         width: 28px;
         height: 28px;

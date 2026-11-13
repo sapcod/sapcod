@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useLayoutEffect } from 'react';
 
 // Custom hook to detect light/dark theme dynamically from documentElement
 export function useCurrentTheme(): 'dark' | 'light' {
@@ -56,6 +56,7 @@ export default function RemotionPlayerCard({
 }: RemotionPlayerCardProps) {
   const [isMounted, setIsMounted] = useState(false);
   const [frame, setFrame] = useState(0);
+  const [cardWidth, setCardWidth] = useState<number>(0);
   const theme = useCurrentTheme();
   const animRef = useRef<number | null>(null);
   const lastTimeRef = useRef<number>(0);
@@ -80,6 +81,47 @@ export default function RemotionPlayerCard({
       return () => observer.disconnect();
     }
   }, []);
+
+  // Measure container width responsively to calculate exact mathematical scale for mobile
+  useLayoutEffect(() => {
+    if (!containerRef.current) return;
+
+    const updateWidth = () => {
+      if (containerRef.current) {
+        // Measure parent width if container hasn't styled itself yet
+        const parentW = containerRef.current.parentElement?.clientWidth;
+        const selfW = containerRef.current.clientWidth;
+        const w = selfW || parentW || 0;
+        if (w > 0) {
+          setCardWidth(w);
+        }
+      }
+    };
+
+    updateWidth();
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const w = entry.contentRect.width;
+          if (w > 0) {
+            setCardWidth(w);
+          }
+        }
+      });
+      resizeObserver.observe(containerRef.current);
+      if (containerRef.current.parentElement) {
+        resizeObserver.observe(containerRef.current.parentElement);
+      }
+    }
+
+    window.addEventListener('resize', updateWidth);
+    return () => {
+      if (resizeObserver) resizeObserver.disconnect();
+      window.removeEventListener('resize', updateWidth);
+    };
+  }, [isMounted]);
 
   useEffect(() => {
     if (!isMounted) return;
@@ -116,6 +158,14 @@ export default function RemotionPlayerCard({
 
   const isLight = theme === 'light';
 
+  // Responsive scale factor for mobile devices
+  const targetScale = cardWidth > 0 && cardWidth < compositionWidth
+    ? (cardWidth - 2) / compositionWidth
+    : 1;
+
+  const isScaled = targetScale < 0.999;
+  const scaledHeight = Math.round(compositionHeight * targetScale);
+
   if (!isMounted) {
     return (
       <div
@@ -128,6 +178,7 @@ export default function RemotionPlayerCard({
           borderRadius: '18px',
           background: isLight ? '#ffffff' : '#060913',
           border: isLight ? '1px solid rgba(0, 102, 255, 0.16)' : '1px solid rgba(255, 255, 255, 0.08)',
+          boxSizing: 'border-box',
           ...style,
         }}
       />
@@ -145,6 +196,8 @@ export default function RemotionPlayerCard({
         position: 'relative',
         borderRadius: '18px',
         overflow: 'hidden',
+        boxSizing: 'border-box',
+        height: style?.height || (isScaled ? `${scaledHeight}px` : undefined),
         boxShadow: isLight
           ? '0 10px 30px -10px rgba(0, 102, 255, 0.12), 0 2px 10px rgba(0, 0, 0, 0.04)'
           : '0 25px 60px -15px rgba(0, 0, 0, 0.75), 0 0 50px -10px rgba(0, 102, 255, 0.35)',
@@ -158,11 +211,14 @@ export default function RemotionPlayerCard({
     >
       <div
         style={{
-          width: '100%',
-          height: style?.height ? '100%' : undefined,
-          aspectRatio: style?.height ? undefined : `${compositionWidth} / ${compositionHeight}`,
+          width: isScaled ? `${compositionWidth}px` : '100%',
+          height: isScaled ? `${compositionHeight}px` : style?.height ? '100%' : undefined,
+          aspectRatio: isScaled ? 'unset' : style?.height ? undefined : `${compositionWidth} / ${compositionHeight}`,
+          transform: isScaled ? `scale(${targetScale})` : undefined,
+          transformOrigin: 'top left',
           display: 'block',
           position: 'relative',
+          pointerEvents: 'auto',
         }}
       >
         <Component frame={frame} theme={theme} {...(inputProps || {})} />

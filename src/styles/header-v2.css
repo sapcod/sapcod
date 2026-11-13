@@ -1185,13 +1185,16 @@
     background: rgba(0, 102, 255, 0.12);
 }
 
-/* Mobile: Hide client button and show in menu instead */
+/* Mobile: Hide desktop-specific action buttons and show inside mobile drawer instead */
 @media (max-width: 568px) {
     .nav-client-btn {
         display: none;
     }
     .nav-cta-btn-v2 {
         display: none;
+    }
+    .nav-book-btn {
+        display: none !important;
     }
 }
 
