@@ -82,31 +82,31 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
 
   const navItems = [
     {
-      group: '⚡ Growth & Sales Engine',
+      group: 'Core Operations',
       items: [
-        { href: '/acquisition/autopilot', label: '🚀 AI Auto-Pilot (Lead Hunter)', icon: 'fas fa-rocket', color: '#10b981', badge: 'Auto' },
-        { href: '/acquisition/leads', label: '👥 Leads Directory (ग्राहक)', icon: 'fas fa-users-viewfinder', color: '#38bdf8' },
-        { href: '/acquisition/pipeline', label: '📋 Deals Board (पाइपलाइन)', icon: 'fas fa-table-columns', color: '#a855f7' },
-        { href: '/acquisition/dashboard', label: '📊 Command Center (डैशबोर्ड)', icon: 'fas fa-chart-pie', color: '#60a5fa' },
+        { href: '/acquisition/dashboard', label: 'Dashboard Overview', icon: 'fas fa-chart-pie', color: '#38bdf8' },
+        { href: '/acquisition/autopilot', label: 'AI Lead Hunter (Auto-Pilot)', icon: 'fas fa-rocket', color: '#10b981', badge: 'Auto' },
+        { href: '/acquisition/leads', label: 'Leads Directory', icon: 'fas fa-users-viewfinder', color: '#60a5fa' },
+        { href: '/acquisition/pipeline', label: 'Sales Pipeline (Kanban)', icon: 'fas fa-table-columns', color: '#a855f7' },
       ],
     },
     {
-      group: '🛠️ Deals, Follow-ups & Tools',
+      group: 'Deals & Outreach',
       items: [
-        { href: '/acquisition/follow-ups', label: '📞 Today Calls & Follow-ups', icon: 'fas fa-calendar-check', color: '#f59e0b' },
-        { href: '/acquisition/proposals', label: '📄 Proposals & Pricing', icon: 'fas fa-file-signature', color: '#38bdf8' },
-        { href: '/acquisition/templates', label: '✉️ Message Templates', icon: 'fas fa-envelope-open-text', color: '#c084fc' },
-        { href: '/acquisition/services', label: '💼 Services Rate Card', icon: 'fas fa-cubes', color: '#34d399' },
-        { href: '/acquisition/onboarding', label: '📝 Discovery & Onboarding', icon: 'fas fa-clipboard-check', color: '#fbbf24' },
+        { href: '/acquisition/proposals', label: 'Proposals & Quotations', icon: 'fas fa-file-signature', color: '#38bdf8' },
+        { href: '/acquisition/follow-ups', label: 'Scheduled Follow-ups', icon: 'fas fa-calendar-check', color: '#f59e0b' },
+        { href: '/acquisition/templates', label: 'Outreach Templates', icon: 'fas fa-envelope-open-text', color: '#c084fc' },
+        { href: '/acquisition/services', label: 'Services & Pricing', icon: 'fas fa-cubes', color: '#34d399' },
+        { href: '/acquisition/onboarding', label: 'Client Onboarding', icon: 'fas fa-clipboard-check', color: '#fbbf24' },
       ],
     },
     {
-      group: '⚙️ Settings & Team',
+      group: 'Management & Settings',
       items: [
-        { href: '/acquisition/team', label: '👥 Sales Team Access', icon: 'fas fa-user-shield', color: '#38bdf8' },
-        { href: '/acquisition/budget', label: '💰 Budget & Spend Cap', icon: 'fas fa-wallet', color: '#10b981' },
-        { href: '/acquisition/plan', label: '🎯 30-Day Goal Plan', icon: 'fas fa-list-check', color: '#f43f5e' },
-        { href: '/acquisition/settings', label: '⚙️ Portal Settings', icon: 'fas fa-sliders', color: '#94a3b8' },
+        { href: '/acquisition/team', label: 'Sales Team Access', icon: 'fas fa-user-shield', color: '#38bdf8' },
+        { href: '/acquisition/budget', label: 'Budget & Spend Cap', icon: 'fas fa-wallet', color: '#10b981' },
+        { href: '/acquisition/plan', label: '30-Day Goal Plan', icon: 'fas fa-list-check', color: '#f43f5e' },
+        { href: '/acquisition/settings', label: 'Portal Settings', icon: 'fas fa-sliders', color: '#94a3b8' },
       ],
     },
   ];

@@ -25,7 +25,56 @@ export default function AcquisitionLeadDetailPage() {
   const [schedulingFollowUp, setSchedulingFollowUp] = useState(false);
 
   // Active sub-tab in details
-  const [activeTab, setActiveTab] = useState<'timeline' | 'followups' | 'proposals' | 'edit'>('timeline');
+  const [activeTab, setActiveTab] = useState<'timeline' | 'followups' | 'proposals' | 'ai-proposal' | 'edit'>('ai-proposal');
+
+  // Strategic Proposal Generator State
+  const [proposalNotes, setProposalNotes] = useState('');
+  const [proposalAmount, setProposalAmount] = useState<number>(75000);
+  const [proposalCurrency, setProposalCurrency] = useState('INR');
+  const [generatingProposal, setGeneratingProposal] = useState(false);
+  const [proposalResult, setProposalResult] = useState<any>(null);
+  const [proposalHtmlPreview, setProposalHtmlPreview] = useState<string | null>(null);
+
+  const handleGenerateAndSendProposal = async (sendLiveEmail: boolean) => {
+    if (!lead) return;
+    setGeneratingProposal(true);
+    setProposalResult(null);
+
+    try {
+      const res = await fetch('/api/acquisition/proposals/generate-and-send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          leadId: lead.id,
+          sendLiveEmail,
+          customNotes: proposalNotes,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        setProposalResult({
+          success: true,
+          message: data.message,
+          proposal: data.proposal,
+        });
+        setProposalHtmlPreview(data.proposalHtml);
+        fetchLead();
+      } else {
+        setProposalResult({
+          success: false,
+          message: data.error || 'Failed to generate proposal',
+        });
+      }
+    } catch (err: any) {
+      setProposalResult({
+        success: false,
+        message: err.message,
+      });
+    } finally {
+      setGeneratingProposal(false);
+    }
+  };
 
   // Edit form state
   const [editData, setEditData] = useState<any>({});
@@ -243,11 +292,16 @@ export default function AcquisitionLeadDetailPage() {
             </div>
           </div>
 
-          {/* Notes & Pain Points */}
+          {/* Deep Intelligence Dossier & Strategic Research */}
           {lead.notes && (
-            <div style={{ marginTop: '16px', padding: '12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.04)' }}>
-              <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', marginBottom: '4px' }}>Notes &amp; Pain Points</div>
-              <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>{lead.notes}</div>
+            <div style={{ marginTop: '16px', padding: '16px', background: 'rgba(2, 132, 199, 0.05)', borderRadius: '10px', border: '1px solid rgba(56, 189, 248, 0.2)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+                <span style={{ fontSize: '0.9rem', color: '#38bdf8' }}><i className="fas fa-brain"></i></span>
+                <span style={{ fontSize: '0.76rem', color: '#38bdf8', textTransform: 'uppercase', fontWeight: 800 }}>Deep Intelligence Dossier</span>
+              </div>
+              <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.6, whiteSpace: 'pre-wrap', maxHeight: '340px', overflowY: 'auto' }}>
+                {lead.notes}
+              </div>
             </div>
           )}
         </div>
@@ -321,7 +375,27 @@ export default function AcquisitionLeadDetailPage() {
       </div>
 
       {/* Tabs Menu */}
-      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--acq-border)', marginBottom: '20px' }}>
+      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--acq-border)', marginBottom: '20px', flexWrap: 'wrap' }}>
+        <button
+          type="button"
+          onClick={() => setActiveTab('ai-proposal')}
+          style={{
+            background: activeTab === 'ai-proposal' ? 'rgba(16, 185, 129, 0.15)' : 'none',
+            border: 'none',
+            borderBottom: activeTab === 'ai-proposal' ? '2px solid #10b981' : '2px solid transparent',
+            color: activeTab === 'ai-proposal' ? '#34d399' : '#94a3b8',
+            padding: '10px 16px',
+            fontSize: '0.88rem',
+            fontWeight: 800,
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <i className="fas fa-wand-magic-sparkles"></i>
+          AI Strategic Proposal &amp; Pitch
+        </button>
         <button
           type="button"
           onClick={() => setActiveTab('timeline')}
@@ -387,6 +461,155 @@ export default function AcquisitionLeadDetailPage() {
           Edit Record
         </button>
       </div>
+
+      {/* Tab: AI Strategic Proposal & Pitch */}
+      {activeTab === 'ai-proposal' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div
+            className="acq-card"
+            style={{
+              background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.7) 100%)',
+              border: '1px solid rgba(16, 185, 129, 0.35)',
+              borderRadius: '16px',
+              padding: '24px',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', marginBottom: '20px' }}>
+              <div>
+                <span className="acq-badge acq-badge-green" style={{ marginBottom: '6px' }}>
+                  AI Proposal Engine &bull; Ref: SapCod Innovation Lab
+                </span>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#fff', margin: '4px 0 0 0' }}>
+                  Strategic Growth Proposal &amp; Technology Blueprint
+                </h3>
+                <p style={{ fontSize: '0.84rem', color: '#94a3b8', margin: '4px 0 0 0' }}>
+                  Custom-tailored for <strong>{lead.companyOrChannel || lead.name}</strong> ({lead.country || 'Global'}). Highlight core deliverables and high-value additional services.
+                </p>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  disabled={generatingProposal}
+                  onClick={() => handleGenerateAndSendProposal(false)}
+                  className="acq-btn-secondary"
+                  style={{ fontSize: '0.84rem', padding: '10px 16px' }}
+                >
+                  {generatingProposal ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-file-lines"></i>}
+                  <span>Generate / Refresh Draft</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={generatingProposal || !lead.email}
+                  onClick={() => handleGenerateAndSendProposal(true)}
+                  className="acq-btn-primary"
+                  style={{
+                    fontSize: '0.84rem',
+                    padding: '10px 18px',
+                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                    border: 'none',
+                    boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)',
+                  }}
+                  title={!lead.email ? 'No verified email on file' : `Send to ${lead.email}`}
+                >
+                  {generatingProposal ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-paper-plane"></i>}
+                  <span>✉️ Dispatch Proposal to Client Email</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Notification alert */}
+            {proposalResult && (
+              <div
+                style={{
+                  background: proposalResult.success ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+                  border: proposalResult.success ? '1px solid #10b981' : '1px solid #ef4444',
+                  borderRadius: '10px',
+                  padding: '14px 18px',
+                  marginBottom: '20px',
+                  color: proposalResult.success ? '#34d399' : '#f87171',
+                  fontSize: '0.86rem',
+                  fontWeight: 600,
+                }}
+              >
+                {proposalResult.message}
+              </div>
+            )}
+
+            {/* Key Value Pillars Highlight Grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px', marginBottom: '24px' }}>
+              <div style={{ background: 'rgba(2, 132, 199, 0.1)', border: '1px solid rgba(56, 189, 248, 0.25)', borderRadius: '10px', padding: '14px' }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#38bdf8', marginBottom: '4px' }}>
+                  🎯 Core Proposed Architecture
+                </div>
+                <div style={{ fontSize: '0.78rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+                  {lead.serviceInterest} delivered on modern Next.js 15, sub-second load times, and custom self-service client dashboard.
+                </div>
+              </div>
+
+              <div style={{ background: 'rgba(168, 85, 247, 0.1)', border: '1px solid rgba(168, 85, 247, 0.25)', borderRadius: '10px', padding: '14px' }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#c084fc', marginBottom: '4px' }}>
+                  ⚡ Additional High-Value Services
+                </div>
+                <div style={{ fontSize: '0.78rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+                  Native iOS &amp; Android Mobile Apps, Autonomous 24/7 AI Customer Routing, and Automated Accounting &amp; CRM Sync.
+                </div>
+              </div>
+
+              <div style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.25)', borderRadius: '10px', padding: '14px' }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#34d399', marginBottom: '4px' }}>
+                  📈 Projected Business Impact
+                </div>
+                <div style={{ fontSize: '0.78rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+                  Tripled lead capture conversion, 70% decrease in manual administrative triage, and enterprise-grade data security.
+                </div>
+              </div>
+            </div>
+
+            {/* Proposal Email Preview or Empty Blueprint */}
+            <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '20px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#fff' }}>
+                  📄 Live Proposal Document Preview
+                </span>
+                <span style={{ fontSize: '0.74rem', color: '#94a3b8' }}>
+                  Target Recipient: <strong>{lead.email || 'No email specified'}</strong>
+                </span>
+              </div>
+
+              {proposalHtmlPreview ? (
+                <div
+                  style={{
+                    background: '#ffffff',
+                    borderRadius: '10px',
+                    padding: '20px',
+                    color: '#1e293b',
+                    boxShadow: '0 4px 18px rgba(0,0,0,0.4)',
+                    maxHeight: '480px',
+                    overflowY: 'auto',
+                  }}
+                  dangerouslySetInnerHTML={{ __html: proposalHtmlPreview }}
+                />
+              ) : (
+                <div
+                  style={{
+                    background: 'rgba(0,0,0,0.3)',
+                    border: '1px dashed rgba(255,255,255,0.15)',
+                    borderRadius: '10px',
+                    padding: '40px 20px',
+                    textAlign: 'center',
+                    color: '#94a3b8',
+                  }}
+                >
+                  <i className="fas fa-file-signature fa-2x" style={{ marginBottom: '12px', display: 'block', opacity: 0.5 }}></i>
+                  Click <strong>&quot;Generate / Refresh Draft&quot;</strong> or <strong>&quot;Dispatch Proposal to Client Email&quot;</strong> above to compile the customized blueprint for {lead.name}.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Tab: Timeline */}
       {activeTab === 'timeline' && (

@@ -83,7 +83,7 @@ export default function AcquisitionDashboardPage() {
               </span>
             </div>
             <div style={{ fontSize: '0.82rem', color: '#94a3b8', marginTop: '4px' }}>
-              लीड्स अपने आप ढूँढने के लिए <strong>AI Auto-Pilot</strong> चलाएँ, या अपनी खुद की लीड्स जोड़कर डील्स क्लोज़ करें।
+              Launch <strong>AI Auto-Pilot</strong> to automatically discover target accounts, or manage inbound prospects and close deals manually.
             </div>
           </div>
         </div>

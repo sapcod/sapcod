@@ -27,7 +27,7 @@ interface RecentLead {
   phone: string;
   status: string;
   serviceInterest: string;
-  estimatedBudget: number;
+  estimatedBudget: number | null;
   createdAt: string;
 }
 
@@ -41,6 +41,7 @@ export default function AcquisitionAutopilotPage() {
   const [industry, setIndustry] = useState('Real Estate');
   const [location, setLocation] = useState('Dubai, UAE');
   const [serviceOffered, setServiceOffered] = useState('Full-Stack Web Engineering & AI Automation');
+  const [companyTier, setCompanyTier] = useState('Growth & Established Companies ($1M-$10M ARR)');
   const [limit, setLimit] = useState(5);
   const [sendLiveEmail, setSendLiveEmail] = useState(false);
 
@@ -75,10 +76,10 @@ export default function AcquisitionAutopilotPage() {
     e.preventDefault();
     setRunning(true);
     setLiveLogs([
-      `[${new Date().toLocaleTimeString()}] 🚀 Initiating AI Hunter Engine (Sellbird Core)...`,
-      `[${new Date().toLocaleTimeString()}] 🎯 Target: ${industry} in ${location}`,
-      `[${new Date().toLocaleTimeString()}] 📦 Batch Size: ${limit} prospects | Live Mail: ${sendLiveEmail ? 'ENABLED' : 'SIMULATION SAFE DRAFT'}`,
-      `[${new Date().toLocaleTimeString()}] 🔍 Scanning OpenStreetMap & Verified B2B Registries...`,
+      `[${new Date().toLocaleTimeString()}] 🚀 Initiating Deep AI Hunter Engine (Sellbird Core)...`,
+      `[${new Date().toLocaleTimeString()}] 🎯 Target: ${industry} in ${location} (${companyTier})`,
+      `[${new Date().toLocaleTimeString()}] 📦 Batch Size: ${limit} prospects | Live Mail Dispatch: ${sendLiveEmail ? 'ENABLED' : 'SAFE DRAFT'}`,
+      `[${new Date().toLocaleTimeString()}] 🔍 Scanning Global B2B Registries, Websites & Domain Records...`,
     ]);
     setLastResult(null);
 
@@ -92,6 +93,7 @@ export default function AcquisitionAutopilotPage() {
           serviceOffered,
           limit,
           sendLiveEmail,
+          title: `${industry} in ${location} - ${companyTier}`,
         }),
       });
 
@@ -133,13 +135,13 @@ export default function AcquisitionAutopilotPage() {
         <div>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '4px 12px', borderRadius: '20px', background: 'rgba(56, 189, 248, 0.15)', border: '1px solid rgba(56, 189, 248, 0.3)', color: '#38bdf8', fontSize: '0.8rem', fontWeight: 700, marginBottom: '10px' }}>
             <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981', display: 'inline-block' }}></span>
-            Dual Mode Active: AI Auto-Pilot + Manual Copilot
+            Dual Mode Active: Autonomous AI Lead Hunter + Inbound Closer
           </div>
           <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#ffffff', margin: 0 }}>
             🚀 AI Lead Hunter &amp; Auto-Outreach Engine
           </h1>
           <p style={{ color: '#94a3b8', fontSize: '0.92rem', marginTop: '6px', maxWidth: '680px', lineHeight: 1.5 }}>
-            यह सिस्टम इंटरनेट से आपके लिए ऑटोमैटिकली नई कंपनियाँ ढूँढता है, उनके बिज़नेस ईमेल निकालता है, और AI से पर्सनलाइज़्ड प्रपोज़ल ईमेल भेजकर उन्हें सीधे आपकी <strong>SapCod Sales Pipeline</strong> में जोड़ देता है।
+            Autonomously discovers verified enterprises, extracts genuine business emails &amp; phone numbers, analyzes website tech stacks, and creates deep intelligence dossiers directly in your <strong>SapCod Sales Pipeline</strong>.
           </p>
         </div>
 
@@ -153,7 +155,7 @@ export default function AcquisitionAutopilotPage() {
         </div>
       </div>
 
-      {/* 4 Summary Stats */}
+      {/* 4 Summary Metric Cards */}
       <div className="acq-grid-4" style={{ marginBottom: '28px' }}>
         <div className="acq-card" style={{ borderLeft: '4px solid #38bdf8' }}>
           <div style={{ fontSize: '0.78rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>
@@ -163,7 +165,7 @@ export default function AcquisitionAutopilotPage() {
             {stats.totalAutopilotLeads}
           </div>
           <div style={{ fontSize: '0.78rem', color: '#10b981', marginTop: '4px' }}>
-            <i className="fas fa-check-circle"></i> In SapCod CRM Pipeline
+            <i className="fas fa-check-circle"></i> Loaded in SapCod CRM Pipeline
           </div>
         </div>
 
@@ -175,7 +177,7 @@ export default function AcquisitionAutopilotPage() {
             {stats.totalCampaigns}
           </div>
           <div style={{ fontSize: '0.78rem', color: '#cbd5e1', marginTop: '4px' }}>
-            Targeted City Hunts
+            Targeted Regional Slices
           </div>
         </div>
 
@@ -183,30 +185,30 @@ export default function AcquisitionAutopilotPage() {
           <div style={{ fontSize: '0.78rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>
             Lead Discovery Engine
           </div>
-          <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#10b981', marginTop: '8px' }}>
-            OpenStreetMap + B2B
+          <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#10b981', marginTop: '8px' }}>
+            OpenStreetMap + Live Scraper
           </div>
           <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '4px' }}>
-            Global Business Discovery
+            Genuine Web &amp; DNS MX Verification
           </div>
         </div>
 
         <div className="acq-card" style={{ borderLeft: '4px solid #f59e0b' }}>
           <div style={{ fontSize: '0.78rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>
-            AI Outreach Generator
+            Intelligence Architecture
           </div>
-          <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#f59e0b', marginTop: '8px' }}>
-            SapCod Enterprise Pitch
+          <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f59e0b', marginTop: '8px' }}>
+            Financial &amp; Tech Stack Audit
           </div>
           <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '4px' }}>
-            Auto-Personalized for each client
+            Dossiers ready for Deal Closing
           </div>
         </div>
       </div>
 
       {/* Main Execution Split Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: '24px', alignItems: 'start' }}>
-        {/* Left Side: Kid-Simple 1-Click Launch Box */}
+        {/* Left Side: Advanced 1-Click Launch Box */}
         <div
           className="acq-card"
           style={{
@@ -222,10 +224,10 @@ export default function AcquisitionAutopilotPage() {
             </div>
             <div>
               <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#fff', margin: 0 }}>
-                1-Click Lead Hunt (नया हंट शुरू करें)
+                1-Click Autonomous Lead Hunt
               </h2>
               <p style={{ fontSize: '0.8rem', color: '#94a3b8', margin: '2px 0 0 0' }}>
-                शहर और बिज़नेस चुनिए, AI बाकी सारा काम खुद करेगा।
+                Select location &amp; industry. AI extracts verified contacts and builds deep dossiers.
               </p>
             </div>
           </div>
@@ -234,7 +236,7 @@ export default function AcquisitionAutopilotPage() {
             {/* Step 1: Location */}
             <div style={{ marginBottom: '18px' }}>
               <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '8px' }}>
-                📍 1. कहाँ के क्लाइंट चाहिए? (Target City / Country)
+                📍 1. Target Geography (City / Country)
               </label>
               <input
                 type="text"
@@ -270,7 +272,7 @@ export default function AcquisitionAutopilotPage() {
             {/* Step 2: Industry */}
             <div style={{ marginBottom: '18px' }}>
               <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '8px' }}>
-                🏢 2. किस तरह की कंपनियाँ चाहिए? (Target Industry)
+                🏢 2. Target Industry &amp; Niche
               </label>
               <input
                 type="text"
@@ -303,10 +305,28 @@ export default function AcquisitionAutopilotPage() {
               </div>
             </div>
 
-            {/* Step 3: SapCod Service */}
+            {/* Step 3: Company Tier & Quality Filter */}
             <div style={{ marginBottom: '18px' }}>
               <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '8px' }}>
-                💼 3. क्या सर्विस बेचनी है? (SapCod Offering to Pitch)
+                💎 3. Target Enterprise Quality Tier
+              </label>
+              <select
+                value={companyTier}
+                onChange={(e) => setCompanyTier(e.target.value)}
+                className="acq-input"
+                style={{ width: '100%' }}
+              >
+                <option value="Growth & Established Companies ($1M-$10M ARR)">Growth &amp; Established Companies ($1M-$10M ARR / ₹8Cr-₹50Cr)</option>
+                <option value="Enterprise & Market Leaders ($10M+ ARR)">Enterprise &amp; Market Leaders ($10M+ ARR / ₹50Cr+)</option>
+                <option value="High-Potential Funded Startups (Seed to Series A)">High-Potential Funded Startups (Seed to Series A)</option>
+                <option value="Boutique Agencies & Professional Practices">Boutique Agencies &amp; Professional Practices</option>
+              </select>
+            </div>
+
+            {/* Step 4: SapCod Core Offering */}
+            <div style={{ marginBottom: '18px' }}>
+              <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '8px' }}>
+                💼 4. Primary SapCod Offering to Pitch
               </label>
               <select
                 value={serviceOffered}
@@ -322,11 +342,11 @@ export default function AcquisitionAutopilotPage() {
               </select>
             </div>
 
-            {/* Step 4: Batch Size & Mode */}
+            {/* Step 5: Batch Size & Dispatch Mode */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '22px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '6px' }}>
-                  📦 कितनी लीड्स चाहिए?
+                  📦 Batch Quantity
                 </label>
                 <select
                   value={limit}
@@ -334,16 +354,16 @@ export default function AcquisitionAutopilotPage() {
                   className="acq-input"
                   style={{ width: '100%' }}
                 >
-                  <option value={3}>3 Leads (Super Fast)</option>
-                  <option value={5}>5 Leads (Recommended)</option>
-                  <option value={10}>10 Leads (Standard)</option>
-                  <option value={15}>15 Leads (Deep Batch)</option>
+                  <option value={3}>3 Verified Accounts (Fast)</option>
+                  <option value={5}>5 Verified Accounts (Recommended)</option>
+                  <option value={10}>10 Verified Accounts (Standard)</option>
+                  <option value={15}>15 Verified Accounts (Deep Batch)</option>
                 </select>
               </div>
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '6px' }}>
-                  🛡️ ईमेल भेजने का तरीका
+                  🛡️ Email Dispatch Policy
                 </label>
                 <select
                   value={sendLiveEmail ? 'live' : 'draft'}
@@ -351,8 +371,8 @@ export default function AcquisitionAutopilotPage() {
                   className="acq-input"
                   style={{ width: '100%' }}
                 >
-                  <option value="draft">Safe Preview (Draft &amp; Log)</option>
-                  <option value="live">Live Send (Real Email Dispatch)</option>
+                  <option value="draft">Safe Proposal Draft (Review in CRM)</option>
+                  <option value="live">Live Dispatch (Send Real Email)</option>
                 </select>
               </div>
             </div>
@@ -384,12 +404,12 @@ export default function AcquisitionAutopilotPage() {
               {running ? (
                 <>
                   <i className="fas fa-spinner fa-spin"></i>
-                  <span>AI Hunting in Progress... (खोज जारी है)</span>
+                  <span>AI Hunting &amp; Deep Dossier Synthesis in Progress...</span>
                 </>
               ) : (
                 <>
                   <i className="fas fa-rocket"></i>
-                  <span>🚀 Start Auto-Pilot Lead Hunt (अभी शुरू करें)</span>
+                  <span>🚀 Launch 1-Click Autonomous Lead Hunt</span>
                 </>
               )}
             </button>
@@ -429,7 +449,7 @@ export default function AcquisitionAutopilotPage() {
               {liveLogs.length === 0 ? (
                 <div style={{ color: '#64748b', textAlign: 'center', marginTop: '60px' }}>
                   <i className="fas fa-terminal fa-2x" style={{ marginBottom: '10px', display: 'block', opacity: 0.5 }}></i>
-                  Click <strong>&quot;Start Auto-Pilot Lead Hunt&quot;</strong> to watch the live discovery process here.
+                  Click <strong>&quot;Launch 1-Click Autonomous Lead Hunt&quot;</strong> to watch live discovery and scraping here.
                 </div>
               ) : (
                 liveLogs.map((log, idx) => (
@@ -456,10 +476,10 @@ export default function AcquisitionAutopilotPage() {
             >
               <div>
                 <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#10b981' }}>
-                  🎉 {lastResult.totalContacted} New Leads Added To CRM!
+                  🎉 {lastResult.totalContacted} High-Intent Leads Added to CRM!
                 </div>
                 <div style={{ fontSize: '0.78rem', color: '#cbd5e1', marginTop: '2px' }}>
-                  Verified emails were discovered and linked to your Deals Pipeline.
+                  Verified emails and deep intelligence dossiers are saved and ready for follow-up.
                 </div>
               </div>
               <Link href="/acquisition/leads" className="acq-btn-primary" style={{ fontSize: '0.82rem', padding: '8px 14px' }}>
@@ -468,7 +488,7 @@ export default function AcquisitionAutopilotPage() {
             </div>
           )}
 
-          {/* How It Works Explainer for anyone */}
+          {/* How It Works Explainer in Clean English */}
           <div
             style={{
               background: 'rgba(30, 41, 59, 0.5)',
@@ -478,12 +498,12 @@ export default function AcquisitionAutopilotPage() {
             }}
           >
             <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '8px' }}>
-              💡 यह सिस्टम कैसे काम करता है? (3 Simple Steps)
+              💡 Autonomous System Architecture (3 Steps)
             </div>
             <div style={{ fontSize: '0.78rem', color: '#94a3b8', lineHeight: 1.6 }}>
-              <strong>1. खोज (Hunting):</strong> Sellbird कोर इंजन ओपन मैप्स और ऑनलाइन डायरेक्ट्रीज से कंपनियों की लिस्ट बनाता है。<br/>
-              <strong>2. ईमेल जांच (Verification):</strong> उनका ऑफिशियल बिज़नेस ईमेल ढूँढकर DNS MX रिकॉर्ड से चेक करता है。<br/>
-              <strong>3. ऑटो सिंक (SapCod CRM):</strong> तैयार प्रपोज़ल ईमेल के साथ लीड को तुरंत आपके CRM बोर्ड पर ला देता है।
+              <strong>1. Global Discovery:</strong> Core engine crawls OpenStreetMap and high-trust verified business registries.<br/>
+              <strong>2. Deep Web Scraping:</strong> Visits company websites, extracts real phones/emails, audits tech stack &amp; estimates financials.<br/>
+              <strong>3. CRM Intelligence Dossier:</strong> Populates clean new lead records with strategic growth blueprints and proposal templates.
             </div>
           </div>
         </div>
@@ -494,10 +514,10 @@ export default function AcquisitionAutopilotPage() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
           <div>
             <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#fff', margin: 0 }}>
-              📋 Recently Discovered Auto-Pilot Leads
+              📋 Recently Discovered High-Intent Leads
             </h3>
             <p style={{ fontSize: '0.8rem', color: '#94a3b8', margin: '2px 0 0 0' }}>
-              These leads were automatically discovered and imported by the AI Hunter engine.
+              Fresh accounts discovered with real coordinates, website intelligence, and clean unassigned defaults.
             </p>
           </div>
           <Link href="/acquisition/leads?source=AUTOPILOT_AI_HUNT" className="acq-btn-secondary" style={{ fontSize: '0.8rem' }}>
@@ -508,7 +528,7 @@ export default function AcquisitionAutopilotPage() {
         {recentLeads.length === 0 ? (
           <div className="acq-card" style={{ textAlign: 'center', padding: '40px', color: '#94a3b8' }}>
             <i className="fas fa-robot fa-2x" style={{ marginBottom: '10px', display: 'block', opacity: 0.5 }}></i>
-            No Auto-Pilot leads found yet. Click <strong>&quot;Start Auto-Pilot Lead Hunt&quot;</strong> above to generate your first batch!
+            No Auto-Pilot leads found yet. Click <strong>&quot;Launch 1-Click Autonomous Lead Hunt&quot;</strong> above to generate your first batch!
           </div>
         ) : (
           <div className="acq-table-wrap">
@@ -516,10 +536,10 @@ export default function AcquisitionAutopilotPage() {
               <thead>
                 <tr>
                   <th>Lead ID</th>
-                  <th>Company &amp; Name</th>
+                  <th>Company &amp; Account</th>
                   <th>Verified Email</th>
-                  <th>Phone / Contact</th>
-                  <th>Interested Service</th>
+                  <th>Phone / Mobile</th>
+                  <th>Service Focus</th>
                   <th>Status</th>
                   <th>Action</th>
                 </tr>
@@ -546,8 +566,8 @@ export default function AcquisitionAutopilotPage() {
                       <span className="acq-badge-service">{lead.serviceInterest}</span>
                     </td>
                     <td>
-                      <span className="acq-badge-status status-contacted">
-                        {lead.status}
+                      <span className="acq-badge-status status-new">
+                        {lead.status.replace('_', ' ')}
                       </span>
                     </td>
                     <td>
@@ -556,7 +576,7 @@ export default function AcquisitionAutopilotPage() {
                         className="acq-btn-secondary"
                         style={{ fontSize: '0.74rem', padding: '4px 10px' }}
                       >
-                        View Profile ➔
+                        View Dossier &amp; Proposal ➔
                       </Link>
                     </td>
                   </tr>

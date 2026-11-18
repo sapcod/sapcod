@@ -354,10 +354,10 @@ export default function AcquisitionLeadsPage() {
                   </td>
                   <td>{renderStatusBadge(l.status)}</td>
                   <td style={{ fontWeight: 700, color: '#34d399' }}>
-                    {l.estimatedBudget ? `₹${l.estimatedBudget.toLocaleString('en-IN')}` : '—'}
+                    {l.estimatedBudget ? `${l.currency === 'USD' ? '$' : '₹'}${l.estimatedBudget.toLocaleString()}` : '—'}
                   </td>
                   <td style={{ fontSize: '0.78rem', color: l.nextFollowUp && new Date(l.nextFollowUp) < new Date() ? '#f87171' : '#94a3b8' }}>
-                    {l.nextFollowUp ? new Date(l.nextFollowUp).toLocaleDateString() : 'None'}
+                    {l.nextFollowUp ? new Date(l.nextFollowUp).toLocaleDateString() : '—'}
                   </td>
                   <td style={{ fontSize: '0.78rem' }}>
                     {l.assignedUser?.fullName || 'Unassigned'}
