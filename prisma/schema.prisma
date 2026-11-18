@@ -1082,6 +1082,28 @@ model AcquisitionService {
   @@index([order])
 }
 
+model AcquisitionAutopilotCampaign {
+  id              String   @id @default(uuid())
+  title           String
+  industry        String
+  location        String
+  serviceOffered  String   @default("Web Development & AI Automation")
+  status          String   @default("IDLE") // "IDLE", "RUNNING", "PAUSED", "COMPLETED"
+  dailyLimit      Int      @default(20)
+  totalFound      Int      @default(0)
+  totalContacted  Int      @default(0)
+  totalReplies    Int      @default(0)
+  aiPitchTemplate String?
+  autoFollowUp    Boolean  @default(true)
+  lastRunAt       DateTime?
+  logs            String?  // JSON stringified activity log
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
 
 
 

@@ -54,41 +54,56 @@ export default function AcquisitionDashboardPage() {
 
   return (
     <div>
-      {/* Top Banner Notice */}
+      {/* Top Banner Notice: Dual Mode Control */}
       <div
         style={{
-          background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.15) 0%, rgba(37, 99, 235, 0.1) 100%)',
-          border: '1px solid rgba(56, 189, 248, 0.25)',
-          borderRadius: '12px',
-          padding: '16px 20px',
+          background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.2) 0%, rgba(16, 185, 129, 0.15) 100%)',
+          border: '1px solid rgba(56, 189, 248, 0.35)',
+          borderRadius: '16px',
+          padding: '20px 24px',
           marginBottom: '28px',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '12px',
+          gap: '16px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: '#0284c7', display: 'grid', placeItems: 'center', color: '#fff' }}>
-            <i className="fas fa-chart-line"></i>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'linear-gradient(135deg, #0284c7 0%, #10b981 100%)', display: 'grid', placeItems: 'center', color: '#fff', fontSize: '1.2rem', boxShadow: '0 4px 12px rgba(2, 132, 199, 0.3)' }}>
+            <i className="fas fa-bolt"></i>
           </div>
           <div>
-            <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#fff' }}>
-              Founder-Led Sales Workspace &bull; India + Global Expansion
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '1.05rem', fontWeight: 800, color: '#fff' }}>
+                SapCod Client Acquisition Master System
+              </span>
+              <span style={{ padding: '2px 8px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.2)', border: '1px solid #10b981', color: '#34d399', fontSize: '0.72rem', fontWeight: 700 }}>
+                ● Dual Mode Active (Auto + Manual)
+              </span>
             </div>
-            <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '2px' }}>
-              Primary Offer: <strong>Pine Script &amp; TradingView</strong> | Secondary: <strong>AI Automation &amp; Web MVPs</strong> | Monthly Budget Cap: <strong>₹5,000</strong>
+            <div style={{ fontSize: '0.82rem', color: '#94a3b8', marginTop: '4px' }}>
+              लीड्स अपने आप ढूँढने के लिए <strong>AI Auto-Pilot</strong> चलाएँ, या अपनी खुद की लीड्स जोड़कर डील्स क्लोज़ करें।
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <Link href="/acquisition/leads?action=new" className="acq-btn-primary" style={{ fontSize: '0.8rem' }}>
-            <i className="fas fa-user-plus"></i> + Add Prospect
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          <Link
+            href="/acquisition/autopilot"
+            className="acq-btn-primary"
+            style={{
+              fontSize: '0.86rem',
+              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+              border: 'none',
+              padding: '10px 18px',
+              boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)',
+            }}
+          >
+            <i className="fas fa-rocket"></i> 🚀 Launch AI Lead Hunter
           </Link>
-          <Link href="/acquisition/activities" className="acq-btn-secondary" style={{ fontSize: '0.8rem' }}>
-            <i className="fas fa-stopwatch"></i> Log Today Work
+          <Link href="/acquisition/leads?action=new" className="acq-btn-secondary" style={{ fontSize: '0.86rem', padding: '10px 16px' }}>
+            <i className="fas fa-user-plus"></i> + Add Lead Manually
           </Link>
         </div>
       </div>

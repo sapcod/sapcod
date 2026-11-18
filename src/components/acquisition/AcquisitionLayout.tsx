@@ -82,32 +82,31 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
 
   const navItems = [
     {
-      group: 'Core Operations',
+      group: '⚡ Growth & Sales Engine',
       items: [
-        { href: '/acquisition/dashboard', label: 'Dashboard Overview', icon: 'fas fa-chart-pie', color: '#38bdf8' },
-        { href: '/acquisition/leads', label: 'Leads Directory', icon: 'fas fa-users-viewfinder', color: '#10b981' },
-        { href: '/acquisition/pipeline', label: 'Sales Pipeline (Kanban)', icon: 'fas fa-table-columns', color: '#a855f7' },
-        { href: '/acquisition/follow-ups', label: 'Follow-ups & Tasks', icon: 'fas fa-calendar-check', color: '#f59e0b' },
-        { href: '/acquisition/activities', label: 'Daily Activity Tracker', icon: 'fas fa-stopwatch-20', color: '#06b6d4' },
+        { href: '/acquisition/autopilot', label: '🚀 AI Auto-Pilot (Lead Hunter)', icon: 'fas fa-rocket', color: '#10b981', badge: 'Auto' },
+        { href: '/acquisition/leads', label: '👥 Leads Directory (ग्राहक)', icon: 'fas fa-users-viewfinder', color: '#38bdf8' },
+        { href: '/acquisition/pipeline', label: '📋 Deals Board (पाइपलाइन)', icon: 'fas fa-table-columns', color: '#a855f7' },
+        { href: '/acquisition/dashboard', label: '📊 Command Center (डैशबोर्ड)', icon: 'fas fa-chart-pie', color: '#60a5fa' },
       ],
     },
     {
-      group: 'Sales Execution & Tools',
+      group: '🛠️ Deals, Follow-ups & Tools',
       items: [
-        { href: '/acquisition/services', label: 'Services & Offerings', icon: 'fas fa-cubes', color: '#38bdf8' },
-        { href: '/acquisition/proposals', label: 'Proposal Tracker', icon: 'fas fa-file-signature', color: '#60a5fa' },
-        { href: '/acquisition/templates', label: 'Outreach Templates', icon: 'fas fa-envelope-open-text', color: '#c084fc' },
-        { href: '/acquisition/budget', label: 'Monthly Spend Budget', icon: 'fas fa-wallet', color: '#34d399' },
-        { href: '/acquisition/plan', label: '30-Day Execution Plan', icon: 'fas fa-list-check', color: '#f43f5e' },
-        { href: '/acquisition/onboarding', label: 'Discovery & Onboarding', icon: 'fas fa-clipboard-check', color: '#fbbf24' },
+        { href: '/acquisition/follow-ups', label: '📞 Today Calls & Follow-ups', icon: 'fas fa-calendar-check', color: '#f59e0b' },
+        { href: '/acquisition/proposals', label: '📄 Proposals & Pricing', icon: 'fas fa-file-signature', color: '#38bdf8' },
+        { href: '/acquisition/templates', label: '✉️ Message Templates', icon: 'fas fa-envelope-open-text', color: '#c084fc' },
+        { href: '/acquisition/services', label: '💼 Services Rate Card', icon: 'fas fa-cubes', color: '#34d399' },
+        { href: '/acquisition/onboarding', label: '📝 Discovery & Onboarding', icon: 'fas fa-clipboard-check', color: '#fbbf24' },
       ],
     },
     {
-      group: 'Administration & Reports',
+      group: '⚙️ Settings & Team',
       items: [
-        { href: '/acquisition/team', label: 'Acquisition Team', icon: 'fas fa-user-shield', color: '#38bdf8' },
-        { href: '/acquisition/reports', label: 'Performance Reports', icon: 'fas fa-chart-line', color: '#10b981' },
-        { href: '/acquisition/settings', label: 'Portal Settings', icon: 'fas fa-sliders', color: '#94a3b8' },
+        { href: '/acquisition/team', label: '👥 Sales Team Access', icon: 'fas fa-user-shield', color: '#38bdf8' },
+        { href: '/acquisition/budget', label: '💰 Budget & Spend Cap', icon: 'fas fa-wallet', color: '#10b981' },
+        { href: '/acquisition/plan', label: '🎯 30-Day Goal Plan', icon: 'fas fa-list-check', color: '#f43f5e' },
+        { href: '/acquisition/settings', label: '⚙️ Portal Settings', icon: 'fas fa-sliders', color: '#94a3b8' },
       ],
     },
   ];
@@ -168,7 +167,12 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     <i className={item.icon} style={{ color: isActive ? '#38bdf8' : item.color }}></i>
-                    <span>{item.label}</span>
+                    <span style={{ flex: 1 }}>{item.label}</span>
+                    {item.badge && (
+                      <span style={{ fontSize: '0.66rem', padding: '2px 6px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.25)', color: '#34d399', fontWeight: 800 }}>
+                        {item.badge}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
@@ -218,6 +222,7 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
 
             <div className="acq-header-title">
               <h1>
+                {pathname === '/acquisition/autopilot' && '🚀 AI Auto-Pilot Lead Hunter (Sellbird Engine)'}
                 {pathname === '/acquisition/dashboard' && 'Acquisition Command Center'}
                 {pathname === '/acquisition/leads' && 'Prospects & Lead Directory'}
                 {pathname.startsWith('/acquisition/leads/') && 'Lead 360° Profile'}
@@ -234,17 +239,38 @@ export default function AcquisitionLayout({ children }: AcquisitionLayoutProps) 
                 {pathname === '/acquisition/reports' && 'Sales Analytics & Conversion Reports'}
                 {pathname === '/acquisition/settings' && 'Portal Preferences & Configuration'}
               </h1>
-              <p>Founder-led sales operations &bull; Pine Script, AI Automation &amp; Web Development</p>
+              <p>Dual Mode: Automatic AI Lead Hunting + Manual Deal Closing</p>
             </div>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+            {/* Dual Mode Switcher Button */}
+            <Link
+              href="/acquisition/autopilot"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '6px 14px',
+                borderRadius: '20px',
+                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(56, 189, 248, 0.2) 100%)',
+                border: '1px solid rgba(16, 185, 129, 0.5)',
+                color: '#34d399',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                textDecoration: 'none',
+              }}
+            >
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981', display: 'inline-block' }}></span>
+              <span>🚀 AI Auto-Pilot</span>
+            </Link>
+
             <Link
               href="/acquisition/leads?action=new"
               className="acq-btn-primary acq-header-new-lead-btn"
               style={{ fontSize: '0.8rem', padding: '7px 14px' }}
             >
-              <i className="fas fa-plus"></i> <span className="acq-btn-text">+ New Lead</span>
+              <i className="fas fa-plus"></i> <span className="acq-btn-text">+ Manual Lead</span>
             </Link>
 
             {user && (
