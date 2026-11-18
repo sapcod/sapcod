@@ -44,7 +44,7 @@ export default function PortalLoginPage() {
     const loginPassword = password.trim();
 
     if (!loginEmail || !loginPassword) {
-      setErrorMsg('कृपया अपना ईमेल/यूजरनेम और पासवर्ड दर्ज करें (Please enter both email and password).');
+      setErrorMsg('Please enter both your email/username and password.');
       return;
     }
 
@@ -63,10 +63,10 @@ export default function PortalLoginPage() {
         const destination = data.redirectUrl || '/portal/client';
         window.location.href = destination;
       } else {
-        setErrorMsg(data.error || 'अमान्य क्रेडेंशियल्स! कृपया अपना ईमेल और पासवर्ड दोबारा जांचें (Invalid credentials).');
+        setErrorMsg(data.error || 'Invalid credentials. Please verify your email and password.');
       }
     } catch {
-      setErrorMsg('सर्वर से संपर्क नहीं हो पाया। कृपया इंटरनेट कनेक्शन जांचें (Connection error).');
+      setErrorMsg('Unable to connect to the server. Please check your internet connection.');
     } finally {
       setLoading(false);
     }
