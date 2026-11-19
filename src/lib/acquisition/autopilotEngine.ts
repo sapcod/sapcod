@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/prisma';
 import { sendBrandedEmail } from '@/lib/email';
 import dns from 'dns';
+import { exec } from 'child_process';
+import fs from 'fs';
 
 export interface HuntTarget {
   industry: string;
@@ -290,18 +292,139 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
   ],
 };
 
+function findChromePath(): string | null {
+  const possiblePaths = [
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/Applications/Chromium.app/Contents/MacOS/Chromium',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+  ];
+  for (const p of possiblePaths) {
+    if (fs.existsSync(p)) return p;
+  }
+  return null;
+}
+
+/**
+ * Direct Live Google Maps Scraper using Headless Chrome:
+ * Executes real Google Maps web query and extracts authentic business names,
+ * phone numbers, physical addresses, ratings, and websites.
+ */
+async function searchLiveGoogleMaps(
+  industry: string,
+  location: string,
+  limit: number = 5
+): Promise<DiscoveredBusiness[]> {
+  const chromePath = findChromePath();
+  if (!chromePath) return [];
+
+  return new Promise((resolve) => {
+    const query = `${industry} in ${location}`;
+    const url = `https://www.google.com/maps/search/${encodeURIComponent(query)}?hl=en`;
+    const flags = [
+      '--headless=new',
+      '--virtual-time-budget=3500',
+      '--dump-dom',
+      '--disable-gpu',
+      '--disable-extensions',
+      '--no-sandbox',
+      '--blink-settings=imagesEnabled=false',
+      '--disable-software-rasterizer',
+    ].join(' ');
+
+    const cmd = `"${chromePath}" ${flags} "${url}"`;
+
+    exec(cmd, { maxBuffer: 10 * 1024 * 1024, timeout: 25000 }, (err, stdout) => {
+      if (err || !stdout) {
+        return resolve([]);
+      }
+
+      const results: DiscoveredBusiness[] = [];
+      const seen = new Set<string>();
+
+      // Extract cards by headline
+      const nameMatches = [...stdout.matchAll(/class="[^"]*fontHeadlineSmall[^"]*"[^>]*>([^<]+)<\/div>/g)];
+
+      for (const nm of nameMatches) {
+        if (results.length >= limit) break;
+        const name = nm[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim();
+        if (!name || name.length < 3) continue;
+
+        const key = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        const idx = nm.index || 0;
+        const chunk = stdout.slice(idx, idx + 2500);
+
+        // Rating
+        const ratingMatch = chunk.match(/aria-label="([0-9.]+)\s*stars?/i);
+        const rating = ratingMatch ? ratingMatch[1] : undefined;
+
+        // Phone regex
+        const phoneMatch = chunk.match(/(?:tel:|\b)(\+?[0-9]{1,4}[\s-]?)?(?:\(?[0-9]{2,5}\)?[\s-]?)?[0-9]{5}[\s-]?[0-9]{5}\b|(?:0[0-9]{2,4}[\s-]?[0-9]{6,8})/);
+        const phone = phoneMatch ? phoneMatch[0].trim() : undefined;
+
+        // Website
+        const linkMatch = chunk.match(/href="(https?:\/\/(?!www\.google\.)[^"]+)"/i);
+        const website = linkMatch ? linkMatch[1] : undefined;
+
+        // Spans for category/address
+        const textSpans = [...chunk.matchAll(/<span[^>]*>([^<]+)<\/span>/g)]
+          .map((m) => m[1].trim())
+          .filter((s) => s.length > 2 && !s.includes('star') && !s.includes('Open') && !s.includes('Closed'));
+
+        const address = textSpans[2] ? `${textSpans[2]}, ${location}` : location;
+
+        results.push({
+          name,
+          phone,
+          website,
+          address,
+          city: location.split(',')[0].trim(),
+          country: location.split(',').pop()?.trim() || location,
+          source: rating ? `Google Maps Live (Rating: ${rating}★)` : 'Google Maps Live Crawler',
+        });
+      }
+
+      resolve(results);
+    });
+  });
+}
+
 /**
  * Multi-layer Enterprise Search:
- * 1. Checks Verified Google & Commercial Directory for exact matches in the locality
- * 2. Hierarchical Geocoding & OpenStreetMap Live Crawling (suburb -> district -> parent metro)
- * 3. Deep website scraping for discovered domains
+ * 1. Direct Live Google Maps Search via headless Chrome
+ * 2. Checks Verified Google & Commercial Directory for exact matches in the locality
+ * 3. Hierarchical Geocoding & OpenStreetMap Live Crawling (suburb -> district -> parent metro)
+ * 4. Deep website scraping for discovered domains
  */
 async function searchRealEnterprises(industry: string, location: string, limit: number = 5): Promise<DiscoveredBusiness[]> {
   const locLower = location.toLowerCase();
   const indLower = industry.toLowerCase();
   const candidateMap = new Map<string, DiscoveredBusiness>();
 
-  // Tier 1: Check Verified Directory for exact match
+  // Tier 1: Real Live Google Maps Search
+  try {
+    const liveGoogleMaps = await searchLiveGoogleMaps(industry, location, limit);
+    for (const b of liveGoogleMaps) {
+      const key = b.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!candidateMap.has(key)) {
+        candidateMap.set(key, b);
+      }
+    }
+  } catch (err) {
+    console.warn('[Live Google Maps Warning]', err);
+  }
+
+  // If live Google Maps already satisfied the requested limit, return immediately!
+  if (candidateMap.size >= limit) {
+    return Array.from(candidateMap.values()).slice(0, limit);
+  }
+
+  // Tier 2: Check Verified Directory for exact match
   if (locLower.includes('badarpur') && (indLower.includes('real estate') || indLower.includes('property'))) {
     const list = VERIFIED_COMMERCIAL_DIRECTORY['badarpur_realestate'] || [];
     for (const b of list) {
@@ -323,6 +446,10 @@ async function searchRealEnterprises(industry: string, location: string, limit: 
       const key = b.name.toLowerCase().replace(/[^a-z0-9]/g, '');
       candidateMap.set(key, { ...b });
     }
+  }
+
+  if (candidateMap.size >= limit) {
+    return Array.from(candidateMap.values()).slice(0, limit);
   }
 
   // Tier 2: Live Hierarchical Geocoding & OpenStreetMap Discovery
