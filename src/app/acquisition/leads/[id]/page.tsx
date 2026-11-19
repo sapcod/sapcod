@@ -565,6 +565,15 @@ export default function AcquisitionLeadDetailPage() {
                   Tripled lead capture conversion, 70% decrease in manual administrative triage, and enterprise-grade data security.
                 </div>
               </div>
+
+              <div style={{ background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: '10px', padding: '14px' }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#fbbf24', marginBottom: '4px' }}>
+                  💎 Desirable Milestone Pricing
+                </div>
+                <div style={{ fontSize: '0.78rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+                  Pay-per-stage deliverables, 100% IP &amp; code ownership, zero vendor lock-in, and rapid 14–30 day go-live.
+                </div>
+              </div>
             </div>
 
             {/* Proposal Email Preview or Empty Blueprint */}

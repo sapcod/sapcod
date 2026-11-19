@@ -41,7 +41,7 @@ export default function AcquisitionAutopilotPage() {
   const [industry, setIndustry] = useState('Real Estate');
   const [location, setLocation] = useState('Dubai, UAE');
   const [serviceOffered, setServiceOffered] = useState('Full-Stack Web Engineering & AI Automation');
-  const [companyTier, setCompanyTier] = useState('Growth & Established Companies ($1M-$10M ARR)');
+  const [companyTier, setCompanyTier] = useState('🚀 High-ROI Growth Businesses (Flexible Milestones & Value Pricing)');
   const [limit, setLimit] = useState(5);
   const [sendLiveEmail, setSendLiveEmail] = useState(false);
 
@@ -307,20 +307,30 @@ export default function AcquisitionAutopilotPage() {
 
             {/* Step 3: Company Tier & Quality Filter */}
             <div style={{ marginBottom: '18px' }}>
-              <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '8px' }}>
-                💎 3. Target Enterprise Quality Tier
-              </label>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <label style={{ fontSize: '0.84rem', fontWeight: 700, color: '#e2e8f0', margin: 0 }}>
+                  💎 3. Target Enterprise Quality Tier
+                </label>
+                <span style={{ fontSize: '0.72rem', color: '#10b981', fontWeight: 600, background: 'rgba(16, 185, 129, 0.1)', padding: '2px 8px', borderRadius: '10px', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
+                  ✓ Transparent Stage Milestones
+                </span>
+              </div>
               <select
                 value={companyTier}
                 onChange={(e) => setCompanyTier(e.target.value)}
                 className="acq-input"
                 style={{ width: '100%' }}
               >
-                <option value="Growth & Established Companies ($1M-$10M ARR)">Growth &amp; Established Companies ($1M-$10M ARR / ₹8Cr-₹50Cr)</option>
-                <option value="Enterprise & Market Leaders ($10M+ ARR)">Enterprise &amp; Market Leaders ($10M+ ARR / ₹50Cr+)</option>
-                <option value="High-Potential Funded Startups (Seed to Series A)">High-Potential Funded Startups (Seed to Series A)</option>
-                <option value="Boutique Agencies & Professional Practices">Boutique Agencies &amp; Professional Practices</option>
+                <option value="🚀 High-ROI Growth Businesses (Flexible Milestones & Value Pricing)">🚀 High-ROI Growth Businesses (Flexible Milestones &amp; Value Pricing)</option>
+                <option value="⭐ Verified Local Market Leaders (Affordable Retainers & Custom SOW)">⭐ Verified Local Market Leaders (Affordable Retainers &amp; Custom SOW)</option>
+                <option value="💡 Modern Ambitious Businesses & Founders (Smart Budget, Maximum Velocity)">💡 Modern Ambitious Businesses &amp; Founders (Smart Budget, Maximum Velocity)</option>
+                <option value="🎯 Premium Growth Tier (Enterprise Quality at Transparent Stage Pricing)">🎯 Premium Growth Tier (Enterprise Quality at Transparent Stage Pricing)</option>
+                <option value="⚡ Fast-Track SMBs & Local Practices (High-Speed Delivery & Budget-Friendly)">⚡ Fast-Track SMBs &amp; Local Practices (High-Speed Delivery &amp; Budget-Friendly)</option>
               </select>
+              <div style={{ marginTop: '6px', fontSize: '0.74rem', color: '#94a3b8', lineHeight: 1.4 }}>
+                <i className="fas fa-shield-halved" style={{ color: '#38bdf8', marginRight: '5px' }}></i>
+                <strong>Desirable Value Pricing:</strong> No heavy lump-sums. Proposals feature flexible pay-as-you-go milestones with 100% code ownership.
+              </div>
             </div>
 
             {/* Step 4: SapCod Core Offering */}
@@ -498,12 +508,12 @@ export default function AcquisitionAutopilotPage() {
             }}
           >
             <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '8px' }}>
-              💡 Autonomous System Architecture (3 Steps)
+              💡 Autonomous Lead Hunter &amp; Pitch Engine (3 Steps)
             </div>
             <div style={{ fontSize: '0.78rem', color: '#94a3b8', lineHeight: 1.6 }}>
-              <strong>1. Global Discovery:</strong> Core engine crawls OpenStreetMap and high-trust verified business registries.<br/>
-              <strong>2. Deep Web Scraping:</strong> Visits company websites, extracts real phones/emails, audits tech stack &amp; estimates financials.<br/>
-              <strong>3. CRM Intelligence Dossier:</strong> Populates clean new lead records with strategic growth blueprints and proposal templates.
+              <strong>1. Google Maps &amp; Web Discovery:</strong> Live crawler queries Google Maps to extract verified business names, real phone numbers, and physical coordinates.<br/>
+              <strong>2. Automated Company Profile &amp; Services:</strong> Every pitch auto-includes SapCod&apos;s full company profile, core capabilities (Next-Gen Web, Mobile Apps, AI Agents, CRM/ERP), and portfolio link.<br/>
+              <strong>3. Desirable Value-Pricing Proposal:</strong> Eliminates high upfront friction by structuring offers into milestone-based stages with 100% code ownership.
             </div>
           </div>
         </div>

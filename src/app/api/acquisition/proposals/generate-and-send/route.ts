@@ -95,28 +95,38 @@ export async function POST(req: NextRequest) {
           </div>
         </div>
 
-        <!-- Commercial Terms Summary -->
-        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff; border-radius: 8px; padding: 18px 22px; margin-bottom: 24px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 12px; margin-bottom: 12px;">
-            <span style="font-size: 14px; color: #94a3b8;">Proposed Commercial Value:</span>
-            <span style="font-size: 1.3rem; font-weight: 800; color: #38bdf8;">${currency === 'INR' ? '₹' : '$'}${quotedAmount.toLocaleString()}</span>
+        <!-- Commercial Terms & Milestone-Based Investment (Desirable & Accessible) -->
+        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff; border-radius: 10px; padding: 20px 24px; margin-bottom: 24px; border: 1px solid #334155;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 12px; margin-bottom: 14px;">
+            <div>
+              <span style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; font-weight: 700;">Transparent Milestone Value</span>
+              <div style="font-size: 1.35rem; font-weight: 800; color: #38bdf8;">${currency === 'INR' ? '₹' : '$'}${quotedAmount.toLocaleString()} <span style="font-size: 12px; font-weight: 400; color: #94a3b8;">(Pay-per-stage milestone model)</span></div>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 11px; color: #34d399; background: rgba(52, 211, 153, 0.15); border: 1px solid rgba(52, 211, 153, 0.3); padding: 4px 10px; borderRadius: 12px; font-weight: 700;">Zero Hidden Fees</span>
+            </div>
           </div>
-          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1;">
-            <span>Projected Execution Timeline:</span>
-            <span style="font-weight: 700; color: #34d399;">3 to 5 Weeks (Phase 1 MVP in 14 Days)</span>
+          <div style="font-size: 13px; color: #cbd5e1; line-height: 1.6;">
+            <strong>✦ Stage 1 (Architecture &amp; MVP):</strong> Fast-track prototype ready in 14 days (40%)<br/>
+            <strong>✦ Stage 2 (Automation &amp; Full Build):</strong> System integration, AI agent setup &amp; CRM link (30%)<br/>
+            <strong>✦ Stage 3 (QA, Deployment &amp; Handover):</strong> Complete code ownership &amp; documentation (30%)
           </div>
         </div>
 
-        <p style="font-size: 15px; margin-bottom: 20px;">
-          We would welcome a brief 15-minute alignment call with your technical and leadership team to walk through this blueprint and adjust specifications to your immediate Q4 roadmap.
-        </p>
+        <!-- Call to Action -->
+        <div style="text-align: center; margin: 24px 0 16px 0;">
+          <a href="https://calendly.com/sapcod" style="display: inline-block; background: #0284c7; color: #ffffff; padding: 11px 26px; font-size: 14px; font-weight: 700; text-decoration: none; border-radius: 8px; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);">
+            📅 Schedule 15-Minute Technical Walkthrough
+          </a>
+          <div style="font-size: 12px; color: #64748b; margin-top: 8px;">Explore live case studies at <a href="https://sapcod.com/portfolio" style="color: #0284c7; text-decoration: none;">https://sapcod.com/portfolio</a></div>
+        </div>
 
         <!-- Signoff -->
-        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #64748b; line-height: 1.5;">
-          <strong>Executive Leadership Team</strong><br/>
+        <div style="margin-top: 28px; padding-top: 18px; border-top: 1px solid #e2e8f0; font-size: 12.5px; color: #64748b; line-height: 1.6;">
+          <strong>Executive Solutions Directorate</strong> &bull; Sanjeev Kumar<br/>
           <strong>SapCod Innovation Lab Pvt Ltd</strong><br/>
-          Corporate Portal: <a href="https://sapcod.com" style="color: #0284c7; text-decoration: none;">https://sapcod.com</a> &bull; Direct: <a href="mailto:info@sapcod.com" style="color: #0284c7; text-decoration: none;">info@sapcod.com</a><br/>
-          New Delhi, India &bull; Serving Global Enterprise Partners
+          🌐 Corporate Portal: <a href="https://sapcod.com" style="color: #0284c7; text-decoration: none;">https://sapcod.com</a> &bull; Direct: <a href="mailto:info@sapcod.com" style="color: #0284c7; text-decoration: none;">info@sapcod.com</a><br/>
+          New Delhi, India &bull; Accelerating Growth for Enterprise Partners Worldwide
         </div>
       </div>
     `;

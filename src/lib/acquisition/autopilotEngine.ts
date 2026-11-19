@@ -604,6 +604,8 @@ function buildDeepIntelligenceDossier(
 
 /**
  * Generates an executive personalized pitch email
+ * By default sends SapCod's full company profile, what we do, core services,
+ * and a desirable milestone-based value pricing model.
  */
 export function generateAiColdPitch(
   business: DiscoveredBusiness,
@@ -612,55 +614,105 @@ export function generateAiColdPitch(
   const companyName = business.name;
   const location = business.city;
 
-  const subject = `Strategic technology & growth inquiry for ${companyName} (${location})`;
+  const subject = `Partnership Proposal for ${companyName} (${location}) - SapCod Innovation Lab`;
 
   const bodyText = `Dear ${companyName} Executive Leadership,
 
-I came across ${companyName} while analyzing technology-forward enterprises operating in ${location}.
+I hope this email finds you well. I am reaching out from SapCod Innovation Lab Pvt Ltd regarding digital growth and technology expansion opportunities for ${companyName} in ${location}.
 
-At SapCod Innovation Lab Pvt Ltd, we specialize in high-impact ${serviceOffered}. We partner with growth-focused leadership to modernise customer-facing platforms, automate mission-critical workflows, and scale revenue velocity.
+=== ABOUT SAPCOD INNOVATION LAB ===
+SapCod Innovation Lab Pvt Ltd (https://sapcod.com) is a high-performance software engineering and digital transformation consultancy. We partner with ambitious, growth-oriented businesses to engineer resilient digital assets, automate manual workflows, and accelerate client acquisition velocity.
 
-Beyond core engineering, we provide comprehensive cross-functional capabilities including Native Mobile Apps (iOS/Android), AI Workflow Automation, and bespoke CRM architecture that directly reduce operating overhead while boosting qualified conversions.
+=== OUR CORE ENTERPRISE CAPABILITIES ===
+While our primary recommendation for ${companyName} is ${serviceOffered}, our full-stack engineering suite includes:
 
-Would you be open to a brief 10-minute discovery call next week to explore how SapCod can accelerate ${companyName}'s digital roadmap?
+1. ⚡ Next-Gen Web & Cloud Platforms: Sub-second Next.js 15 & React architectures engineered for maximum Google organic visibility and superior client conversion.
+2. 📱 Native iOS & Android Mobile Apps: Feature-rich mobile applications built for high engagement, real-time push notifications, and frictionless user experiences.
+3. 🤖 24/7 AI Autonomous Agents: Intelligent conversational bots that triage incoming customer inquiries, qualify high-intent leads, and schedule appointments 24/7.
+4. 🏢 Custom Cloud CRM & Enterprise ERP: Unified business operations management systems that replace costly disjointed subscriptions and streamline team operations.
+5. 📈 High-Converting Funnel Architecture: High-impact landing pages and conversion-rate optimization (CRO) tailored to capture local market share in ${location}.
+
+=== DESIRABLE, MILESTONE-BASED PRICING MODEL ===
+We believe enterprise-grade technology should be accessible, transparent, and immediately profitable:
+• No Heavy Upfront Lump-Sums: Work is structured in clear, milestone-based deliverables where you only approve and pay as each verified phase is completed.
+• 100% Code & Asset Ownership: Full intellectual property and repository rights are transferred to you with zero vendor lock-in.
+• Rapid 14 to 30-Day Go-Live: Fast-track sprint delivery designed to produce immediate measurable business impact.
+
+Would you be open to a brief 10-minute discovery call next Tuesday or Wednesday to explore how we can support ${companyName}'s quarterly objectives?
+
+You can also review our verified case studies at: https://sapcod.com/portfolio
+Or book directly on our calendar: https://calendly.com/sapcod
 
 Best regards,
 
-Enterprise Solutions Directorate
+Sanjeev Kumar
+Founder & Engineering Director
 SapCod Innovation Lab Pvt Ltd
-Corporate Portal: https://sapcod.com
-Direct: info@sapcod.com`;
+🌐 Corporate Portal: https://sapcod.com
+💼 Case Studies: https://sapcod.com/portfolio
+✉️ Direct Inquiry: info@sapcod.com`;
 
   const bodyHtml = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b; line-height: 1.6; max-width: 620px; padding: 26px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; border-bottom: 2px solid #0284c7; padding-bottom: 12px;">
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b; line-height: 1.6; max-width: 640px; padding: 28px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+      <!-- Header Branding -->
+      <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0284c7; padding-bottom: 14px; margin-bottom: 20px;">
         <span style="font-size: 1.25rem; font-weight: 800; color: #0284c7; letter-spacing: -0.5px;">SapCod Innovation Lab Pvt Ltd</span>
+        <span style="font-size: 0.78rem; font-weight: 700; color: #0369a1; background: #e0f2fe; padding: 4px 10px; border-radius: 12px;">Enterprise Technology Partner</span>
       </div>
 
-      <p style="font-size: 15px; margin-bottom: 16px;">Dear <strong>${companyName}</strong> Executive Leadership,</p>
+      <p style="font-size: 15px; margin-bottom: 14px;">Dear <strong>${companyName}</strong> Executive Leadership,</p>
 
-      <p style="font-size: 15px; margin-bottom: 16px;">
-        I came across ${companyName} while analyzing established commercial enterprises in <strong>${location}</strong>.
+      <p style="font-size: 14.5px; margin-bottom: 16px; color: #334155;">
+        I am reaching out from <strong>SapCod Innovation Lab</strong> after analyzing technology-forward commercial enterprises operating in <strong>${location}</strong>. We would welcome the opportunity to support ${companyName}'s digital growth roadmap.
       </p>
 
-      <p style="font-size: 15px; margin-bottom: 16px;">
-        At <strong>SapCod Innovation Lab Pvt Ltd</strong>, we deliver enterprise-grade <strong>${serviceOffered}</strong>. We help ambitious companies scale customer acquisition velocity, automate repetitive operational overhead, and deploy resilient digital infrastructure.
-      </p>
-
-      <div style="background: #f8fafc; border-left: 4px solid #0284c7; padding: 14px 18px; margin: 20px 0; border-radius: 4px;">
-        <p style="margin: 0; font-size: 13.5px; color: #334155; font-weight: 600;">
-          💡 Strategic Alignment: Bespoke full-stack architecture, 99.9% uptime reliability, ISO 27001 data practices, and zero vendor lock-in.
+      <!-- About Us Box -->
+      <div style="background: #f8fafc; border-left: 4px solid #0284c7; padding: 14px 18px; margin: 18px 0; border-radius: 6px;">
+        <h4 style="margin: 0 0 6px 0; font-size: 14px; color: #0f172a; font-weight: 800;">🏢 About SapCod Innovation Lab</h4>
+        <p style="margin: 0; font-size: 13.5px; color: #475569; line-height: 1.5;">
+          We are a full-cycle software engineering and automation consultancy. We partner with ambitious businesses to engineer resilient cloud platforms, deploy 24/7 AI conversational agents, and replace fragmented third-party software with bespoke enterprise infrastructure.
         </p>
       </div>
 
-      <p style="font-size: 15px; margin-bottom: 24px;">
-        Would you be open to a brief <strong>10-minute introductory alignment</strong> next Tuesday to explore how our engineering capabilities can support your upcoming quarterly growth targets?
+      <!-- Core Capabilities Grid -->
+      <div style="margin: 20px 0;">
+        <h4 style="margin: 0 0 10px 0; font-size: 14px; color: #0f172a; font-weight: 800;">🚀 Our Core Enterprise Capabilities:</h4>
+        <ul style="margin: 0; padding-left: 18px; font-size: 13.5px; color: #334155; line-height: 1.7;">
+          <li><strong>${serviceOffered}</strong> — Primary tailored solution designed specifically for ${companyName}.</li>
+          <li><strong>⚡ High-Performance Web &amp; Cloud Platforms</strong> — Next.js 15, React, and Node.js systems optimized for sub-second load times and high conversions.</li>
+          <li><strong>📱 Native iOS &amp; Android Mobile Apps</strong> — Frictionless customer-facing applications with real-time push and customer retention loops.</li>
+          <li><strong>🤖 24/7 AI Autonomous Lead Qualification</strong> — AI chat &amp; workflow agents that capture, qualify, and book inbound leads around the clock.</li>
+          <li><strong>🏢 Custom CRM &amp; Enterprise ERP</strong> — Tailor-made business backbones that eliminate recurring SaaS seat fees and centralize your operations.</li>
+        </ul>
+      </div>
+
+      <!-- Desirable Value Pricing Guarantee Box -->
+      <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #16a34a; padding: 14px 18px; margin: 20px 0; border-radius: 6px;">
+        <h4 style="margin: 0 0 6px 0; font-size: 13.5px; color: #166534; font-weight: 800;">💎 Desirable, Milestone-Based Investment</h4>
+        <p style="margin: 0; font-size: 13px; color: #15803d; line-height: 1.5;">
+          • <strong>Flexible Stage Milestones:</strong> No heavy upfront lumpsums. Pay only upon approval of each completed deliverable.<br/>
+          • <strong>100% Code &amp; IP Ownership:</strong> Complete source code and assets are yours from day one with zero vendor lock-in.<br/>
+          • <strong>Rapid 14–30 Day Delivery:</strong> Agile sprints engineered to deliver measurable ROI right away.
+        </p>
+      </div>
+
+      <p style="font-size: 14.5px; margin-bottom: 20px; color: #334155;">
+        Would you be open to a brief <strong>10-minute introductory conversation</strong> next week to explore how we can accelerate your digital roadmap?
       </p>
 
-      <div style="margin-top: 28px; padding-top: 18px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #64748b;">
-        <strong>Sanjeev Kumar</strong> &bull; Founder &amp; Engineering Lead<br/>
-        SapCod Innovation Lab Pvt Ltd<br/>
-        🌐 <a href="https://sapcod.com" style="color: #0284c7; text-decoration: none;">https://sapcod.com</a> &bull; ✉️ <a href="mailto:info@sapcod.com" style="color: #0284c7; text-decoration: none;">info@sapcod.com</a>
+      <div style="text-align: center; margin: 22px 0;">
+        <a href="https://calendly.com/sapcod" style="display: inline-block; background: #0284c7; color: #ffffff; padding: 10px 22px; font-size: 14px; font-weight: 700; text-decoration: none; border-radius: 8px; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);">
+          📅 Schedule 10-Min Discovery Call
+        </a>
+      </div>
+
+      <!-- Footer Credentials -->
+      <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 12.5px; color: #64748b; line-height: 1.6;">
+        <strong>Sanjeev Kumar</strong> &bull; Founder &amp; Engineering Director<br/>
+        <strong>SapCod Innovation Lab Pvt Ltd</strong><br/>
+        🌐 Website: <a href="https://sapcod.com" style="color: #0284c7; text-decoration: none;">https://sapcod.com</a> &bull;
+        💼 Portfolio: <a href="https://sapcod.com/portfolio" style="color: #0284c7; text-decoration: none;">sapcod.com/portfolio</a> &bull;
+        ✉️ Email: <a href="mailto:info@sapcod.com" style="color: #0284c7; text-decoration: none;">info@sapcod.com</a>
       </div>
     </div>
   `;
