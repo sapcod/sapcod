@@ -41,6 +41,9 @@ interface ProjectData {
   ndaHash?: string | null;
   startDate?: string | null;
   targetDeliveryDate?: string | null;
+  budget?: number | null;
+  currency?: string;
+  quotation?: { id?: string; quoteRef?: string; currency?: string } | null;
   milestones: ProjectMilestoneData[];
 }
 
@@ -72,9 +75,12 @@ interface TicketData {
   messages: { id: string; senderUser: { fullName: string }; isStaff: boolean; message: string; createdAt: string }[];
 }
 
-function formatMoney(amount: number, currency: string = 'USD'): string {
-  const symbol = currency === 'INR' ? '₹' : '$';
-  return `${symbol}${Number(amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+function formatMoney(amount: number | string | null | undefined, currency: string = 'INR'): string {
+  const val = Number(amount || 0);
+  const cur = String(currency || 'INR').trim().toUpperCase();
+  const symbol = cur === 'INR' ? '₹' : cur === 'USD' ? '$' : cur === 'EUR' ? '€' : cur === 'GBP' ? '£' : `${cur} `;
+  const locale = cur === 'INR' ? 'en-IN' : 'en-US';
+  return `${symbol}${val.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 export default function ClientPortalPage() {
@@ -1305,13 +1311,31 @@ export default function ClientPortalPage() {
         {/* TAB 5: MILESTONE BILLING & INVOICING */}
         {/* ========================================================================= */}
         {activeTab === 'billing' && (() => {
-          const primaryCurrency = invoices[0]?.currency || 'USD';
-          const totalAmount = invoices.reduce((acc, inv) => acc + (inv.status !== 'CANCELLED' ? Number(inv.amount || 0) : 0), 0);
-          const paidAmount = invoices.reduce((acc, inv) => acc + (inv.status === 'PAID' ? Number(inv.amount || 0) : 0), 0);
-          const unpaidAmount = invoices.reduce(
-            (acc, inv) => acc + (inv.status === 'UNPAID' || inv.status === 'PAYMENT_SUBMITTED' ? Number(inv.amount || 0) : 0),
-            0
-          );
+          const clientPreferredCurrency =
+            invoices[0]?.currency ||
+            projects.find((p) => p.currency)?.currency ||
+            projects[0]?.quotation?.currency ||
+            proposals[0]?.currency ||
+            'INR';
+
+          const primaryCurrency = invoices[0]?.currency || clientPreferredCurrency;
+
+          const totalAmount = invoices
+            .filter((inv) => inv.status !== 'CANCELLED' && (inv.currency || 'INR').toUpperCase() === primaryCurrency.toUpperCase())
+            .reduce((acc, inv) => acc + Number(inv.amount || 0), 0);
+
+          const paidAmount = invoices
+            .filter((inv) => inv.status === 'PAID' && (inv.currency || 'INR').toUpperCase() === primaryCurrency.toUpperCase())
+            .reduce((acc, inv) => acc + Number(inv.amount || 0), 0);
+
+          const unpaidAmount = invoices
+            .filter(
+              (inv) =>
+                (inv.status === 'UNPAID' || inv.status === 'PAYMENT_SUBMITTED') &&
+                (inv.currency || 'INR').toUpperCase() === primaryCurrency.toUpperCase()
+            )
+            .reduce((acc, inv) => acc + Number(inv.amount || 0), 0);
+
           const paidCount = invoices.filter((i) => i.status === 'PAID').length;
           const unpaidCount = invoices.filter((i) => i.status === 'UNPAID').length;
           const submittedCount = invoices.filter((i) => i.status === 'PAYMENT_SUBMITTED').length;
@@ -1326,7 +1350,7 @@ export default function ClientPortalPage() {
                   <div className="portal-stat-icon psi-blue"><i className="fas fa-file-invoice-dollar"></i></div>
                 </div>
                 <div className="portal-stat-val" style={{ color: '#38bdf8' }}>
-                  {invoices.length > 0 ? formatMoney(totalAmount, primaryCurrency) : formatMoney(0, 'USD')}
+                  {invoices.length > 0 ? formatMoney(totalAmount, primaryCurrency) : formatMoney(0, clientPreferredCurrency)}
                 </div>
                 <div className="stat-trend trend-neutral">
                   {invoices.length} {invoices.length === 1 ? 'Invoice Issued' : 'Invoices Issued'}

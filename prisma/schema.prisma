@@ -180,7 +180,7 @@ model Quotation {
   serviceCategory String
   projectDetails  String
   budgetRange     String?
-  currency        String      @default("USD")
+  currency        String      @default("INR")
   timeline        String?
   referralSource  String?
   status          QuoteStatus @default(SUBMITTED)
@@ -288,6 +288,8 @@ model Project {
   department         DepartmentType  @default(DEVELOPER)
   status             ProjectStatus   @default(ONBOARDING)
   progressPct        Int             @default(0)
+  budget             Float?
+  currency           String          @default("INR")
   
   // Client-facing delivery updates (only populated when updated by Admin / Dept)
   sprintLabel        String?
@@ -343,7 +345,7 @@ model Invoice {
   project        Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
   description    String
   amount         Float
-  currency       String        @default("USD")
+  currency       String        @default("INR")
   status         InvoiceStatus @default(UNPAID)
   dueDate        DateTime?
   paidAt         DateTime?

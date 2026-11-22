@@ -24,6 +24,8 @@ interface ProjectRecord {
   department: string;
   status: string;
   progressPct: number;
+  budget?: number | null;
+  currency?: string;
   sprintLabel?: string | null;
   buildStatus?: string | null;
   stagingUrl?: string | null;
@@ -97,6 +99,8 @@ export default function ProjectDeliveryManager({
     department: 'DEVELOPER',
     status: 'ONBOARDING',
     progressPct: 0,
+    budget: '',
+    currency: 'INR',
     sprintLabel: '',
     buildStatus: '',
     stagingUrl: '',
@@ -125,6 +129,8 @@ export default function ProjectDeliveryManager({
     description: '',
     status: 'ONBOARDING',
     progressPct: 0,
+    budget: '',
+    currency: 'INR',
     sprintLabel: '',
     stagingUrl: '',
     clientUpdateNote: '',
@@ -228,6 +234,8 @@ export default function ProjectDeliveryManager({
       department: p.department || 'DEVELOPER',
       status: p.status || 'ONBOARDING',
       progressPct: p.progressPct ?? 0,
+      budget: p.budget !== undefined && p.budget !== null ? String(p.budget) : '',
+      currency: p.currency || 'INR',
       sprintLabel: p.sprintLabel || '',
       buildStatus: p.buildStatus || '',
       stagingUrl: p.stagingUrl || '',
@@ -420,6 +428,8 @@ export default function ProjectDeliveryManager({
           department: currentUserDepartment || 'DEVELOPER',
           status: 'ONBOARDING',
           progressPct: 0,
+          currency: q.currency || 'INR',
+          budget: q.budgetRange ? Number(q.budgetRange.replace(/[^0-9.]/g, '')) || null : null,
         }),
       });
       const data = await res.json();
@@ -458,6 +468,8 @@ export default function ProjectDeliveryManager({
         description: '',
         status: 'ONBOARDING',
         progressPct: 0,
+        budget: '',
+        currency: 'INR',
         sprintLabel: '',
         stagingUrl: '',
         clientUpdateNote: '',
@@ -787,6 +799,34 @@ export default function ProjectDeliveryManager({
                 </div>
               </div>
 
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Project Currency *</label>
+                  <select
+                    value={projForm.currency}
+                    onChange={(e) => setProjForm({ ...projForm, currency: e.target.value })}
+                    style={{ width: '100%', padding: '9px 11px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)', fontWeight: 700 }}
+                  >
+                    <option value="INR">INR (₹) — Indian Rupee</option>
+                    <option value="USD">USD ($) — US Dollar</option>
+                    <option value="EUR">EUR (€) — Euro</option>
+                    <option value="GBP">GBP (£) — British Pound</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Contract Budget (Optional)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="e.g. 50000"
+                    value={projForm.budget}
+                    onChange={(e) => setProjForm({ ...projForm, budget: e.target.value })}
+                    style={{ width: '100%', padding: '9px 11px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)' }}
+                  />
+                </div>
+              </div>
+
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Progress % ({projForm.progressPct}%)</label>
@@ -1047,6 +1087,33 @@ export default function ProjectDeliveryManager({
                   >
                     {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
                   </select>
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Project Currency *</label>
+                  <select
+                    value={createForm.currency}
+                    onChange={(e) => setCreateForm({ ...createForm, currency: e.target.value })}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)', fontWeight: 700 }}
+                  >
+                    <option value="INR">INR (₹) — Indian Rupee</option>
+                    <option value="USD">USD ($) — US Dollar</option>
+                    <option value="EUR">EUR (€) — Euro</option>
+                    <option value="GBP">GBP (£) — British Pound</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Contract Budget (Optional)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="e.g. 50000"
+                    value={createForm.budget}
+                    onChange={(e) => setCreateForm({ ...createForm, budget: e.target.value })}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)' }}
+                  />
                 </div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>

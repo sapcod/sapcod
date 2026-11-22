@@ -503,24 +503,46 @@ export default function ProposalsPage() {
                   </select>
                 </div>
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '5px' }}>
-                    Quoted Amount (INR) *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    value={form.quotedAmount}
-                    onChange={(e) => setForm({ ...form, quotedAmount: parseFloat(e.target.value) || 0 })}
-                    style={{
-                      width: '100%',
-                      background: 'rgba(255,255,255,0.06)',
-                      border: '1px solid var(--acq-border)',
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      color: '#fff',
-                    }}
-                  />
+                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '8px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '5px' }}>
+                      Quoted Amount *
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      value={form.quotedAmount}
+                      onChange={(e) => setForm({ ...form, quotedAmount: parseFloat(e.target.value) || 0 })}
+                      style={{
+                        width: '100%',
+                        background: 'rgba(255,255,255,0.06)',
+                        border: '1px solid var(--acq-border)',
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        color: '#fff',
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '5px' }}>
+                      Currency *
+                    </label>
+                    <select
+                      value={form.currency}
+                      onChange={(e) => setForm({ ...form, currency: e.target.value })}
+                      style={{
+                        width: '100%',
+                        background: 'rgba(255,255,255,0.06)',
+                        border: '1px solid var(--acq-border)',
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        color: '#fff',
+                      }}
+                    >
+                      <option value="INR" style={{ background: '#0e172e' }}>INR (₹)</option>
+                      <option value="USD" style={{ background: '#0e172e' }}>USD ($)</option>
+                    </select>
+                  </div>
                 </div>
               </div>
 

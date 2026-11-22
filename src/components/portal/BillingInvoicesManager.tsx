@@ -11,6 +11,9 @@ interface ProjectOption {
   projectCode: string;
   title: string;
   clientUserId: string;
+  currency?: string;
+  budget?: number | null;
+  quotation?: { currency?: string; budgetRange?: string } | null;
 }
 
 interface InvoiceRecord {
@@ -19,7 +22,7 @@ interface InvoiceRecord {
   clientUserId: string;
   clientUser?: { id: string; fullName: string; email: string } | null;
   projectId?: string | null;
-  project?: { id: string; projectCode: string; title: string } | null;
+  project?: { id: string; projectCode: string; title: string; currency?: string } | null;
   description: string;
   amount: number;
   currency: string;
@@ -38,9 +41,12 @@ interface BillingInvoicesManagerProps {
   onDataChanged?: () => void;
 }
 
-function formatMoney(amount: number, currency: string = 'USD'): string {
-  const sym = currency === 'INR' ? '₹' : '$';
-  return `${sym}${Number(amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+function formatMoney(amount: number | string | null | undefined, currency: string = 'INR'): string {
+  const val = Number(amount || 0);
+  const cur = String(currency || 'INR').trim().toUpperCase();
+  const sym = cur === 'INR' ? '₹' : cur === 'USD' ? '$' : cur === 'EUR' ? '€' : cur === 'GBP' ? '£' : `${cur} `;
+  const locale = cur === 'INR' ? 'en-IN' : 'en-US';
+  return `${sym}${val.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 export default function BillingInvoicesManager({
@@ -63,12 +69,25 @@ export default function BillingInvoicesManager({
     projectId: '',
     description: '',
     amount: '',
-    currency: 'USD',
+    currency: 'INR',
     status: 'UNPAID',
     dueDate: '',
     notes: '',
   });
   const [submitting, setSubmitting] = useState(false);
+
+  // Edit Invoice state
+  const [editingInvoice, setEditingInvoice] = useState<InvoiceRecord | null>(null);
+  const [editForm, setEditForm] = useState({
+    description: '',
+    amount: '',
+    currency: 'INR',
+    status: 'UNPAID',
+    dueDate: '',
+    notes: '',
+    projectId: '',
+  });
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const canManageBilling =
     currentUserRole === 'SUPER_ADMIN' ||
@@ -174,7 +193,7 @@ export default function BillingInvoicesManager({
           projectId: '',
           description: '',
           amount: '',
-          currency: 'USD',
+          currency: 'INR',
           status: 'UNPAID',
           dueDate: '',
           notes: '',
@@ -187,6 +206,58 @@ export default function BillingInvoicesManager({
       }
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleOpenEdit = (inv: InvoiceRecord) => {
+    setEditingInvoice(inv);
+    setEditForm({
+      description: inv.description || '',
+      amount: String(inv.amount || ''),
+      currency: inv.currency || 'INR',
+      status: inv.status || 'UNPAID',
+      dueDate: inv.dueDate ? inv.dueDate.slice(0, 10) : '',
+      notes: inv.notes || '',
+      projectId: inv.projectId || '',
+    });
+  };
+
+  const handleSaveEditInvoice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingInvoice) return;
+    setSavingEdit(true);
+    setNotice(null);
+    try {
+      const res = await fetch('/api/portal/invoices', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          invoiceId: editingInvoice.id,
+          description: editForm.description,
+          amount: Number(editForm.amount),
+          currency: editForm.currency,
+          status: editForm.status,
+          dueDate: editForm.dueDate || null,
+          notes: editForm.notes || null,
+          projectId: editForm.projectId || null,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setNotice({
+          type: 'success',
+          text: `Invoice ${editingInvoice.invoiceRef} successfully updated to ${editForm.currency} (${formatMoney(editForm.amount, editForm.currency)})!`,
+        });
+        setEditingInvoice(null);
+        loadData();
+        onDataChanged?.();
+      } else {
+        setNotice({ type: 'error', text: data.error || 'Failed to update invoice.' });
+      }
+    } catch {
+      setNotice({ type: 'error', text: 'Network error updating invoice.' });
+    } finally {
+      setSavingEdit(false);
     }
   };
 
@@ -272,6 +343,7 @@ export default function BillingInvoicesManager({
                 <th>Client &amp; Project</th>
                 <th>Description</th>
                 <th>Amount</th>
+                <th>Currency</th>
                 <th>Status</th>
                 <th>Payment Proof</th>
                 {canManageBilling && <th>Actions</th>}
@@ -280,13 +352,13 @@ export default function BillingInvoicesManager({
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: '24px', color: 'var(--portal-text-muted)' }}>
+                  <td colSpan={8} style={{ textAlign: 'center', padding: '24px', color: 'var(--portal-text-muted)' }}>
                     Loading invoices...
                   </td>
                 </tr>
               ) : invoices.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: '24px', color: 'var(--portal-text-muted)' }}>
+                  <td colSpan={8} style={{ textAlign: 'center', padding: '24px', color: 'var(--portal-text-muted)' }}>
                     No invoices issued yet.
                   </td>
                 </tr>
@@ -304,6 +376,11 @@ export default function BillingInvoicesManager({
                     <td style={{ color: 'var(--portal-text-main)' }}>{inv.description}</td>
                     <td style={{ fontWeight: 700, color: inv.status === 'PAID' ? '#10b981' : '#fbbf24' }}>
                       {formatMoney(inv.amount, inv.currency)}
+                    </td>
+                    <td>
+                      <span className={`pbadge ${inv.currency === 'INR' ? 'pb-green' : 'pb-blue'}`} style={{ fontWeight: 700 }}>
+                        {inv.currency === 'INR' ? 'INR (₹)' : inv.currency === 'USD' ? 'USD ($)' : inv.currency}
+                      </span>
                     </td>
                     <td>
                       <span
@@ -326,6 +403,15 @@ export default function BillingInvoicesManager({
                     {canManageBilling && (
                       <td>
                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            className="btn-portal-secondary"
+                            style={{ padding: '5px 10px', fontSize: '0.73rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                            onClick={() => handleOpenEdit(inv)}
+                            title="Edit invoice currency, amount, or description"
+                          >
+                            <i className="fas fa-edit"></i> Edit
+                          </button>
                           {inv.status !== 'PAID' && (
                             <button
                               type="button"
@@ -381,7 +467,11 @@ export default function BillingInvoicesManager({
               <ClientAccountPicker
                 label="Client Account *"
                 value={form.clientUserId}
-                onChange={(clientUserId) => setForm({ ...form, clientUserId, projectId: '' })}
+                onChange={(clientUserId) => {
+                  const clientProj = projects.find((p) => p.clientUserId === clientUserId);
+                  const clientCur = clientProj?.currency || clientProj?.quotation?.currency || 'INR';
+                  setForm({ ...form, clientUserId, projectId: '', currency: clientCur });
+                }}
                 clients={clients}
                 candidates={clientCandidates}
                 errorMessage={clientsError}
@@ -402,12 +492,17 @@ export default function BillingInvoicesManager({
                 <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Link Project (Optional)</label>
                 <select
                   value={form.projectId}
-                  onChange={(e) => setForm({ ...form, projectId: e.target.value })}
+                  onChange={(e) => {
+                    const selectedId = e.target.value;
+                    const p = projects.find((proj) => proj.id === selectedId);
+                    const projCur = p?.currency || p?.quotation?.currency || form.currency || 'INR';
+                    setForm({ ...form, projectId: selectedId, currency: projCur });
+                  }}
                   style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)' }}
                 >
                   <option value="">-- No Specific Project --</option>
                   {clientProjects.map((p) => (
-                    <option key={p.id} value={p.id}>{p.projectCode} — {p.title}</option>
+                    <option key={p.id} value={p.id}>{p.projectCode} — {p.title} ({p.currency || 'INR'})</option>
                   ))}
                 </select>
               </div>
@@ -429,22 +524,24 @@ export default function BillingInvoicesManager({
                     type="number"
                     step="0.01"
                     min="1"
-                    placeholder="1500"
+                    placeholder="25000"
                     value={form.amount}
                     onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                    style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)' }}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)', fontWeight: 700 }}
                     required
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Currency</label>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Billing Currency *</label>
                   <select
                     value={form.currency}
                     onChange={(e) => setForm({ ...form, currency: e.target.value })}
-                    style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)' }}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)', fontWeight: 700 }}
                   >
-                    <option value="USD">USD ($)</option>
-                    <option value="INR">INR (₹)</option>
+                    <option value="INR">INR (₹) — Indian Rupee</option>
+                    <option value="USD">USD ($) — US Dollar</option>
+                    <option value="EUR">EUR (€) — Euro</option>
+                    <option value="GBP">GBP (£) — British Pound</option>
                   </select>
                 </div>
                 <div>
@@ -460,6 +557,33 @@ export default function BillingInvoicesManager({
                   </select>
                 </div>
               </div>
+
+              {/* Real-time currency preview banner */}
+              <div
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: '8px',
+                  background: form.currency === 'INR' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(56, 189, 248, 0.12)',
+                  border: `1px solid ${form.currency === 'INR' ? 'rgba(16, 185, 129, 0.35)' : 'rgba(56, 189, 248, 0.35)'}`,
+                  fontSize: '0.84rem',
+                  color: form.currency === 'INR' ? '#10b981' : '#38bdf8',
+                  fontWeight: 600,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '8px',
+                }}
+              >
+                <span>
+                  <i className="fas fa-coins" style={{ marginRight: '6px' }}></i>
+                  Billing Currency: <strong>{form.currency} ({form.currency === 'INR' ? '₹ Indian Rupee' : form.currency === 'USD' ? '$ US Dollar' : form.currency})</strong>
+                </span>
+                <span>
+                  Total to Bill: <strong style={{ fontSize: '1.05rem' }}>{formatMoney(form.amount || 0, form.currency)}</strong>
+                </span>
+              </div>
+
               <div>
                 <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Due Date (Optional)</label>
                 <input
@@ -473,6 +597,132 @@ export default function BillingInvoicesManager({
                 <button type="button" className="btn-portal-secondary" onClick={() => setCreateOpen(false)}>Cancel</button>
                 <button type="submit" className="btn-portal-primary" disabled={submitting}>
                   {submitting ? 'Issuing...' : 'Issue Invoice'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* EDIT INVOICE MODAL */}
+      {editingInvoice && (
+        <div className="portal-modal-backdrop" onClick={() => setEditingInvoice(null)}>
+          <div className="portal-modal-card" style={{ maxWidth: '600px' }} onClick={(e) => e.stopPropagation()}>
+            <div className="portal-modal-header">
+              <div>
+                <span className="pbadge pb-blue">{editingInvoice.invoiceRef}</span>
+                <h3 style={{ margin: '4px 0 0', color: 'var(--portal-text-main)' }}>Edit Invoice Details &amp; Currency</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingInvoice(null)}
+                style={{ background: 'none', border: 'none', color: 'var(--portal-text-muted)', fontSize: '1.2rem', cursor: 'pointer' }}
+              >
+                <i className="fas fa-times"></i>
+              </button>
+            </div>
+            <form onSubmit={handleSaveEditInvoice} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Milestone / Description *</label>
+                <input
+                  type="text"
+                  value={editForm.description}
+                  onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                  style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)' }}
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Amount *</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="1"
+                    value={editForm.amount}
+                    onChange={(e) => setEditForm({ ...editForm, amount: e.target.value })}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)', fontWeight: 700 }}
+                    required
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Currency *</label>
+                  <select
+                    value={editForm.currency}
+                    onChange={(e) => setEditForm({ ...editForm, currency: e.target.value })}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)', fontWeight: 700 }}
+                  >
+                    <option value="INR">INR (₹) — Indian Rupee</option>
+                    <option value="USD">USD ($) — US Dollar</option>
+                    <option value="EUR">EUR (€) — Euro</option>
+                    <option value="GBP">GBP (£) — British Pound</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Status</label>
+                  <select
+                    value={editForm.status}
+                    onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)' }}
+                  >
+                    <option value="UNPAID">UNPAID</option>
+                    <option value="PAYMENT_SUBMITTED">PAYMENT_SUBMITTED</option>
+                    <option value="PAID">PAID</option>
+                    <option value="SCHEDULED">SCHEDULED</option>
+                    <option value="CANCELLED">CANCELLED</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Real-time currency preview */}
+              <div
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: '8px',
+                  background: editForm.currency === 'INR' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(56, 189, 248, 0.12)',
+                  border: `1px solid ${editForm.currency === 'INR' ? 'rgba(16, 185, 129, 0.35)' : 'rgba(56, 189, 248, 0.35)'}`,
+                  fontSize: '0.84rem',
+                  color: editForm.currency === 'INR' ? '#10b981' : '#38bdf8',
+                  fontWeight: 600,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <span>
+                  <i className="fas fa-coins" style={{ marginRight: '6px' }}></i>
+                  Selected: <strong>{editForm.currency} ({editForm.currency === 'INR' ? '₹ Rupee' : editForm.currency === 'USD' ? '$ Dollar' : editForm.currency})</strong>
+                </span>
+                <span>
+                  Formatted Amount: <strong style={{ fontSize: '1.05rem' }}>{formatMoney(editForm.amount || 0, editForm.currency)}</strong>
+                </span>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Due Date</label>
+                <input
+                  type="date"
+                  value={editForm.dueDate}
+                  onChange={(e) => setEditForm({ ...editForm, dueDate: e.target.value })}
+                  style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--portal-text-muted)', marginBottom: '4px' }}>Notes</label>
+                <textarea
+                  rows={2}
+                  value={editForm.notes}
+                  onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                  style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--portal-surface-hover)', border: '1px solid var(--portal-border)', color: 'var(--portal-text-main)' }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                <button type="button" className="btn-portal-secondary" onClick={() => setEditingInvoice(null)}>Cancel</button>
+                <button type="submit" className="btn-portal-primary" disabled={savingEdit}>
+                  {savingEdit ? 'Saving...' : 'Save Invoice'}
                 </button>
               </div>
             </form>

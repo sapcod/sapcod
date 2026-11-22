@@ -493,6 +493,8 @@ export async function processStage3ProjectOnboarding(
       department: assignedDepartment,
       status: options?.startProject ? 'IN_PROGRESS' : 'ONBOARDING',
       progressPct: options?.initialProgress ?? 0,
+      currency: quote.currency ? (quote.currency.toUpperCase() === 'USD' ? 'USD' : 'INR') : 'INR',
+      budget: parseNumericBudgetEstimate(quote.budgetRange, quote.currency),
       clientUserId: quote.clientUserId,
       quotationId: quote.id,
       startDate: options?.startProject ? new Date() : null,

@@ -156,7 +156,16 @@ export async function POST(req: NextRequest) {
     rawBody.projectDetails || rawBody.project_details || rawBody.details || rawBody.message || ''
   ).trim();
   const budgetRange = String(rawBody.budgetRange || rawBody.budget_range || '').trim();
-  const currency = String(rawBody.currency || 'USD').trim();
+  let currency = String(rawBody.currency || '').trim().toUpperCase();
+  if (!currency || currency === 'UNDEFINED') {
+    if (budgetRange.includes('₹') || /lakh|crore|\binr\b/i.test(budgetRange) || /india/i.test(country)) {
+      currency = 'INR';
+    } else {
+      currency = 'INR';
+    }
+  } else if (!['USD', 'EUR', 'GBP'].includes(currency)) {
+    currency = 'INR';
+  }
   const timeline = String(rawBody.timeline || 'To be finalized on call').trim();
   const referralSource = String(rawBody.referralSource || rawBody.referral_source || '').trim() || null;
 

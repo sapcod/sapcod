@@ -345,6 +345,8 @@ async function repairLegacyBaselineDrift() {
   // 9. Project: ensure client-facing update, department & NDA columns exist
   await ensureColumnsExist('Project', [
     { name: 'department', ddl: `"department" TEXT NOT NULL DEFAULT 'DEVELOPER'` },
+    { name: 'budget', ddl: '"budget" REAL' },
+    { name: 'currency', ddl: `"currency" TEXT NOT NULL DEFAULT 'INR'` },
     { name: 'sprintLabel', ddl: '"sprintLabel" TEXT' },
     { name: 'buildStatus', ddl: '"buildStatus" TEXT' },
     { name: 'stagingUrl', ddl: '"stagingUrl" TEXT' },
@@ -390,7 +392,7 @@ async function repairLegacyBaselineDrift() {
 
   await ensureColumnsExist('Invoice', [
     { name: 'projectId', ddl: '"projectId" TEXT' },
-    { name: 'currency', ddl: `"currency" TEXT NOT NULL DEFAULT 'USD'` },
+    { name: 'currency', ddl: `"currency" TEXT NOT NULL DEFAULT 'INR'` },
     { name: 'status', ddl: `"status" TEXT NOT NULL DEFAULT 'UNPAID'` },
     { name: 'dueDate', ddl: '"dueDate" DATETIME' },
     { name: 'paidAt', ddl: '"paidAt" DATETIME' },
@@ -601,6 +603,8 @@ export async function ensureCoreDatabaseReady(force = false): Promise<boolean> {
           "department" TEXT NOT NULL DEFAULT 'DEVELOPER',
           "status" TEXT NOT NULL DEFAULT 'ONBOARDING',
           "progressPct" INTEGER NOT NULL DEFAULT 0,
+          "budget" REAL,
+          "currency" TEXT NOT NULL DEFAULT 'INR',
           "sprintLabel" TEXT,
           "buildStatus" TEXT,
           "stagingUrl" TEXT,
@@ -969,7 +973,7 @@ export async function ensureCoreDatabaseReady(force = false): Promise<boolean> {
           "projectId" TEXT,
           "description" TEXT NOT NULL,
           "amount" REAL NOT NULL,
-          "currency" TEXT NOT NULL DEFAULT 'USD',
+          "currency" TEXT NOT NULL DEFAULT 'INR',
           "status" TEXT NOT NULL DEFAULT 'UNPAID',
           "dueDate" DATETIME,
           "paidAt" DATETIME,

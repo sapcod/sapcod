@@ -252,7 +252,9 @@ export default function AcquisitionLeadDetailPage() {
             <div>
               <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase' }}>Est. Budget</div>
               <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#34d399', marginTop: '2px' }}>
-                {lead.estimatedBudget ? `₹${lead.estimatedBudget.toLocaleString('en-IN')}` : 'Not Specified'}
+                {lead.estimatedBudget
+                  ? `${lead.currency === 'USD' ? '$' : '₹'}${lead.estimatedBudget.toLocaleString(lead.currency === 'USD' ? 'en-US' : 'en-IN')}`
+                  : 'Not Specified'}
               </div>
             </div>
             <div>

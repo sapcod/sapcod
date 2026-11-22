@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
         where: whereClause,
         include: {
           clientUser: { select: { id: true, fullName: true, email: true } },
-          project: { select: { id: true, projectCode: true, title: true } },
+          project: { select: { id: true, projectCode: true, title: true, currency: true } },
         },
         orderBy: { createdAt: 'desc' },
       })
@@ -97,6 +97,20 @@ export async function POST(req: NextRequest) {
     const validStatus: InvoiceStatus =
       status && Object.values(InvoiceStatus).includes(status) ? status : InvoiceStatus.UNPAID;
 
+    let resolvedCurrency = 'INR';
+    if (currency) {
+      resolvedCurrency = ['USD', 'EUR', 'GBP'].includes(String(currency).toUpperCase())
+        ? String(currency).toUpperCase()
+        : 'INR';
+    } else if (projectId) {
+      const p = await prisma.project.findUnique({
+        where: { id: projectId },
+        select: { currency: true, quotation: { select: { currency: true } } },
+      });
+      if (p?.currency) resolvedCurrency = p.currency.toUpperCase() === 'USD' ? 'USD' : 'INR';
+      else if (p?.quotation?.currency) resolvedCurrency = p.quotation.currency.toUpperCase() === 'USD' ? 'USD' : 'INR';
+    }
+
     let invoice = null;
     let invoiceRef = generateInvoiceRef();
 
@@ -110,7 +124,7 @@ export async function POST(req: NextRequest) {
               projectId: projectId || null,
               description: String(description).trim(),
               amount: numericAmount,
-              currency: currency === 'INR' ? 'INR' : 'USD',
+              currency: resolvedCurrency,
               status: validStatus,
               dueDate: dueDate ? new Date(dueDate) : null,
               paidAt: validStatus === InvoiceStatus.PAID ? new Date() : null,
@@ -121,7 +135,7 @@ export async function POST(req: NextRequest) {
             },
             include: {
               clientUser: { select: { id: true, fullName: true, email: true } },
-              project: { select: { id: true, projectCode: true, title: true } },
+              project: { select: { id: true, projectCode: true, title: true, currency: true } },
             },
           })
         );
@@ -227,7 +241,11 @@ export async function PATCH(req: NextRequest) {
     if (amount !== undefined && Number.isFinite(Number(amount)) && Number(amount) > 0) {
       updateData.amount = Number(amount);
     }
-    if (currency !== undefined) updateData.currency = currency === 'INR' ? 'INR' : 'USD';
+    if (currency !== undefined) {
+      updateData.currency = ['USD', 'EUR', 'GBP'].includes(String(currency).toUpperCase())
+        ? String(currency).toUpperCase()
+        : 'INR';
+    }
     if (dueDate !== undefined) updateData.dueDate = dueDate ? new Date(dueDate) : null;
     if (paymentRail !== undefined) updateData.paymentRail = paymentRail ? String(paymentRail).trim() : null;
     if (transactionRef !== undefined)
@@ -250,7 +268,7 @@ export async function PATCH(req: NextRequest) {
         data: updateData,
         include: {
           clientUser: { select: { id: true, fullName: true, email: true } },
-          project: { select: { id: true, projectCode: true, title: true } },
+          project: { select: { id: true, projectCode: true, title: true, currency: true } },
         },
       })
     );

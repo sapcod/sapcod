@@ -112,6 +112,8 @@ export async function POST(req: NextRequest) {
       department,
       status,
       progressPct,
+      budget,
+      currency,
       sprintLabel,
       buildStatus,
       stagingUrl,
@@ -176,6 +178,15 @@ export async function POST(req: NextRequest) {
           }))
       : [];
 
+    let resolvedCurrency = 'INR';
+    if (currency) {
+      resolvedCurrency = String(currency).toUpperCase() === 'USD' ? 'USD' : 'INR';
+    } else if (quotationId) {
+      const q = await prisma.quotation.findUnique({ where: { id: quotationId }, select: { currency: true } });
+      if (q?.currency) resolvedCurrency = q.currency.toUpperCase() === 'USD' ? 'USD' : 'INR';
+    }
+    const numericBudget = budget !== undefined && budget !== '' && Number(budget) > 0 ? Number(budget) : null;
+
     let project = null;
     let projectCode = generateProjectCode();
 
@@ -191,6 +202,8 @@ export async function POST(req: NextRequest) {
               department: validDepartment,
               status: validStatus,
               progressPct: parsedProgress,
+              budget: numericBudget,
+              currency: resolvedCurrency,
               sprintLabel: sprintLabel ? String(sprintLabel).trim() : null,
               buildStatus: buildStatus ? String(buildStatus).trim() : null,
               stagingUrl: stagingUrl ? String(stagingUrl).trim() : null,
@@ -439,6 +452,8 @@ export async function PATCH(req: NextRequest) {
       description,
       serviceCategory,
       department,
+      budget,
+      currency,
       sprintLabel,
       buildStatus,
       stagingUrl,
@@ -501,6 +516,12 @@ export async function PATCH(req: NextRequest) {
     if (serviceCategory !== undefined) updateData.serviceCategory = String(serviceCategory).trim();
     if (department && Object.values(DepartmentType).includes(department)) {
       updateData.department = department;
+    }
+    if (currency !== undefined) {
+      updateData.currency = String(currency).toUpperCase() === 'USD' ? 'USD' : 'INR';
+    }
+    if (budget !== undefined) {
+      updateData.budget = budget !== '' && Number(budget) > 0 ? Number(budget) : null;
     }
     if (sprintLabel !== undefined) updateData.sprintLabel = sprintLabel ? String(sprintLabel).trim() : null;
     if (buildStatus !== undefined) updateData.buildStatus = buildStatus ? String(buildStatus).trim() : null;
