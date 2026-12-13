@@ -1,322 +1,90 @@
 'use client';
 
 import React from 'react';
-import { spring, interpolate } from 'remotion';
 
-interface LifecycleStage {
-  id: string;
-  name: string;
-  tag: string;
-  icon: string;
-  doneAt: number;
-  startAt: number;
+interface CompositionProps {
+  frame: number;
+  theme: 'dark' | 'light';
 }
 
-const BASE_STAGES: LifecycleStage[] = [
-  { id: '1', name: 'Discovery & PRD', tag: 'Requirements & Scope', icon: 'fas fa-file-contract', startAt: 1, doneAt: 20 },
-  { id: '2', name: 'System Architecture', tag: 'Schema & Tech Stack', icon: 'fas fa-cubes', startAt: 20, doneAt: 40 },
-  { id: '3', name: 'Sprint Execution', tag: 'Core Engineering', icon: 'fas fa-code', startAt: 40, doneAt: 65 },
-  { id: '4', name: 'QA & Security Audit', tag: 'Verification & UAT', icon: 'fas fa-shield-check', startAt: 65, doneAt: 90 },
-  { id: '5', name: 'Live Deployment', tag: 'Production Launch', icon: 'fas fa-rocket', startAt: 90, doneAt: 100 },
-];
-
-export interface ClientLifecycleCompositionProps {
-  frame?: number;
-  theme?: 'dark' | 'light';
-  projectCode?: string;
-  status?: string;
-  progressPct?: number;
-  sprintLabel?: string | null;
-  buildStatus?: string | null;
-  stagingUrl?: string | null;
-  productionUrl?: string | null;
-  targetDeliveryDate?: string | null;
-}
-
-function formatDeliveryLabel(targetDeliveryDate?: string | null, status?: string): string {
-  if (status === 'DELIVERED') return 'Delivered';
-  if (!targetDeliveryDate) return 'To Be Scheduled';
-  const target = new Date(targetDeliveryDate);
-  if (Number.isNaN(target.getTime())) return 'To Be Scheduled';
-  const diffDays = Math.ceil((target.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-  if (diffDays < 0) return target.toLocaleDateString();
-  if (diffDays === 0) return 'Today';
-  return `${target.toLocaleDateString()} (${diffDays}d)`;
-}
-
-function formatLinkLabel(url?: string | null): string {
-  if (!url) return 'Pending Dept Publish';
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return url.replace(/^https?:\/\//i, '').slice(0, 28);
-  }
-}
-
-export const ClientLifecycleComposition: React.FC<ClientLifecycleCompositionProps> = ({
-  frame = 0,
-  theme = 'dark',
-  status = 'ONBOARDING',
-  progressPct = 0,
-  sprintLabel,
-  buildStatus,
-  stagingUrl,
-  productionUrl,
-  targetDeliveryDate,
-}) => {
-  const fps = 60;
-  const durationInFrames = 480;
+export const ClientLifecycleComposition: React.FC<CompositionProps> = ({ frame, theme }) => {
   const isLight = theme === 'light';
-  const pct = Math.max(0, Math.min(100, Number(progressPct) || 0));
+  const loopFrame = frame % 480;
+  const p = loopFrame / 480;
+  const rad = p * Math.PI * 2;
 
-  const loopFrame = frame % durationInFrames;
-  const loopRad = (loopFrame / durationInFrames) * 2 * Math.PI;
-  const pulseScale = 1 + Math.sin(loopRad * 3) * 0.05;
-  const headerSpring = spring({ frame: loopFrame, fps, config: { damping: 14, stiffness: 90 } });
+  const bg = isLight
+    ? 'radial-gradient(circle at 80% 20%, rgba(14, 165, 233, 0.10), transparent 52%), #f8fafc'
+    : 'radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.16), transparent 52%), #050811';
+  const glass = isLight ? 'rgba(255, 255, 255, 0.90)' : 'rgba(13, 20, 36, 0.78)';
+  const subGlass = isLight ? 'rgba(241, 245, 249, 0.85)' : 'rgba(255, 255, 255, 0.035)';
+  const border = isLight ? 'rgba(15, 23, 42, 0.09)' : 'rgba(255, 255, 255, 0.09)';
+  const shadow = isLight ? '0 10px 28px -10px rgba(15, 23, 42, 0.09)' : '0 16px 36px -12px rgba(0, 0, 0, 0.65)';
+  const textPrimary = isLight ? '#0f172a' : '#f8fafc';
+  const textMuted = isLight ? '#64748b' : '#94a3b8';
+  const blue = isLight ? '#0284c7' : '#38bdf8';
+  const green = isLight ? '#059669' : '#10b981';
 
-  const headerTitle = sprintLabel
-    ? `PROJECT TELEMETRY • ${sprintLabel.toUpperCase()}`
-    : `PROJECT TELEMETRY • ${status.replace(/_/g, ' ')}`;
+  const activePct = Math.round(84 + Math.sin(rad * 2) * 4);
+  const milestones = [
+    { phase: 'Phase 1: Architecture & PRD', status: 'COMPLETED', pct: 100 },
+    { phase: 'Phase 2: Core API & Auth', status: `ACTIVE (${activePct}%)`, pct: activePct },
+    { phase: 'Phase 3: QA, Security & UAT', status: 'SCHEDULED', pct: 18 + Math.round(Math.cos(rad * 2) * 6) },
+  ];
 
-  const previewUrl = stagingUrl || productionUrl;
-  const deliveryText = formatDeliveryLabel(targetDeliveryDate, status);
+  const commits = [
+    'feat(auth): RBAC edge middleware verified ✓',
+    'perf(db): pg-pool latency reduced to 1.8ms ✓',
+    'ci(prod): staging.sapcod.io -> 200 OK ✓',
+  ];
+  const scrollOffset = ((p * 2) % 1) * 100;
 
   return (
     <div
       style={{
         width: '100%',
         height: '100%',
-        position: 'relative',
+        background: bg,
+        padding: '18px',
+        fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+        color: textPrimary,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: '24px 20px',
         boxSizing: 'border-box',
-        background: isLight
-          ? 'linear-gradient(145deg, #f8fafc 0%, #edf2f7 100%)'
-          : 'linear-gradient(145deg, #070d18 0%, #0d1629 100%)',
-        color: isLight ? '#0f172a' : '#f8fafc',
-        fontFamily: "'Inter', sans-serif",
-        overflow: 'hidden',
-        borderRadius: '16px',
+        fontVariantNumeric: 'tabular-nums',
       }}
     >
-      {/* 1. TOP HEADER & HUD METRICS */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '10px 14px',
-          background: isLight ? 'rgba(255, 255, 255, 0.95)' : 'rgba(15, 23, 42, 0.75)',
-          borderRadius: '12px',
-          border: isLight ? '1px solid #e2e8f0' : '1px solid rgba(0, 102, 255, 0.25)',
-          backdropFilter: 'blur(12px)',
-          transform: `translateY(${(1 - headerSpring) * -30}px)`,
-          opacity: headerSpring,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div
-            style={{
-              width: '10px',
-              height: '10px',
-              borderRadius: '50%',
-              background: pct > 0 ? '#10b981' : '#64748b',
-              boxShadow: pct > 0 ? '0 0 10px #10b981' : 'none',
-            }}
-          />
-          <div>
-            <div style={{ fontSize: '0.82rem', fontWeight: 800, color: isLight ? '#0066ff' : '#38bdf8' }}>
-              {headerTitle}
-            </div>
-            <div style={{ fontSize: '0.7rem', color: isLight ? '#64748b' : '#94a3b8' }}>
-              {pct > 0 ? 'Synced with Assigned Engineering Department' : 'Awaiting Department Update'}
-            </div>
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-          <span
-            style={{
-              fontSize: '0.7rem',
-              fontFamily: 'monospace',
-              background: buildStatus
-                ? 'rgba(16, 185, 129, 0.12)'
-                : isLight
-                  ? 'rgba(100, 116, 139, 0.12)'
-                  : 'rgba(148, 163, 184, 0.12)',
-              color: buildStatus ? '#10b981' : isLight ? '#475569' : '#94a3b8',
-              padding: '4px 10px',
-              borderRadius: '6px',
-              border: buildStatus
-                ? '1px solid rgba(16, 185, 129, 0.3)'
-                : isLight
-                  ? '1px solid rgba(100, 116, 139, 0.25)'
-                  : '1px solid rgba(148, 163, 184, 0.2)',
-            }}
-          >
-            {buildStatus ? `BUILD: ${buildStatus.toUpperCase()}` : `STATUS: ${status.replace(/_/g, ' ')}`}
-          </span>
-          <span
-            style={{
-              fontSize: '0.7rem',
-              fontFamily: 'monospace',
-              background: previewUrl
-                ? 'rgba(0, 102, 255, 0.12)'
-                : isLight
-                  ? 'rgba(100, 116, 139, 0.12)'
-                  : 'rgba(148, 163, 184, 0.12)',
-              color: previewUrl ? (isLight ? '#0066ff' : '#38bdf8') : isLight ? '#475569' : '#94a3b8',
-              padding: '4px 10px',
-              borderRadius: '6px',
-              border: previewUrl
-                ? '1px solid rgba(0, 102, 255, 0.3)'
-                : isLight
-                  ? '1px solid rgba(100, 116, 139, 0.25)'
-                  : '1px solid rgba(148, 163, 184, 0.2)',
-            }}
-          >
-            {previewUrl ? 'STAGING: ACTIVE' : 'STAGING: PENDING'}
-          </span>
-        </div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '9px 14px', background: glass, border: `1px solid ${border}`, borderRadius: '12px', boxShadow: shadow }}>
+        <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.06em' }}>CLIENT DELIVERY &amp; MILESTONES</span>
+        <span style={{ fontSize: '10px', fontFamily: 'monospace', color: green, fontWeight: 700 }}>STAGING: 200 OK</span>
       </div>
 
-      {/* 2. DYNAMIC PIPELINE STEPPER */}
-      <div style={{ position: 'relative', padding: '16px 8px' }}>
-        <div
-          style={{
-            position: 'absolute',
-            top: '44px',
-            left: '40px',
-            right: '40px',
-            height: '4px',
-            background: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)',
-            borderRadius: '4px',
-            zIndex: 1,
-          }}
-        >
-          <div
-            style={{
-              height: '100%',
-              width: `${pct}%`,
-              background: 'linear-gradient(90deg, #38bdf8, #0066ff, #10b981)',
-              borderRadius: '4px',
-              boxShadow: pct > 0 ? '0 0 12px rgba(0, 102, 255, 0.6)' : 'none',
-              transition: 'width 0.3s ease',
-            }}
-          />
-        </div>
+      <div style={{ background: glass, border: `1px solid ${border}`, borderRadius: '12px', padding: '14px', boxShadow: shadow, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {milestones.map((m) => (
+          <div key={m.phase} style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 600 }}>
+              <span>{m.phase}</span>
+              <span style={{ fontFamily: 'monospace', color: m.pct === 100 ? green : blue }}>{m.status}</span>
+            </div>
+            <div style={{ height: '6px', background: isLight ? 'rgba(241,245,249,0.9)' : 'rgba(255,255,255,0.06)', borderRadius: '999px', overflow: 'hidden' }}>
+              <div style={{ width: `${m.pct}%`, height: '100%', backgroundColor: m.pct === 100 ? green : blue, borderRadius: '999px' }} />
+            </div>
+          </div>
+        ))}
+      </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(5, 1fr)',
-            gap: '8px',
-            position: 'relative',
-            zIndex: 2,
-          }}
-        >
-          {BASE_STAGES.map((stg, idx) => {
-            const delay = idx * 8;
-            const itemSpring = spring({
-              frame: Math.max(0, loopFrame - delay),
-              fps,
-              config: { damping: 14, stiffness: 110 },
-            });
-            const isCompleted = pct >= stg.doneAt || status === 'DELIVERED';
-            const isActive = !isCompleted && pct >= stg.startAt && pct < stg.doneAt;
-
-            return (
-              <div
-                key={stg.id}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  textAlign: 'center',
-                  opacity: interpolate(itemSpring, [0, 1], [0, 1]),
-                  transform: `translateY(${(1 - itemSpring) * 15}px)`,
-                }}
-              >
-                <div
-                  style={{
-                    width: '48px',
-                    height: '48px',
-                    borderRadius: '50%',
-                    background: isCompleted
-                      ? '#10b981'
-                      : isActive
-                        ? '#0066ff'
-                        : isLight
-                          ? '#f1f5f9'
-                          : '#1e293b',
-                    color: isCompleted || isActive ? '#ffffff' : '#64748b',
-                    display: 'grid',
-                    placeItems: 'center',
-                    fontSize: '1.1rem',
-                    boxShadow: isActive
-                      ? '0 0 20px rgba(0, 102, 255, 0.7)'
-                      : isCompleted
-                        ? '0 0 12px rgba(16, 185, 129, 0.4)'
-                        : 'none',
-                    transform: isActive ? `scale(${pulseScale})` : 'none',
-                    border: isCompleted
-                      ? '2px solid #34d399'
-                      : isActive
-                        ? '2px solid #38bdf8'
-                        : `2px solid ${isLight ? '#cbd5e1' : 'rgba(255,255,255,0.1)'}`,
-                    marginBottom: '8px',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  {isCompleted ? <i className="fas fa-check"></i> : <i className={stg.icon}></i>}
-                </div>
-
-                <div style={{ fontSize: '0.76rem', fontWeight: 700, color: isLight ? '#0f172a' : '#f8fafc', lineHeight: 1.2 }}>
-                  {stg.name}
-                </div>
-                <div style={{ fontSize: '0.66rem', color: isLight ? '#64748b' : '#94a3b8', marginTop: '2px' }}>
-                  {stg.tag}
-                </div>
+      <div style={{ background: subGlass, border: `1px solid ${border}`, borderRadius: '10px', padding: '8px 12px', height: '32px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ position: 'relative', height: '18px', overflow: 'hidden', flex: 1 }}>
+          <div style={{ transform: `translateY(-${scrollOffset}%)` }}>
+            {[...commits, ...commits].map((c, i) => (
+              <div key={i} style={{ height: '18px', lineHeight: '18px', fontSize: '10.5px', fontFamily: 'monospace', color: textPrimary, whiteSpace: 'nowrap' }}>
+                {c}
               </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 3. REAL TELEMETRY FOOTER */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr 1fr',
-          gap: '10px',
-          background: isLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(11, 19, 35, 0.85)',
-          padding: '12px 16px',
-          borderRadius: '12px',
-          border: isLight ? '1px solid #e2e8f0' : '1px solid rgba(255, 255, 255, 0.08)',
-        }}
-      >
-        <div>
-          <div style={{ fontSize: '0.68rem', color: isLight ? '#64748b' : '#94a3b8', fontWeight: 600 }}>OVERALL PROGRESS</div>
-          <div style={{ fontSize: '1.05rem', fontWeight: 800, color: pct > 0 ? '#10b981' : isLight ? '#475569' : '#94a3b8' }}>
-            {pct}% COMPLETE
+            ))}
           </div>
         </div>
-
-        <div>
-          <div style={{ fontSize: '0.68rem', color: isLight ? '#64748b' : '#94a3b8', fontWeight: 600 }}>ACTIVE STAGING</div>
-          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: previewUrl ? '#0066ff' : isLight ? '#64748b' : '#94a3b8' }}>
-            {formatLinkLabel(previewUrl)}
-          </div>
-        </div>
-
-        <div>
-          <div style={{ fontSize: '0.68rem', color: isLight ? '#64748b' : '#94a3b8', fontWeight: 600 }}>TARGET DELIVERY</div>
-          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: isLight ? '#0f172a' : '#f8fafc' }}>
-            {deliveryText}
-          </div>
-        </div>
+        <span style={{ fontSize: '9.5px', fontWeight: 700, color: green, fontFamily: 'monospace', marginLeft: '10px' }}>100% IP</span>
       </div>
     </div>
   );

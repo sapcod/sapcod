@@ -293,12 +293,10 @@
 .sapcod-services-dropdown.active,
 .sapcod-services-dropdown.open,
 .sapcod-dropdown-trigger.active .sapcod-services-dropdown,
-.sapcod-dropdown-trigger:hover .sapcod-services-dropdown,
 .sapcod-mega-v2.visible,
 .sapcod-mega-v2.active,
 .sapcod-mega-v2.open,
-.sapcod-mega-trigger-v2.active .sapcod-mega-v2,
-.sapcod-mega-trigger-v2:hover .sapcod-mega-v2 {
+.sapcod-mega-trigger-v2.active .sapcod-mega-v2 {
     opacity: 1;
     visibility: visible;
     pointer-events: all;

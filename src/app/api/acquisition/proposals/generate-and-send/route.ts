@@ -118,7 +118,7 @@ export async function POST(req: NextRequest) {
           <a href="https://calendly.com/sapcod" style="display: inline-block; background: #0284c7; color: #ffffff; padding: 11px 26px; font-size: 14px; font-weight: 700; text-decoration: none; border-radius: 8px; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);">
             📅 Schedule 15-Minute Technical Walkthrough
           </a>
-          <div style="font-size: 12px; color: #64748b; margin-top: 8px;">Explore live case studies at <a href="https://sapcod.com/portfolio" style="color: #0284c7; text-decoration: none;">https://sapcod.com/portfolio</a></div>
+          <div style="font-size: 12px; color: #64748b; margin-top: 8px;">Explore our services at <a href="https://sapcod.com" style="color: #0284c7; text-decoration: none;">https://sapcod.com</a></div>
         </div>
 
         <!-- Signoff -->

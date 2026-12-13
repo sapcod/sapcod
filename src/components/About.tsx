@@ -107,7 +107,7 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                   if (onOpenQuote) onOpenQuote();
                   else {
                     const el = document.getElementById('quote');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    if (el) el.scrollIntoView({ behavior: 'auto' });
                   }
                 }}
               >

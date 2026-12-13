@@ -30,7 +30,7 @@ export default function Footer() {
   };
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   return (
@@ -168,9 +168,6 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/#services">What We Do</Link>
-              </li>
-              <li>
-                <Link href="/portfolio">Portfolio Marketplace</Link>
               </li>
               <li>
                 <Link href="/#faq">FAQs</Link>

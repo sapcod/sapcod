@@ -109,8 +109,17 @@ pre,
 
 /* Smooth scroll and baseline resets */
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   box-sizing: border-box;
+}
+
+section[id],
+#about,
+#services,
+#faq,
+#quote,
+#contact {
+  scroll-margin-top: 84px;
 }
 
 *, *:before, *:after {

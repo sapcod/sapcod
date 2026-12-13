@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { DEFAULT_SERVICE_PRICING, ServicePriceItem } from '@/lib/pricing-data';
 import TaskKanbanBoard from '@/components/TaskKanbanBoard';
 import TeamChatWidget from '@/components/TeamChatWidget';
-import DemoMonitoringConsole from '@/components/admin/DemoMonitoringConsole';
 import AdminCustomersView from '@/components/admin/AdminCustomersView';
 import AdminAiChatsView from '@/components/admin/AdminAiChatsView';
 import ProjectDeliveryManager from '@/components/portal/ProjectDeliveryManager';
@@ -31,7 +30,6 @@ export default function SuperAdminPortalPage() {
     | 'system-logs'
     | 'popups'
     | 'workflows'
-    | 'demo-monitoring'
     | 'customers'
     | 'ai-chats'
   >('god-mode');
@@ -730,15 +728,6 @@ export default function SuperAdminPortalPage() {
           </button>
           <button
             type="button"
-            className={`portal-nav-btn ${activeTab === 'demo-monitoring' ? 'active' : ''}`}
-            onClick={() => setActiveTab('demo-monitoring')}
-            style={{ color: '#38bdf8' }}
-          >
-            <i className="fas fa-desktop" style={{ color: '#38bdf8' }}></i>
-            <span>Demo Sandbox</span>
-          </button>
-          <button
-            type="button"
             className={`portal-nav-btn ${activeTab === 'customers' ? 'active' : ''}`}
             onClick={() => setActiveTab('customers')}
             style={{ color: '#10b981' }}
@@ -814,7 +803,6 @@ export default function SuperAdminPortalPage() {
                 {activeTab === 'popups' && 'Promotional Banners & Popups'}
                 {activeTab === 'workflows' && 'SapCod AI OS & Central Workflows'}
                 {activeTab === 'system-logs' && 'Activity & Security Logs'}
-                {activeTab === 'demo-monitoring' && 'Demo Sandbox Telemetry & Session Control'}
                 {activeTab === 'customers' && 'AI Leads & Phone Directory (CRM)'}
                 {activeTab === 'ai-chats' && 'AI Chat Logs & Quality Audit Lab'}
               </h1>
@@ -2960,15 +2948,6 @@ export default function SuperAdminPortalPage() {
         {activeTab === 'team-chat' && user && (
           <div style={{ marginBottom: '32px' }}>
             <TeamChatWidget currentUser={user} defaultChannel="general" />
-          </div>
-        )}
-
-        {/* ========================================================================= */}
-        {/* TAB: DEMO SANDBOX CONSOLE */}
-        {/* ========================================================================= */}
-        {activeTab === 'demo-monitoring' && (
-          <div style={{ marginBottom: '32px' }}>
-            <DemoMonitoringConsole embedded={true} />
           </div>
         )}
 

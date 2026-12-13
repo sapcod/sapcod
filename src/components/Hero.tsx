@@ -332,7 +332,7 @@ export default function Hero({ onOpenQuote, onOpenAppointment }: HeroProps) {
                   if (onOpenQuote) onOpenQuote();
                   else {
                     const el = document.getElementById('quote');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    if (el) el.scrollIntoView({ behavior: 'auto' });
                   }
                 }}
               >

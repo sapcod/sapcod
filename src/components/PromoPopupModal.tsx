@@ -127,13 +127,13 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
       else {
         window.dispatchEvent(new CustomEvent('sapcod:open-appointment'));
         const el = document.getElementById('appointment-modal');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
+        if (el) el.scrollIntoView({ behavior: 'auto' });
       }
     } else if (link.includes('quote') || link.includes('#quote')) {
       if (onOpenQuote) onOpenQuote();
       else {
         const el = document.getElementById('quote');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
+        if (el) el.scrollIntoView({ behavior: 'auto' });
       }
     } else if (popup.ctaLink && popup.ctaLink.startsWith('http')) {
       window.open(popup.ctaLink, '_blank', 'noopener,noreferrer');

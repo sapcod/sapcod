@@ -5,6 +5,8 @@ import { queryKnowledgeBase } from '@/lib/knowledge-base';
 import { sendAdminLeadAlert } from '@/lib/email';
 import { executeWorkflow } from '@/lib/workflow-engine';
 import { extractLeadInfo } from '@/lib/lead-extractor';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { sanitizeText } from '@/lib/sanitize';
 import {
   extractMemoryCandidate,
   persistMemory,
@@ -221,8 +223,18 @@ How can I best assist your project today? Let me know if you would like to explo
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    // Rate limit: 30 chat messages per minute per IP to prevent Gemini quota exhaustion and DoS
+    const rateCheck = checkRateLimit(`chat:${ip}`, { limit: 30, windowMs: 60 * 1000 });
+    if (!rateCheck.success) {
+      return NextResponse.json(
+        { error: 'You are sending messages too quickly. Please wait a moment.' },
+        { status: 429 }
+      );
+    }
+
     const body: ChatRequestPayload = await req.json();
-    const userMessage = (body.message || '').trim();
+    const userMessage = sanitizeText(body.message || '', 2000);
 
     if (!userMessage) {
       return NextResponse.json({ error: 'Message cannot be empty.' }, { status: 400 });

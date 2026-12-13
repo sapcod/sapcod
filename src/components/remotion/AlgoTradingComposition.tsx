@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { interpolate, spring } from 'remotion';
 
 interface CompositionProps {
   frame: number;
@@ -10,337 +9,291 @@ interface CompositionProps {
 
 export const AlgoTradingComposition: React.FC<CompositionProps> = ({ frame, theme }) => {
   const isLight = theme === 'light';
-
-  // 480-frame loop (8.0s at 60fps - slower, relaxed)
   const loopFrame = frame % 480;
-  const loopProgress = loopFrame / 480;
-  const loopRad = loopProgress * Math.PI * 2;
+  const p = loopFrame / 480;
+  const rad = p * Math.PI * 2;
 
-  // ==========================================
-  // 1. FLY-IN CHOREOGRAPHY (Slower, relaxed springs)
-  // ==========================================
-  const headerSpring = spring({
-    frame: loopFrame,
-    fps: 60,
-    config: { damping: 15, mass: 1.0, stiffness: 65 },
+  const bg = isLight ? '#f1f5f9' : '#0b0e14';
+  const panelBg = isLight ? '#ffffff' : '#131722';
+  const border = isLight ? '#e2e8f0' : '#242a38';
+  const gridColor = isLight ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 255, 255, 0.045)';
+  const textPrimary = isLight ? '#0f172a' : '#d1d4dc';
+  const textMuted = isLight ? '#64748b' : '#787b86';
+  const bull = '#089981'; // Authentic TradingView Teal/Green
+  const bear = '#f23645'; // Authentic TradingView Crimson
+  const ema9Color = '#2962ff';
+  const ema21Color = '#ff9800';
+
+  // Generate 22 contiguous realistic OHLC candles
+  const count = 22;
+  const rawCloses: number[] = [];
+  for (let i = 0; i < count; i++) {
+    const wave =
+      Math.sin((i / count) * Math.PI * 2 + rad) * 14 +
+      Math.cos((i / count) * Math.PI * 4 - rad) * 7 +
+      (i - count / 2) * 0.9;
+    rawCloses.push(78 - wave);
+  }
+
+  const candles = rawCloses.map((closeY, i) => {
+    const openY = i === 0 ? closeY + 5 : rawCloses[i - 1];
+    const isBull = closeY <= openY; // smaller Y is higher price
+    const bodyTop = Math.min(openY, closeY);
+    const bodyH = Math.max(3.5, Math.abs(closeY - openY));
+    const wickTop = bodyTop - (3 + Math.abs(Math.sin(i * 2.3 + rad)) * 7);
+    const wickBot = bodyTop + bodyH + (3 + Math.abs(Math.cos(i * 1.9 + rad)) * 7);
+    const volH = 5 + Math.abs(Math.sin(i * 1.7 + rad * 2)) * 18 + (bodyH > 8 ? 6 : 0);
+    return { x: 10 + i * 12.6, openY, closeY, bodyTop, bodyH, wickTop, wickBot, isBull, volH };
   });
 
-  const chartSpring = spring({
-    frame: Math.max(0, loopFrame - 15),
-    fps: 60,
-    config: { damping: 15, stiffness: 65 },
-  });
+  // Smooth EMA9 & EMA21 lines
+  const ema9Path = candles
+    .map((c, i) => {
+      const avg = (c.openY + c.closeY) * 0.5;
+      return `${i === 0 ? 'M' : 'L'} ${(c.x + 3.5).toFixed(1)} ${avg.toFixed(1)}`;
+    })
+    .join(' ');
 
-  const footerSpring = spring({
-    frame: Math.max(0, loopFrame - 50),
-    fps: 60,
-    config: { damping: 15, stiffness: 60 },
-  });
+  const ema21Path = candles
+    .map((c, i) => {
+      const smooth = (c.openY + c.closeY) * 0.5 + 7 * Math.cos(i * 0.35 + rad);
+      return `${i === 0 ? 'M' : 'L'} ${(c.x + 3.5).toFixed(1)} ${smooth.toFixed(1)}`;
+    })
+    .join(' ');
 
-  // ==========================================
-  // 2. LOOP TRANSITION (Frames 445 -> 475)
-  // ==========================================
-  const loopFade = interpolate(loopFrame, [445, 475], [1, 0], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
+  const last = candles[candles.length - 1];
+  const currentY = Math.max(18, Math.min(115, last.closeY));
+  const yToPrice = (y: number) => (24920 - ((y - 10) / 115) * 120).toFixed(2);
+  const livePrice = yToPrice(currentY);
+  const openPx = yToPrice(last.openY);
+  const highPx = yToPrice(last.wickTop);
+  const lowPx = yToPrice(last.wickBot);
 
-  // ==========================================
-  // 3. CONTINUOUS RELAXED ANIMATED STATE
-  // ==========================================
-  const floatY = Math.sin(loopRad) * 4;
+  // Smooth moving crosshair
+  const scanT = 0.5 - 0.5 * Math.cos(rad);
+  const scanIdx = Math.min(count - 1, Math.max(0, Math.floor(scanT * (count - 1))));
+  const scanCandle = candles[scanIdx];
 
-  // Slower Sweeping Laser Scanner
-  const laserY = interpolate(loopFrame % 240, [0, 240], [-20, 460]);
-
-  // Slower Live Price Ticker Fluctuation ($67,420 -> $67,580)
-  const priceOffset = Math.floor(Math.sin(loopRad * 3) * 70 + Math.cos(loopRad * 5) * 35);
-  const currentPrice = 67450 + priceOffset;
-  const isPriceUp = priceOffset >= 0;
-
-  // 12 Candlesticks Data & Dynamic Oscillation
-  const rawCandles = [
-    { open: 40, close: 58, high: 66, low: 35, bull: true },
-    { open: 58, close: 52, high: 62, low: 48, bull: false },
-    { open: 52, close: 68, high: 75, low: 49, bull: true },
-    { open: 68, close: 82, high: 88, low: 64, bull: true },
-    { open: 82, close: 74, high: 86, low: 70, bull: false },
-    { open: 74, close: 88, high: 94, low: 72, bull: true },
-    { open: 88, close: 84, high: 90, low: 78, bull: false },
-    { open: 84, close: 96, high: 104, low: 80, bull: true },
-    { open: 96, close: 90, high: 100, low: 86, bull: false },
-    { open: 90, close: 108, high: 114, low: 88, bull: true },
-    { open: 108, close: 102, high: 112, low: 98, bull: false },
-    { open: 102, close: 118, high: 124, low: 99, bull: true },
+  // Orderbook depth
+  const asks = [
+    { px: (Number(livePrice) + 6.5).toFixed(2), sz: Math.round(140 + Math.sin(rad * 4) * 40), pct: 46 },
+    { px: (Number(livePrice) + 4.0).toFixed(2), sz: Math.round(280 + Math.cos(rad * 3) * 60), pct: 68 },
+    { px: (Number(livePrice) + 1.5).toFixed(2), sz: Math.round(410 + Math.sin(rad * 2) * 80), pct: 88 },
   ];
-
-  // Moving Average Line Tracker X (cycles every 240 frames)
-  const trackerX = interpolate(loopFrame % 240, [0, 240], [20, 440]);
-  const trackerY = 65 + Math.sin(trackerX / 60 + frame * 0.06) * 16;
+  const bids = [
+    { px: (Number(livePrice) - 1.5).toFixed(2), sz: Math.round(460 + Math.cos(rad * 2) * 70), pct: 92 },
+    { px: (Number(livePrice) - 4.0).toFixed(2), sz: Math.round(310 + Math.sin(rad * 3) * 50), pct: 72 },
+    { px: (Number(livePrice) - 6.5).toFixed(2), sz: Math.round(190 + Math.cos(rad * 4) * 45), pct: 52 },
+  ];
 
   return (
     <div
       style={{
         width: '100%',
         height: '100%',
-        background: isLight
-          ? 'radial-gradient(circle at 50% 20%, #ffffff 0%, #f0fdf4 60%, #dcfce7 100%)'
-          : 'radial-gradient(circle at 50% 20%, #061d15 0%, #030a07 75%, #010403 100%)',
-        padding: '22px',
+        background: bg,
+        padding: '12px',
+        fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+        color: textPrimary,
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'space-between',
-        fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        gap: '8px',
         boxSizing: 'border-box',
-        position: 'relative',
-        overflow: 'hidden',
-        color: isLight ? '#0f172a' : '#f8fafc',
-        opacity: loopFade,
-        perspective: '1200px',
+        fontVariantNumeric: 'tabular-nums',
       }}
     >
-      {/* Dynamic Emerald Grid */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage: isLight
-            ? 'linear-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(16, 185, 129, 0.08) 1px, transparent 1px)'
-            : 'linear-gradient(rgba(16, 185, 129, 0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(16, 185, 129, 0.12) 1px, transparent 1px)',
-          backgroundSize: '25px 25px',
-          opacity: 0.75,
-          transform: `translateY(${((frame * 0.4) % 25)}px)`,
-          pointerEvents: 'none',
-        }}
-      />
-
-      {/* Emerald Laser Scanner */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          top: `${laserY}px`,
-          height: '2px',
-          background: isLight
-            ? 'linear-gradient(90deg, transparent, #059669 30%, #34d399 50%, #059669 70%, transparent)'
-            : 'linear-gradient(90deg, transparent, #10b981 30%, #ffffff 50%, #10b981 70%, transparent)',
-          boxShadow: isLight
-            ? '0 0 14px 2px rgba(5, 150, 105, 0.6)'
-            : '0 0 20px 4px rgba(16, 185, 129, 0.9)',
-          opacity: 0.85,
-          pointerEvents: 'none',
-          zIndex: 6,
-        }}
-      />
-
-      {/* 1. TOP TICKER HEADER */}
+      {/* TradingView Top Instrument & OHLC Toolbar */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '10px 16px',
-          background: isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(10, 24, 18, 0.92)',
-          borderRadius: '14px',
-          border: isLight ? '1.5px solid rgba(16, 185, 129, 0.28)' : '1px solid rgba(16, 185, 129, 0.35)',
-          backdropFilter: 'blur(16px)',
-          zIndex: 3,
-          boxShadow: isLight ? '0 6px 20px rgba(16, 185, 129, 0.1)' : '0 10px 25px rgba(0, 0, 0, 0.5)',
-          transform: `translate3d(0, ${(1 - headerSpring) * -70}px, 0)`,
-          opacity: headerSpring,
+          padding: '7px 12px',
+          background: panelBg,
+          border: `1px solid ${border}`,
+          borderRadius: '8px',
+          fontSize: '10.5px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <i className="fas fa-bolt" style={{ color: '#10b981', fontSize: '0.9rem' }}></i>
-          <span style={{ fontSize: '0.84rem', fontWeight: 900, color: isLight ? '#047857' : '#34d399', letterSpacing: '0.6px' }}>
-            BTC/USDT PERP
+          <span style={{ fontWeight: 800, letterSpacing: '0.02em' }}>NIFTY50-FUT</span>
+          <span style={{ color: textMuted, fontSize: '9.5px', background: isLight ? '#f1f5f9' : '#1e222d', padding: '2px 5px', borderRadius: '4px' }}>
+            1m • NSE
           </span>
-          <span
+          <span style={{ fontFamily: 'monospace', color: bull, fontWeight: 700, fontSize: '10px' }}>
+            O {openPx} H {highPx} L {lowPx} C {livePrice}
+          </span>
+        </div>
+        <span style={{ color: bull, fontSize: '9.5px', fontWeight: 700, fontFamily: 'monospace' }}>
+          ● LIVE 1.1ms
+        </span>
+      </div>
+
+      {/* Main Split: TradingView Candlestick Chart | L2 DOM Orderbook */}
+      <div style={{ display: 'grid', gridTemplateColumns: '2.15fr 1fr', gap: '8px', flex: 1, minHeight: 0 }}>
+        {/* Candlestick + Volume + EMA Chart */}
+        <div
+          style={{
+            background: panelBg,
+            border: `1px solid ${border}`,
+            borderRadius: '8px',
+            padding: '8px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            position: 'relative',
+          }}
+        >
+          {/* Indicator Legend */}
+          <div style={{ display: 'flex', gap: '10px', fontSize: '9px', fontFamily: 'monospace', marginBottom: '2px' }}>
+            <span style={{ color: ema9Color, fontWeight: 700 }}>EMA(9) {yToPrice(currentY - 2)}</span>
+            <span style={{ color: ema21Color, fontWeight: 700 }}>EMA(21) {yToPrice(currentY + 4)}</span>
+            <span style={{ color: textMuted }}>VOL 14.2K</span>
+          </div>
+
+          <svg width="100%" height="210" viewBox="0 0 340 165" style={{ display: 'block' }}>
+            {/* Price Gridlines + Right Y-Axis Labels */}
+            {[20, 48, 76, 104, 132].map((y) => (
+              <g key={y}>
+                <line x1="0" y1={y} x2="292" y2={y} stroke={gridColor} strokeWidth="1" />
+                <text x="296" y={y + 3} fill={textMuted} fontSize="8" fontFamily="monospace">
+                  {yToPrice(y)}
+                </text>
+              </g>
+            ))}
+
+            {/* Vertical Time Gridlines */}
+            {[50, 115, 180, 245].map((x, idx) => (
+              <g key={x}>
+                <line x1={x} y1="6" x2={x} y2="148" stroke={gridColor} strokeWidth="1" />
+                <text x={x - 11} y="160" fill={textMuted} fontSize="8" fontFamily="monospace">
+                  {['14:15', '14:30', '14:45', '15:00'][idx]}
+                </text>
+              </g>
+            ))}
+
+            {/* Volume Histogram along bottom (y=124..148) */}
+            {candles.map((c, idx) => (
+              <rect
+                key={`v-${idx}`}
+                x={c.x}
+                y={148 - c.volH}
+                width="7.2"
+                height={c.volH}
+                fill={c.isBull ? bull : bear}
+                opacity="0.35"
+              />
+            ))}
+
+            {/* EMA 21 & EMA 9 Overlays */}
+            <path d={ema21Path} fill="none" stroke={ema21Color} strokeWidth="1.3" opacity="0.85" />
+            <path d={ema9Path} fill="none" stroke={ema9Color} strokeWidth="1.5" />
+
+            {/* Candlesticks (Wick + Body) */}
+            {candles.map((c, idx) => {
+              const color = c.isBull ? bull : bear;
+              return (
+                <g key={idx}>
+                  <line x1={c.x + 3.6} y1={c.wickTop} x2={c.x + 3.6} y2={c.wickBot} stroke={color} strokeWidth="1.2" />
+                  <rect x={c.x} y={c.bodyTop} width="7.2" height={c.bodyH} rx="0.8" fill={color} />
+                </g>
+              );
+            })}
+
+            {/* Buy Signal Marker on candle 8 */}
+            <polygon
+              points={`${candles[8].x + 3.6},${candles[8].wickBot + 3} ${candles[8].x},${candles[8].wickBot + 9} ${candles[8].x + 7.2},${candles[8].wickBot + 9}`}
+              fill={ema9Color}
+            />
+
+            {/* Moving Crosshair */}
+            <line
+              x1={scanCandle.x + 3.6}
+              y1="6"
+              x2={scanCandle.x + 3.6}
+              y2="148"
+              stroke={textMuted}
+              strokeDasharray="2 2"
+              strokeWidth="0.9"
+              opacity="0.6"
+            />
+
+            {/* Live Horizontal Price Line & Right-Axis Highlight Pill */}
+            <line x1="0" y1={currentY} x2="292" y2={currentY} stroke={bull} strokeDasharray="3 3" strokeWidth="1" />
+            <rect x="292" y={currentY - 7} width="47" height="14" rx="2" fill={bull} />
+            <text x="315.5" y={currentY + 3} textAnchor="middle" fill="#ffffff" fontSize="8" fontWeight="700" fontFamily="monospace">
+              {livePrice}
+            </text>
+          </svg>
+        </div>
+
+        {/* Right L2 Orderbook DOM */}
+        <div
+          style={{
+            background: panelBg,
+            border: `1px solid ${border}`,
+            borderRadius: '8px',
+            padding: '8px 9px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '9px', fontWeight: 700, color: textMuted }}>
+            <span>PRICE</span>
+            <span>SIZE</span>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            {asks.map((a) => (
+              <div key={a.px} style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', fontSize: '9.5px', fontFamily: 'monospace', padding: '3px 4px' }}>
+                <div style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: `${a.pct}%`, background: 'rgba(242,54,69,0.16)', borderRadius: '2px' }} />
+                <span style={{ color: bear, zIndex: 1, fontWeight: 600 }}>{a.px}</span>
+                <span style={{ color: textMuted, zIndex: 1 }}>{a.sz}</span>
+              </div>
+            ))}
+          </div>
+
+          <div
             style={{
-              fontSize: '0.92rem',
-              fontWeight: 900,
+              textAlign: 'center',
+              fontSize: '10px',
+              fontWeight: 800,
               fontFamily: 'monospace',
-              color: isPriceUp ? '#10b981' : '#ef4444',
-              transition: 'color 0.25s ease',
+              color: bull,
+              padding: '4px 0',
+              borderTop: `1px solid ${border}`,
+              borderBottom: `1px solid ${border}`,
             }}
           >
-            ${currentPrice.toLocaleString()}
-          </span>
-        </div>
+            {livePrice} ▲
+          </div>
 
-        <div
-          style={{
-            fontSize: '0.72rem',
-            fontWeight: 800,
-            color: isLight ? '#047857' : '#a7f3d0',
-            background: isLight ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.2)',
-            padding: '4px 12px',
-            borderRadius: '16px',
-            border: isLight ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(16, 185, 129, 0.4)',
-            fontFamily: 'monospace',
-          }}
-        >
-          0.42ms HFT BRIDGE
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            {bids.map((b) => (
+              <div key={b.px} style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', fontSize: '9.5px', fontFamily: 'monospace', padding: '3px 4px' }}>
+                <div style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: `${b.pct}%`, background: 'rgba(8,153,129,0.18)', borderRadius: '2px' }} />
+                <span style={{ color: bull, zIndex: 1, fontWeight: 600 }}>{b.px}</span>
+                <span style={{ color: textMuted, zIndex: 1 }}>{b.sz}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* 2. 12 CANDLESTICKS CHART */}
-      <div
-        style={{
-          background: isLight ? 'rgba(255, 255, 255, 0.95)' : 'rgba(8, 20, 15, 0.88)',
-          borderRadius: '16px',
-          padding: '12px 14px',
-          border: isLight ? '1.5px solid rgba(16, 185, 129, 0.28)' : '1px solid rgba(16, 185, 129, 0.35)',
-          boxShadow: isLight ? '0 10px 25px rgba(16, 185, 129, 0.1)' : '0 12px 30px rgba(0, 0, 0, 0.5)',
-          zIndex: 3,
-          position: 'relative',
-          overflow: 'hidden',
-          transform: `translate3d(0, ${floatY + (1 - chartSpring) * 80}px, 0)`,
-          opacity: chartSpring,
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-          <span style={{ fontSize: '0.72rem', fontWeight: 800, color: isLight ? '#047857' : '#34d399' }}>
-            // 1-SEC ALGO CANDLESTICK FEED
-          </span>
-          <span style={{ fontSize: '0.7rem', color: '#10b981', fontWeight: 700 }}>
-            ● SMA(20) Crossing
-          </span>
+      {/* Bottom Execution & Quant Metrics Bar */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr 1fr', gap: '8px' }}>
+        <div style={{ background: panelBg, border: `1px solid ${border}`, borderRadius: '8px', padding: '8px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '10px', fontFamily: 'monospace' }}>
+          <span style={{ color: bull, fontWeight: 700 }}>FILLED BUY 150 QTY</span>
+          <span style={{ color: textMuted }}>@ {livePrice}</span>
         </div>
-
-        <svg width="100%" height="135" viewBox="0 0 460 135" style={{ overflow: 'visible' }}>
-          <line x1="0" y1="35" x2="460" y2="35" stroke={isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.07)'} strokeDasharray="3 3" />
-          <line x1="0" y1="75" x2="460" y2="75" stroke={isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.07)'} strokeDasharray="3 3" />
-          <line x1="0" y1="115" x2="460" y2="115" stroke={isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.07)'} strokeDasharray="3 3" />
-
-          {/* Slower staggered candle reveals (every 3 frames) */}
-          {rawCandles.map((c, i) => {
-            const candleSpring = spring({
-              frame: Math.max(0, loopFrame - 10 - i * 3),
-              fps: 60,
-              config: { damping: 15, stiffness: 75 },
-            });
-
-            const candleX = 22 + i * 36;
-            const isBull = c.bull;
-            const candleColor = isBull ? '#10b981' : '#ef4444';
-
-            const dynamicJitter = i === 11 ? Math.sin(loopRad * 3.5) * 5 : 0;
-            const topY = 130 - (Math.max(c.open, c.close) + dynamicJitter) * candleSpring;
-            const botY = 130 - (Math.min(c.open, c.close)) * candleSpring;
-            const highY = 130 - (c.high + dynamicJitter) * candleSpring;
-            const lowY = 130 - c.low * candleSpring;
-            const height = Math.max(4, botY - topY);
-
-            return (
-              <g key={i}>
-                <line
-                  x1={candleX + 11}
-                  y1={highY}
-                  x2={candleX + 11}
-                  y2={lowY}
-                  stroke={candleColor}
-                  strokeWidth="1.5"
-                />
-                <rect
-                  x={candleX}
-                  y={topY}
-                  width="22"
-                  height={height}
-                  rx="3"
-                  fill={candleColor}
-                  style={{ filter: isBull ? 'drop-shadow(0 0 6px rgba(16, 185, 129, 0.4))' : 'drop-shadow(0 0 6px rgba(239, 68, 68, 0.4))' }}
-                />
-              </g>
-            );
-          })}
-
-          <path
-            d="M 20,95 Q 120,80 220,65 T 440,35"
-            fill="none"
-            stroke={isLight ? '#0284c7' : '#38bdf8'}
-            strokeWidth="2.5"
-            style={{ filter: 'drop-shadow(0 0 6px #38bdf8)' }}
-          />
-
-          <circle
-            cx={trackerX}
-            cy={trackerY}
-            r="6"
-            fill="#ffffff"
-            stroke="#0284c7"
-            strokeWidth="2.5"
-            style={{ filter: 'drop-shadow(0 0 8px #38bdf8)' }}
-          />
-        </svg>
-
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginTop: '8px',
-            paddingTop: '6px',
-            borderTop: isLight ? '1px solid rgba(0,0,0,0.06)' : '1px solid rgba(255,255,255,0.08)',
-            fontSize: '0.72rem',
-            fontFamily: 'monospace',
-          }}
-        >
-          <span style={{ color: isLight ? '#047857' : '#a7f3d0' }}>
-            EXEC: <strong style={{ color: '#10b981' }}>BUY 0.50 BTC @ ${currentPrice} [FILLED]</strong>
-          </span>
-          <span style={{ color: '#10b981', fontWeight: 800 }}>SLIPPAGE: 0.00%</span>
+        <div style={{ background: panelBg, border: `1px solid ${border}`, borderRadius: '8px', padding: '8px 10px', display: 'flex', justifyContent: 'space-between', fontSize: '10px' }}>
+          <span style={{ color: textMuted, fontWeight: 700 }}>SHARPE</span>
+          <span style={{ color: bull, fontWeight: 800 }}>2.84</span>
         </div>
-      </div>
-
-      {/* 3. BOTTOM RISK KILL-SWITCH */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '10px',
-          zIndex: 3,
-          transform: `translate3d(0, ${(1 - footerSpring) * 60}px, 0)`,
-          opacity: footerSpring,
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            background: isLight ? 'rgba(16, 185, 129, 0.1)' : 'rgba(16, 185, 129, 0.22)',
-            border: isLight ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(16, 185, 129, 0.45)',
-            padding: '7px 14px',
-            borderRadius: '24px',
-            fontSize: '0.74rem',
-            fontWeight: 800,
-            color: isLight ? '#047857' : '#6ee7b7',
-          }}
-        >
-          <span style={{ fontSize: '0.95rem' }}>🛡️</span>
-          <span>Risk Kill-Switch Active (&lt; 2.5% Max DD)</span>
-        </div>
-
-        <div style={{ display: 'flex', gap: '6px' }}>
-          {['FIX 5.0', 'Kite/Binance', 'Async Python', 'Zero-Lag WS'].map((tech) => (
-            <span
-              key={tech}
-              style={{
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                color: isLight ? '#047857' : '#a7f3d0',
-                background: isLight ? 'rgba(16, 185, 129, 0.08)' : 'rgba(16, 185, 129, 0.16)',
-                padding: '4px 10px',
-                borderRadius: '16px',
-                border: isLight ? '1px solid rgba(16, 185, 129, 0.25)' : '1px solid rgba(16, 185, 129, 0.35)',
-              }}
-            >
-              {tech}
-            </span>
-          ))}
+        <div style={{ background: panelBg, border: `1px solid ${border}`, borderRadius: '8px', padding: '8px 10px', display: 'flex', justifyContent: 'space-between', fontSize: '10px' }}>
+          <span style={{ color: textMuted, fontWeight: 700 }}>WIN RATE</span>
+          <span style={{ color: ema9Color, fontWeight: 800 }}>71.4%</span>
         </div>
       </div>
     </div>

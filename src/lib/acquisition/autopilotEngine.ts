@@ -640,7 +640,7 @@ We believe enterprise-grade technology should be accessible, transparent, and im
 
 Would you be open to a brief 10-minute discovery call next Tuesday or Wednesday to explore how we can support ${companyName}'s quarterly objectives?
 
-You can also review our verified case studies at: https://sapcod.com/portfolio
+You can also review our solutions at: https://sapcod.com
 Or book directly on our calendar: https://calendly.com/sapcod
 
 Best regards,
@@ -649,7 +649,7 @@ Sanjeev Kumar
 Founder & Engineering Director
 SapCod Innovation Lab Pvt Ltd
 🌐 Corporate Portal: https://sapcod.com
-💼 Case Studies: https://sapcod.com/portfolio
+💼 Website: https://sapcod.com
 ✉️ Direct Inquiry: info@sapcod.com`;
 
   const bodyHtml = `
@@ -711,7 +711,7 @@ SapCod Innovation Lab Pvt Ltd
         <strong>Sanjeev Kumar</strong> &bull; Founder &amp; Engineering Director<br/>
         <strong>SapCod Innovation Lab Pvt Ltd</strong><br/>
         🌐 Website: <a href="https://sapcod.com" style="color: #0284c7; text-decoration: none;">https://sapcod.com</a> &bull;
-        💼 Portfolio: <a href="https://sapcod.com/portfolio" style="color: #0284c7; text-decoration: none;">sapcod.com/portfolio</a> &bull;
+        💼 Website: <a href="https://sapcod.com" style="color: #0284c7; text-decoration: none;">sapcod.com</a> &bull;
         ✉️ Email: <a href="mailto:info@sapcod.com" style="color: #0284c7; text-decoration: none;">info@sapcod.com</a>
       </div>
     </div>

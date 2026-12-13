@@ -3,7 +3,9 @@ import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from './prisma';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'sapcod-acquisition-enterprise-jwt-secret-2026';
+const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production'
+  ? (() => { throw new Error('FATAL SECURITY ERROR: JWT_SECRET must be set in production!'); })()
+  : 'sapcod-acquisition-enterprise-jwt-dev-secret-32-chars');
 export const ACQ_TOKEN_COOKIE = 'sapcod_acq_token';
 
 export type AcquisitionRoleType =

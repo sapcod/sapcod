@@ -1,356 +1,145 @@
 'use client';
 
 import React from 'react';
-import { interpolate, spring } from 'remotion';
 
 interface CompositionProps {
   frame: number;
   theme: 'dark' | 'light';
 }
 
+function cubicBezier(t: number, p0: [number, number], p1: [number, number], p2: [number, number], p3: [number, number]): [number, number] {
+  const u = 1 - t;
+  const tt = t * t;
+  const uu = u * u;
+  const uuu = uu * u;
+  const ttt = tt * t;
+  return [
+    uuu * p0[0] + 3 * uu * t * p1[0] + 3 * u * tt * p2[0] + ttt * p3[0],
+    uuu * p0[1] + 3 * uu * t * p1[1] + 3 * u * tt * p2[1] + ttt * p3[1],
+  ];
+}
+
 export const WorkflowAutomationComposition: React.FC<CompositionProps> = ({ frame, theme }) => {
   const isLight = theme === 'light';
-
-  // 480-frame loop (8.0s at 60fps - slower, relaxed)
   const loopFrame = frame % 480;
-  const loopProgress = loopFrame / 480;
-  const loopRad = loopProgress * Math.PI * 2;
+  const p = loopFrame / 480;
 
-  // ==========================================
-  // 1. FLY-IN CHOREOGRAPHY (Slower, relaxed springs)
-  // ==========================================
-  const headerSpring = spring({
-    frame: loopFrame,
-    fps: 60,
-    config: { damping: 15, mass: 1.0, stiffness: 65 },
-  });
+  const bg = isLight
+    ? 'radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.10), transparent 52%), #f8fafc'
+    : 'radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.16), transparent 52%), #050811';
+  const glass = isLight ? 'rgba(255, 255, 255, 0.90)' : 'rgba(13, 20, 36, 0.78)';
+  const border = isLight ? 'rgba(15, 23, 42, 0.09)' : 'rgba(255, 255, 255, 0.09)';
+  const shadow = isLight ? '0 10px 28px -10px rgba(15, 23, 42, 0.09)' : '0 16px 36px -12px rgba(0, 0, 0, 0.65)';
+  const textPrimary = isLight ? '#0f172a' : '#f8fafc';
+  const textMuted = isLight ? '#64748b' : '#94a3b8';
+  const blue = isLight ? '#0284c7' : '#38bdf8';
+  const green = isLight ? '#059669' : '#10b981';
+  const purple = isLight ? '#7c3aed' : '#a78bfa';
 
-  const node1Spring = spring({
-    frame: Math.max(0, loopFrame - 10),
-    fps: 60,
-    config: { damping: 14, stiffness: 70 },
-  });
+  const stage = Math.floor((p * 4) % 4);
+  const segT = (p * 4) % 1;
+  const execCount = 8490 + Math.floor(p * 4);
 
-  const node2Spring = spring({
-    frame: Math.max(0, loopFrame - 22),
-    fps: 60,
-    config: { damping: 14, stiffness: 70 },
-  });
-
-  const node3Spring = spring({
-    frame: Math.max(0, loopFrame - 34),
-    fps: 60,
-    config: { damping: 14, stiffness: 70 },
-  });
-
-  const node4Spring = spring({
-    frame: Math.max(0, loopFrame - 46),
-    fps: 60,
-    config: { damping: 14, stiffness: 70 },
-  });
-
-  const footerSpring = spring({
-    frame: Math.max(0, loopFrame - 58),
-    fps: 60,
-    config: { damping: 15, stiffness: 65 },
-  });
-
-  // ==========================================
-  // 2. LOOP TRANSITION (Frames 445 -> 475)
-  // ==========================================
-  const loopFade = interpolate(loopFrame, [445, 475], [1, 0], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-
-  // ==========================================
-  // 3. CONTINUOUS RELAXED ANIMATED STATE
-  // ==========================================
-  const floatY = Math.sin(loopRad) * 4;
-
-  // Slower Sweeping Laser Scanner
-  const laserY = interpolate(loopFrame % 240, [0, 240], [-20, 460]);
-
-  // Slower Energy Packet Position along 4 nodes (cycles every 120 frames = 2 seconds)
-  const packetCycle = (loopFrame % 120) / 120;
-  const packetX = 50 + packetCycle * 360;
-
-  // Active Stage Detection
-  const activeNodeIndex = Math.min(3, Math.floor(packetCycle * 4));
-
-  // Live Execution Counter
-  const dailyRuns = Math.floor(14290 + Math.sin(loopRad * 2.5) * 60).toLocaleString();
-
-  const nodes = [
-    { name: '1. Webhook', sub: 'Lead Captured', icon: 'fas fa-bolt', color: '#0066ff' },
-    { name: '2. AI Scorer', sub: 'Intent > 85%', icon: 'fas fa-brain', color: '#8b5cf6' },
-    { name: '3. CRM Sync', sub: 'HubSpot / DB', icon: 'fas fa-arrows-rotate', color: '#10b981' },
-    { name: '4. Calendar', sub: 'Instant Booking', icon: 'fas fa-calendar-check', color: '#f59e0b' },
+  // Node coordinates in 480x210 SVG canvas
+  // 0: Webhook (78, 52) -> 1: AI Scorer (240, 52) -> 2: CRM Upsert (400, 52) -> 3: Slack & Email (240, 152)
+  const wires: Array<{ from: [number, number]; c1: [number, number]; c2: [number, number]; to: [number, number]; c: string }> = [
+    { from: [128, 52], c1: [160, 52], c2: [160, 52], to: [190, 52], c: blue },
+    { from: [292, 52], c1: [324, 52], c2: [324, 52], to: [354, 52], c: purple },
+    { from: [404, 80], c1: [404, 148], c2: [320, 152], to: [294, 152], c: green },
+    { from: [186, 152], c1: [76, 152], c2: [76, 110], to: [76, 80], c: blue },
   ];
 
-  const nodeSprings = [node1Spring, node2Spring, node3Spring, node4Spring];
+  const activeWire = wires[stage];
+  const [px, py] = cubicBezier(segT, activeWire.from, activeWire.c1, activeWire.c2, activeWire.to);
+
+  const nodes = [
+    { id: 0, x: 24, y: 24, w: 104, h: 56, title: 'Webhook POST', sub: '/v1/lead-in', c: blue },
+    { id: 1, x: 190, y: 24, w: 102, h: 56, title: 'AI Lead Scorer', sub: 'Score: 94/100', c: purple },
+    { id: 2, x: 354, y: 24, w: 102, h: 56, title: 'CRM Upsert', sub: 'Prisma Sync', c: green },
+    { id: 3, x: 186, y: 124, w: 108, h: 56, title: 'Email + Slack', sub: 'Dispatched ✓', c: green },
+  ];
 
   return (
     <div
       style={{
         width: '100%',
         height: '100%',
-        background: isLight
-          ? 'radial-gradient(circle at 50% 20%, #ffffff 0%, #f0fdf4 60%, #e0f2fe 100%)'
-          : 'radial-gradient(circle at 50% 20%, #082436 0%, #030d14 75%, #010408 100%)',
-        padding: '22px',
+        background: bg,
+        padding: '18px',
+        fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+        color: textPrimary,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         boxSizing: 'border-box',
-        position: 'relative',
-        overflow: 'hidden',
-        color: isLight ? '#0f172a' : '#f8fafc',
-        opacity: loopFade,
-        perspective: '1200px',
+        fontVariantNumeric: 'tabular-nums',
       }}
     >
-      {/* Cyan/Blue Matrix Grid */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage: isLight
-            ? 'linear-gradient(rgba(0, 102, 255, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 102, 255, 0.08) 1px, transparent 1px)'
-            : 'linear-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.12) 1px, transparent 1px)',
-          backgroundSize: '26px 26px',
-          opacity: 0.75,
-          transform: `translateY(${((frame * 0.4) % 26)}px)`,
-          pointerEvents: 'none',
-        }}
-      />
-
-      {/* Sweeping Cyan Laser Scanner */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          top: `${laserY}px`,
-          height: '2px',
-          background: isLight
-            ? 'linear-gradient(90deg, transparent, #0284c7 30%, #38bdf8 50%, #0284c7 70%, transparent)'
-            : 'linear-gradient(90deg, transparent, #38bdf8 30%, #ffffff 50%, #38bdf8 70%, transparent)',
-          boxShadow: isLight
-            ? '0 0 14px 2px rgba(2, 132, 199, 0.6)'
-            : '0 0 20px 4px rgba(56, 189, 248, 0.9)',
-          opacity: 0.85,
-          pointerEvents: 'none',
-          zIndex: 6,
-        }}
-      />
-
-      {/* 1. TOP HEADER */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '10px 16px',
-          background: isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(8, 24, 34, 0.92)',
-          borderRadius: '14px',
-          border: isLight ? '1.5px solid rgba(2, 132, 199, 0.28)' : '1px solid rgba(56, 189, 248, 0.35)',
-          backdropFilter: 'blur(16px)',
-          zIndex: 3,
-          boxShadow: isLight ? '0 6px 20px rgba(2, 132, 199, 0.1)' : '0 10px 25px rgba(0, 0, 0, 0.5)',
-          transform: `translate3d(0, ${(1 - headerSpring) * -70}px, 0)`,
-          opacity: headerSpring,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#38bdf8', boxShadow: '0 0 8px #38bdf8' }} />
-          <span style={{ fontSize: '0.74rem', fontWeight: 800, color: isLight ? '#0369a1' : '#7dd3fc', letterSpacing: '0.6px' }}>
-            // N8N &amp; ZAPIER ENTERPRISE PIPELINE
-          </span>
-        </div>
-
-        <div
-          style={{
-            fontSize: '0.72rem',
-            fontWeight: 800,
-            color: isLight ? '#0284c7' : '#38bdf8',
-            background: isLight ? 'rgba(2, 132, 199, 0.1)' : 'rgba(56, 189, 248, 0.15)',
-            padding: '4px 12px',
-            borderRadius: '16px',
-            border: isLight ? '1px solid rgba(2, 132, 199, 0.3)' : '1px solid rgba(56, 189, 248, 0.35)',
-            fontFamily: 'monospace',
-          }}
-        >
-          {dailyRuns} RUNS/DAY
-        </div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '9px 14px', background: glass, border: `1px solid ${border}`, borderRadius: '12px', boxShadow: shadow }}>
+        <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.06em' }}>AUTONOMOUS WORKFLOW ENGINE</span>
+        <span style={{ fontSize: '10px', fontFamily: 'monospace', color: green, fontWeight: 700 }}>ACTIVE • 0 ERRORS</span>
       </div>
 
-      {/* 2. 4-STAGE PIPELINE CANVAS */}
-      <div
-        style={{
-          background: isLight ? 'rgba(255, 255, 255, 0.95)' : 'rgba(8, 20, 30, 0.88)',
-          borderRadius: '16px',
-          padding: '16px 14px',
-          border: isLight ? '1.5px solid rgba(2, 132, 199, 0.28)' : '1px solid rgba(56, 189, 248, 0.35)',
-          boxShadow: isLight ? '0 10px 25px rgba(2, 132, 199, 0.1)' : '0 12px 30px rgba(0, 0, 0, 0.5)',
-          zIndex: 3,
-          position: 'relative',
-          transform: `translate3d(0, ${floatY}px, 0)`,
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-          <span style={{ fontSize: '0.72rem', fontWeight: 800, color: isLight ? '#0369a1' : '#7dd3fc' }}>
-            // REAL-TIME MULTI-APP DISPATCH
-          </span>
-          <span style={{ fontSize: '0.7rem', color: '#10b981', fontWeight: 700 }}>
-            ● Zero Drop Guarantee
-          </span>
-        </div>
+      {/* Connected Node Canvas SVG */}
+      <div style={{ background: glass, border: `1px solid ${border}`, borderRadius: '12px', padding: '12px', boxShadow: shadow }}>
+        <svg width="100%" height="202" viewBox="0 0 480 202" style={{ display: 'block' }}>
+          <defs>
+            <pattern id="wfDots" width="16" height="16" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill={isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)'} />
+            </pattern>
+          </defs>
+          <rect width="480" height="202" fill="url(#wfDots)" rx="8" />
 
-        <div style={{ position: 'relative', height: '115px' }}>
-          <div
-            style={{
-              position: 'absolute',
-              top: '35px',
-              left: '40px',
-              right: '40px',
-              height: '4px',
-              background: isLight ? 'rgba(2, 132, 199, 0.2)' : 'rgba(56, 189, 248, 0.25)',
-              borderRadius: '2px',
-            }}
-          />
-
-          <div
-            style={{
-              position: 'absolute',
-              top: '31px',
-              left: `${packetX}px`,
-              width: '12px',
-              height: '12px',
-              borderRadius: '50%',
-              background: '#ffffff',
-              boxShadow: '0 0 14px 4px #38bdf8',
-              transform: 'translateX(-50%)',
-              zIndex: 4,
-            }}
-          />
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', position: 'relative', zIndex: 3 }}>
-            {nodes.map((node, i) => {
-              const springVal = nodeSprings[i];
-              const isActive = activeNodeIndex === i;
-
-              return (
-                <div
-                  key={i}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    transform: `translate3d(${(1 - springVal) * -80}px, 0, 0) scale(${0.7 + springVal * 0.3})`,
-                    opacity: springVal,
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '46px',
-                      height: '46px',
-                      borderRadius: '50%',
-                      background: isActive
-                        ? node.color
-                        : isLight
-                        ? '#ffffff'
-                        : '#0b1926',
-                      border: `2px solid ${node.color}`,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '1.2rem',
-                      boxShadow: isActive
-                        ? `0 0 20px ${node.color}`
-                        : '0 4px 12px rgba(0,0,0,0.1)',
-                      transition: 'all 0.3s ease',
-                      position: 'relative',
-                    }}
-                  >
-                    <i className={node.icon} style={{ fontSize: '1rem', color: isActive ? '#ffffff' : node.color }}></i>
-                    {isActive && (
-                      <div
-                        style={{
-                          position: 'absolute',
-                          inset: '-8px',
-                          borderRadius: '50%',
-                          border: `2px solid ${node.color}`,
-                          opacity: 0.6,
-                        }}
-                      />
-                    )}
-                  </div>
-
-                  <div style={{ textAlign: 'center', marginTop: '8px' }}>
-                    <div style={{ fontSize: '0.72rem', fontWeight: 800, color: isLight ? '#0f172a' : '#f8fafc' }}>
-                      {node.name}
-                    </div>
-                    <div style={{ fontSize: '0.64rem', color: isLight ? '#475569' : '#94a3b8', marginTop: '2px' }}>
-                      {node.sub}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* 3. BOTTOM STATS */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '10px',
-          zIndex: 3,
-          transform: `translate3d(0, ${(1 - footerSpring) * 60}px, 0)`,
-          opacity: footerSpring,
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            background: isLight ? 'rgba(2, 132, 199, 0.1)' : 'rgba(56, 189, 248, 0.2)',
-            border: isLight ? '1px solid rgba(2, 132, 199, 0.3)' : '1px solid rgba(56, 189, 248, 0.4)',
-            padding: '7px 14px',
-            borderRadius: '24px',
-            fontSize: '0.74rem',
-            fontWeight: 800,
-            color: isLight ? '#0284c7' : '#7dd3fc',
-          }}
-        >
-          <span style={{ fontSize: '0.95rem' }}>⏱️</span>
-          <span>85% Manual Hours Saved</span>
-        </div>
-
-        <div style={{ display: 'flex', gap: '6px' }}>
-          {['n8n Cloud', 'Zapier', 'Webhooks', 'REST APIs'].map((tech) => (
-            <span
-              key={tech}
-              style={{
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                color: isLight ? '#0284c7' : '#7dd3fc',
-                background: isLight ? 'rgba(2, 132, 199, 0.08)' : 'rgba(56, 189, 248, 0.15)',
-                padding: '4px 10px',
-                borderRadius: '16px',
-                border: isLight ? '1px solid rgba(2, 132, 199, 0.25)' : '1px solid rgba(56, 189, 248, 0.3)',
-              }}
-            >
-              {tech}
-            </span>
+          {/* Bezier Wires */}
+          {wires.map((w, idx) => (
+            <path
+              key={idx}
+              d={`M ${w.from[0]} ${w.from[1]} C ${w.c1[0]} ${w.c1[1]}, ${w.c2[0]} ${w.c2[1]}, ${w.to[0]} ${w.to[1]}`}
+              fill="none"
+              stroke={idx === stage ? w.c : border}
+              strokeWidth={idx === stage ? '2.2' : '1.5'}
+              strokeDasharray={idx === stage ? undefined : '4 4'}
+            />
           ))}
-        </div>
+
+          {/* Moving Pulse */}
+          <circle cx={px} cy={py} r="4.5" fill={activeWire.c} />
+          <circle cx={px} cy={py} r="10" fill={activeWire.c} opacity="0.25" />
+
+          {/* Nodes */}
+          {nodes.map((n) => {
+            const isAct = n.id === stage;
+            return (
+              <g key={n.id}>
+                <rect
+                  x={n.x}
+                  y={n.y}
+                  width={n.w}
+                  height={n.h}
+                  rx="10"
+                  fill={isLight ? '#ffffff' : '#0f172a'}
+                  stroke={isAct ? n.c : border}
+                  strokeWidth={isAct ? '2' : '1.2'}
+                />
+                <circle cx={n.x + n.w - 12} cy={n.y + 13} r="3.5" fill={isAct ? n.c : green} />
+                <text x={n.x + 10} y={n.y + 24} fill={textPrimary} fontSize="10" fontWeight="700">
+                  {n.title}
+                </text>
+                <text x={n.x + 10} y={n.y + 40} fill={textMuted} fontSize="9" fontFamily="monospace">
+                  {n.sub}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      {/* Live Execution Log Bar */}
+      <div style={{ background: glass, border: `1px solid ${border}`, borderRadius: '12px', padding: '11px 14px', boxShadow: shadow, fontFamily: 'monospace', fontSize: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <span style={{ color: textPrimary }}>
+          <strong style={{ color: blue }}>EXEC #{execCount}</strong> • {nodes[stage].title} ({Math.round(segT * 100)}%)
+        </span>
+        <span style={{ color: green, fontWeight: 700 }}>340ms • 200 OK</span>
       </div>
     </div>
   );

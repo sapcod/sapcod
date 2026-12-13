@@ -39,7 +39,8 @@ export default function HomePage() {
   const handleOpenQuote = () => {
     const el = document.getElementById('quote');
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+      const y = el.getBoundingClientRect().top + window.scrollY - 82;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
     }
   };
 

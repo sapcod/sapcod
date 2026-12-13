@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { DEFAULT_SERVICE_PRICING, ServicePriceItem } from '@/lib/pricing-data';
 
 interface HeaderProps {
@@ -98,6 +99,7 @@ const CORE_SERVICES: CoreService[] = [
 ];
 
 export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) {
+  const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
@@ -179,6 +181,25 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
     setDropdownOpen(false);
   };
 
+  // Instant anchor navigation with fixed header offset compensation
+  const handleAnchorNav = (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string | null) => {
+    closeMenus();
+    if (pathname === '/') {
+      e.preventDefault();
+      if (!sectionId) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        window.history.replaceState(null, '', '/');
+        return;
+      }
+      const el = document.getElementById(sectionId);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 82;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
+        window.history.replaceState(null, '', `/#${sectionId}`);
+      }
+    }
+  };
+
   const handleDropdownEnter = () => {
     if (dropdownCloseTimer.current) clearTimeout(dropdownCloseTimer.current);
     setDropdownOpen(true);
@@ -234,12 +255,12 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
             {/* Main Navigation */}
             <ul className={`sapcod-nav-v2 ${mobileMenuOpen ? 'active' : ''}`} id="sapcodNavV2">
               <li className="sapcod-nav-item-v2">
-                <Link href="/" className="sapcod-nav-link-v2" onClick={closeMenus}>
+                <Link href="/" className="sapcod-nav-link-v2" onClick={(e) => handleAnchorNav(e, null)}>
                   Home
                 </Link>
               </li>
               <li className="sapcod-nav-item-v2">
-                <Link href="/#about" className="sapcod-nav-link-v2" onClick={closeMenus}>
+                <Link href="/#about" className="sapcod-nav-link-v2" onClick={(e) => handleAnchorNav(e, 'about')}>
                   Who We Are
                 </Link>
               </li>
@@ -278,7 +299,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                     <div className="services-dropdown-main">
                       <div className="dropdown-section-header">
                         <span className="dropdown-section-title">Core Enterprise Modules</span>
-                        <Link href="/#services" className="dropdown-view-all" onClick={closeMenus}>
+                        <Link href="/#services" className="dropdown-view-all" onClick={(e) => handleAnchorNav(e, 'services')}>
                           All Capabilities <i className="fas fa-arrow-right"></i>
                         </Link>
                       </div>
@@ -355,7 +376,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                             if (onOpenQuote) onOpenQuote();
                             else {
                               const el = document.getElementById('quote');
-                              if (el) el.scrollIntoView({ behavior: 'smooth' });
+                              if (el) el.scrollIntoView({ behavior: 'auto' });
                             }
                           }}
                         >
@@ -384,18 +405,12 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
               </li>
 
               <li className="sapcod-nav-item-v2">
-                <Link href="/portfolio" className="sapcod-nav-link-v2" onClick={closeMenus}>
-                  Portfolio
-                </Link>
-              </li>
-
-              <li className="sapcod-nav-item-v2">
-                <Link href="/#faq" className="sapcod-nav-link-v2" onClick={closeMenus}>
+                <Link href="/#faq" className="sapcod-nav-link-v2" onClick={(e) => handleAnchorNav(e, 'faq')}>
                   FAQ
                 </Link>
               </li>
               <li className="sapcod-nav-item-v2">
-                <Link href="/#contact" className="sapcod-nav-link-v2" onClick={closeMenus}>
+                <Link href="/#contact" className="sapcod-nav-link-v2" onClick={(e) => handleAnchorNav(e, 'contact')}>
                   Connect
                 </Link>
               </li>
@@ -493,7 +508,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                   if (onOpenQuote) onOpenQuote();
                   else {
                     const el = document.getElementById('quote');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    if (el) el.scrollIntoView({ behavior: 'auto' });
                   }
                 }}
               >
@@ -565,14 +580,14 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
         {/* Mobile Drawer Body */}
         <div className="mobile-drawer-body">
           <div className="mobile-nav-group">
-            <Link href="/" className="mobile-nav-link" onClick={closeMenus}>
+            <Link href="/" className="mobile-nav-link" onClick={(e) => handleAnchorNav(e, null)}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <i className="fas fa-house"></i> Home
               </span>
               <i className="fas fa-chevron-right" style={{ fontSize: '0.72rem', opacity: 0.4 }}></i>
             </Link>
 
-            <Link href="/#about" className="mobile-nav-link" onClick={closeMenus}>
+            <Link href="/#about" className="mobile-nav-link" onClick={(e) => handleAnchorNav(e, 'about')}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <i className="fas fa-compass"></i> Who We Are
               </span>
@@ -604,7 +619,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                       borderColor: 'rgba(0, 102, 255, 0.25)',
                       padding: '10px 12px',
                     }}
-                    onClick={closeMenus}
+                    onClick={(e) => handleAnchorNav(e, 'services')}
                   >
                     <div className="mobile-service-icon blue" style={{ width: '32px', height: '32px' }}>
                       <i className="fas fa-arrow-right"></i>
@@ -614,7 +629,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                         All Enterprise Capabilities &rarr;
                       </div>
                       <div className="mobile-service-meta">
-                        <span>Browse complete engineering portfolio</span>
+                        <span>Browse complete enterprise capabilities</span>
                       </div>
                     </div>
                   </Link>
@@ -704,7 +719,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                           if (onOpenQuote) onOpenQuote();
                           else {
                             const el = document.getElementById('quote');
-                            if (el) el.scrollIntoView({ behavior: 'smooth' });
+                            if (el) el.scrollIntoView({ behavior: 'auto' });
                           }
                         }}
                         style={{
@@ -727,33 +742,14 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
               )}
             </div>
 
-            {/* Portfolio Link - Identical to Desktop */}
-            <Link href="/portfolio" className="mobile-nav-link" onClick={closeMenus}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <i className="fas fa-briefcase"></i> Portfolio
-              </span>
-              <span
-                style={{
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  color: '#38bdf8',
-                  background: 'rgba(56, 189, 248, 0.1)',
-                  padding: '2px 8px',
-                  borderRadius: '10px',
-                }}
-              >
-                Case Studies
-              </span>
-            </Link>
-
-            <Link href="/#faq" className="mobile-nav-link" onClick={closeMenus}>
+            <Link href="/#faq" className="mobile-nav-link" onClick={(e) => handleAnchorNav(e, 'faq')}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <i className="fas fa-circle-question"></i> FAQ
               </span>
               <i className="fas fa-chevron-right" style={{ fontSize: '0.72rem', opacity: 0.4 }}></i>
             </Link>
 
-            <Link href="/#contact" className="mobile-nav-link" onClick={closeMenus}>
+            <Link href="/#contact" className="mobile-nav-link" onClick={(e) => handleAnchorNav(e, 'contact')}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <i className="fas fa-envelope"></i> Connect
               </span>
@@ -822,7 +818,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                 if (onOpenQuote) onOpenQuote();
                 else {
                   const el = document.getElementById('quote');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  if (el) el.scrollIntoView({ behavior: 'auto' });
                 }
               }}
             >

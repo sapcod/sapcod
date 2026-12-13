@@ -1,489 +1,267 @@
 'use client';
 
 import React from 'react';
-import { interpolate, spring } from 'remotion';
 
 interface CompositionProps {
   frame: number;
   theme: 'dark' | 'light';
 }
 
+// Quadratic Bezier point helper for smooth continuous packet motion
+function quadBezier(t: number, p0: [number, number], p1: [number, number], p2: [number, number]): [number, number] {
+  const u = 1 - t;
+  return [
+    u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0],
+    u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1],
+  ];
+}
+
 export const AboutTrustComposition: React.FC<CompositionProps> = ({ frame, theme }) => {
   const isLight = theme === 'light';
-
-  // 480-frame loop (8.0 seconds at 60fps - slower, buttery-smooth)
   const loopFrame = frame % 480;
-  const loopProgress = loopFrame / 480;
-  const loopRad = loopProgress * Math.PI * 2;
+  const p = loopFrame / 480; // 0..1 seamless loop
+  const rad = p * Math.PI * 2;
 
-  // ==========================================
-  // 1. FLY-IN CHOREOGRAPHY (Slower, relaxed springs)
-  // ==========================================
-  const headerSpring = spring({
-    frame: loopFrame,
-    fps: 60,
-    config: { damping: 15, mass: 1.0, stiffness: 65 },
-  });
+  const bg = isLight
+    ? 'radial-gradient(circle at 80% 15%, rgba(14, 165, 233, 0.10), transparent 52%), radial-gradient(circle at 15% 85%, rgba(16, 185, 129, 0.09), transparent 52%), #f8fafc'
+    : 'radial-gradient(circle at 80% 15%, rgba(56, 189, 248, 0.16), transparent 52%), radial-gradient(circle at 15% 85%, rgba(16, 185, 129, 0.12), transparent 52%), #050811';
 
-  const card1Spring = spring({
-    frame: Math.max(0, loopFrame - 12),
-    fps: 60,
-    config: { damping: 15, mass: 1.0, stiffness: 65 },
-  });
+  const glass = isLight ? 'rgba(255, 255, 255, 0.90)' : 'rgba(13, 20, 36, 0.78)';
+  const subGlass = isLight ? 'rgba(241, 245, 249, 0.85)' : 'rgba(255, 255, 255, 0.035)';
+  const border = isLight ? 'rgba(15, 23, 42, 0.09)' : 'rgba(255, 255, 255, 0.09)';
+  const shadow = isLight ? '0 10px 28px -10px rgba(15, 23, 42, 0.09)' : '0 16px 36px -12px rgba(0, 0, 0, 0.65)';
+  const textPrimary = isLight ? '#0f172a' : '#f8fafc';
+  const textMuted = isLight ? '#64748b' : '#94a3b8';
+  const blue = isLight ? '#0284c7' : '#38bdf8';
+  const green = isLight ? '#059669' : '#10b981';
+  const purple = isLight ? '#7c3aed' : '#a78bfa';
 
-  const card2Spring = spring({
-    frame: Math.max(0, loopFrame - 24),
-    fps: 60,
-    config: { damping: 14, mass: 1.0, stiffness: 70 },
-  });
+  // Seamless oscillating telemetry values
+  const pulse = 0.55 + 0.45 * Math.sin(rad * 4);
+  const csat = (98.4 + Math.sin(rad * 2) * 0.2).toFixed(1);
+  const activeDeploys = 175 + Math.round((Math.sin(rad) + 1) * 1.5);
 
-  const card3Spring = spring({
-    frame: Math.max(0, loopFrame - 36),
-    fps: 60,
-    config: { damping: 15, mass: 1.0, stiffness: 65 },
-  });
+  // Global Delivery Topology nodes & arcs (viewBox 480 x 118)
+  const hub: [number, number] = [278, 72]; // Mumbai Core Hub
+  const targets: { name: string; pos: [number, number]; ctrl: [number, number]; ping: string; phase: number }[] = [
+    { name: 'US-EAST', pos: [74, 42], ctrl: [170, 8], ping: `${12 + Math.round(Math.sin(rad * 2))}ms`, phase: 0.0 },
+    { name: 'EU-FRA', pos: [194, 34], ctrl: [236, 16], ping: `${15 + Math.round(Math.cos(rad * 2))}ms`, phase: 0.33 },
+    { name: 'SG-EDGE', pos: [396, 86], ctrl: [340, 56], ping: `${9 + Math.round(Math.sin(rad * 3))}ms`, phase: 0.66 },
+    { name: 'UK-LON', pos: [148, 78], ctrl: [210, 96], ping: `${17 + Math.round(Math.cos(rad * 3))}ms`, phase: 0.5 },
+  ];
 
-  const gaugeSpring = spring({
-    frame: Math.max(0, loopFrame - 48),
-    fps: 60,
-    config: { damping: 15, stiffness: 60 },
-  });
+  // Seamless scrolling deployment audit feed
+  const events = [
+    '✓ prod-eu-fra01 • zero-downtime rollout complete (14s)',
+    '✓ iso27001-vault • AES-256 key rotation verified',
+    '✓ core-api-v4 • P99 latency 9.2ms across 4 regions',
+    '✓ soc2-telemetry • 0 critical CVEs • audit clean',
+  ];
+  const scrollOffset = ((p * 2) % 1) * 100; // 2 full cycles per 8s loop
 
-  const footerSpring = spring({
-    frame: Math.max(0, loopFrame - 60),
-    fps: 60,
-    config: { damping: 15, stiffness: 60 },
-  });
-
-  // ==========================================
-  // 2. LOOP TRANSITION (Frames 445 -> 475)
-  // ==========================================
-  const loopFade = interpolate(loopFrame, [445, 475], [1, 0], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-
-  // ==========================================
-  // 3. CONTINUOUS RELAXED ANIMATED STATE
-  // ==========================================
-  // Slower 3D Harmonic Floating
-  const floatY = Math.sin(loopRad) * 5;
-  const floatRotate = Math.sin(loopRad * 0.5) * 1.2;
-
-  // Gentle Cyber Ring Rotation
-  const ring1Rotation = (frame * 0.75) % 360;
-  const ring2Rotation = -(frame * 0.55) % 360;
-
-  // Slower Sweeping Laser Scan Line (240 frame cycle = 4 seconds per sweep)
-  const laserY = interpolate(loopFrame % 240, [0, 240], [-20, 460]);
-
-  // Slower, smoother Count-Up
-  const countProgress = interpolate(loopFrame, [20, 100], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-  const years = Math.min(7, Math.floor(countProgress * 7));
-  const projects = Math.min(175, Math.floor(countProgress * 175));
-  const team = Math.min(15, Math.floor(countProgress * 15));
-
-  // Satisfaction Gauge Progress (fills gently to 98%)
-  const baseGauge = interpolate(loopFrame, [40, 120], [0, 98], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-  const gaugePercent = loopFrame > 120 ? 98 + Math.sin(loopRad * 2.5) * 0.4 : baseGauge;
-
-  // Slower Shimmer Glint
-  const shimmerPos = interpolate(loopFrame % 200, [0, 200], [-100, 250]);
+  // CSAT circular gauge
+  const r = 22;
+  const circ = 2 * Math.PI * r;
+  const dashOffset = circ * (1 - 0.984);
 
   return (
     <div
       style={{
         width: '100%',
         height: '100%',
-        background: isLight
-          ? 'radial-gradient(circle at 50% 20%, #ffffff 0%, #f1f7ff 60%, #e2eaf8 100%)'
-          : 'radial-gradient(circle at 50% 20%, #0d1e40 0%, #050814 75%, #020308 100%)',
-        padding: '24px',
+        background: bg,
+        padding: '18px',
+        fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+        color: textPrimary,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         boxSizing: 'border-box',
-        position: 'relative',
-        overflow: 'hidden',
-        color: isLight ? '#0f172a' : '#f8fafc',
-        opacity: loopFade,
-        perspective: '1200px',
+        fontVariantNumeric: 'tabular-nums',
       }}
     >
-      {/* Dynamic Animated Matrix Grid */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage: isLight
-            ? 'linear-gradient(rgba(0, 102, 255, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 102, 255, 0.08) 1px, transparent 1px)'
-            : 'linear-gradient(rgba(0, 102, 255, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 102, 255, 0.15) 1px, transparent 1px)',
-          backgroundSize: '30px 30px',
-          opacity: 0.8,
-          transform: `translateY(${((frame * 0.4) % 30)}px)`,
-          pointerEvents: 'none',
-        }}
-      />
-
-      {/* Sweeping Laser Scan Line */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          top: `${laserY}px`,
-          height: '2px',
-          background: isLight
-            ? 'linear-gradient(90deg, transparent, #0066ff 30%, #38bdf8 50%, #0066ff 70%, transparent)'
-            : 'linear-gradient(90deg, transparent, #38bdf8 30%, #ffffff 50%, #38bdf8 70%, transparent)',
-          boxShadow: isLight
-            ? '0 0 14px 2px rgba(0, 102, 255, 0.6)'
-            : '0 0 20px 4px rgba(56, 189, 248, 0.9)',
-          opacity: 0.85,
-          pointerEvents: 'none',
-          zIndex: 6,
-        }}
-      />
-
-      {/* Central Rotating Holographic Rings */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '46%',
-          left: '50%',
-          width: '320px',
-          height: '320px',
-          transform: 'translate(-50%, -50%)',
-          pointerEvents: 'none',
-          opacity: isLight ? 0.35 : 0.45,
-          zIndex: 1,
-        }}
-      >
-        <svg width="320" height="320" viewBox="0 0 320 320">
-          <circle
-            cx="160"
-            cy="160"
-            r="150"
-            stroke={isLight ? '#0066ff' : '#38bdf8'}
-            strokeWidth="1.5"
-            strokeDasharray="14 10"
-            fill="none"
-            transform={`rotate(${ring1Rotation} 160 160)`}
-          />
-          <circle
-            cx="160"
-            cy="160"
-            r="110"
-            stroke={isLight ? '#0284c7' : '#60a5fa'}
-            strokeWidth="1.2"
-            strokeDasharray="8 6"
-            fill="none"
-            transform={`rotate(${ring2Rotation} 160 160)`}
-          />
-        </svg>
-      </div>
-
-      {/* 1. TOP HEADER BAR */}
+      {/* Top Status Bar */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          zIndex: 3,
-          transform: `translate3d(0, ${(1 - headerSpring) * -70}px, 0)`,
-          opacity: headerSpring,
+          padding: '9px 14px',
+          background: glass,
+          backdropFilter: 'blur(14px)',
+          border: `1px solid ${border}`,
+          borderRadius: '12px',
+          boxShadow: shadow,
         }}
       >
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '6px 14px',
-            background: isLight ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.16)',
-            border: isLight ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid rgba(16, 185, 129, 0.45)',
-            borderRadius: '24px',
-            fontSize: '0.78rem',
-            fontWeight: 800,
-            color: isLight ? '#047857' : '#34d399',
-            letterSpacing: '0.8px',
-            position: 'relative',
-            overflow: 'hidden',
-            boxShadow: '0 2px 12px rgba(16, 185, 129, 0.25)',
-          }}
-        >
-          <i className="fas fa-trophy" style={{ fontSize: '0.85rem' }}></i>
-          <span>AWARD-WINNING INNOVATION LAB</span>
-          <div
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: `${shimmerPos}%`,
-              width: '50px',
-              height: '100%',
-              background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent)',
-              transform: 'skewX(-25deg)',
-            }}
-          />
-        </div>
-
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '7px',
-            fontSize: '0.74rem',
-            fontFamily: 'monospace',
-            color: isLight ? '#0284c7' : '#38bdf8',
-            background: isLight ? 'rgba(2, 132, 199, 0.1)' : 'rgba(56, 189, 248, 0.12)',
-            padding: '5px 12px',
-            borderRadius: '20px',
-            border: isLight ? '1px solid rgba(2, 132, 199, 0.3)' : '1px solid rgba(56, 189, 248, 0.35)',
-            fontWeight: 700,
-          }}
-        >
-          <div
+        <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
+          <span
             style={{
               width: '8px',
               height: '8px',
               borderRadius: '50%',
-              background: isLight ? '#0284c7' : '#38bdf8',
-              boxShadow: `0 0 ${8 + Math.sin(loopRad * 2) * 4}px ${isLight ? '#0284c7' : '#38bdf8'}`,
+              backgroundColor: green,
+              opacity: pulse,
+              boxShadow: `0 0 10px ${green}`,
             }}
           />
-          EST. 2020 • GLOBAL SCALE
-        </div>
-      </div>
-
-      {/* 2. CENTER 3 BENTO CARDS */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1.15fr 1fr',
-          gap: '12px',
-          margin: '10px 0',
-          zIndex: 3,
-          transform: `translate3d(0, ${floatY}px, 0) rotate(${floatRotate}deg)`,
-        }}
-      >
-        {/* Card 1 */}
-        <div
-          style={{
-            background: isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(15, 23, 42, 0.85)',
-            borderRadius: '16px',
-            padding: '16px 10px',
-            border: isLight ? '1.5px solid rgba(2, 132, 199, 0.28)' : '1px solid rgba(56, 189, 248, 0.35)',
-            textAlign: 'center',
-            backdropFilter: 'blur(16px)',
-            boxShadow: isLight
-              ? '0 12px 28px rgba(2, 132, 199, 0.12)'
-              : '0 15px 35px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.12)',
-            transform: `translate3d(${(1 - card1Spring) * -140}px, ${(1 - card1Spring) * 60}px, 0) rotate(${(1 - card1Spring) * -15}deg) scale(${0.7 + card1Spring * 0.3})`,
-            opacity: card1Spring,
-          }}
-        >
-          <div
-            style={{
-              fontSize: '2.1rem',
-              fontWeight: 900,
-              color: isLight ? '#0284c7' : '#38bdf8',
-              lineHeight: 1,
-              textShadow: isLight ? '0 2px 8px rgba(2, 132, 199, 0.2)' : '0 0 18px rgba(56, 189, 248, 0.7)',
-            }}
-          >
-            {years}+
-          </div>
-          <div style={{ fontSize: '0.72rem', color: isLight ? '#475569' : '#94a3b8', marginTop: '6px', fontWeight: 700 }}>
-            Years In Tech
-          </div>
-        </div>
-
-        {/* Card 2 */}
-        <div
-          style={{
-            background: isLight
-              ? 'linear-gradient(145deg, #ffffff, #eff6ff)'
-              : 'linear-gradient(145deg, rgba(0, 102, 255, 0.35), rgba(15, 23, 42, 0.95))',
-            borderRadius: '18px',
-            padding: '18px 12px',
-            border: isLight ? '2px solid rgba(0, 102, 255, 0.45)' : '1.5px solid rgba(0, 102, 255, 0.7)',
-            textAlign: 'center',
-            backdropFilter: 'blur(20px)',
-            boxShadow: isLight
-              ? '0 18px 40px rgba(0, 102, 255, 0.22)'
-              : '0 22px 50px rgba(0, 102, 255, 0.45), inset 0 1px 0 rgba(255,255,255,0.25)',
-            transform: `translate3d(0, ${(1 - card2Spring) * 110}px, 0) scale(${0.4 + card2Spring * 0.6})`,
-            opacity: card2Spring,
-            position: 'relative',
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            style={{
-              fontSize: '2.5rem',
-              fontWeight: 900,
-              background: isLight
-                ? 'linear-gradient(135deg, #0066ff, #0284c7)'
-                : 'linear-gradient(135deg, #ffffff, #60a5fa)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              lineHeight: 1,
-              filter: isLight ? 'none' : 'drop-shadow(0 0 16px rgba(0, 102, 255, 0.9))',
-            }}
-          >
-            {projects}+
-          </div>
-          <div style={{ fontSize: '0.75rem', color: isLight ? '#0066ff' : '#60a5fa', marginTop: '6px', fontWeight: 800 }}>
-            Projects Deployed
-          </div>
-        </div>
-
-        {/* Card 3 */}
-        <div
-          style={{
-            background: isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(15, 23, 42, 0.85)',
-            borderRadius: '16px',
-            padding: '16px 10px',
-            border: isLight ? '1.5px solid rgba(168, 85, 247, 0.28)' : '1px solid rgba(168, 85, 247, 0.35)',
-            textAlign: 'center',
-            backdropFilter: 'blur(16px)',
-            boxShadow: isLight
-              ? '0 12px 28px rgba(168, 85, 247, 0.12)'
-              : '0 15px 35px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.12)',
-            transform: `translate3d(${(1 - card3Spring) * 140}px, ${(1 - card3Spring) * 60}px, 0) rotate(${(1 - card3Spring) * 15}deg) scale(${0.7 + card3Spring * 0.3})`,
-            opacity: card3Spring,
-          }}
-        >
-          <div
-            style={{
-              fontSize: '2.1rem',
-              fontWeight: 900,
-              color: isLight ? '#9333ea' : '#c084fc',
-              lineHeight: 1,
-              textShadow: isLight ? '0 2px 8px rgba(168, 85, 247, 0.2)' : '0 0 18px rgba(168, 85, 247, 0.7)',
-            }}
-          >
-            {team}+
-          </div>
-          <div style={{ fontSize: '0.72rem', color: isLight ? '#475569' : '#94a3b8', marginTop: '6px', fontWeight: 700 }}>
-            Core Architects
-          </div>
-        </div>
-      </div>
-
-      {/* 3. CLIENT SATISFACTION BAR */}
-      <div
-        style={{
-          background: isLight ? 'rgba(255, 255, 255, 0.95)' : 'rgba(15, 23, 42, 0.9)',
-          borderRadius: '16px',
-          padding: '14px 18px',
-          border: isLight ? '1px solid rgba(0, 102, 255, 0.18)' : '1px solid rgba(255, 255, 255, 0.12)',
-          backdropFilter: 'blur(16px)',
-          zIndex: 3,
-          boxShadow: isLight ? '0 8px 24px rgba(0, 102, 255, 0.08)' : '0 10px 30px rgba(0, 0, 0, 0.4)',
-          transform: `translate3d(0, ${(1 - gaugeSpring) * 70}px, 0)`,
-          opacity: gaugeSpring,
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.8rem' }}>
-          <span style={{ color: isLight ? '#1e293b' : '#cbd5e1', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ color: isLight ? '#0066ff' : '#38bdf8' }}>★</span> Client Satisfaction Score
-          </span>
-          <span style={{ color: isLight ? '#0066ff' : '#38bdf8', fontWeight: 900, fontFamily: 'monospace' }}>
-            {gaugePercent.toFixed(0)}%
+          <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.07em' }}>
+            SAPCOD COMMAND • GLOBAL DELIVERY MESH
           </span>
         </div>
-        <div
+        <span
           style={{
-            height: '11px',
-            background: isLight ? 'rgba(15, 23, 42, 0.09)' : 'rgba(0, 0, 0, 0.65)',
-            borderRadius: '12px',
-            overflow: 'hidden',
-            position: 'relative',
+            fontSize: '10px',
+            fontWeight: 700,
+            fontFamily: 'monospace',
+            color: blue,
+            background: isLight ? 'rgba(2,132,199,0.08)' : 'rgba(56,189,248,0.14)',
+            padding: '3px 9px',
+            borderRadius: '999px',
+            border: `1px solid ${blue}33`,
           }}
         >
-          <div
-            style={{
-              width: `${gaugePercent}%`,
-              height: '100%',
-              background: 'linear-gradient(90deg, #0066ff, #38bdf8, #10b981)',
-              borderRadius: '12px',
-              boxShadow: '0 0 16px rgba(56, 189, 248, 0.8)',
-              position: 'relative',
-            }}
-          >
-            <div
-              style={{
-                position: 'absolute',
-                right: 0,
-                top: 0,
-                bottom: 0,
-                width: '8px',
-                background: '#ffffff',
-                boxShadow: '0 0 10px #ffffff',
-                borderRadius: '50%',
-              }}
+          EST. 2020 • 99.98% SLA
+        </span>
+      </div>
+
+      {/* Live Global Mesh Map SVG */}
+      <div
+        style={{
+          background: glass,
+          border: `1px solid ${border}`,
+          borderRadius: '12px',
+          padding: '12px 14px',
+          boxShadow: shadow,
+          position: 'relative',
+          overflow: 'hidden',
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+          <span style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', color: textMuted }}>
+            REAL-TIME MULTI-REGION ARCHITECTURE TELEMETRY
+          </span>
+          <span style={{ fontSize: '10px', fontFamily: 'monospace', color: green, fontWeight: 700 }}>
+            4 CLUSTERS SYNCED
+          </span>
+        </div>
+
+        <svg width="100%" height="114" viewBox="0 0 480 114" style={{ display: 'block' }}>
+          {/* Dot Grid */}
+          <defs>
+            <pattern id="dotGridAbout" width="16" height="16" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill={isLight ? 'rgba(15,23,42,0.09)' : 'rgba(255,255,255,0.09)'} />
+            </pattern>
+          </defs>
+          <rect width="480" height="114" fill="url(#dotGridAbout)" rx="8" />
+
+          {/* Arcs + Moving Glowing Packets */}
+          {targets.map((t, idx) => {
+            const tVal = (p * 3 + t.phase) % 1;
+            const [px, py] = quadBezier(tVal, hub, t.ctrl, t.pos);
+            const ringScale = 5 + ((p * 2 + t.phase) % 1) * 11;
+            const ringOp = 1 - ((p * 2 + t.phase) % 1);
+            const pathD = `M ${hub[0]} ${hub[1]} Q ${t.ctrl[0]} ${t.ctrl[1]} ${t.pos[0]} ${t.pos[1]}`;
+            return (
+              <g key={t.name}>
+                <path d={pathD} fill="none" stroke={idx % 2 === 0 ? blue : green} strokeWidth="1.5" strokeDasharray="4 4" opacity="0.45" />
+                <circle cx={px} cy={py} r="3.5" fill={idx % 2 === 0 ? blue : green} />
+                <circle cx={px} cy={py} r="8" fill={idx % 2 === 0 ? blue : green} opacity="0.24" />
+                {/* Destination Node */}
+                <circle cx={t.pos[0]} cy={t.pos[1]} r={ringScale} fill="none" stroke={blue} strokeWidth="1" opacity={ringOp * 0.6} />
+                <circle cx={t.pos[0]} cy={t.pos[1]} r="4" fill={glass} stroke={blue} strokeWidth="2" />
+                <text
+                  x={t.pos[0] + (t.pos[0] > 300 ? -48 : 8)}
+                  y={t.pos[1] + 4}
+                  fill={textPrimary}
+                  fontSize="9"
+                  fontWeight="700"
+                  fontFamily="monospace"
+                >
+                  {t.name} {t.ping}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Central Hub Node */}
+          <circle cx={hub[0]} cy={hub[1]} r={10 + Math.sin(rad * 4) * 3} fill={green} opacity="0.18" />
+          <circle cx={hub[0]} cy={hub[1]} r="6" fill={green} stroke="#fff" strokeWidth="1.5" />
+          <text x={hub[0] + 10} y={hub[1] + 4} fill={green} fontSize="9.5" fontWeight="800" fontFamily="monospace">
+            CORE-LAB (HQ)
+          </text>
+        </svg>
+      </div>
+
+      {/* KPI Row + Circular CSAT Gauge */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1.25fr', gap: '10px' }}>
+        <div style={{ background: glass, border: `1px solid ${border}`, borderRadius: '12px', padding: '11px 12px', boxShadow: shadow }}>
+          <div style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '0.06em', color: textMuted }}>EXPERIENCE</div>
+          <div style={{ fontSize: '21px', fontWeight: 800, letterSpacing: '-0.03em', marginTop: '3px' }}>7+ Yrs</div>
+          <div style={{ fontSize: '9.5px', color: green, fontWeight: 600 }}>Enterprise</div>
+        </div>
+
+        <div style={{ background: glass, border: `1px solid ${blue}55`, borderRadius: '12px', padding: '11px 12px', boxShadow: shadow }}>
+          <div style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '0.06em', color: textMuted }}>DEPLOYED</div>
+          <div style={{ fontSize: '21px', fontWeight: 800, letterSpacing: '-0.03em', color: blue, marginTop: '3px' }}>{activeDeploys}+</div>
+          <div style={{ fontSize: '9.5px', color: textMuted, fontWeight: 600 }}>Production</div>
+        </div>
+
+        <div style={{ background: glass, border: `1px solid ${border}`, borderRadius: '12px', padding: '11px 12px', boxShadow: shadow }}>
+          <div style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '0.06em', color: textMuted }}>ARCHITECTS</div>
+          <div style={{ fontSize: '21px', fontWeight: 800, letterSpacing: '-0.03em', color: purple, marginTop: '3px' }}>15+</div>
+          <div style={{ fontSize: '9.5px', color: textMuted, fontWeight: 600 }}>Core Team</div>
+        </div>
+
+        <div style={{ background: glass, border: `1px solid ${border}`, borderRadius: '12px', padding: '10px 12px', boxShadow: shadow, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div>
+            <div style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '0.06em', color: textMuted }}>CSAT SCORE</div>
+            <div style={{ fontSize: '19px', fontWeight: 800, color: green, marginTop: '2px' }}>{csat}%</div>
+          </div>
+          <svg width="48" height="48" viewBox="0 0 56 56">
+            <circle cx="28" cy="28" r={r} fill="none" stroke={border} strokeWidth="5" />
+            <circle
+              cx="28"
+              cy="28"
+              r={r}
+              fill="none"
+              stroke={green}
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeDasharray={circ}
+              strokeDashoffset={dashOffset}
+              transform={`rotate(${-90 + Math.sin(rad * 2) * 4} 28 28)`}
             />
-          </div>
+          </svg>
         </div>
       </div>
 
-      {/* 4. BOTTOM BADGES */}
+      {/* Live Rolling Audit Feed */}
       <div
         style={{
+          background: subGlass,
+          border: `1px solid ${border}`,
+          borderRadius: '10px',
+          padding: '8px 12px',
+          height: '32px',
+          overflow: 'hidden',
           display: 'flex',
-          justifyContent: 'space-between',
           alignItems: 'center',
-          gap: '10px',
-          zIndex: 3,
-          transform: `translate3d(0, ${(1 - footerSpring) * 60}px, 0)`,
-          opacity: footerSpring,
+          justifyContent: 'space-between',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            background: isLight ? 'rgba(0, 102, 255, 0.1)' : 'rgba(0, 102, 255, 0.22)',
-            border: isLight ? '1px solid rgba(0, 102, 255, 0.3)' : '1px solid rgba(0, 102, 255, 0.45)',
-            padding: '8px 14px',
-            borderRadius: '24px',
-            fontSize: '0.74rem',
-            fontWeight: 800,
-            color: isLight ? '#0066ff' : '#93c5fd',
-            boxShadow: '0 2px 12px rgba(0, 102, 255, 0.16)',
-          }}
-        >
-          <span style={{ fontSize: '0.95rem' }}>🛡️</span>
-          <span>ISO 27001 Certified Security</span>
+        <div style={{ position: 'relative', height: '18px', overflow: 'hidden', flex: 1 }}>
+          <div style={{ transform: `translateY(-${scrollOffset}%)` }}>
+            {[...events, ...events].map((ev, i) => (
+              <div key={i} style={{ height: '18px', lineHeight: '18px', fontSize: '10.5px', fontFamily: 'monospace', color: textPrimary, whiteSpace: 'nowrap' }}>
+                {ev}
+              </div>
+            ))}
+          </div>
         </div>
-
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            background: isLight ? 'rgba(16, 185, 129, 0.1)' : 'rgba(16, 185, 129, 0.22)',
-            border: isLight ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(16, 185, 129, 0.45)',
-            padding: '8px 14px',
-            borderRadius: '24px',
-            fontSize: '0.74rem',
-            fontWeight: 800,
-            color: isLight ? '#047857' : '#6ee7b7',
-            boxShadow: '0 2px 12px rgba(16, 185, 129, 0.16)',
-          }}
-        >
-          <span style={{ fontSize: '0.95rem' }}>🔒</span>
-          <span>GDPR Compliant Architecture</span>
-        </div>
+        <span style={{ fontSize: '9.5px', fontWeight: 700, color: blue, fontFamily: 'monospace', marginLeft: '10px' }}>
+          ISO 27001 • GDPR
+        </span>
       </div>
     </div>
   );

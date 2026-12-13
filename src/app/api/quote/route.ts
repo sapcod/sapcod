@@ -8,6 +8,8 @@ import { sendTelegramLeadAlert, sendToN8nWebhook } from '@/lib/gemini-lead-engin
 import { getCurrentUser, hashPassword } from '@/lib/auth';
 import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
 import { DepartmentType } from '@prisma/client';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { sanitizeText, sanitizeEmail, sanitizePhone } from '@/lib/sanitize';
 
 function generateUniqueRef(prefix: string): string {
   const year = new Date().getFullYear();
@@ -123,6 +125,16 @@ export async function GET(req: NextRequest) {
 
 // POST: Submit a new quotation / RFQ with Lead-to-Project Automated Pipeline
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  // Rate limit: 10 quote requests per 10 minutes per IP
+  const rateCheck = checkRateLimit(`quote:${ip}`, { limit: 10, windowMs: 10 * 60 * 1000 });
+  if (!rateCheck.success) {
+    return NextResponse.json(
+      { error: 'Too many quote requests from this connection. Please try again later.' },
+      { status: 429 }
+    );
+  }
+
   let rawBody: Record<string, any> = {};
   try {
     const contentType = req.headers.get('content-type') || '';
@@ -140,22 +152,24 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Normalize camelCase and snake_case inputs safely
-  const fullName = String(rawBody.fullName || rawBody.full_name || rawBody.name || '').trim();
-  const companyName = String(rawBody.companyName || rawBody.company_name || '').trim() || null;
-  const designation = String(rawBody.designation || '').trim() || null;
-  const companySize = String(rawBody.companySize || rawBody.company_size || '').trim() || null;
-  const industry = String(rawBody.industry || '').trim() || null;
-  const email = String(rawBody.email || '').trim().toLowerCase();
-  const phone = String(rawBody.phone || rawBody.mobile || '').trim();
-  const country = String(rawBody.country || '').trim() || 'Global';
-  const serviceCategory = String(
-    rawBody.serviceCategory || rawBody.service_type || rawBody.service || ''
-  ).trim();
-  const projectDetails = String(
-    rawBody.projectDetails || rawBody.project_details || rawBody.details || rawBody.message || ''
-  ).trim();
-  const budgetRange = String(rawBody.budgetRange || rawBody.budget_range || '').trim();
+  // Normalize and sanitize inputs safely
+  const fullName = sanitizeText(rawBody.fullName || rawBody.full_name || rawBody.name || '', 100);
+  const companyName = sanitizeText(rawBody.companyName || rawBody.company_name || '', 120) || null;
+  const designation = sanitizeText(rawBody.designation || '', 100) || null;
+  const companySize = sanitizeText(rawBody.companySize || rawBody.company_size || '', 50) || null;
+  const industry = sanitizeText(rawBody.industry || '', 100) || null;
+  const email = sanitizeEmail(rawBody.email || '');
+  const phone = sanitizePhone(rawBody.phone || rawBody.mobile || '');
+  const country = sanitizeText(rawBody.country || '', 60) || 'Global';
+  const serviceCategory = sanitizeText(
+    rawBody.serviceCategory || rawBody.service_type || rawBody.service || '',
+    120
+  );
+  const projectDetails = sanitizeText(
+    rawBody.projectDetails || rawBody.project_details || rawBody.details || rawBody.message || '',
+    4000
+  );
+  const budgetRange = sanitizeText(rawBody.budgetRange || rawBody.budget_range || '', 50);
   let currency = String(rawBody.currency || '').trim().toUpperCase();
   if (!currency || currency === 'UNDEFINED') {
     if (budgetRange.includes('₹') || /lakh|crore|\binr\b/i.test(budgetRange) || /india/i.test(country)) {

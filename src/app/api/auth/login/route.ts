@@ -3,6 +3,8 @@ import { cookies } from 'next/headers';
 import prisma from '@/lib/prisma';
 import { comparePassword, signToken, getAuthCookieName, hashPassword } from '@/lib/auth';
 import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { sanitizeEmail } from '@/lib/sanitize';
 
 // Auto-provisions pre-configured demo users on demand if missing or unseeded in the database
 async function ensureDemoUser(targetEmail: string) {
@@ -250,6 +252,21 @@ async function ensureDemoUser(targetEmail: string) {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    // Strict Rate Limiting: 10 login attempts per 5 minutes per IP
+    const rateCheck = checkRateLimit(`login:${ip}`, { limit: 10, windowMs: 5 * 60 * 1000 });
+    if (!rateCheck.success) {
+      return NextResponse.json(
+        { error: 'Too many login attempts. For security reasons, please wait a few minutes before trying again.' },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(Math.ceil((rateCheck.resetAt - Date.now()) / 1000)),
+          },
+        }
+      );
+    }
+
     let rawEmail = '';
     let rawPassword = '';
 

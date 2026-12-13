@@ -3,7 +3,10 @@ import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
 import prisma from './prisma';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'sapcod-enterprise-jwt-secret-2026';
+// Ensure JWT secret is securely configured; fail closed in production if unset or weak
+const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' 
+  ? (() => { throw new Error('FATAL SECURITY ERROR: JWT_SECRET must be set in production!'); })()
+  : 'sapcod-enterprise-jwt-dev-secret-minimum-32-chars-long');
 const TOKEN_COOKIE = 'sapcod_auth_token';
 
 export interface TokenPayload {
@@ -28,7 +31,8 @@ export function verifyToken(token: string): TokenPayload | null {
 }
 
 export async function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, 10);
+  // Use high-work-factor bcrypt rounds (12) for resistance against offline brute-force attacks
+  return bcrypt.hash(password, 12);
 }
 
 export async function comparePassword(password: string, hash: string): Promise<boolean> {

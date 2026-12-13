@@ -5,6 +5,8 @@ import { getCurrentUser } from '@/lib/auth';
 import { processContactInquiryWithAi } from '@/lib/ai-engine';
 import { executeWorkflow } from '@/lib/workflow-engine';
 import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { sanitizeText, sanitizeEmail, sanitizePhone } from '@/lib/sanitize';
 
 // GET: Fetch contact inquiries (Manager / Super Admin)
 export async function GET(req: NextRequest) {
@@ -37,6 +39,16 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    // Rate limit: 10 inquiries per 10 minutes per IP
+    const rateCheck = checkRateLimit(`contact:${ip}`, { limit: 10, windowMs: 10 * 60 * 1000 });
+    if (!rateCheck.success) {
+      return NextResponse.json(
+        { error: 'Too many submissions from this connection. Please try again later.' },
+        { status: 429 }
+      );
+    }
+
     let rawBody: Record<string, any> = {};
 
     const contentType = req.headers.get('content-type') || '';
@@ -55,13 +67,14 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const name = String(rawBody.name || rawBody.fullName || rawBody.full_name || '').trim();
-    const email = String(rawBody.email || '').trim().toLowerCase();
-    const phone = String(rawBody.phone || rawBody.phone_number || rawBody.mobile || '').trim();
-    const subject = String(
-      rawBody.subject || rawBody.serviceType || rawBody.service || 'General Technical Inquiry'
-    ).trim();
-    const message = String(rawBody.message || rawBody.comments || rawBody.projectDetails || '').trim();
+    const name = sanitizeText(rawBody.name || rawBody.fullName || rawBody.full_name || '', 100);
+    const email = sanitizeEmail(rawBody.email || '');
+    const phone = sanitizePhone(rawBody.phone || rawBody.phone_number || rawBody.mobile || '');
+    const subject = sanitizeText(
+      rawBody.subject || rawBody.serviceType || rawBody.service || 'General Technical Inquiry',
+      150
+    );
+    const message = sanitizeText(rawBody.message || rawBody.comments || rawBody.projectDetails || '', 3000);
 
     if (!name || !email || !message) {
       return NextResponse.json(
