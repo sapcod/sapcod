@@ -110,6 +110,17 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
+        {/* Google Tag (GTM-NWHKRQRL) */}
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NWHKRQRL" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+            `,
+          }}
+        />
         {/* Instant Theme Bootstrapper to prevent any flash of incorrect theme */}
         <script
           dangerouslySetInnerHTML={{
