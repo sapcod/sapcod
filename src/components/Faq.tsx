@@ -9,7 +9,7 @@ interface FaqProps {
 
 interface FaqItem {
   id: number;
-  category: 'services' | 'ai-trading' | 'pricing-process' | 'security-support';
+  category: 'sebi-ra-ia' | 'services' | 'ai-trading' | 'pricing-process' | 'security-support';
   icon: string;
   iconClass: string;
   question: string;
@@ -161,12 +161,102 @@ const FAQ_DATA: FaqItem[] = [
     answer:
       'We collaborate smoothly with clients across the United States, United Kingdom, Canada, Europe, UAE, Singapore, and Australia. We communicate in clear, simple English without confusing jargon. Our team schedules regular updates in your working hours, provides 24/7 progress tracking through our Client Portal, and supports global invoicing in both USD ($) and INR (₹).',
   },
+  {
+    id: 17,
+    category: 'sebi-ra-ia',
+    icon: 'fas fa-fingerprint',
+    iconClass: 'qc-blue',
+    question: 'What does SapCod’s SEBI RA / IA Automation Software include for KYC and client onboarding?',
+    answer:
+      'Our SEBI RA / IA Automation platform streamlines compliant onboarding end-to-end with instant PAN OCR and live verification, CVL KRA status checks, Digio DigiLocker KYC, automated 12-page MITC agreement generation with Aadhaar eSign, and built-in ₹1.51L IA fee cap enforcement—eliminating manual paperwork.',
+  },
+  {
+    id: 18,
+    category: 'sebi-ra-ia',
+    icon: 'fas fa-file-shield',
+    iconClass: 'qc-green',
+    question: 'How does the platform handle SEBI Reg 25(3) audits and inspections?',
+    answer:
+      'It includes a dedicated SEBI Reg 25(3) Audit Center with 1-click 8-folder Excel audit exports, a 5-year immutable research archive, staff NISM certification tracking, personal trade checks, and a monthly SEBI complaint board—keeping you inspection-ready at all times.',
+  },
+  {
+    id: 19,
+    category: 'sebi-ra-ia',
+    icon: 'fas fa-tower-broadcast',
+    iconClass: 'qc-purple',
+    question: 'How does the Real-Time Signal Desk & Client Portal work for advisory delivery?',
+    answer:
+      'The Real-Time Signal Desk broadcasts market tips simultaneously to Telegram and your branded Client Portal. It supports partial profit/loss booking, maintains a live verified P&L ledger, provides a client trade journal, and includes plan pause controls.',
+  },
+  {
+    id: 20,
+    category: 'sebi-ra-ia',
+    icon: 'fas fa-file-invoice-dollar',
+    iconClass: 'qc-amber',
+    question: 'Does the SEBI RA / IA platform support 18% GST invoicing and Indian payment gateways?',
+    answer:
+      'Yes. It integrates Cashfree, PineLabs, and Bank Wire for automated payment link dispatch with full webhook success/failure logs, and automatically generates 18% GST tax invoice PDFs in 3 customizable templates.',
+  },
+  {
+    id: 21,
+    category: 'sebi-ra-ia',
+    icon: 'fas fa-filter-circle-dollar',
+    iconClass: 'qc-rose',
+    question: 'How does Lead Growth, 5-Day Trial Automation, and Ads Tracking work?',
+    answer:
+      'You get a high-conversion SEBI Lead CRM with level-wise round-robin lead distribution, automated 5-day compliant trial workflows, AI voice follow-ups, and Meta & Google Ads Server CAPI tracking to measure exact ROI on your ad spend.',
+  },
+  {
+    id: 22,
+    category: 'sebi-ra-ia',
+    icon: 'fas fa-sitemap',
+    iconClass: 'qc-blue',
+    question: 'How are team permissions, payroll, and internal support managed?',
+    answer:
+      'The platform features a 4-tier RBAC staff hierarchy (L1–L4), automated HR payroll and sales commission calculations, internal staff chat, a client support desk with 5MB file sharing, an Email Studio, and an AI Data Analyst.',
+  },
+  {
+    id: 23,
+    category: 'sebi-ra-ia',
+    icon: 'fas fa-scale-balanced',
+    iconClass: 'qc-green',
+    question: 'How does the automated ₹1.51L IA Fee Cap Guard work?',
+    answer:
+      'For SEBI Investment Advisers (IAs), the system automatically tracks cumulative fees collected per client across all plans and invoices, blocking or alerting before any payment crosses the ₹1.51L annual regulatory cap.',
+  },
+  {
+    id: 24,
+    category: 'sebi-ra-ia',
+    icon: 'fas fa-database',
+    iconClass: 'qc-purple',
+    question: 'How long are research reports and client records retained?',
+    answer:
+      'All research reports, call rationales, timestamps, KYC documents, and signed MITC agreements are stored in a 5-year immutable research archive, ensuring full compliance with SEBI record-retention mandates.',
+  },
+  {
+    id: 25,
+    category: 'sebi-ra-ia',
+    icon: 'fas fa-plug',
+    iconClass: 'qc-amber',
+    question: 'Which third-party tools integrate out of the box with the SEBI RA / IA platform?',
+    answer:
+      'It integrates seamlessly with Digio (KYC & Aadhaar eSign), Cashfree & PineLabs, Telegram, WATI WhatsApp, Mailchimp, Google Docs, Google Meet, and Google Keep.',
+  },
+  {
+    id: 26,
+    category: 'sebi-ra-ia',
+    icon: 'fas fa-shield-halved',
+    iconClass: 'qc-rose',
+    question: 'Is the SEBI RA / IA software white-labeled and who owns the client data?',
+    answer:
+      'Yes, it is deployed on your own dedicated cloud infrastructure under your brand name and domain. You retain 100% ownership of all client data, KYC records, research archives, and source code.',
+  },
 ];
 
 export default function Faq({ onOpenAppointment, onOpenQuote }: FaqProps) {
-  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [activeCategory, setActiveCategory] = useState<string>('sebi-ra-ia');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [openItemIds, setOpenItemIds] = useState<number[]>([1]);
+  const [openItemIds, setOpenItemIds] = useState<number[]>([17]);
 
   const toggleItem = (id: number) => {
     if (openItemIds.includes(id)) {
@@ -211,7 +301,7 @@ export default function Faq({ onOpenAppointment, onOpenQuote }: FaqProps) {
           <input
             type="text"
             className="faq-v2-search"
-            placeholder="Search questions... (e.g. trading, pricing, AI, SLA, timeline, IP)"
+            placeholder="Search questions... (e.g. trading, SEBI RA/IA, pricing, AI, SLA, timeline, IP)"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -222,11 +312,11 @@ export default function Faq({ onOpenAppointment, onOpenQuote }: FaqProps) {
         <div className="faq-v2-categories">
           <button
             type="button"
-            className={`faq-v2-cat-pill ${activeCategory === 'all' ? 'active' : ''}`}
-            onClick={() => setActiveCategory('all')}
+            className={`faq-v2-cat-pill ${activeCategory === 'sebi-ra-ia' ? 'active' : ''}`}
+            onClick={() => setActiveCategory('sebi-ra-ia')}
           >
-            <i className="fas fa-th-large"></i> All Questions
-            <span className="cat-count">{getCategoryCount('all')}</span>
+            <i className="fas fa-file-shield"></i> SEBI RA / IA
+            <span className="cat-count">{getCategoryCount('sebi-ra-ia')}</span>
           </button>
           <button
             type="button"
