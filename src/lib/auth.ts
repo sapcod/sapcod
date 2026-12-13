@@ -3,10 +3,15 @@ import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
 import prisma from './prisma';
 
-// Ensure JWT secret is securely configured; fail closed in production if unset or weak
-const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' 
-  ? (() => { throw new Error('FATAL SECURITY ERROR: JWT_SECRET must be set in production!'); })()
-  : 'sapcod-enterprise-jwt-dev-secret-minimum-32-chars-long');
+// Ensure JWT secret is securely configured at runtime; fail closed in production if unset
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('FATAL SECURITY ERROR: JWT_SECRET must be set in production!');
+  }
+  return 'sapcod-enterprise-jwt-dev-secret-minimum-32-chars-long';
+}
 const TOKEN_COOKIE = 'sapcod_auth_token';
 
 export interface TokenPayload {
@@ -19,12 +24,12 @@ export interface TokenPayload {
 }
 
 export function signToken(payload: TokenPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: '7d' });
 }
 
 export function verifyToken(token: string): TokenPayload | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as TokenPayload;
+    return jwt.verify(token, getJwtSecret()) as TokenPayload;
   } catch {
     return null;
   }

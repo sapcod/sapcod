@@ -3,9 +3,14 @@ import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from './prisma';
 
-const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production'
-  ? (() => { throw new Error('FATAL SECURITY ERROR: JWT_SECRET must be set in production!'); })()
-  : 'sapcod-acquisition-enterprise-jwt-dev-secret-32-chars');
+function getAcquisitionJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('FATAL SECURITY ERROR: JWT_SECRET must be set in production!');
+  }
+  return 'sapcod-acquisition-enterprise-jwt-dev-secret-32-chars';
+}
 export const ACQ_TOKEN_COOKIE = 'sapcod_acq_token';
 
 export type AcquisitionRoleType =
@@ -25,12 +30,12 @@ export interface AcquisitionTokenPayload {
 }
 
 export function signAcquisitionToken(payload: AcquisitionTokenPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
+  return jwt.sign(payload, getAcquisitionJwtSecret(), { expiresIn: '7d' });
 }
 
 export function verifyAcquisitionToken(token: string): AcquisitionTokenPayload | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as AcquisitionTokenPayload;
+    return jwt.verify(token, getAcquisitionJwtSecret()) as AcquisitionTokenPayload;
   } catch {
     return null;
   }
