@@ -10,10 +10,16 @@ interface AppointmentModalProps {
 
 const SERVICE_OPTIONS = [
   {
+    id: 'SEBI RA / IA Business on Autopilot',
+    name: 'SEBI RA / IA Business on Autopilot',
+    desc: 'PAN OCR, DigiLocker KYC, eSign & Reg 25(3) Audit',
+    icon: 'fa-shield-halved',
+    badgeColor: '#10b981',
+  },
+  {
     id: 'Next-Gen Web & SaaS MVP',
     name: 'Next-Gen Web & SaaS MVP',
     desc: 'React 19 / Next.js 15 • Scalable Multi-Tenant Arch',
-    price: '$1,299 / ₹99,000',
     icon: 'fa-globe',
     badgeColor: '#38bdf8',
   },
@@ -21,7 +27,6 @@ const SERVICE_OPTIONS = [
     id: 'Custom Core Software & Enterprise IT',
     name: 'Custom Core Software & IT',
     desc: 'Bespoke ERP, CRM & Mission-Critical Backend',
-    price: '$2,499 / ₹195,000',
     icon: 'fa-laptop-code',
     badgeColor: '#818cf8',
   },
@@ -29,7 +34,6 @@ const SERVICE_OPTIONS = [
     id: 'Applied AI & Autonomous Agents',
     name: 'Applied AI & Autonomous Agents',
     desc: 'Private RAG, Voice Bots & Multimodal AI Systems',
-    price: '$1,999 / ₹160,000',
     icon: 'fa-robot',
     badgeColor: '#c084fc',
   },
@@ -37,7 +41,6 @@ const SERVICE_OPTIONS = [
     id: 'FinTech & Algorithmic Trading Suite',
     name: 'FinTech & Algorithmic Trading',
     desc: 'Sub-ms Execution Bots, Risk Matrix & Live Feeds',
-    price: '$2,499 / ₹195,000',
     icon: 'fa-chart-line',
     badgeColor: '#34d399',
   },
@@ -45,7 +48,6 @@ const SERVICE_OPTIONS = [
     id: 'Business Process & Workflow Automation',
     name: 'Enterprise Workflow Automation',
     desc: 'Self-Healing Event Pipelines & Agentic Orchestration',
-    price: '$999 / ₹79,000',
     icon: 'fa-gears',
     badgeColor: '#fbbf24',
   },
@@ -53,7 +55,6 @@ const SERVICE_OPTIONS = [
     id: 'AI Growth Marketing, GEO & Branding',
     name: 'GEO & AI Brand Marketing',
     desc: 'Generative Engine Optimization & Performance Ads',
-    price: '$799 / ₹65,000',
     icon: 'fa-bullhorn',
     badgeColor: '#f43f5e',
   },
@@ -956,8 +957,8 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
                             <div style={{ fontSize: '0.82rem', fontWeight: 700, color: colors.textPrimary, lineHeight: 1.3 }}>
                               {srv.name}
                             </div>
-                            <div style={{ fontSize: '0.72rem', color: colors.textMuted, marginTop: '2px' }}>
-                              {srv.price}
+                            <div style={{ fontSize: '0.71rem', color: colors.textMuted, marginTop: '2px', lineHeight: 1.35 }}>
+                              {srv.desc}
                             </div>
                           </div>
                         </div>

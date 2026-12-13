@@ -879,6 +879,9 @@ export default function QuoteSection() {
                             onChange={handleChange}
                             required
                           >
+                            <option value="SEBI RA / IA Business on Autopilot">
+                              SEBI RA / IA Business on Autopilot (KYC, eSign, Signals &amp; Reg 25(3) Audit)
+                            </option>
                             <option value="Next-Gen Web & SaaS Development">
                               Next-Gen Web &amp; SaaS Development (Next.js 15, PWAs, MVPs)
                             </option>
