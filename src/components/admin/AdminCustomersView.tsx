@@ -277,25 +277,6 @@ export default function AdminCustomersView({ embedded = false }: { embedded?: bo
               </svg>
               Export CSV
             </button>
-            <Link
-              href="/admin/ai-chats"
-              style={{
-                background: 'linear-gradient(135deg, #7c3aed 0%, #9333ea 100%)',
-                color: '#ffffff',
-                padding: '9px 18px',
-                borderRadius: '8px',
-                fontSize: '0.86rem',
-                fontWeight: 700,
-                textDecoration: 'none',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                boxShadow: '0 4px 14px rgba(147, 51, 234, 0.3)',
-              }}
-            >
-              <i className="fas fa-comments"></i>
-              AI Chat Logs (Quality)
-            </Link>
           </div>
         </div>
 
@@ -787,24 +768,6 @@ export default function AdminCustomersView({ embedded = false }: { embedded?: bo
                             <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>
                               Session: <span style={{ fontFamily: 'monospace', color: '#cbd5e1' }}>{sess.sessionId}</span> • {new Date(sess.createdAt).toLocaleDateString()}
                             </div>
-                            <Link
-                              href={`/admin/ai-chats?sessionId=${encodeURIComponent(sess.sessionId)}`}
-                              style={{
-                                background: 'rgba(168, 85, 247, 0.2)',
-                                border: '1px solid rgba(168, 85, 247, 0.4)',
-                                color: '#c084fc',
-                                padding: '3px 8px',
-                                borderRadius: '4px',
-                                fontSize: '0.72rem',
-                                fontWeight: 700,
-                                textDecoration: 'none',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '4px',
-                              }}
-                            >
-                              <i className="fas fa-comments"></i> Open in Chat Format
-                            </Link>
                           </div>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '180px', overflowY: 'auto' }}>
                             {sess.messages?.map((msg) => (

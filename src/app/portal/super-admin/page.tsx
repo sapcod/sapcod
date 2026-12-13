@@ -7,7 +7,6 @@ import { DEFAULT_SERVICE_PRICING, ServicePriceItem } from '@/lib/pricing-data';
 import TaskKanbanBoard from '@/components/TaskKanbanBoard';
 import TeamChatWidget from '@/components/TeamChatWidget';
 import AdminCustomersView from '@/components/admin/AdminCustomersView';
-import AdminAiChatsView from '@/components/admin/AdminAiChatsView';
 import ProjectDeliveryManager from '@/components/portal/ProjectDeliveryManager';
 import BillingInvoicesManager from '@/components/portal/BillingInvoicesManager';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
@@ -31,7 +30,6 @@ export default function SuperAdminPortalPage() {
     | 'popups'
     | 'workflows'
     | 'customers'
-    | 'ai-chats'
   >('god-mode');
 
   // Workflows & AI Executive Copilot State
@@ -735,15 +733,6 @@ export default function SuperAdminPortalPage() {
             <i className="fas fa-address-book" style={{ color: '#10b981' }}></i>
             <span>Leads &amp; Directory</span>
           </button>
-          <button
-            type="button"
-            className={`portal-nav-btn ${activeTab === 'ai-chats' ? 'active' : ''}`}
-            onClick={() => setActiveTab('ai-chats')}
-            style={{ color: '#a855f7' }}
-          >
-            <i className="fas fa-comments" style={{ color: '#a855f7' }}></i>
-            <span>AI Chat Logs</span>
-          </button>
 
           <Link
             href="/acquisition/dashboard"
@@ -804,7 +793,6 @@ export default function SuperAdminPortalPage() {
                 {activeTab === 'workflows' && 'SapCod AI OS & Central Workflows'}
                 {activeTab === 'system-logs' && 'Activity & Security Logs'}
                 {activeTab === 'customers' && 'AI Leads & Phone Directory (CRM)'}
-                {activeTab === 'ai-chats' && 'AI Chat Logs & Quality Audit Lab'}
               </h1>
               <span className="pulse-indicator" style={{ color: '#10b981' }}>
                 <span className="pulse-dot pulse-dot-green"></span>
@@ -962,13 +950,6 @@ export default function SuperAdminPortalPage() {
                     style={{ textDecoration: 'none', background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)', display: 'flex', alignItems: 'center', gap: '8px' }}
                   >
                     <i className="fas fa-address-book"></i> Customer Directory &amp; Numbers
-                  </Link>
-                  <Link
-                    href="/admin/ai-chats"
-                    className="btn-portal-primary"
-                    style={{ textDecoration: 'none', background: 'linear-gradient(135deg, #7c3aed 0%, #a855f7 100%)', display: 'flex', alignItems: 'center', gap: '8px' }}
-                  >
-                    <i className="fas fa-comments"></i> AI Chat Logs (Quality)
                   </Link>
                 </div>
               </div>
@@ -2987,14 +2968,6 @@ export default function SuperAdminPortalPage() {
           </div>
         )}
 
-        {/* ========================================================================= */}
-        {/* TAB: AI CHAT LOGS & QUALITY AUDIT */}
-        {/* ========================================================================= */}
-        {activeTab === 'ai-chats' && (
-          <div style={{ marginBottom: '32px' }}>
-            <AdminAiChatsView embedded={true} />
-          </div>
-        )}
       </main>
     </div>
   );
