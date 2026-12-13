@@ -412,8 +412,8 @@ export default function SebiRaIaPageClient() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-                gap: '20px',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))',
+                gap: '24px',
               }}
             >
               {CORE_MODULES.map((mod) => (
@@ -423,11 +423,11 @@ export default function SebiRaIaPageClient() {
                     background: cardBg,
                     border: cardBorder,
                     borderRadius: '18px',
-                    padding: '24px',
+                    padding: '26px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
-                    gap: '16px',
+                    gap: '18px',
                     boxShadow: cardShadow,
                   }}
                 >
@@ -435,57 +435,59 @@ export default function SebiRaIaPageClient() {
                     <div
                       style={{
                         display: 'flex',
-                        alignItems: 'center',
+                        alignItems: 'flex-start',
                         justifyContent: 'space-between',
-                        marginBottom: '16px',
+                        gap: '12px',
+                        marginBottom: '14px',
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                         <div
                           style={{
-                            width: '44px',
-                            height: '44px',
+                            width: '42px',
+                            height: '42px',
                             borderRadius: '12px',
                             background: mod.bgGlow,
                             color: mod.accent,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            fontSize: '1.15rem',
+                            fontSize: '1.1rem',
                             flexShrink: 0,
                           }}
                         >
                           <i className={mod.icon}></i>
                         </div>
-                        <h3 style={{ fontSize: '1.12rem', fontWeight: 800, color: titleColor, margin: 0 }}>
+                        <h3 style={{ fontSize: '1.08rem', fontWeight: 800, color: titleColor, margin: 0, lineHeight: 1.3 }}>
                           {mod.title}
                         </h3>
                       </div>
 
                       <span
                         style={{
-                          fontSize: '0.76rem',
+                          fontSize: '0.74rem',
                           fontWeight: 800,
                           fontFamily: 'monospace',
                           padding: '4px 10px',
                           borderRadius: '8px',
                           background: mod.bgGlow,
                           color: mod.accent,
+                          flexShrink: 0,
                         }}
                       >
                         {mod.num}
                       </span>
                     </div>
 
-                    <p style={{ fontSize: '0.91rem', lineHeight: 1.6, color: mutedColor, marginBottom: '14px' }}>
+                    <p style={{ fontSize: '0.9rem', lineHeight: 1.6, color: mutedColor, margin: 0 }}>
                       {mod.summary}
                     </p>
                   </div>
 
                   <div
                     style={{
-                      display: 'grid',
-                      gridTemplateColumns: '1fr 1fr',
+                      display: 'flex',
+                      flexDirection: 'column',
                       gap: '8px',
                       borderTop: isLight
                         ? '1px solid rgba(15, 23, 42, 0.08)'
@@ -497,15 +499,15 @@ export default function SebiRaIaPageClient() {
                       <div
                         key={item}
                         style={{
-                          fontSize: '0.78rem',
+                          fontSize: '0.82rem',
                           fontWeight: 600,
                           color: titleColor,
                           display: 'flex',
                           alignItems: 'center',
-                          gap: '6px',
+                          gap: '9px',
                         }}
                       >
-                        <i className="fas fa-check-circle" style={{ color: mod.accent, fontSize: '0.75rem' }}></i>
+                        <i className="fas fa-check-circle" style={{ color: mod.accent, fontSize: '0.8rem', flexShrink: 0 }}></i>
                         <span>{item}</span>
                       </div>
                     ))}
