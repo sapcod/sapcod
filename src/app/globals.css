@@ -17,7 +17,8 @@
   /* High-Impact Typography Scale */
   --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', Menlo, Monaco, Consolas, monospace;
+  --font-mono: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-code: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Anti-AI Luxury Color Architecture */
   --canvas-primary: #060913;
@@ -88,7 +89,7 @@ section {
   font-family: var(--font-sans);
 }
 
-/* Code, Terminal, Financial & Telemetry Metrics */
+/* Unified Default Typography Across All UI & Telemetry */
 code,
 kbd,
 samp,
@@ -104,7 +105,7 @@ pre,
 .code-badge,
 .telemetry-code,
 .stat-mono {
-  font-family: var(--font-mono) !important;
+  font-family: var(--font-sans) !important;
 }
 
 /* Smooth scroll and baseline resets */
@@ -170,4 +171,25 @@ body {
   background: rgba(59, 130, 246, 0.18);
   border-color: rgba(59, 130, 246, 0.4);
   transform: translateY(-1px);
+}
+
+/* Smooth Scroll-Down Reveal Animations (inspired by modern fintech editorial UX) */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(28px) scale(0.985);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-on-scroll.reveal-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

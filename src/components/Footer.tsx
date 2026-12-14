@@ -233,11 +233,39 @@ export default function Footer() {
 
             <h4 style={{ marginTop: '20px' }}>We Accept</h4>
             <div className="footer-v2-payment">
-              <span><i className="fab fa-cc-visa" style={{ marginRight: '5px', color: '#3b82f6' }}></i> Visa</span>
-              <span><i className="fab fa-cc-mastercard" style={{ marginRight: '5px', color: '#f59e0b' }}></i> Mastercard</span>
-              <span><i className="fas fa-building-columns" style={{ marginRight: '5px', color: '#10b981' }}></i> Bank Wire</span>
-              <span><i className="fas fa-mobile-screen" style={{ marginRight: '5px', color: '#06b6d4' }}></i> UPI (INR)</span>
-              <span><i className="fab fa-bitcoin" style={{ marginRight: '5px', color: '#f59e0b' }}></i> Crypto</span>
+              <span className="payment-brand-pill" title="Visa">
+                <svg width="28" height="10" viewBox="0 0 48 16" fill="none" aria-hidden="true">
+                  <path d="M19.5 1.2L16.2 14.8H12.4L15.7 1.2H19.5ZM35.6 9.9L37.5 4.7L38.6 9.9H35.6ZM40.1 14.8H43.6L40.6 1.2H37.4C36.6 1.2 35.9 1.7 35.6 2.4L30.2 14.8H34.2L35 12.6H39.8L40.1 14.8ZM30.1 10.4C30.1 6.8 25.1 6.6 25.1 4.9C25.1 4.3 25.6 3.7 26.8 3.6C27.5 3.5 29.3 3.5 31.3 4.4L32.1 1.6C31 1.2 29.6 0.8 27.9 0.8C24.1 0.8 21.4 2.8 21.4 5.6C21.4 7.7 23.3 8.9 24.8 9.6C26.3 10.3 26.8 10.8 26.8 11.4C26.8 12.4 25.6 12.8 24.5 12.8C22.6 12.8 21.5 12.3 20.6 11.9L19.8 14.8C20.8 15.2 22.5 15.6 24.2 15.6C28.2 15.6 30.1 13.6 30.1 10.4ZM13.7 1.2L8.4 14.8H4.3L1.7 3.9C1.5 3.2 1.3 2.9 0.8 2.6C0 2.2 -1.3 1.8 -2.3 1.6L-2.1 1.2H4.2C5.1 1.2 5.9 1.8 6.1 2.8L7.4 9.7L10.7 1.2H13.7Z" fill="#1A1F71" />
+                </svg>
+                <span>Visa</span>
+              </span>
+              <span className="payment-brand-pill" title="Mastercard">
+                <svg width="24" height="15" viewBox="0 0 24 15" fill="none" aria-hidden="true">
+                  <circle cx="9" cy="7.5" r="6.5" fill="#EB001B" />
+                  <circle cx="15" cy="7.5" r="6.5" fill="#F79E1B" fillOpacity="0.88" />
+                </svg>
+                <span>Mastercard</span>
+              </span>
+              <span className="payment-brand-pill" title="UPI">
+                <svg width="22" height="14" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+                  <path d="M5 14L10 2H13.5L8.5 14H5Z" fill="#097939" />
+                  <path d="M11 14L16 2H19.5L14.5 14H11Z" fill="#ED752E" />
+                </svg>
+                <span>UPI</span>
+              </span>
+              <span className="payment-brand-pill" title="Bank Wire / SWIFT">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2" aria-hidden="true">
+                  <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span>Bank Wire</span>
+              </span>
+              <span className="payment-brand-pill" title="Crypto / USDT">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" fill="#26A17B" />
+                  <path d="M13 10.5V8.5H16.5V6.5H7.5V8.5H11V10.5C8.2 10.7 6.5 11.4 6.5 12.2C6.5 13 8.2 13.7 11 13.9V17.5H13V13.9C15.8 13.7 17.5 13 17.5 12.2C17.5 11.4 15.8 10.7 13 10.5Z" fill="#ffffff" />
+                </svg>
+                <span>Crypto</span>
+              </span>
             </div>
           </div>
         </div>

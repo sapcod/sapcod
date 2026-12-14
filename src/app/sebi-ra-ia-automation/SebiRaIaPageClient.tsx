@@ -391,7 +391,7 @@ export default function SebiRaIaPageClient() {
                   marginBottom: '10px',
                 }}
               >
-                // 06 CORE COMPLIANCE &amp; REVENUE MODULES
+                6 Core Compliance &amp; Revenue Modules
               </span>
               <h2
                 style={{

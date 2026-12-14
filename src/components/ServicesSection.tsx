@@ -159,7 +159,7 @@ export default function ServicesSection({ onOpenAppointment, onOpenQuote }: Serv
         {/* Section Header */}
         <div className="svc-premium-header">
           <span className="svc-premium-chip">
-            <i className="fas fa-microchip"></i> // 02 CORE CAPABILITIES & SPECIFICATIONS
+            <i className="fas fa-layer-group"></i> What We Build
           </span>
           <h2 className="svc-premium-title">
             Enterprise <span className="text-gradient">IT &amp; AI Architectures</span> Built For Scale

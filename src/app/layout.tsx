@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import JsonLd from '@/components/JsonLd';
 import AmbientCyberBackground from '@/components/AmbientCyberBackground';
+import ScrollRevealObserver from '@/components/ScrollRevealObserver';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://sapcod.com'),
@@ -135,12 +136,12 @@ export default function RootLayout({
             `,
           }}
         />
-        {/* Google Fonts: Plus Jakarta Sans, Inter, JetBrains Mono */}
+        {/* Google Fonts: Plus Jakarta Sans & Inter */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
         />
         {/* Font Awesome 6.5.1 */}
         <link
@@ -153,6 +154,7 @@ export default function RootLayout({
       </head>
       <body>
         <AmbientCyberBackground />
+        <ScrollRevealObserver />
         <JsonLd data={[organizationSchema, websiteSchema]} />
         {children}
       </body>

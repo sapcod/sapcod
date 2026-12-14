@@ -1,8 +1,6 @@
 'use client';
 
 import React from 'react';
-import RemotionPlayerCard from '@/components/remotion/RemotionPlayerCard';
-import { AboutTrustComposition } from '@/components/remotion/AboutTrustComposition';
 import {
   SecurityShieldIcon,
   RetinaScanIcon,
@@ -23,28 +21,120 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
         {/* Section Header */}
         <div className="about-v3-header">
           <span className="about-v3-chip">
-            <i className="fas fa-terminal"></i> // 01 ARCHITECTURE & PHILOSOPHY
+            <i className="fas fa-users"></i> Who We Are
           </span>
           <h2 className="about-v3-title">
             Pioneering <span className="text-gradient">Digital Innovation</span> Since 2020
           </h2>
           <p className="about-v3-subtitle">
-            We&apos;re not just an IT vendor — we are your strategic engineering partner,
-            architecting resilient, high-concurrency solutions that power compounding business growth.
+            We&apos;re not just an IT vendor — we are your dedicated engineering partner,
+            building reliable software, AI workflows, and trading systems that power real business growth.
           </p>
         </div>
 
         {/* Main Content Grid */}
         <div className="about-v3-main">
-          {/* Left: Remotion Visual Story */}
-          <div className="about-v3-visual">
-            <RemotionPlayerCard
-              component={AboutTrustComposition}
-              durationInFrames={480}
-              compositionWidth={560}
-              compositionHeight={440}
-              fps={60}
-            />
+          {/* Left: Human Studio Photography + Founder Card */}
+          <div className="about-v3-visual" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div
+              style={{
+                borderRadius: '18px',
+                overflow: 'hidden',
+                border: '1px solid var(--surface-border)',
+                boxShadow: '0 20px 45px rgba(2, 6, 23, 0.25)',
+                position: 'relative',
+              }}
+            >
+              <img
+                src="/assets/hero-engineering-studio.jpg"
+                alt="SapCod Innovation Lab Engineering Studio"
+                style={{ width: '100%', height: '270px', objectFit: 'cover', display: 'block' }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  padding: '16px 20px',
+                  background: 'linear-gradient(180deg, transparent 0%, rgba(6, 9, 19, 0.88) 100%)',
+                  color: '#f8fafc',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                }}
+              >
+                <span>New Delhi Engineering Studio &bull; Global Delivery</span>
+                <span style={{ color: '#38bdf8' }}>Est. 2020</span>
+              </div>
+            </div>
+
+            {/* Founder Message Card */}
+            <div
+              className="about-v3-founder-card"
+              style={{
+                background: 'var(--surface-card)',
+                border: '1px solid var(--surface-border)',
+                borderRadius: '18px',
+                padding: '22px',
+                display: 'flex',
+                gap: '18px',
+                alignItems: 'flex-start',
+                boxShadow: '0 14px 34px rgba(2, 6, 23, 0.14)',
+              }}
+            >
+              <img
+                src="/assets/founder-sanjeev.jpg"
+                alt="Sanjeev Kumar - Founder & CEO, SapCod Innovation Lab"
+                style={{
+                  width: '82px',
+                  height: '82px',
+                  borderRadius: '14px',
+                  objectFit: 'cover',
+                  objectPosition: 'top center',
+                  flexShrink: 0,
+                  border: '2px solid rgba(59, 130, 246, 0.45)',
+                }}
+              />
+              <div style={{ flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                  <div>
+                    <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                      Sanjeev Kumar
+                    </h4>
+                    <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#3b82f6', marginTop: '2px' }}>
+                      Founder &amp; Principal Architect, SapCod
+                    </div>
+                  </div>
+                  <a
+                    href="https://www.linkedin.com/in/sanjeevukumar/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Sanjeev Kumar on LinkedIn"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      padding: '5px 10px',
+                      borderRadius: '8px',
+                      background: 'rgba(10, 102, 194, 0.12)',
+                      border: '1px solid rgba(10, 102, 194, 0.28)',
+                      color: '#0a66c2',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      textDecoration: 'none',
+                    }}
+                  >
+                    <i className="fab fa-linkedin"></i> LinkedIn
+                  </a>
+                </div>
+                <p style={{ margin: '10px 0 0', fontSize: '0.88rem', lineHeight: 1.6, color: 'var(--text-muted)' }}>
+                  &ldquo;When we started SapCod, our goal was simple: build software that people actually enjoy using and can rely on every single day. Whether it is a SEBI compliance platform, a trading bridge, or an enterprise web app, we treat every project with personal accountability and honest engineering.&rdquo;
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* Right: Content */}

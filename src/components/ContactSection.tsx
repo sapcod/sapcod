@@ -59,7 +59,7 @@ export default function ContactSection({ onOpenAppointment }: ContactSectionProp
         {/* Header */}
         <div className="contact-v2-header">
           <div className="contact-v2-chip">
-            <span className="chip-pulse"></span> // 06 DIRECT COMMS &amp; HEADQUARTERS
+            <span className="chip-pulse"></span> Get In Touch
           </div>
           <h2 className="contact-v2-title">
             Direct Communications &amp; <span className="t-grad">Advisory</span>
@@ -137,6 +137,13 @@ export default function ContactSection({ onOpenAppointment }: ContactSectionProp
           {/* Info Side */}
           <div className="contact-v2-info-side">
             <div className="contact-v2-info-card">
+              <div style={{ borderRadius: '12px', overflow: 'hidden', marginBottom: '16px' }}>
+                <img
+                  src="/assets/team-collaboration.jpg"
+                  alt="SapCod Engineering Team Collaboration"
+                  style={{ width: '100%', height: '165px', objectFit: 'cover', display: 'block' }}
+                />
+              </div>
               <h3>📍 Global &amp; Regional Offices</h3>
               <p>
                 Headquartered in India&apos;s premier tech hub, serving enterprise clients across

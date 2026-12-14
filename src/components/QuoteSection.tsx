@@ -378,7 +378,7 @@ export default function QuoteSection() {
         {/* Header */}
         <div className="quote-v2-header">
           <div className="quote-v2-badge">
-            <i className="fas fa-terminal"></i> // 05 INITIATE PROJECT SCOPING &amp; ESTIMATE
+            <i className="fas fa-file-invoice"></i> Project Scoping &amp; Estimate
           </div>
           <h2 className="quote-v2-title">
             Enterprise Scope &amp; <span className="t-grad">Quote Request</span>

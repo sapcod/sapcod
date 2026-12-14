@@ -298,9 +298,9 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                     {/* LEFT COLUMN: 6 Core Services 2-Column Grid */}
                     <div className="services-dropdown-main">
                       <div className="dropdown-section-header">
-                        <span className="dropdown-section-title">Core Enterprise Modules</span>
+                        <span className="dropdown-section-title">What We Build</span>
                         <Link href="/#services" className="dropdown-view-all" onClick={(e) => handleAnchorNav(e, 'services')}>
-                          All Capabilities <i className="fas fa-arrow-right"></i>
+                          All Services <i className="fas fa-arrow-right"></i>
                         </Link>
                       </div>
 
@@ -336,24 +336,46 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                     <div className="services-dropdown-side">
                       <div>
                         <div className="side-card-badge">
-                          <span className="pulsing-dot"></span> Senior Architect Online
+                          <span className="pulsing-dot"></span> Solutions Team Available
                         </div>
-                        <h4 className="side-card-title">Talk to Principal Engineer</h4>
+                        <h4 className="side-card-title">Speak With Our Engineering Lead</h4>
                         <p className="side-card-desc">
-                          Get a 1-on-1 architecture review, custom roadmap &amp; flexible delivery timeline tailored to your budget.
+                          Get a 1-on-1 architecture review, clear delivery roadmap, and transparent pricing tailored to your goals.
                         </p>
 
                         <ul className="side-card-perks">
                           <li>
-                            <i className="fas fa-check-circle"></i> 48-Hour Technical Blueprint
+                            <i className="fas fa-check-circle"></i> 48-Hour Technical Roadmap
                           </li>
                           <li>
-                            <i className="fas fa-check-circle"></i> Flexible Scope &amp; Urgent Delivery
+                            <i className="fas fa-check-circle"></i> Flexible Scope &amp; Fast-Track Delivery
                           </li>
                           <li>
-                            <i className="fas fa-check-circle"></i> 100% Strict NDA &amp; IP Protection
+                            <i className="fas fa-check-circle"></i> Strict NDA &amp; 100% IP Ownership
                           </li>
                         </ul>
+
+                        <Link
+                          href="/sebi-ra-ia-automation"
+                          onClick={closeMenus}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            padding: '10px 12px',
+                            marginTop: '12px',
+                            borderRadius: '10px',
+                            background: 'rgba(16, 185, 129, 0.1)',
+                            border: '1px solid rgba(16, 185, 129, 0.25)',
+                            color: '#10b981',
+                            fontSize: '0.82rem',
+                            fontWeight: 700,
+                            textDecoration: 'none',
+                          }}
+                        >
+                          <span><i className="fas fa-file-shield" style={{ marginRight: '6px' }}></i> SEBI RA / IA Automation Suite</span>
+                          <i className="fas fa-arrow-right"></i>
+                        </Link>
                       </div>
 
                       <div className="side-card-actions">

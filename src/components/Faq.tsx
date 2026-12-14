@@ -286,7 +286,7 @@ export default function Faq({ onOpenAppointment, onOpenQuote }: FaqProps) {
         {/* Header */}
         <div className="faq-v2-header">
           <div className="faq-v2-chip">
-            <i className="fas fa-terminal"></i> // 04 TECHNICAL FREQUENTLY ASKED QUESTIONS
+            <i className="fas fa-circle-question"></i> Frequently Asked Questions
           </div>
           <h2 className="faq-v2-title">
             Engineering &amp; Engagement <span className="t-grad">FAQ</span>
