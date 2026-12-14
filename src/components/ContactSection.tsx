@@ -137,14 +137,27 @@ export default function ContactSection({ onOpenAppointment }: ContactSectionProp
           {/* Info Side */}
           <div className="contact-v2-info-side">
             <div className="contact-v2-info-card">
-              <div style={{ borderRadius: '12px', overflow: 'hidden', marginBottom: '16px' }}>
-                <img
-                  src="/assets/team-collaboration.jpg"
-                  alt="SapCod Engineering Team Collaboration"
-                  style={{ width: '100%', height: '165px', objectFit: 'cover', display: 'block' }}
-                />
-              </div>
-              <h3>📍 Global &amp; Regional Offices</h3>
+              <h3 style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '10px',
+                    background: 'rgba(59, 130, 246, 0.12)',
+                    border: '1px solid rgba(59, 130, 246, 0.25)',
+                    flexShrink: 0,
+                  }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                </span>
+                Global &amp; Regional Offices
+              </h3>
               <p>
                 Headquartered in India&apos;s premier tech hub, serving enterprise clients across
                 15+ countries globally.

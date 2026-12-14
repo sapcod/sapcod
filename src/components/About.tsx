@@ -34,41 +34,22 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
 
         {/* Main Content Grid */}
         <div className="about-v3-main">
-          {/* Left: Human Studio Photography + Founder Card */}
-          <div className="about-v3-visual" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {/* Left: SapCod Banner + Founder Card */}
+          <div className="about-v3-visual" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
             <div
               style={{
-                borderRadius: '18px',
+                borderRadius: '16px',
                 overflow: 'hidden',
                 border: '1px solid var(--surface-border)',
-                boxShadow: '0 20px 45px rgba(2, 6, 23, 0.25)',
-                position: 'relative',
+                boxShadow: '0 16px 36px rgba(2, 6, 23, 0.22)',
+                background: '#0b1120',
               }}
             >
               <img
-                src="/assets/hero-engineering-studio.jpg"
-                alt="SapCod Innovation Lab Engineering Studio"
-                style={{ width: '100%', height: '270px', objectFit: 'cover', display: 'block' }}
+                src="/assets/sapcod-founder-banner.jpg"
+                alt="SapCod Innovation Lab - Innovate, Build, Transform"
+                style={{ width: '100%', height: 'auto', maxHeight: '195px', objectFit: 'cover', objectPosition: 'center', display: 'block' }}
               />
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  padding: '16px 20px',
-                  background: 'linear-gradient(180deg, transparent 0%, rgba(6, 9, 19, 0.88) 100%)',
-                  color: '#f8fafc',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  fontSize: '0.82rem',
-                  fontWeight: 600,
-                }}
-              >
-                <span>New Delhi Engineering Studio &bull; Global Delivery</span>
-                <span style={{ color: '#38bdf8' }}>Est. 2020</span>
-              </div>
             </div>
 
             {/* Founder Message Card */}
@@ -80,8 +61,8 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                 borderRadius: '18px',
                 padding: '22px',
                 display: 'flex',
-                gap: '18px',
-                alignItems: 'flex-start',
+                gap: '20px',
+                alignItems: 'center',
                 boxShadow: '0 14px 34px rgba(2, 6, 23, 0.14)',
               }}
             >
@@ -89,13 +70,14 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                 src="/assets/founder-sanjeev.jpg"
                 alt="Sanjeev Kumar - Founder & CEO, SapCod Innovation Lab"
                 style={{
-                  width: '82px',
-                  height: '82px',
+                  width: '132px',
+                  height: '154px',
                   borderRadius: '14px',
                   objectFit: 'cover',
                   objectPosition: 'top center',
                   flexShrink: 0,
                   border: '2px solid rgba(59, 130, 246, 0.45)',
+                  boxShadow: '0 8px 20px rgba(2, 6, 23, 0.2)',
                 }}
               />
               <div style={{ flex: 1 }}>
