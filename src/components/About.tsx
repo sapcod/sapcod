@@ -34,25 +34,25 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
 
         {/* Main Content Grid */}
         <div className="about-v3-main">
-          {/* Left: SapCod Banner + Founder Card */}
-          <div className="about-v3-visual" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          {/* Left: Full SapCod Banner + Founder Card (Right-Side Large Portrait) */}
+          <div className="about-v3-visual" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div
               style={{
-                borderRadius: '16px',
+                borderRadius: '18px',
                 overflow: 'hidden',
                 border: '1px solid var(--surface-border)',
-                boxShadow: '0 16px 36px rgba(2, 6, 23, 0.22)',
+                boxShadow: '0 18px 40px rgba(2, 6, 23, 0.22)',
                 background: '#0b1120',
               }}
             >
               <img
                 src="/assets/sapcod-founder-banner.jpg"
-                alt="SapCod Innovation Lab - Innovate, Build, Transform"
-                style={{ width: '100%', height: 'auto', maxHeight: '195px', objectFit: 'cover', objectPosition: 'center', display: 'block' }}
+                alt="SapCod Innovation Lab - Ideas Today, Impact Tomorrow"
+                style={{ width: '100%', height: 'auto', display: 'block' }}
               />
             </div>
 
-            {/* Founder Message Card */}
+            {/* Founder Message Card with Large Right-Side Portrait */}
             <div
               className="about-v3-founder-card"
               style={{
@@ -63,30 +63,17 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                 display: 'flex',
                 gap: '20px',
                 alignItems: 'center',
+                justifyContent: 'space-between',
                 boxShadow: '0 14px 34px rgba(2, 6, 23, 0.14)',
               }}
             >
-              <img
-                src="/assets/founder-sanjeev.jpg"
-                alt="Sanjeev Kumar - Founder & CEO, SapCod Innovation Lab"
-                style={{
-                  width: '132px',
-                  height: '154px',
-                  borderRadius: '14px',
-                  objectFit: 'cover',
-                  objectPosition: 'top center',
-                  flexShrink: 0,
-                  border: '2px solid rgba(59, 130, 246, 0.45)',
-                  boxShadow: '0 8px 20px rgba(2, 6, 23, 0.2)',
-                }}
-              />
-              <div style={{ flex: 1 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                   <div>
-                    <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                    <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-main)' }}>
                       Sanjeev Kumar
                     </h4>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#3b82f6', marginTop: '2px' }}>
+                    <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#3b82f6', marginTop: '2px' }}>
                       Founder &amp; Principal Architect, SapCod
                     </div>
                   </div>
@@ -112,10 +99,25 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                     <i className="fab fa-linkedin"></i> LinkedIn
                   </a>
                 </div>
-                <p style={{ margin: '10px 0 0', fontSize: '0.88rem', lineHeight: 1.6, color: 'var(--text-muted)' }}>
+                <p style={{ margin: '10px 0 0', fontSize: '0.88rem', lineHeight: 1.62, color: 'var(--text-muted)' }}>
                   &ldquo;When we started SapCod, our goal was simple: build software that people actually enjoy using and can rely on every single day. Whether it is a SEBI compliance platform, a trading bridge, or an enterprise web app, we treat every project with personal accountability and honest engineering.&rdquo;
                 </p>
               </div>
+
+              <img
+                src="/assets/founder-sanjeev.jpg"
+                alt="Sanjeev Kumar - Founder & CEO, SapCod Innovation Lab"
+                style={{
+                  width: '152px',
+                  height: '176px',
+                  borderRadius: '14px',
+                  objectFit: 'cover',
+                  objectPosition: 'top center',
+                  flexShrink: 0,
+                  border: '2px solid rgba(59, 130, 246, 0.45)',
+                  boxShadow: '0 10px 24px rgba(2, 6, 23, 0.22)',
+                }}
+              />
             </div>
           </div>
 
