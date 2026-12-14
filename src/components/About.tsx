@@ -64,32 +64,56 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
 
         {/* Main Content Grid */}
         <div className="about-v3-main">
-          {/* Left: Founder Card (3x Large Portrait) */}
+          {/* Left: Full-Bleed Founder Card with 90% Translucent Bottom Message */}
           <div className="about-v3-visual">
-
-            {/* Founder Message Card with 3x Large Portrait */}
             <div
               className="about-v3-founder-card"
               style={{
-                background: 'var(--surface-card)',
+                position: 'relative',
+                width: '100%',
+                minHeight: '520px',
+                borderRadius: '20px',
+                overflow: 'hidden',
                 border: '1px solid var(--surface-border)',
-                borderRadius: '18px',
-                padding: '24px',
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '24px',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                boxShadow: '0 14px 34px rgba(2, 6, 23, 0.14)',
+                boxShadow: '0 22px 50px rgba(2, 6, 23, 0.28)',
               }}
             >
-              <div style={{ flex: '1 1 240px', minWidth: 0 }}>
+              <img
+                src="/assets/founder-sanjeev.jpg"
+                alt="Sanjeev Kumar - Founder & Principal Architect, SapCod Innovation Lab"
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  objectPosition: 'top center',
+                  display: 'block',
+                }}
+              />
+
+              {/* Bottom 90% Translucent Overlay with Short Founder Message */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: '16px',
+                  right: '16px',
+                  bottom: '16px',
+                  background: 'rgba(11, 17, 32, 0.90)',
+                  backdropFilter: 'blur(10px)',
+                  WebkitBackdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(255, 255, 255, 0.14)',
+                  borderRadius: '14px',
+                  padding: '16px 18px',
+                  color: '#f8fafc',
+                }}
+              >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
                   <div>
-                    <h4 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                    <h4 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 700, color: '#ffffff' }}>
                       Sanjeev Kumar
                     </h4>
-                    <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#3b82f6', marginTop: '3px' }}>
+                    <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#38bdf8', marginTop: '2px' }}>
                       Founder &amp; Principal Architect, SapCod
                     </div>
                   </div>
@@ -102,12 +126,12 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '5px',
-                      padding: '6px 12px',
+                      padding: '5px 11px',
                       borderRadius: '8px',
-                      background: 'rgba(10, 102, 194, 0.12)',
-                      border: '1px solid rgba(10, 102, 194, 0.28)',
-                      color: '#0a66c2',
-                      fontSize: '0.78rem',
+                      background: 'rgba(56, 189, 248, 0.14)',
+                      border: '1px solid rgba(56, 189, 248, 0.32)',
+                      color: '#7dd3fc',
+                      fontSize: '0.75rem',
                       fontWeight: 600,
                       textDecoration: 'none',
                     }}
@@ -115,25 +139,10 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                     <i className="fab fa-linkedin"></i> LinkedIn
                   </a>
                 </div>
-                <p style={{ margin: '14px 0 0', fontSize: '0.92rem', lineHeight: 1.65, color: 'var(--text-muted)' }}>
-                  &ldquo;When we started SapCod, our goal was simple: build software that people actually enjoy using and can rely on every single day. Whether it is a SEBI compliance platform, a trading bridge, or an enterprise web app, we treat every project with personal accountability and honest engineering.&rdquo;
+                <p style={{ margin: '10px 0 0', fontSize: '0.84rem', lineHeight: 1.55, color: '#cbd5e1' }}>
+                  &ldquo;We build reliable software, SEBI compliance platforms, and trading systems with personal accountability and honest engineering.&rdquo;
                 </p>
               </div>
-
-              <img
-                src="/assets/founder-sanjeev.jpg"
-                alt="Sanjeev Kumar - Founder & CEO, SapCod Innovation Lab"
-                style={{
-                  width: '240px',
-                  height: '260px',
-                  borderRadius: '16px',
-                  objectFit: 'cover',
-                  objectPosition: 'top center',
-                  flexShrink: 0,
-                  border: '2px solid rgba(59, 130, 246, 0.45)',
-                  boxShadow: '0 14px 30px rgba(2, 6, 23, 0.25)',
-                }}
-              />
             </div>
           </div>
 
