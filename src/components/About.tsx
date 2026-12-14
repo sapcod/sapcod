@@ -16,8 +16,38 @@ interface AboutProps {
 
 export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
   return (
-    <section className="about-premium-v3" id="about">
-      <div className="container">
+    <section
+      className="about-premium-v3"
+      id="about"
+      style={{ position: 'relative', overflow: 'hidden' }}
+    >
+      {/* Subtle Full-Width Background Image */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundImage: 'url(/assets/sapcod-founder-banner.jpg)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center right',
+          opacity: 0.12,
+          pointerEvents: 'none',
+          zIndex: 0,
+        }}
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'linear-gradient(180deg, var(--canvas-primary) 0%, transparent 22%, transparent 78%, var(--canvas-primary) 100%)',
+          pointerEvents: 'none',
+          zIndex: 0,
+        }}
+      />
+
+      <div className="container" style={{ position: 'relative', zIndex: 1 }}>
         {/* Section Header */}
         <div className="about-v3-header">
           <span className="about-v3-chip">
@@ -34,46 +64,32 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
 
         {/* Main Content Grid */}
         <div className="about-v3-main">
-          {/* Left: Full SapCod Banner + Founder Card (Right-Side Large Portrait) */}
-          <div className="about-v3-visual" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <div
-              style={{
-                borderRadius: '18px',
-                overflow: 'hidden',
-                border: '1px solid var(--surface-border)',
-                boxShadow: '0 18px 40px rgba(2, 6, 23, 0.22)',
-                background: '#0b1120',
-              }}
-            >
-              <img
-                src="/assets/sapcod-founder-banner.jpg"
-                alt="SapCod Innovation Lab - Ideas Today, Impact Tomorrow"
-                style={{ width: '100%', height: 'auto', display: 'block' }}
-              />
-            </div>
+          {/* Left: Founder Card (3x Large Portrait) */}
+          <div className="about-v3-visual">
 
-            {/* Founder Message Card with Large Right-Side Portrait */}
+            {/* Founder Message Card with 3x Large Portrait */}
             <div
               className="about-v3-founder-card"
               style={{
                 background: 'var(--surface-card)',
                 border: '1px solid var(--surface-border)',
                 borderRadius: '18px',
-                padding: '22px',
+                padding: '24px',
                 display: 'flex',
-                gap: '20px',
+                flexWrap: 'wrap',
+                gap: '24px',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 boxShadow: '0 14px 34px rgba(2, 6, 23, 0.14)',
               }}
             >
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+              <div style={{ flex: '1 1 240px', minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
                   <div>
-                    <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                    <h4 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-main)' }}>
                       Sanjeev Kumar
                     </h4>
-                    <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#3b82f6', marginTop: '2px' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#3b82f6', marginTop: '3px' }}>
                       Founder &amp; Principal Architect, SapCod
                     </div>
                   </div>
@@ -86,12 +102,12 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '5px',
-                      padding: '5px 10px',
+                      padding: '6px 12px',
                       borderRadius: '8px',
                       background: 'rgba(10, 102, 194, 0.12)',
                       border: '1px solid rgba(10, 102, 194, 0.28)',
                       color: '#0a66c2',
-                      fontSize: '0.75rem',
+                      fontSize: '0.78rem',
                       fontWeight: 600,
                       textDecoration: 'none',
                     }}
@@ -99,7 +115,7 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                     <i className="fab fa-linkedin"></i> LinkedIn
                   </a>
                 </div>
-                <p style={{ margin: '10px 0 0', fontSize: '0.88rem', lineHeight: 1.62, color: 'var(--text-muted)' }}>
+                <p style={{ margin: '14px 0 0', fontSize: '0.92rem', lineHeight: 1.65, color: 'var(--text-muted)' }}>
                   &ldquo;When we started SapCod, our goal was simple: build software that people actually enjoy using and can rely on every single day. Whether it is a SEBI compliance platform, a trading bridge, or an enterprise web app, we treat every project with personal accountability and honest engineering.&rdquo;
                 </p>
               </div>
@@ -108,14 +124,14 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                 src="/assets/founder-sanjeev.jpg"
                 alt="Sanjeev Kumar - Founder & CEO, SapCod Innovation Lab"
                 style={{
-                  width: '152px',
-                  height: '176px',
-                  borderRadius: '14px',
+                  width: '240px',
+                  height: '260px',
+                  borderRadius: '16px',
                   objectFit: 'cover',
                   objectPosition: 'top center',
                   flexShrink: 0,
                   border: '2px solid rgba(59, 130, 246, 0.45)',
-                  boxShadow: '0 10px 24px rgba(2, 6, 23, 0.22)',
+                  boxShadow: '0 14px 30px rgba(2, 6, 23, 0.25)',
                 }}
               />
             </div>
