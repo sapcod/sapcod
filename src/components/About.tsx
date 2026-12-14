@@ -71,7 +71,7 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
               style={{
                 position: 'relative',
                 width: '100%',
-                minHeight: '520px',
+                minHeight: '620px',
                 borderRadius: '20px',
                 overflow: 'hidden',
                 border: '1px solid var(--surface-border)',
