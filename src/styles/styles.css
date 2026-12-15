@@ -7,44 +7,46 @@
 
 /* ===== CSS Variables / Root (Swiss Minimalism) ===== */
 :root {
-    /* Light Theme (Swiss Minimalism) */
-    --primary-color: #0066ff;
-    --primary-hover: #0052cc;
-    --secondary-color: #10b981;
-    --secondary-hover: #059669;
-    --bg-primary: #ffffff;
-    --bg-secondary: #f8fafc;
-    --bg-tertiary: #f1f5f9;
-    --text-primary: #090d16;
+    /* Clean Fintech SaaS Design System (Default Light Theme) */
+    --primary-color: #0B5D6B;
+    --primary-hover: #084853;
+    --secondary-color: #059669;
+    --secondary-hover: #047857;
+    --accent-mint: #45C4D6;
+    --active-tint: #E6F7FA;
+    --bg-primary: #FFFFFF;
+    --bg-secondary: #F4FAFB;
+    --bg-tertiary: #E6F7FA;
+    --text-primary: #0F172A;
     --text-secondary: #475569;
-    --text-light: #64748b;
-    --border-color: rgba(15, 23, 42, 0.08);
-    --card-bg: #ffffff;
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    --shadow-lg: 0 10px 30px -10px rgba(0, 0, 0, 0.06);
-    --header-bg: rgba(255, 255, 255, 0.92);
-    --footer-bg: #ffffff;
+    --text-light: #64748B;
+    --border-color: #E2ECEF;
+    --card-bg: #FFFFFF;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 12px 32px -10px rgba(11, 93, 107, 0.10);
+    --header-bg: rgba(255, 255, 255, 0.94);
+    --footer-bg: #FFFFFF;
     --footer-text: #475569;
-    --gradient-1: #0066ff;
-    --gradient-2: #10b981;
+    --gradient-1: #0B5D6B;
+    --gradient-2: #45C4D6;
     --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Dark Theme (Swiss Minimalism) */
+/* Dark Theme Override */
 [data-theme="dark"] {
-    --bg-primary: #090d16;
-    --bg-secondary: #0f1523;
-    --bg-tertiary: #151d30;
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-light: #64748b;
-    --border-color: rgba(255, 255, 255, 0.08);
-    --card-bg: #0f1523;
+    --bg-primary: #071015;
+    --bg-secondary: #0C1A22;
+    --bg-tertiary: #11242F;
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-light: #64748B;
+    --border-color: rgba(69, 196, 214, 0.16);
+    --card-bg: #0E1F28;
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
     --shadow-lg: 0 15px 40px -10px rgba(0, 0, 0, 0.6);
-    --header-bg: rgba(9, 13, 22, 0.92);
-    --footer-bg: #060911;
-    --footer-text: #94a3b8;
+    --header-bg: rgba(7, 16, 21, 0.92);
+    --footer-bg: #060D11;
+    --footer-text: #94A3B8;
 }
 
 /* ===== Reset & Base Styles ===== */

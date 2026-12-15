@@ -104,19 +104,19 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
   const [pricingMap, setPricingMap] = useState<Record<string, ServicePriceItem>>(DEFAULT_SERVICE_PRICING);
 
   const dropdownCloseTimer = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    // Theme initialization
-    const savedTheme = (localStorage.getItem('sapcod-theme') as 'dark' | 'light') || 'dark';
+    // Theme initialization (Clean Fintech SaaS Light Default)
+    const savedTheme = (localStorage.getItem('sapcod-fintech-theme') as 'dark' | 'light') || 'light';
     setTheme(savedTheme);
     document.documentElement.setAttribute('data-theme', savedTheme);
 
     const handleThemeEvent = (e: any) => {
-      const newTheme = e.detail?.theme || (localStorage.getItem('sapcod-theme') as 'dark' | 'light') || 'dark';
+      const newTheme = e.detail?.theme || (localStorage.getItem('sapcod-fintech-theme') as 'dark' | 'light') || 'light';
       setTheme(newTheme);
       document.documentElement.setAttribute('data-theme', newTheme);
     };
@@ -172,6 +172,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(nextTheme);
     document.documentElement.setAttribute('data-theme', nextTheme);
+    localStorage.setItem('sapcod-fintech-theme', nextTheme);
     localStorage.setItem('sapcod-theme', nextTheme);
     window.dispatchEvent(new CustomEvent('sapcod-theme-change', { detail: { theme: nextTheme } }));
   };
@@ -365,9 +366,9 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                             padding: '10px 12px',
                             marginTop: '12px',
                             borderRadius: '10px',
-                            background: 'rgba(16, 185, 129, 0.1)',
-                            border: '1px solid rgba(16, 185, 129, 0.25)',
-                            color: '#10b981',
+                            background: '#ECFDF5',
+                            border: '1px solid #A7F3D0',
+                            color: '#059669',
                             fontSize: '0.82rem',
                             fontWeight: 700,
                             textDecoration: 'none',
@@ -432,7 +433,8 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                   className="sapcod-nav-link-v2"
                   onClick={closeMenus}
                   style={{
-                    color: pathname === '/sebi-ra-ia-automation' ? '#10b981' : undefined,
+                    color: pathname === '/sebi-ra-ia-automation' ? '#0B5D6B' : undefined,
+                    background: pathname === '/sebi-ra-ia-automation' ? '#E6F7FA' : undefined,
                   }}
                 >
                   SEBI RA/IA Software
@@ -516,9 +518,9 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                 type="button"
                 className="nav-book-btn"
                 style={{
-                  background: 'rgba(51, 153, 102, 0.15)',
-                  border: '1px solid rgba(51, 153, 102, 0.4)',
-                  color: '#339966',
+                  background: '#ECFDF5',
+                  border: '1px solid #A7F3D0',
+                  color: '#059669',
                   padding: '9px 16px',
                   borderRadius: '10px',
                   fontWeight: 600,
@@ -588,17 +590,17 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
               style={{
                 fontSize: '0.68rem',
                 fontWeight: 700,
-                color: '#10b981',
-                background: 'rgba(16, 185, 129, 0.1)',
+                color: '#059669',
+                background: '#ECFDF5',
                 padding: '3px 8px',
                 borderRadius: '12px',
-                border: '1px solid rgba(16, 185, 129, 0.25)',
+                border: '1px solid #A7F3D0',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '5px',
               }}
             >
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }}></span>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#059669' }}></span>
               Architects Online
             </span>
           </div>
@@ -637,7 +639,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                 onClick={() => setMobileServicesOpen(!mobileServicesOpen)}
               >
                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <i className="fas fa-layer-group" style={{ color: '#0066ff' }}></i>
+                  <i className="fas fa-layer-group" style={{ color: '#0B5D6B' }}></i>
                   Services &amp; Capabilities
                 </span>
                 <i className="fas fa-chevron-down chevron"></i>
@@ -650,8 +652,8 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                     href="/#services"
                     className="mobile-service-card"
                     style={{
-                      background: 'rgba(0, 102, 255, 0.08)',
-                      borderColor: 'rgba(0, 102, 255, 0.25)',
+                      background: '#E6F7FA',
+                      borderColor: '#45C4D6',
                       padding: '10px 12px',
                     }}
                     onClick={(e) => handleAnchorNav(e, 'services')}
@@ -660,7 +662,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                       <i className="fas fa-arrow-right"></i>
                     </div>
                     <div className="mobile-service-info">
-                      <div className="mobile-service-name" style={{ color: '#0066ff' }}>
+                      <div className="mobile-service-name" style={{ color: '#0B5D6B' }}>
                         All Enterprise Capabilities &rarr;
                       </div>
                       <div className="mobile-service-meta">
@@ -689,8 +691,8 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                                 fontSize: '0.66rem',
                                 padding: '2px 6px',
                                 borderRadius: '4px',
-                                background: 'rgba(0, 102, 255, 0.1)',
-                                color: '#0066ff',
+                                background: '#E6F7FA',
+                                color: '#0B5D6B',
                                 fontWeight: 700,
                               }}
                             >
@@ -715,15 +717,15 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                       margin: '10px 4px 6px',
                       padding: '12px 14px',
                       borderRadius: '10px',
-                      background: 'rgba(16, 185, 129, 0.06)',
-                      border: '1px solid rgba(16, 185, 129, 0.2)',
+                      background: '#F4FAFB',
+                      border: '1px solid #E2ECEF',
                     }}
                   >
-                    <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#10b981', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }}></span>
+                    <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#059669', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#059669' }}></span>
                       Talk to Principal Engineer
                     </div>
-                    <p style={{ fontSize: '0.74rem', color: 'var(--text-muted, #94a3b8)', margin: '0 0 10px 0', lineHeight: 1.4 }}>
+                    <p style={{ fontSize: '0.74rem', color: 'var(--text-muted, #475569)', margin: '0 0 10px 0', lineHeight: 1.4 }}>
                       1-on-1 technical review, flexible scope &amp; fast-track delivery.
                     </p>
                     <div style={{ display: 'flex', gap: '6px' }}>
@@ -737,7 +739,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                           flex: 1,
                           padding: '6px 10px',
                           borderRadius: '6px',
-                          background: '#10b981',
+                          background: '#0B5D6B',
                           color: '#fff',
                           border: 'none',
                           fontSize: '0.74rem',
@@ -779,7 +781,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
 
             <Link href="/sebi-ra-ia-automation" className="mobile-nav-link" onClick={closeMenus}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <i className="fas fa-shield-halved" style={{ color: '#10b981' }}></i> SEBI RA/IA Software
+                <i className="fas fa-shield-halved" style={{ color: '#059669' }}></i> SEBI RA/IA Software
               </span>
               <i className="fas fa-chevron-right" style={{ fontSize: '0.72rem', opacity: 0.4 }}></i>
             </Link>
@@ -804,24 +806,24 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                 marginTop: '12px',
                 padding: '14px 16px',
                 borderRadius: '12px',
-                background: 'rgba(0, 102, 255, 0.04)',
-                border: '1px solid rgba(0, 102, 255, 0.12)',
+                background: '#F4FAFB',
+                border: '1px solid #E2ECEF',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.86rem', fontWeight: 600 }}>
-                <i className={theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun'} style={{ color: theme === 'dark' ? '#fbbf24' : '#0284c7' }}></i>
+                <i className={theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun'} style={{ color: theme === 'dark' ? '#45C4D6' : '#0B5D6B' }}></i>
                 <span>Appearance</span>
               </div>
               <button
                 type="button"
                 onClick={toggleTheme}
                 style={{
-                  background: theme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-                  border: '1px solid rgba(0, 102, 255, 0.25)',
-                  color: theme === 'dark' ? '#fbbf24' : '#0284c7',
+                  background: theme === 'dark' ? 'rgba(69, 196, 214, 0.14)' : '#E6F7FA',
+                  border: '1px solid #45C4D6',
+                  color: theme === 'dark' ? '#45C4D6' : '#0B5D6B',
                   padding: '6px 14px',
                   borderRadius: '20px',
                   fontSize: '0.78rem',
@@ -873,9 +875,9 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
               onClick={closeMenus}
               style={{
                 textDecoration: 'none',
-                color: '#0066ff',
-                background: 'rgba(0, 102, 255, 0.1)',
-                borderColor: 'rgba(0, 102, 255, 0.3)',
+                color: '#0B5D6B',
+                background: '#E6F7FA',
+                borderColor: '#45C4D6',
               }}
             >
               <i className="fas fa-arrow-right-to-bracket"></i> Login

@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
         <!-- Header -->
         <div style="border-bottom: 2px solid #0284c7; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
           <div>
-            <div style="font-size: 1.25rem; font-weight: 800; color: #0284c7; letter-spacing: -0.5px;">SapCod Innovation Lab Pvt Ltd</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: #0284c7; letter-spacing: -0.5px;">SapCod Innovation Lab</div>
             <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">Official Enterprise Commercial Proposal &bull; Ref: ${proposalCustomId}</div>
           </div>
         </div>
@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
         <p style="font-size: 15px; margin-bottom: 16px;">Dear <strong>${companyName}</strong> Executive Team,</p>
 
         <p style="font-size: 15px; margin-bottom: 18px;">
-          Following our in-depth research on ${companyName}'s digital operations in <strong>${location}</strong>, our senior engineering architecture team at <strong>SapCod Innovation Lab Pvt Ltd</strong> has formulated this bespoke Strategic Growth &amp; Technology Roadmap.
+          Following our in-depth research on ${companyName}'s digital operations in <strong>${location}</strong>, our senior engineering architecture team at <strong>SapCod Innovation Lab</strong> has formulated this bespoke Strategic Growth &amp; Technology Roadmap.
         </p>
 
         <!-- Executive Summary & Research Audit -->
@@ -124,7 +124,7 @@ export async function POST(req: NextRequest) {
         <!-- Signoff -->
         <div style="margin-top: 28px; padding-top: 18px; border-top: 1px solid #e2e8f0; font-size: 12.5px; color: #64748b; line-height: 1.6;">
           <strong>Executive Solutions Directorate</strong> &bull; Sanjeev Kumar<br/>
-          <strong>SapCod Innovation Lab Pvt Ltd</strong><br/>
+          <strong>SapCod Innovation Lab</strong><br/>
           🌐 Corporate Portal: <a href="https://sapcod.com" style="color: #0284c7; text-decoration: none;">https://sapcod.com</a> &bull; Direct: <a href="mailto:info@sapcod.com" style="color: #0284c7; text-decoration: none;">info@sapcod.com</a><br/>
           New Delhi, India &bull; Accelerating Growth for Enterprise Partners Worldwide
         </div>

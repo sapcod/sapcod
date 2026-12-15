@@ -88,8 +88,8 @@ export default function ContactSection({ onOpenAppointment }: ContactSectionProp
             type="button"
             className="contact-v2-quick-card qc-green"
             style={{
-              background: 'rgba(51, 153, 102, 0.08)',
-              border: '1px solid rgba(51, 153, 102, 0.3)',
+              background: '#ECFDF5',
+              border: '1px solid #A7F3D0',
               cursor: 'pointer',
               textAlign: 'center',
             }}
@@ -99,10 +99,10 @@ export default function ContactSection({ onOpenAppointment }: ContactSectionProp
               <i className="fas fa-calendar-check"></i>
             </div>
             <h4>Book an Appointment</h4>
-            <p className="contact-link-text" style={{ color: '#339966' }}>
+            <p className="contact-link-text" style={{ color: '#059669' }}>
               5 Slots Daily / Timezone Auto-Converted
             </p>
-            <span style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '4px' }}>
+            <span style={{ fontSize: '0.75rem', color: '#475569', marginTop: '4px' }}>
               Instant slot confirmation
             </span>
           </button>
@@ -112,8 +112,8 @@ export default function ContactSection({ onOpenAppointment }: ContactSectionProp
             type="button"
             className="contact-v2-quick-card qc-purple"
             style={{
-              background: 'rgba(124, 58, 237, 0.08)',
-              border: '1px solid rgba(124, 58, 237, 0.3)',
+              background: '#E6F7FA',
+              border: '1px solid #45C4D6',
               cursor: 'pointer',
               textAlign: 'center',
             }}
@@ -123,10 +123,10 @@ export default function ContactSection({ onOpenAppointment }: ContactSectionProp
               <i className="fas fa-phone-volume"></i>
             </div>
             <h4>Request Scheduled Callback</h4>
-            <p className="contact-link-text" style={{ color: '#a78bfa' }}>
+            <p className="contact-link-text" style={{ color: '#0B5D6B' }}>
               Leave your number for scheduled call
             </p>
-            <span style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '4px' }}>
+            <span style={{ fontSize: '0.75rem', color: '#475569', marginTop: '4px' }}>
               Responded within business hours
             </span>
           </button>
@@ -146,12 +146,12 @@ export default function ContactSection({ onOpenAppointment }: ContactSectionProp
                     width: '34px',
                     height: '34px',
                     borderRadius: '10px',
-                    background: 'rgba(59, 130, 246, 0.12)',
-                    border: '1px solid rgba(59, 130, 246, 0.25)',
+                    background: '#E6F7FA',
+                    border: '1px solid #C5ECF2',
                     flexShrink: 0,
                   }}
                 >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B5D6B" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                     <circle cx="12" cy="10" r="3" />
                   </svg>

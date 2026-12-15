@@ -618,10 +618,10 @@ export function generateAiColdPitch(
 
   const bodyText = `Dear ${companyName} Executive Leadership,
 
-I hope this email finds you well. I am reaching out from SapCod Innovation Lab Pvt Ltd regarding digital growth and technology expansion opportunities for ${companyName} in ${location}.
+I hope this email finds you well. I am reaching out from SapCod Innovation Lab regarding digital growth and technology expansion opportunities for ${companyName} in ${location}.
 
 === ABOUT SAPCOD INNOVATION LAB ===
-SapCod Innovation Lab Pvt Ltd (https://sapcod.com) is a high-performance software engineering and digital transformation consultancy. We partner with ambitious, growth-oriented businesses to engineer resilient digital assets, automate manual workflows, and accelerate client acquisition velocity.
+SapCod Innovation Lab (https://sapcod.com) is a high-performance software engineering and digital transformation consultancy. We partner with ambitious, growth-oriented businesses to engineer resilient digital assets, automate manual workflows, and accelerate client acquisition velocity.
 
 === OUR CORE ENTERPRISE CAPABILITIES ===
 While our primary recommendation for ${companyName} is ${serviceOffered}, our full-stack engineering suite includes:
@@ -647,7 +647,7 @@ Best regards,
 
 Sanjeev Kumar
 Founder & Engineering Director
-SapCod Innovation Lab Pvt Ltd
+SapCod Innovation Lab
 🌐 Corporate Portal: https://sapcod.com
 💼 Website: https://sapcod.com
 ✉️ Direct Inquiry: info@sapcod.com`;
@@ -656,7 +656,7 @@ SapCod Innovation Lab Pvt Ltd
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b; line-height: 1.6; max-width: 640px; padding: 28px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
       <!-- Header Branding -->
       <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0284c7; padding-bottom: 14px; margin-bottom: 20px;">
-        <span style="font-size: 1.25rem; font-weight: 800; color: #0284c7; letter-spacing: -0.5px;">SapCod Innovation Lab Pvt Ltd</span>
+        <span style="font-size: 1.25rem; font-weight: 800; color: #0284c7; letter-spacing: -0.5px;">SapCod Innovation Lab</span>
         <span style="font-size: 0.78rem; font-weight: 700; color: #0369a1; background: #e0f2fe; padding: 4px 10px; border-radius: 12px;">Enterprise Technology Partner</span>
       </div>
 
@@ -709,7 +709,7 @@ SapCod Innovation Lab Pvt Ltd
       <!-- Footer Credentials -->
       <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 12.5px; color: #64748b; line-height: 1.6;">
         <strong>Sanjeev Kumar</strong> &bull; Founder &amp; Engineering Director<br/>
-        <strong>SapCod Innovation Lab Pvt Ltd</strong><br/>
+        <strong>SapCod Innovation Lab</strong><br/>
         🌐 Website: <a href="https://sapcod.com" style="color: #0284c7; text-decoration: none;">https://sapcod.com</a> &bull;
         💼 Website: <a href="https://sapcod.com" style="color: #0284c7; text-decoration: none;">sapcod.com</a> &bull;
         ✉️ Email: <a href="mailto:info@sapcod.com" style="color: #0284c7; text-decoration: none;">info@sapcod.com</a>

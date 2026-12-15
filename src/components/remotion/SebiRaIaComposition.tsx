@@ -14,16 +14,16 @@ export const SebiRaIaComposition: React.FC<CompositionProps> = ({ frame, theme }
   const rad = p * Math.PI * 2;
 
   const bg = isLight
-    ? 'radial-gradient(circle at 80% 15%, rgba(16, 185, 129, 0.10), transparent 52%), radial-gradient(circle at 15% 85%, rgba(2, 132, 199, 0.08), transparent 52%), #f8fafc'
-    : 'radial-gradient(circle at 80% 15%, rgba(16, 185, 129, 0.16), transparent 52%), radial-gradient(circle at 15% 85%, rgba(56, 189, 248, 0.12), transparent 52%), #050811';
-  const glass = isLight ? 'rgba(255, 255, 255, 0.92)' : 'rgba(13, 20, 36, 0.80)';
-  const subGlass = isLight ? 'rgba(241, 245, 249, 0.9)' : 'rgba(255, 255, 255, 0.035)';
-  const border = isLight ? 'rgba(15, 23, 42, 0.09)' : 'rgba(255, 255, 255, 0.09)';
-  const shadow = isLight ? '0 10px 28px -10px rgba(15, 23, 42, 0.09)' : '0 16px 36px -12px rgba(0, 0, 0, 0.65)';
-  const textPrimary = isLight ? '#0f172a' : '#f8fafc';
-  const textMuted = isLight ? '#64748b' : '#94a3b8';
+    ? 'radial-gradient(circle at 80% 15%, rgba(69, 196, 214, 0.12), transparent 52%), radial-gradient(circle at 15% 85%, rgba(11, 93, 107, 0.08), transparent 52%), #F4FAFB'
+    : 'radial-gradient(circle at 80% 15%, rgba(69, 196, 214, 0.16), transparent 52%), radial-gradient(circle at 15% 85%, rgba(11, 93, 107, 0.14), transparent 52%), #071015';
+  const glass = isLight ? '#FFFFFF' : 'rgba(14, 31, 40, 0.88)';
+  const subGlass = isLight ? '#F4FAFB' : 'rgba(255, 255, 255, 0.04)';
+  const border = isLight ? '#E2ECEF' : 'rgba(69, 196, 214, 0.2)';
+  const shadow = isLight ? '0 10px 28px -10px rgba(15, 23, 42, 0.07)' : '0 16px 36px -12px rgba(0, 0, 0, 0.65)';
+  const textPrimary = isLight ? '#0F172A' : '#f8fafc';
+  const textMuted = isLight ? '#475569' : '#94a3b8';
   const green = isLight ? '#059669' : '#10b981';
-  const blue = isLight ? '#0284c7' : '#38bdf8';
+  const blue = isLight ? '#0B5D6B' : '#45C4D6';
 
   // 6-Stage Client Onboarding Packet Progress (2 cycles per 8s loop)
   const pipeT = (p * 2) % 1;

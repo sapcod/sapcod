@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
           html: `
             <h2>Your Callback Request Has Been Scheduled</h2>
             <p>Dear <strong>${fullName}</strong>,</p>
-            <p>Thank you for requesting a direct technical consultation with <strong>SapCod Innovation Lab Pvt Ltd</strong>. We have prioritized your callback request in our system.</p>
+            <p>Thank you for requesting a direct technical consultation with <strong>SapCod Innovation Lab</strong>. We have prioritized your callback request in our system.</p>
             
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #10b981; border-radius:10px; padding:18px; margin:20px 0;">
               <div style="font-size:12px; text-transform:uppercase; color:#059669; font-weight:700; letter-spacing:1px; margin-bottom:8px;">Callback Booking Details:</div>
@@ -109,7 +109,7 @@ export async function POST(req: NextRequest) {
             
             <p style="margin-top:20px;">Best regards,<br/>
             <strong>Client Consultation Desk</strong><br/>
-            SapCod Innovation Lab Pvt Ltd<br/>
+            SapCod Innovation Lab<br/>
             <a href="https://sapcod.com" style="color:#0066ff; text-decoration:none;">https://sapcod.com</a></p>
           `,
         })

@@ -6,19 +6,19 @@
 
 .sapcod-contact-v2 {
     position: relative;
-    padding: 120px 0;
-    background-color: #f8fafc;
+    padding: 104px 0;
+    background-color: #F4FAFB;
     overflow: hidden;
     isolation: isolate;
-    border-top: 1px solid rgba(15, 23, 42, 0.06);
-    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    border-top: 1px solid #E2ECEF;
+    border-bottom: 1px solid #E2ECEF;
     transition: background-color 0.25s ease;
 }
 
 [data-theme="dark"] .sapcod-contact-v2 {
-    background-color: #090d16;
-    border-top-color: rgba(255, 255, 255, 0.06);
-    border-bottom-color: rgba(255, 255, 255, 0.06);
+    background-color: #0C1A22;
+    border-top-color: rgba(69, 196, 214, 0.16);
+    border-bottom-color: rgba(69, 196, 214, 0.16);
 }
 
 /* Background elements */
@@ -47,35 +47,35 @@
     align-items: center;
     gap: 8px;
     padding: 6px 12px;
-    background: rgba(0, 102, 255, 0.06);
-    border: 1px solid rgba(0, 102, 255, 0.16);
-    border-radius: 6px;
+    background: #E6F7FA;
+    border: 1px solid #C5ECF2;
+    border-radius: 999px;
     font-family: var(--font-code, monospace);
     font-size: 0.72rem;
-    font-weight: 600;
-    color: #0066ff;
+    font-weight: 700;
+    color: #0B5D6B;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     margin-bottom: 20px;
 }
 
 [data-theme="dark"] .contact-v2-chip {
-    background: rgba(0, 102, 255, 0.1);
-    border-color: rgba(0, 102, 255, 0.25);
-    color: #60a5fa;
+    background: rgba(69, 196, 214, 0.12);
+    border-color: rgba(69, 196, 214, 0.28);
+    color: #45C4D6;
 }
 
 .contact-v2-chip .chip-pulse {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #10b981;
+    background: #059669;
 }
 
 .contact-v2-title {
     font-size: clamp(2.2rem, 4.2vw, 3.2rem);
     font-weight: 800;
-    color: #090d16;
+    color: #0F172A;
     margin-bottom: 16px;
     line-height: 1.15;
     letter-spacing: -0.03em;
@@ -86,7 +86,7 @@
 }
 
 .contact-v2-title .t-grad {
-    color: #0066ff;
+    color: #0B5D6B;
     background: none;
     -webkit-text-fill-color: initial;
     animation: none;
@@ -113,10 +113,10 @@
 
 .contact-v2-quick-card {
     background: #ffffff;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 24px 20px;
     text-align: left;
-    border: 1px solid rgba(15, 23, 42, 0.08);
+    border: 1px solid #E2ECEF;
     transition: border-color 0.2s, transform 0.2s;
     text-decoration: none;
     display: flex;
@@ -125,19 +125,19 @@
 }
 
 [data-theme="dark"] .contact-v2-quick-card {
-    background: #0f1523 !important;
-    border-color: rgba(255, 255, 255, 0.08) !important;
+    background: #0E1F28 !important;
+    border-color: rgba(69, 196, 214, 0.16) !important;
 }
 
 .contact-v2-quick-card:hover {
-    border-color: #0066ff !important;
+    border-color: #45C4D6 !important;
     transform: translateY(-2px);
 }
 
 .quick-card-icon {
     width: 36px;
     height: 36px;
-    border-radius: 6px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -145,14 +145,14 @@
     margin-bottom: 16px;
 }
 
-.quick-card-icon.qci-blue { background: rgba(0, 102, 255, 0.08); color: #0066ff; }
-.quick-card-icon.qci-green { background: rgba(16, 185, 129, 0.08); color: #10b981; }
-.quick-card-icon.qci-purple { background: rgba(0, 102, 255, 0.08); color: #0066ff; }
+.quick-card-icon.qci-blue { background: #E6F7FA; color: #0B5D6B; }
+.quick-card-icon.qci-green { background: #ECFDF5; color: #059669; }
+.quick-card-icon.qci-purple { background: #E6F7FA; color: #0B5D6B; }
 
 .contact-v2-quick-card h4 {
     font-size: 0.95rem;
     font-weight: 700;
-    color: #090d16;
+    color: #0F172A;
     margin-bottom: 4px;
     letter-spacing: -0.01em;
 }
@@ -163,7 +163,7 @@
 
 .contact-v2-quick-card .contact-link-text {
     font-family: var(--font-code, monospace);
-    color: #0066ff;
+    color: #0B5D6B;
     font-weight: 600;
     font-size: 0.85rem;
 }
@@ -262,12 +262,12 @@
 
 .hours-row .time {
     font-family: var(--font-code, monospace);
-    color: #0066ff;
+    color: #0B5D6B;
     font-weight: 600;
 }
 
 .hours-row.closed .time {
-    color: #ef4444;
+    color: #E11D48;
 }
 
 /* Social Links */
@@ -299,8 +299,8 @@
 }
 
 .contact-v2-social a:hover {
-    background: #0066ff;
-    border-color: #0066ff;
+    background: #0B5D6B;
+    border-color: #0B5D6B;
     color: #ffffff;
     transform: translateY(-2px);
 }
@@ -308,27 +308,27 @@
 /* Map Bento Card */
 .contact-v2-map {
     border-radius: 12px;
-    border: 1px solid rgba(15, 23, 42, 0.08);
+    border: 1px solid #E2ECEF;
     height: 180px;
-    background: #f8fafc;
+    background: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-direction: column;
     gap: 8px;
-    color: #64748b;
+    color: #475569;
     font-size: 0.88rem;
 }
 
 [data-theme="dark"] .contact-v2-map {
-    background: #0f1523;
-    border-color: rgba(255, 255, 255, 0.08);
+    background: #0E1F28;
+    border-color: rgba(69, 196, 214, 0.16);
     color: #94a3b8;
 }
 
 .contact-v2-map i {
     font-size: 2rem;
-    color: #0066ff;
+    color: #0B5D6B;
 }
 
 .contact-v2-map p {
@@ -414,10 +414,10 @@
 .contact-v2-form-group input,
 .contact-v2-form-group textarea {
     padding: 11px 14px;
-    border-radius: 8px;
-    border: 1px solid rgba(15, 23, 42, 0.12);
+    border-radius: 10px;
+    border: 1px solid #E2ECEF;
     background: #ffffff;
-    color: #090d16;
+    color: #0F172A;
     font-size: 0.88rem;
     font-family: inherit;
     outline: none;
@@ -427,23 +427,23 @@
 
 [data-theme="dark"] .contact-v2-form-group input,
 [data-theme="dark"] .contact-v2-form-group textarea {
-    background: #090d16;
-    border-color: rgba(255, 255, 255, 0.1);
+    background: #071015;
+    border-color: rgba(69, 196, 214, 0.2);
     color: #f8fafc;
 }
 
 .contact-v2-form-group input:focus,
 .contact-v2-form-group textarea:focus {
-    border-color: #0066ff;
-    box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.15);
+    border-color: #45C4D6;
+    box-shadow: 0 0 0 3px rgba(69, 196, 214, 0.22);
 }
 
 .contact-v2-submit-btn {
     width: 100%;
     padding: 12px 24px;
-    border-radius: 8px;
-    border: 1px solid #0066ff;
-    background: #0066ff;
+    border-radius: 10px;
+    border: 1px solid #0B5D6B;
+    background: #0B5D6B;
     color: #ffffff;
     font-weight: 600;
     font-size: 0.9rem;
@@ -456,8 +456,8 @@
 }
 
 .contact-v2-submit-btn:hover {
-    background: #0052cc;
-    border-color: #0052cc;
+    background: #084853;
+    border-color: #084853;
     transform: translateY(-1px);
 }
 

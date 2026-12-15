@@ -8,6 +8,9 @@ import TaskKanbanBoard from '@/components/TaskKanbanBoard';
 import TeamChatWidget from '@/components/TeamChatWidget';
 import ProjectDeliveryManager from '@/components/portal/ProjectDeliveryManager';
 import BillingInvoicesManager from '@/components/portal/BillingInvoicesManager';
+import ClientLogosManager from '@/components/portal/ClientLogosManager';
+import LiveSupportDesk from '@/components/portal/LiveSupportDesk';
+import AdminCrmWorkspace from '@/components/portal/AdminCrmWorkspace';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 
 export default function ManagerPortalPage() {
@@ -28,6 +31,9 @@ export default function ManagerPortalPage() {
     | 'appointments-desk'
     | 'quotes-leads'
     | 'pricing-manager'
+    | 'client-logos'
+    | 'crm-hub'
+    | 'support-desk'
     | 'popups'
   >('command-center');
   const [loading, setLoading] = useState(true);
@@ -477,6 +483,30 @@ export default function ManagerPortalPage() {
           </button>
           <button
             type="button"
+            className={`portal-nav-btn ${activeTab === 'client-logos' ? 'active' : ''}`}
+            onClick={() => setActiveTab('client-logos')}
+          >
+            <i className="fas fa-building"></i>
+            <span>Client Logos</span>
+          </button>
+          <button
+            type="button"
+            className={`portal-nav-btn ${activeTab === 'crm-hub' ? 'active' : ''}`}
+            onClick={() => setActiveTab('crm-hub')}
+          >
+            <i className="fas fa-briefcase"></i>
+            <span>CRM &amp; Work Sync</span>
+          </button>
+          <button
+            type="button"
+            className={`portal-nav-btn ${activeTab === 'support-desk' ? 'active' : ''}`}
+            onClick={() => setActiveTab('support-desk')}
+          >
+            <i className="fas fa-headset"></i>
+            <span>Live Support Chat</span>
+          </button>
+          <button
+            type="button"
             className={`portal-nav-btn ${activeTab === 'popups' ? 'active' : ''}`}
             onClick={() => setActiveTab('popups')}
           >
@@ -519,6 +549,9 @@ export default function ManagerPortalPage() {
                 {activeTab === 'client-projects' && 'Client Projects & Delivery Updates'}
                 {activeTab === 'client-billing' && 'Client Billing & Invoices'}
                 {activeTab === 'pricing-manager' && 'Service Pricing'}
+                {activeTab === 'client-logos' && 'Client Logos & Brands Manager'}
+                {activeTab === 'crm-hub' && 'CRM, Work Distribution & Payment Approvals'}
+                {activeTab === 'support-desk' && 'Client Support & Live Chat'}
                 {activeTab === 'popups' && 'Promo Banners'}
               </h1>
               <span className="pulse-indicator" style={{ color: '#0066ff' }}>
@@ -1054,6 +1087,10 @@ export default function ManagerPortalPage() {
             </div>
           </div>
         )}
+
+        {activeTab === 'client-logos' && <ClientLogosManager />}
+        {activeTab === 'crm-hub' && <AdminCrmWorkspace initialSection="crm" />}
+        {activeTab === 'support-desk' && <LiveSupportDesk mode="team" />}
 
         {/* ========================================================================= */}
         {/* TAB 5: PRICING MANAGER */}

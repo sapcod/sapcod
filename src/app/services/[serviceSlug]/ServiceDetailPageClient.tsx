@@ -288,11 +288,11 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
           <div className="container" style={{ position: 'relative', zIndex: 2 }}>
             {/* Breadcrumb Navigation */}
             <div className="sp-text-muted" style={{ marginBottom: '22px', fontSize: '0.85rem' }}>
-              <Link href="/" style={{ color: '#0066ff', textDecoration: 'none', fontWeight: 600 }}>
+              <Link href="/" style={{ color: '#0B5D6B', textDecoration: 'none', fontWeight: 600 }}>
                 Home
               </Link>{' '}
               <span style={{ margin: '0 8px', opacity: 0.5 }}>/</span>{' '}
-              <Link href="/#services" style={{ color: '#0066ff', textDecoration: 'none', fontWeight: 600 }}>
+              <Link href="/#services" style={{ color: '#0B5D6B', textDecoration: 'none', fontWeight: 600 }}>
                 Services
               </Link>{' '}
               <span style={{ margin: '0 8px', opacity: 0.5 }}>/</span>{' '}
@@ -316,9 +316,9 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '8px',
-                      background: 'rgba(0, 102, 255, 0.12)',
-                      border: '1px solid rgba(0, 102, 255, 0.3)',
-                      color: '#0066ff',
+                      background: '#E6F7FA',
+                      border: '1px solid #45C4D6',
+                      color: '#0B5D6B',
                       padding: '6px 16px',
                       borderRadius: '20px',
                       fontSize: '0.78rem',
@@ -336,8 +336,8 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '6px',
-                      background: 'rgba(16, 185, 129, 0.14)',
-                      border: '1px solid rgba(16, 185, 129, 0.35)',
+                      background: '#ECFDF5',
+                      border: '1px solid #A7F3D0',
                       color: '#059669',
                       padding: '6px 14px',
                       borderRadius: '20px',
@@ -363,7 +363,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                     className="btn-tech-primary"
                     onClick={() => setAppointmentModalOpen(true)}
                     style={{
-                      background: 'linear-gradient(135deg, #0066ff, #0052cc)',
+                      background: '#0B5D6B',
                       color: '#fff',
                       border: 'none',
                       padding: '14px 28px',
@@ -373,7 +373,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '10px',
-                      boxShadow: '0 8px 24px rgba(0, 102, 255, 0.28)',
+                      boxShadow: '0 8px 24px rgba(11, 93, 107, 0.25)',
                       fontSize: '0.94rem',
                     }}
                   >
@@ -384,9 +384,9 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                     href="#pricing-tier-section"
                     className="btn-tech-outline"
                     style={{
-                      border: '1.5px solid rgba(0, 102, 255, 0.35)',
-                      color: '#0066ff',
-                      background: 'rgba(0, 102, 255, 0.06)',
+                      border: '1.5px solid #E2ECEF',
+                      color: '#0B5D6B',
+                      background: '#FFFFFF',
                       padding: '14px 24px',
                       borderRadius: '12px',
                       fontWeight: 700,
@@ -408,7 +408,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                     gridTemplateColumns: 'repeat(3, 1fr)',
                     gap: '12px',
                     paddingTop: '20px',
-                    borderTop: '1px solid rgba(0, 102, 255, 0.12)',
+                    borderTop: '1px solid #E2ECEF',
                   }}
                 >
                   {service.metrics.map((m, idx) => (
@@ -417,7 +417,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                       className="sp-metric-card"
                       style={{ textAlign: 'center', padding: '14px 10px' }}
                     >
-                      <div style={{ fontSize: '1.7rem', fontWeight: 900, color: '#0066ff', lineHeight: 1.1 }}>
+                      <div style={{ fontSize: '1.7rem', fontWeight: 900, color: '#0B5D6B', lineHeight: 1.1 }}>
                         {m.value}
                       </div>
                       <div className="sp-text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700, marginTop: '4px' }}>
@@ -444,19 +444,19 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       padding: '8px 16px',
-                      background: 'rgba(0, 102, 255, 0.08)',
+                      background: '#F4FAFB',
                       borderRadius: '14px 14px 0 0',
-                      border: '1px solid rgba(0, 102, 255, 0.2)',
+                      border: '1px solid #E2ECEF',
                       borderBottom: 'none',
                       fontSize: '0.74rem',
                       fontFamily: 'monospace',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0066ff', fontWeight: 800 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0B5D6B', fontWeight: 800 }}>
                       <span className="live-beacon blue" style={{ width: '8px', height: '8px' }}></span>
                       <span>// LIVE ARCHITECTURE ENGINE</span>
                     </div>
-                    <span style={{ color: '#10b981', fontWeight: 700 }}>60 FPS • Real-Time</span>
+                    <span style={{ color: '#059669', fontWeight: 700 }}>60 FPS • Real-Time</span>
                   </div>
 
                   {/* Remotion Player Card */}
@@ -506,10 +506,10 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
               <div
                 style={{
                   display: 'inline-flex',
-                  background: 'rgba(0, 102, 255, 0.08)',
+                  background: '#FFFFFF',
                   padding: '5px',
                   borderRadius: '30px',
-                  border: '1px solid rgba(0, 102, 255, 0.2)',
+                  border: '1px solid #E2ECEF',
                   marginTop: '28px',
                   gap: '6px',
                 }}
@@ -520,9 +520,9 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                   style={{
                     padding: '8px 20px',
                     borderRadius: '24px',
-                    border: 'none',
-                    background: activeTab === 'capabilities' ? '#0066ff' : 'transparent',
-                    color: activeTab === 'capabilities' ? '#ffffff' : 'var(--text-primary)',
+                    border: activeTab === 'capabilities' ? '1px solid #45C4D6' : '1px solid transparent',
+                    background: activeTab === 'capabilities' ? '#E6F7FA' : 'transparent',
+                    color: activeTab === 'capabilities' ? '#0B5D6B' : 'var(--text-primary)',
                     fontWeight: 700,
                     fontSize: '0.84rem',
                     cursor: 'pointer',
@@ -538,9 +538,9 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                   style={{
                     padding: '8px 20px',
                     borderRadius: '24px',
-                    border: 'none',
-                    background: activeTab === 'blueprint' ? '#0066ff' : 'transparent',
-                    color: activeTab === 'blueprint' ? '#ffffff' : 'var(--text-primary)',
+                    border: activeTab === 'blueprint' ? '1px solid #45C4D6' : '1px solid transparent',
+                    background: activeTab === 'blueprint' ? '#E6F7FA' : 'transparent',
+                    color: activeTab === 'blueprint' ? '#0B5D6B' : 'var(--text-primary)',
                     fontWeight: 700,
                     fontSize: '0.84rem',
                     cursor: 'pointer',
@@ -556,9 +556,9 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                   style={{
                     padding: '8px 20px',
                     borderRadius: '24px',
-                    border: 'none',
-                    background: activeTab === 'roadmap' ? '#0066ff' : 'transparent',
-                    color: activeTab === 'roadmap' ? '#ffffff' : 'var(--text-primary)',
+                    border: activeTab === 'roadmap' ? '1px solid #45C4D6' : '1px solid transparent',
+                    background: activeTab === 'roadmap' ? '#E6F7FA' : 'transparent',
+                    color: activeTab === 'roadmap' ? '#0B5D6B' : 'var(--text-primary)',
                     fontWeight: 700,
                     fontSize: '0.84rem',
                     cursor: 'pointer',
@@ -581,8 +581,8 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                           width: '52px',
                           height: '52px',
                           borderRadius: '14px',
-                          background: 'rgba(0, 102, 255, 0.12)',
-                          color: '#0066ff',
+                          background: '#E6F7FA',
+                          color: '#0B5D6B',
                           display: 'grid',
                           placeItems: 'center',
                           fontSize: '1.4rem',
@@ -599,8 +599,8 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                       </p>
                     </div>
 
-                    <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(0, 102, 255, 0.1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '0.74rem', color: '#10b981', fontWeight: 700 }}>
+                    <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid #E2ECEF', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontSize: '0.74rem', color: '#059669', fontWeight: 700 }}>
                         ✓ Production Verified
                       </span>
                       <button
@@ -609,7 +609,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                         style={{
                           background: 'none',
                           border: 'none',
-                          color: '#0066ff',
+                          color: '#0B5D6B',
                           fontWeight: 700,
                           fontSize: '0.8rem',
                           cursor: 'pointer',
@@ -639,7 +639,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                 {/* Tech Stack Matrix */}
                 <div className="sp-card">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px' }}>
-                    <i className="fas fa-layer-group" style={{ color: '#0066ff', fontSize: '1.3rem' }}></i>
+                    <i className="fas fa-layer-group" style={{ color: '#0B5D6B', fontSize: '1.3rem' }}></i>
                     <h3 className="sp-heading" style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800 }}>
                       Core Technology Stack
                     </h3>
@@ -654,9 +654,9 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                         style={{
                           padding: '6px 14px',
                           borderRadius: '8px',
-                          background: 'rgba(0, 102, 255, 0.08)',
-                          border: '1px solid rgba(0, 102, 255, 0.2)',
-                          color: '#0066ff',
+                          background: '#E6F7FA',
+                          border: '1px solid #45C4D6',
+                          color: '#0B5D6B',
                           fontSize: '0.8rem',
                           fontWeight: 700,
                         }}
@@ -700,10 +700,10 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                   { step: '04', title: 'Production Go-Live', duration: 'Day 25+', desc: 'Zero-downtime deployment, DNS migration, telemetry dashboard handover, and 24/7 SLA monitoring.' },
                 ].map((phase, idx) => (
                   <div key={idx} className="sp-card" style={{ position: 'relative' }}>
-                    <div style={{ fontSize: '2.4rem', fontWeight: 900, color: 'rgba(0, 102, 255, 0.15)', lineHeight: 1, marginBottom: '8px' }}>
+                    <div style={{ fontSize: '2.4rem', fontWeight: 900, color: '#E2ECEF', lineHeight: 1, marginBottom: '8px' }}>
                       {phase.step}
                     </div>
-                    <span style={{ fontSize: '0.72rem', color: '#0066ff', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.8px' }}>
+                    <span style={{ fontSize: '0.72rem', color: '#0B5D6B', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.8px' }}>
                       {phase.duration}
                     </span>
                     <h4 className="sp-heading" style={{ fontSize: '1.1rem', margin: '8px 0', fontWeight: 800 }}>
@@ -730,9 +730,9 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  background: 'rgba(0, 102, 255, 0.1)',
-                  border: '1px solid rgba(0, 102, 255, 0.3)',
-                  color: '#0066ff',
+                  background: '#E6F7FA',
+                  border: '1px solid #45C4D6',
+                  color: '#0B5D6B',
                   padding: '5px 14px',
                   borderRadius: '20px',
                   fontSize: '0.8rem',
@@ -759,7 +759,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                     position: 'absolute',
                     top: '20px',
                     right: '25px',
-                    background: 'linear-gradient(135deg, #0066ff, #0044cc)',
+                    background: '#0B5D6B',
                     color: '#fff',
                     padding: '5px 14px',
                     borderRadius: '20px',
@@ -786,7 +786,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
 
                 <div className="sp-text-muted" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '20px', fontSize: '0.88rem' }}>
                   <span>
-                    <i className="fas fa-file-invoice" style={{ color: '#0066ff', marginRight: '6px' }}></i>
+                    <i className="fas fa-file-invoice" style={{ color: '#0B5D6B', marginRight: '6px' }}></i>
                     Model: <strong className="sp-heading">{pricing.billingModel}</strong>
                   </span>
                   <span>
@@ -801,8 +801,8 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                     margin: '0 0 24px',
                     padding: '16px 20px',
                     borderRadius: '12px',
-                    background: 'rgba(0, 102, 255, 0.05)',
-                    border: '1px dashed rgba(0, 102, 255, 0.28)',
+                    background: '#F4FAFB',
+                    border: '1px dashed #45C4D6',
                     display: 'flex',
                     alignItems: 'flex-start',
                     gap: '12px',
@@ -813,8 +813,8 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                       width: '34px',
                       height: '34px',
                       borderRadius: '8px',
-                      background: 'rgba(0, 102, 255, 0.12)',
-                      color: '#0066ff',
+                      background: '#E6F7FA',
+                      color: '#0B5D6B',
                       display: 'grid',
                       placeItems: 'center',
                       fontSize: '1.05rem',
@@ -824,7 +824,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                     <i className="fas fa-bolt"></i>
                   </div>
                   <div style={{ fontSize: '0.88rem', lineHeight: 1.55 }}>
-                    <strong style={{ color: '#0066ff', display: 'block', marginBottom: '4px', fontSize: '0.94rem' }}>
+                    <strong style={{ color: '#0B5D6B', display: 'block', marginBottom: '4px', fontSize: '0.94rem' }}>
                       100% Scope Flexibility &amp; Priority Urgent Delivery Available
                     </strong>
                     <span className="sp-text-muted">
@@ -857,7 +857,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                     onClick={() => setAppointmentModalOpen(true)}
                     style={{
                       flex: '1 1 240px',
-                      background: 'linear-gradient(135deg, #0066ff, #0052cc)',
+                      background: '#0B5D6B',
                       color: '#fff',
                       border: 'none',
                       padding: '14px 24px',
@@ -869,19 +869,40 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                       justifyContent: 'center',
                       gap: '8px',
                       fontSize: '0.95rem',
-                      boxShadow: '0 8px 25px rgba(0, 102, 255, 0.25)',
+                      boxShadow: '0 8px 25px rgba(11, 93, 107, 0.22)',
                     }}
                   >
                     <i className="fas fa-calendar-check"></i> Book Technical Call for this Tier
                   </button>
 
                   <Link
+                    href={`/checkout?service=${encodeURIComponent(service.slug)}`}
+                    style={{
+                      flex: '1 1 200px',
+                      background: 'linear-gradient(135deg, #059669, #0B5D6B)',
+                      color: '#FFFFFF',
+                      padding: '14px 20px',
+                      borderRadius: '12px',
+                      fontWeight: 700,
+                      textDecoration: 'none',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      fontSize: '0.92rem',
+                      boxShadow: '0 8px 25px rgba(5, 150, 105, 0.22)',
+                    }}
+                  >
+                    <i className="fas fa-bolt"></i> Buy Now / Instant Checkout
+                  </Link>
+
+                  <Link
                     href="/portal/login"
                     style={{
                       flex: '1 1 200px',
-                      background: 'rgba(0, 102, 255, 0.08)',
-                      border: '1.5px solid rgba(0, 102, 255, 0.3)',
-                      color: '#0066ff',
+                      background: '#E6F7FA',
+                      border: '1.5px solid #45C4D6',
+                      color: '#0B5D6B',
                       padding: '14px 20px',
                       borderRadius: '12px',
                       fontWeight: 700,
@@ -907,7 +928,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
         <section className="sp-features-section">
           <div className="container" style={{ maxWidth: '840px' }}>
             <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-              <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0066ff', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0B5D6B', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
                 Architecture Answers
               </span>
               <h2 className="sp-heading" style={{ fontSize: '2.2rem', margin: '8px 0 0' }}>
@@ -925,7 +946,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                     style={{
                       padding: '18px 22px',
                       cursor: 'pointer',
-                      border: isOpen ? '1.5px solid #0066ff' : '1px solid rgba(0, 102, 255, 0.15)',
+                      border: isOpen ? '1.5px solid #45C4D6' : '1px solid #E2ECEF',
                       transition: 'all 0.2s ease',
                     }}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
@@ -936,7 +957,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                       </h4>
                       <i
                         className={`fas fa-chevron-${isOpen ? 'up' : 'down'}`}
-                        style={{ color: '#0066ff', fontSize: '0.9rem' }}
+                        style={{ color: '#0B5D6B', fontSize: '0.9rem' }}
                       />
                     </div>
                     {isOpen && (
@@ -972,7 +993,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
                   href={`/services/${service.slug}/in/${loc.slug}`}
                   className="sp-location-pill"
                 >
-                  <i className="fas fa-location-dot" style={{ color: '#0066ff', fontSize: '0.75rem' }}></i>
+                  <i className="fas fa-location-dot" style={{ color: '#0B5D6B', fontSize: '0.75rem' }}></i>
                   <span>{loc.name}</span>
                 </Link>
               ))}

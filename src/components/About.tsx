@@ -30,7 +30,7 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
           backgroundImage: 'url(/assets/sapcod-founder-banner.jpg)',
           backgroundSize: 'cover',
           backgroundPosition: 'center right',
-          opacity: 0.12,
+          opacity: 0.06,
           pointerEvents: 'none',
           zIndex: 0,
         }}
@@ -41,7 +41,7 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
           position: 'absolute',
           inset: 0,
           background:
-            'linear-gradient(180deg, var(--canvas-primary) 0%, transparent 22%, transparent 78%, var(--canvas-primary) 100%)',
+            'linear-gradient(180deg, var(--surface-muted, #F4FAFB) 0%, transparent 22%, transparent 78%, var(--surface-muted, #F4FAFB) 100%)',
           pointerEvents: 'none',
           zIndex: 0,
         }}
@@ -80,7 +80,7 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
             >
               <img
                 src="/assets/founder-sanjeev.jpg"
-                alt="Sanjeev Kumar - Founder & Principal Architect, SapCod Innovation Lab"
+                alt="Sanjeev Kumar - Founder, SapCod Innovation Lab"
                 style={{
                   position: 'absolute',
                   inset: 0,
@@ -113,8 +113,8 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                     <h4 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 700, color: '#ffffff' }}>
                       Sanjeev Kumar
                     </h4>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#38bdf8', marginTop: '2px' }}>
-                      Founder &amp; Principal Architect, SapCod
+                    <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#45C4D6', marginTop: '2px' }}>
+                      Founder, SapCod Innovation Lab
                     </div>
                   </div>
                   <a
@@ -128,9 +128,9 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                       gap: '5px',
                       padding: '5px 11px',
                       borderRadius: '8px',
-                      background: 'rgba(56, 189, 248, 0.14)',
-                      border: '1px solid rgba(56, 189, 248, 0.32)',
-                      color: '#7dd3fc',
+                      background: 'rgba(69, 196, 214, 0.16)',
+                      border: '1px solid rgba(69, 196, 214, 0.35)',
+                      color: '#45C4D6',
                       fontSize: '0.75rem',
                       fontWeight: 600,
                       textDecoration: 'none',

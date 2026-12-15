@@ -117,29 +117,29 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #10b981;
+  background: #059669;
   display: inline-block;
   animation: pingBeacon 2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 .live-beacon.blue {
-  background: #0066ff;
-  box-shadow: 0 0 0 0 rgba(0, 102, 255, 0.6);
+  background: #45C4D6;
+  box-shadow: 0 0 0 0 rgba(69, 196, 214, 0.6);
   animation-name: pingBeaconBlue;
 }
 
 @keyframes pingBeaconBlue {
   0% {
     transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(0, 102, 255, 0.6);
+    box-shadow: 0 0 0 0 rgba(69, 196, 214, 0.6);
   }
   70% {
     transform: scale(1);
-    box-shadow: 0 0 0 10px rgba(0, 102, 255, 0);
+    box-shadow: 0 0 0 10px rgba(69, 196, 214, 0);
   }
   100% {
     transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(0, 102, 255, 0);
+    box-shadow: 0 0 0 0 rgba(69, 196, 214, 0);
   }
 }
 
@@ -208,19 +208,19 @@
 
 /* Badge colors tailored for light and dark modes */
 :root {
-  --badge-mint: rgba(16, 185, 129, 0.12);
-  --badge-cyan: rgba(6, 182, 212, 0.12);
-  --badge-blue: rgba(0, 102, 255, 0.12);
-  --badge-purple: rgba(139, 92, 246, 0.12);
-  --badge-amber: rgba(245, 158, 11, 0.12);
+  --badge-mint: #ECFDF5;
+  --badge-cyan: #E6F7FA;
+  --badge-blue: #E6F7FA;
+  --badge-purple: #F4FAFB;
+  --badge-amber: #FFF1F2;
 }
 
 [data-theme='dark'] {
   --badge-mint: rgba(16, 185, 129, 0.22);
-  --badge-cyan: rgba(6, 182, 212, 0.22);
-  --badge-blue: rgba(0, 102, 255, 0.22);
-  --badge-purple: rgba(139, 92, 246, 0.22);
-  --badge-amber: rgba(245, 158, 11, 0.22);
+  --badge-cyan: rgba(69, 196, 214, 0.22);
+  --badge-blue: rgba(11, 93, 107, 0.28);
+  --badge-purple: rgba(69, 196, 214, 0.18);
+  --badge-amber: rgba(225, 29, 72, 0.22);
 }
 
 /* --------------------------------------------------------------------------
@@ -304,13 +304,13 @@
   font-weight: 600;
   padding: 3px 8px;
   border-radius: 6px;
-  background: rgba(0, 102, 255, 0.08);
-  color: #0066ff;
+  background: #E6F7FA;
+  color: #0B5D6B;
 }
 
 [data-theme='dark'] .svc-metric-pill {
-  background: rgba(56, 189, 248, 0.12);
-  color: #38bdf8;
+  background: rgba(69, 196, 214, 0.14);
+  color: #45C4D6;
 }
 
 /* --------------------------------------------------------------------------

@@ -203,7 +203,7 @@ export async function processStage1Inquiry(
   const clientEmailHtml = `
     <h2>Project Quotation Received &amp; Registered</h2>
     <p>Dear <strong>${escapeHtml(quote.fullName)}</strong>,</p>
-    <p>Thank you for consulting <strong>SapCod Innovation Lab Pvt Ltd</strong> for your upcoming engineering initiative. Our solutions architecture desk has formally logged your project brief under Reference ID <strong>#${escapeHtml(quote.quoteRef)}</strong>.</p>
+    <p>Thank you for consulting <strong>SapCod Innovation Lab</strong> for your upcoming engineering initiative. Our solutions architecture desk has formally logged your project brief under Reference ID <strong>#${escapeHtml(quote.quoteRef)}</strong>.</p>
 
     <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #0066ff; border-radius:12px; padding:20px; color:#1e293b; margin:22px 0;">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
@@ -236,7 +236,7 @@ export async function processStage1Inquiry(
 
     <p style="margin-top:20px;">Warm regards,<br/>
     <strong>Solutions Architecture &amp; Delivery Fleet</strong><br/>
-    SapCod Innovation Lab Pvt Ltd<br/>
+    SapCod Innovation Lab<br/>
     <a href="${siteUrl}" style="color:#0066ff; text-decoration:none;">${siteUrl}</a></p>
   `;
 

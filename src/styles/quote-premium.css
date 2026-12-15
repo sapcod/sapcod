@@ -6,19 +6,19 @@
 
 .sapcod-quote-v2 {
     position: relative;
-    padding: 120px 0;
-    background-color: #ffffff;
+    padding: 104px 0;
+    background-color: #FFFFFF;
     overflow: hidden;
     isolation: isolate;
-    border-top: 1px solid rgba(15, 23, 42, 0.06);
-    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    border-top: 1px solid #E2ECEF;
+    border-bottom: 1px solid #E2ECEF;
     transition: background-color 0.25s ease;
 }
 
 [data-theme="dark"] .sapcod-quote-v2 {
-    background-color: #090d16;
-    border-top-color: rgba(255, 255, 255, 0.06);
-    border-bottom-color: rgba(255, 255, 255, 0.06);
+    background-color: #071015;
+    border-top-color: rgba(69, 196, 214, 0.16);
+    border-bottom-color: rgba(69, 196, 214, 0.16);
 }
 
 /* Background elements */
@@ -47,28 +47,28 @@
     align-items: center;
     gap: 8px;
     padding: 6px 12px;
-    background: rgba(0, 102, 255, 0.06);
-    border: 1px solid rgba(0, 102, 255, 0.16);
-    border-radius: 6px;
+    background: #E6F7FA;
+    border: 1px solid #C5ECF2;
+    border-radius: 999px;
     font-family: var(--font-code, monospace);
     font-size: 0.72rem;
-    font-weight: 600;
-    color: #0066ff;
+    font-weight: 700;
+    color: #0B5D6B;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     margin-bottom: 20px;
 }
 
 [data-theme="dark"] .quote-v2-badge {
-    background: rgba(0, 102, 255, 0.1);
-    border-color: rgba(0, 102, 255, 0.25);
-    color: #60a5fa;
+    background: rgba(69, 196, 214, 0.12);
+    border-color: rgba(69, 196, 214, 0.28);
+    color: #45C4D6;
 }
 
 .quote-v2-title {
     font-size: clamp(2.2rem, 4.2vw, 3.2rem);
     font-weight: 800;
-    color: #090d16;
+    color: #0F172A;
     margin-bottom: 16px;
     line-height: 1.15;
     letter-spacing: -0.03em;
@@ -79,7 +79,7 @@
 }
 
 .quote-v2-title .t-grad {
-    color: #0066ff;
+    color: #0B5D6B;
     background: none;
     -webkit-text-fill-color: initial;
     animation: none;
@@ -102,30 +102,30 @@
     grid-template-columns: 360px 1fr;
     gap: 0;
     background: #ffffff;
-    border-radius: 12px;
+    border-radius: 16px;
     overflow: hidden;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.04);
+    border: 1px solid #E2ECEF;
+    box-shadow: 0 12px 36px -12px rgba(11, 93, 107, 0.09);
 }
 
 [data-theme="dark"] .quote-v2-wrapper {
-    background: #0f1523;
-    border-color: rgba(255, 255, 255, 0.08);
+    background: #0E1F28;
+    border-color: rgba(69, 196, 214, 0.16);
     box-shadow: 0 15px 40px -10px rgba(0, 0, 0, 0.5);
 }
 
 /* ===== Left Sidebar ===== */
 .quote-v2-sidebar {
-    background: #f8fafc;
+    background: #F4FAFB;
     padding: 36px 30px;
     display: flex;
     flex-direction: column;
-    border-right: 1px solid rgba(15, 23, 42, 0.08);
+    border-right: 1px solid #E2ECEF;
 }
 
 [data-theme="dark"] .quote-v2-sidebar {
-    background: #0b0f19;
-    border-right-color: rgba(255, 255, 255, 0.08);
+    background: #0C1A22;
+    border-right-color: rgba(69, 196, 214, 0.16);
 }
 
 .quote-v2-sidebar-header {
@@ -191,13 +191,13 @@
 }
 
 .benefit-icon-circle.bic-blue {
-    background: rgba(0, 102, 255, 0.08);
-    color: #0066ff;
+    background: #E6F7FA;
+    color: #0B5D6B;
 }
 
 .benefit-icon-circle.bic-green {
-    background: rgba(16, 185, 129, 0.08);
-    color: #10b981;
+    background: #ECFDF5;
+    color: #059669;
 }
 
 .benefit-info h4 {
@@ -264,18 +264,18 @@
 }
 
 .quote-v2-avatars span:first-child { margin-left: 0; }
-.quote-v2-avatars span.qa1 { background: #0066ff; }
-.quote-v2-avatars span.qa2 { background: #10b981; }
-.quote-v2-avatars span.qa3 { background: #090d16; }
+.quote-v2-avatars span.qa1 { background: #0B5D6B; }
+.quote-v2-avatars span.qa2 { background: #059669; }
+.quote-v2-avatars span.qa3 { background: #0F172A; }
 
 .quote-v2-trust-text {
     font-size: 0.72rem;
-    color: #64748b;
+    color: #475569;
     font-weight: 600;
 }
 
 .quote-v2-trust-text strong {
-    color: #0066ff;
+    color: #0B5D6B;
 }
 
 .quote-v2-rating {
@@ -351,32 +351,32 @@
 }
 
 .quote-v2-step.active .quote-v2-step-num {
-    background: #0066ff;
+    background: #0B5D6B;
     color: #ffffff;
-    border-color: #0066ff;
+    border-color: #0B5D6B;
 }
 
 .quote-v2-step.completed .quote-v2-step-num {
-    background: #10b981;
+    background: #059669;
     color: #ffffff;
-    border-color: #10b981;
+    border-color: #059669;
 }
 
 .quote-v2-step-label {
     font-size: 0.78rem;
     font-weight: 600;
-    color: #64748b;
+    color: #475569;
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
 
 .quote-v2-step.active .quote-v2-step-label {
-    color: #0066ff;
+    color: #0B5D6B;
     font-weight: 700;
 }
 
 [data-theme="dark"] .quote-v2-step.active .quote-v2-step-label {
-    color: #60a5fa;
+    color: #45C4D6;
 }
 
 .quote-v2-step-line {
@@ -450,10 +450,10 @@
 .quote-v2-form-group select,
 .quote-v2-form-group textarea {
     padding: 11px 14px;
-    border-radius: 8px;
-    border: 1px solid rgba(15, 23, 42, 0.12);
+    border-radius: 10px;
+    border: 1px solid #E2ECEF;
     background: #ffffff;
-    color: #090d16;
+    color: #0F172A;
     font-size: 0.88rem;
     font-family: inherit;
     outline: none;
@@ -464,16 +464,16 @@
 [data-theme="dark"] .quote-v2-form-group input,
 [data-theme="dark"] .quote-v2-form-group select,
 [data-theme="dark"] .quote-v2-form-group textarea {
-    background: #090d16;
-    border-color: rgba(255, 255, 255, 0.1);
+    background: #071015;
+    border-color: rgba(69, 196, 214, 0.2);
     color: #f8fafc;
 }
 
 .quote-v2-form-group input:focus,
 .quote-v2-form-group select:focus,
 .quote-v2-form-group textarea:focus {
-    border-color: #0066ff;
-    box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.15);
+    border-color: #45C4D6;
+    box-shadow: 0 0 0 3px rgba(69, 196, 214, 0.22);
 }
 
 .quote-v2-form-nav {
@@ -506,9 +506,9 @@
 .quote-v2-btn-next,
 .quote-v2-btn-submit {
     padding: 11px 24px;
-    border-radius: 6px;
-    border: 1px solid #0066ff;
-    background: #0066ff;
+    border-radius: 8px;
+    border: 1px solid #0B5D6B;
+    background: #0B5D6B;
     color: #ffffff;
     font-weight: 600;
     font-size: 0.88rem;
@@ -521,19 +521,19 @@
 
 .quote-v2-btn-next:hover,
 .quote-v2-btn-submit:hover {
-    background: #0052cc;
-    border-color: #0052cc;
+    background: #084853;
+    border-color: #084853;
     transform: translateY(-1px);
 }
 
 .quote-v2-btn-submit {
-    background: #10b981;
-    border-color: #10b981;
+    background: #0B5D6B;
+    border-color: #0B5D6B;
 }
 
 .quote-v2-btn-submit:hover {
-    background: #059669;
-    border-color: #059669;
+    background: #084853;
+    border-color: #084853;
 }
 
 /* Success Card */

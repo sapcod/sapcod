@@ -2,805 +2,1163 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Bot,
+  Calendar,
+  CheckCircle2,
+  ChevronDown,
+  CreditCard,
+  FileCheck2,
+  Globe,
+  Layers,
+  Lock,
+  MessageCircle,
+  Server,
+  ShieldCheck,
+  TrendingUp,
+  UserCheck,
+  Zap,
+} from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AppointmentModal from '@/components/AppointmentModal';
-import RemotionPlayerCard, { useCurrentTheme } from '@/components/remotion/RemotionPlayerCard';
-import { SebiRaIaComposition } from '@/components/remotion/SebiRaIaComposition';
+import { useCurrentTheme } from '@/components/remotion/RemotionPlayerCard';
+import SebiHeroMotionGraphic from '@/components/SebiHeroMotionGraphic';
 
-const CORE_MODULES = [
+const PAIN_POINTS = [
+  {
+    title: 'High Platform Commissions',
+    desc: 'Paying 5%–15% revenue share to creator/basket platforms eats away ₹2L–₹10L+ of your hard-earned fees every year.',
+    icon: AlertTriangle,
+  },
+  {
+    title: 'Manual Onboarding Chaos',
+    desc: 'Chasing clients for PAN, KRA verification, MITC eSign, and Risk Profiling wastes hours every week.',
+    icon: UserCheck,
+  },
+  {
+    title: 'Audit & Penalty Anxiety',
+    desc: 'Missing a single research rationale, call recording, or 5-year message log can put your SEBI license at risk.',
+    icon: ShieldCheck,
+  },
+  {
+    title: 'Leaky Telegram Groups',
+    desc: 'Expired clients staying in paid groups because you forgot to remove them manually.',
+    icon: Lock,
+  },
+];
+
+const AUTOPILOT_STEPS = [
   {
     num: '01',
-    title: 'Automated KYC & eSign Onboarding',
-    icon: 'fas fa-fingerprint',
-    accent: '#0284c7',
-    bgGlow: 'rgba(2, 132, 199, 0.12)',
-    summary:
-      'PAN OCR & Live Verification, CVL KRA Status Check, Digio DigiLocker KYC, 12-Page MITC Agreement & Aadhaar eSign with ₹1.51L Fee Cap Enforcement.',
-    highlights: [
-      'Instant PAN OCR + Live Verification',
-      'CVL KRA & Digio DigiLocker KYC',
-      '12-Page MITC + Aadhaar eSign',
-      'Automated ₹1.51L IA Fee Cap Guard',
-    ],
+    title: 'Client Pays on Your Link',
+    desc: 'Instant GST invoice generated with automatic SEBI fee-cap validation and pro-rata refund support.',
   },
   {
     num: '02',
-    title: 'SEBI Reg 25(3) Audit Center',
-    icon: 'fas fa-file-shield',
-    accent: '#059669',
-    bgGlow: 'rgba(5, 150, 105, 0.12)',
-    summary:
-      '1-Click 8-Folder Excel Audit Export, Research Archive (5-Yr Retention), Staff NISM Tracker, Personal Trade Checks & Monthly Complaint Board.',
-    highlights: [
-      '1-Click 8-Folder Audit Export',
-      '5-Year Immutable Research Archive',
-      'Staff NISM & Personal Trade Checks',
-      'Monthly SEBI Complaint Board',
-    ],
+    title: 'Hard-Lock Compliance Gate',
+    desc: 'System automatically triggers CVL KRA check, Risk Profiling (for IAs), and Digio Aadhaar eSign (MITC & Annexure B). Zero tips are sent until compliance is 100% complete.',
   },
   {
     num: '03',
-    title: 'Real-Time Signal Desk & Client Portal',
-    icon: 'fas fa-tower-broadcast',
-    accent: '#0ea5e9',
-    bgGlow: 'rgba(14, 165, 233, 0.12)',
-    summary:
-      'Instant Market Tip Broadcaster, Telegram Sync, Partial Profit/Loss Booking, Live Verified P&L Ledger, Client Trade Journal & Plan Pause Controls.',
-    highlights: [
-      'Instant Multi-Channel Tip Broadcast',
-      'Live Telegram & Client Portal Sync',
-      'Partial Profit/Loss & Verified P&L',
-      'Client Trade Journal & Plan Pause',
-    ],
+    title: 'Auto-Access Granted',
+    desc: 'Client receives their branded Portal login, WhatsApp opt-in, and a unique 1-time Telegram invite link.',
   },
   {
     num: '04',
-    title: 'Multi-Gateway Payments & GST Invoicing',
-    icon: 'fas fa-file-invoice-dollar',
-    accent: '#6366f1',
-    bgGlow: 'rgba(99, 102, 241, 0.12)',
-    summary:
-      'Auto Payment Links (Cashfree, PineLabs & Bank Wire), Full Success/Failure Logs, and 18% GST Tax Invoice PDFs with 3 Templates.',
-    highlights: [
-      'Cashfree, PineLabs & Bank Wire',
-      'Automated Payment Link Dispatch',
-      'Full Webhook Success/Failure Logs',
-      '18% GST Tax Invoice PDFs (3 Styles)',
-    ],
+    title: '1-Click Tip & AI Report',
+    desc: 'Enter Stock, Entry, SL, and Target. AI generates a SEBI-compliant Research Report PDF, delivers it via WhatsApp/Telegram/Portal, and seals the record for 5 years.',
   },
   {
     num: '05',
-    title: 'Lead Growth, AI Voice & Ads Tracking',
-    icon: 'fas fa-filter-circle-dollar',
-    accent: '#0d9488',
-    bgGlow: 'rgba(13, 148, 136, 0.12)',
-    summary:
-      'Lead CRM, Level-Wise Round-Robin Distribution, 5-Day Trial Automation, Meta/Google Ads CAPI.',
-    highlights: [
-      'High-Conversion SEBI Lead CRM',
-      'Level-Wise Round-Robin Routing',
-      '5-Day Compliant Trial Automation',
-      'Meta & Google Ads Server CAPI',
+    title: 'Auto-Renewal & Auto-Removal',
+    desc: 'Automated reminders go out 7, 3, and 1 day before expiry. Non-renewing clients are automatically removed from Telegram/WhatsApp.',
+  },
+];
+
+const FEATURE_PILLARS = [
+  {
+    id: 'compliance',
+    label: '1. Bulletproof SEBI Compliance & Audit',
+    badge: 'REG 25 READY',
+    items: [
+      {
+        title: '5-Year Tamper-Proof Vault',
+        desc: 'Every tip, report, WhatsApp, and Telegram log stored with timestamps and SHA-256 hashing on Indian servers.',
+        icon: Lock,
+      },
+      {
+        title: '1-Click Annual Audit Pack',
+        desc: 'Export entire FY compliance data (PDF + CSV) in one click, plus a dedicated Read-Only Auditor Login for your CA/CS.',
+        icon: FileCheck2,
+      },
+      {
+        title: 'Auto-Updated Website Widgets',
+        desc: 'Live Complaints Register (21-day SLA timer), monthly Annexure E table, and Investor Charter synced automatically to your site (with SCORES 2.0 & SMART ODR links).',
+        icon: Globe,
+      },
+      {
+        title: 'Staff Trade Pre-Clearance & Restricted List',
+        desc: 'Built-in compliance desk to approve/block employee trades and track NISM/audit deadlines.',
+        icon: ShieldCheck,
+      },
     ],
   },
   {
-    num: '06',
-    title: 'Team Hierarchy, Chat & AI Analyst',
-    icon: 'fas fa-sitemap',
-    accent: '#10b981',
-    bgGlow: 'rgba(16, 185, 129, 0.12)',
-    summary:
-      '4-Tier Staff Access (L1–L4), HR Payroll & Commissions, Internal Staff Chat + Support Desk (5MB File Sharing), Email Studio & AI Data Analyst.',
-    highlights: [
-      '4-Tier RBAC Hierarchy (L1–L4)',
-      'HR Payroll & Sales Commissions',
-      'Staff Chat + 5MB Support Desk',
-      'Email Studio & AI Data Analyst',
+    id: 'ai',
+    label: '2. Exclusive AI & Execution Superpowers',
+    badge: 'Unique USP',
+    items: [
+      {
+        title: '1-Click AI Research Rationale Generator',
+        desc: 'Turn a 2-line note or voice memo into a formatted, SEBI-compliant Research Report PDF with mandatory disclosures in 5 seconds.',
+        icon: Bot,
+      },
+      {
+        title: 'AI SEBI Ad-Code Guard',
+        desc: 'Scan YouTube scripts, Instagram reels, and landing pages before posting to catch banned words ("Guaranteed", "Sure-shot") and avoid notices.',
+        icon: ShieldCheck,
+      },
+      {
+        title: '1-Click Broker Execution Links',
+        desc: 'Let clients execute calls directly in Zerodha, Dhan, Angel One, or Upstox with pre-filled orders—at 0% commission.',
+        icon: Zap,
+      },
+      {
+        title: 'Live Auto-Tracking Performance Ledger',
+        desc: 'Auto-detects Target/SL hits from live market feeds, sends instant client alerts, and updates your internal dashboard.',
+        icon: TrendingUp,
+      },
+      {
+        title: 'Cloud Call Recording Vault',
+        desc: 'Auto-record client advisory calls (Exotel/Knowlarity/Twilio integration) and attach them directly to the client’s CRM profile for 5-year compliance.',
+        icon: Server,
+      },
+    ],
+  },
+  {
+    id: 'growth',
+    label: '3. Growth, CRM & Delivery Engine',
+    badge: '0% MARKUP',
+    items: [
+      {
+        title: 'Direct Meta WhatsApp Cloud API',
+        desc: 'Send alerts from your own verified business number with zero reseller markup and full delivery/read logs.',
+        icon: MessageCircle,
+      },
+      {
+        title: 'Built-in Affiliate & Referral Portal',
+        desc: 'Let sub-brokers, influencers, and happy clients promote your plans with automated commission tracking.',
+        icon: TrendingUp,
+      },
+      {
+        title: 'Complete Enquiry CRM & Client Portal',
+        desc: 'Manage leads, follow-ups, coupons, pro-rata refunds, and give clients a sleek branded dashboard.',
+        icon: Layers,
+      },
     ],
   },
 ];
 
-const STACK_INTEGRATIONS = [
-  { name: 'Google Docs', icon: 'fas fa-file-lines', color: '#2563eb' },
-  { name: 'Google Meet', icon: 'fas fa-video', color: '#059669' },
-  { name: 'Google Keep', icon: 'fas fa-lightbulb', color: '#d97706' },
-  { name: 'Mailchimp', icon: 'fas fa-envelope-open-text', color: '#ca8a04' },
-  { name: 'WATI WhatsApp', icon: 'fab fa-whatsapp', color: '#16a34a' },
-  { name: 'Telegram', icon: 'fab fa-telegram', color: '#0284c7' },
-  { name: 'Digio KYC/eSign', icon: 'fas fa-signature', color: '#4f46e5' },
-  { name: 'Cashfree & More', icon: 'fas fa-credit-card', color: '#0f766e' },
+const PRICING_TIERS = [
+  {
+    slug: 'sebi-starter',
+    name: 'Starter (Solo RA/IA)',
+    monthlyPrice: 2499,
+    popular: false,
+    features: [
+      'Up to 50 Active Clients | 0% Revenue Share',
+      '15-Day Full-Featured Free Trial Included',
+      'Onboarding (CVL KRA + Digio eSign)',
+      'Direct WhatsApp API + Auto Telegram',
+      '5-Year Audit Vault & GST Invoicing',
+    ],
+  },
+  {
+    slug: 'sebi-growth',
+    name: 'Growth Autopilot',
+    monthlyPrice: 5999,
+    popular: true,
+    features: [
+      'Up to 200 Active Clients | 0% Revenue Share',
+      '15-Day Full-Featured Free Trial Included',
+      'Everything in Starter +',
+      '1-Click Annual Audit Pack + Auditor Read-Only Seat',
+      'AI Research Report Generator & AI Ad-Code Guard',
+      'Affiliate Portal & 1-Click Broker Execution Links',
+    ],
+  },
+  {
+    slug: 'sebi-enterprise',
+    name: 'White-Label Enterprise',
+    monthlyPrice: 12999,
+    popular: false,
+    features: [
+      'Unlimited Clients | 0% Revenue Share',
+      '15-Day Full-Featured Free Trial Included',
+      'Everything in Growth +',
+      'Custom Domain, Full White-Label Branding & Team Roles',
+    ],
+  },
 ];
 
-const SHOWCASE_GALLERY = [
+const FAQS = [
   {
-    src: '/assets/sebi-audit-center.jpg',
-    title: 'SEBI Reg 25(3) Audit & KYC Center',
-    caption: 'PAN OCR, DigiLocker KYC, 12-Page MITC eSign & 1-Click 8-Folder Excel Audit Export.',
+    q: 'Do you take any percentage cut from my subscription fees?',
+    a: 'No. Payments go directly to your own Razorpay, Cashfree, or bank account. We charge a flat subscription fee with 0% revenue share.',
   },
   {
-    src: '/assets/sebi-signal-desk.jpg',
-    title: 'Real-Time Signal Desk & P&L Ledger',
-    caption: 'Instant market tip broadcaster with Telegram sync, partial booking & 18% GST billing.',
+    q: 'How does the 15-Day Full-Featured Free Trial work?',
+    a: 'You get full access to onboarding, tip delivery, AI research reports, and audit vault features for 15 days so you can test the complete workflow before committing.',
   },
   {
-    src: '/assets/sebi-platform-overview.jpg',
-    title: 'Unified Compliance & Growth Architecture',
-    caption: 'Complete 6-stage automation blueprint built exclusively for SEBI RAs & IAs.',
+    q: 'What are the advance billing terms for Monthly, 6-Month, and Annual plans?',
+    a: 'For Monthly billing, a minimum 3-month advance payment is required. For half-yearly billing, a minimum 6-month advance applies. If you choose Annual billing (12 months), you get an extra 15% discount on top.',
+  },
+  {
+    q: 'Is my client data safe and SEBI Regulation 25 compliant?',
+    a: 'Yes. All data is encrypted, stored strictly on Indian servers, and maintained with 5-year immutable SHA-256 audit logs as per SEBI Regulation 25.',
+  },
+  {
+    q: 'What happens when a client’s subscription expires on Telegram or WhatsApp?',
+    a: 'Automated renewal reminders are sent 7, 3, and 1 day before expiry. If the client does not renew, they are automatically removed from your paid Telegram group and WhatsApp broadcast.',
+  },
+  {
+    q: 'Can I migrate my existing clients from Excel or another platform?',
+    a: 'Yes. Our onboarding team helps import your active client list via CSV/Excel and sends them their portal & KYC sync links within 48 hours.',
+  },
+  {
+    q: 'Can my CA or CS inspect compliance logs during an audit?',
+    a: 'Yes. Growth and Enterprise plans include a dedicated Read-Only Auditor Seat plus a 1-Click Annual Audit Pack export (PDF + CSV).',
+  },
+  {
+    q: 'Can I use my own domain and WhatsApp number?',
+    a: 'Yes. You connect your own Meta WhatsApp Cloud API number, and on our Enterprise plan, the entire Client Portal runs on your own custom domain.',
   },
 ];
+
+function formatINR(num: number): string {
+  return `₹${Math.round(num).toLocaleString('en-IN')}`;
+}
 
 export default function SebiRaIaPageClient() {
-  const [appointmentModalOpen, setAppointmentModalOpen] = useState(false);
-  const theme = useCurrentTheme();
-  const isLight = theme === 'light';
+  const [isAppointmentOpen, setIsAppointmentOpen] = useState(false);
+  const [activePillar, setActivePillar] = useState('compliance');
+  const [billingMonths, setBillingMonths] = useState<3 | 6 | 12>(3);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const cardBg = isLight ? '#ffffff' : 'rgba(15, 23, 42, 0.78)';
-  const subSurfaceBg = isLight ? '#f1f5f9' : 'rgba(255, 255, 255, 0.04)';
-  const cardBorder = isLight ? '1px solid rgba(15, 23, 42, 0.09)' : '1px solid rgba(56, 189, 248, 0.2)';
-  const cardShadow = isLight
-    ? '0 14px 36px rgba(15, 23, 42, 0.07)'
-    : '0 20px 50px rgba(0, 0, 0, 0.35)';
-  const titleColor = isLight ? '#0f172a' : '#f8fafc';
-  const mutedColor = isLight ? '#475569' : '#94a3b8';
+  const theme = useCurrentTheme();
+  const isDark = theme === 'dark';
+
+  const selectedPillar =
+    FEATURE_PILLARS.find((p) => p.id === activePillar) || FEATURE_PILLARS[0];
+
+  const surfaceBg = isDark ? '#071015' : '#FFFFFF';
+  const mutedBg = isDark ? '#0C1A22' : '#F4FAFB';
+  const cardBg = isDark ? '#0E1F28' : '#FFFFFF';
+  const borderCol = isDark ? 'rgba(69, 196, 214, 0.2)' : '#E2ECEF';
+  const headingCol = isDark ? '#F8FAFC' : '#0F172A';
+  const bodyCol = isDark ? '#94A3B8' : '#475569';
+  const tealCol = isDark ? '#45C4D6' : '#0B5D6B';
+
+  const scrollToPricing = () => {
+    const el = document.getElementById('pricing');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <>
+    <div style={{ background: surfaceBg, color: headingCol, minHeight: '100vh' }}>
       <Header
-        onOpenAppointment={() => setAppointmentModalOpen(true)}
-        onOpenQuote={() => {
-          window.location.href = '/#quote';
-        }}
+        onOpenAppointment={() => setIsAppointmentOpen(true)}
+        onOpenQuote={() => setIsAppointmentOpen(true)}
       />
 
-      <main className="svc-detail-main">
-        {/* ============================================================
-            HERO SECTION (MATCHING OTHER SERVICE PAGES)
-            ============================================================ */}
-        <section
-          className="sp-hero-section"
-          style={{
-            paddingTop: '124px',
-            paddingBottom: '72px',
-            position: 'relative',
-            overflow: 'hidden',
-          }}
-        >
+      <main style={{ paddingTop: '88px' }}>
+        {/* 1. HERO SECTION */}
+        <section style={{ padding: '48px 24px 68px', borderBottom: `1px solid ${borderCol}` }}>
           <div
             style={{
-              position: 'absolute',
-              top: '-100px',
-              left: '10%',
-              width: '500px',
-              height: '500px',
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(0, 102, 255, 0.14), transparent 70%)',
-              pointerEvents: 'none',
+              maxWidth: '1240px',
+              margin: '0 auto',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+              gap: '48px',
+              alignItems: 'center',
             }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              bottom: '-50px',
-              right: '10%',
-              width: '500px',
-              height: '500px',
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(16, 185, 129, 0.12), transparent 70%)',
-              pointerEvents: 'none',
-            }}
-          />
-
-          <div className="container" style={{ position: 'relative', zIndex: 2 }}>
-            {/* Breadcrumb */}
-            <div className="sp-text-muted" style={{ marginBottom: '22px', fontSize: '0.85rem' }}>
-              <Link href="/" style={{ color: '#0066ff', textDecoration: 'none', fontWeight: 600 }}>
-                Home
-              </Link>{' '}
-              <span style={{ margin: '0 8px', opacity: 0.5 }}>/</span>{' '}
-              <span className="sp-heading" style={{ fontWeight: 700 }}>
-                SEBI RA / IA Automation Software
-              </span>
-            </div>
-
-            {/* Two-Column Split Layout */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-                gap: '40px',
-                alignItems: 'center',
-              }}
-            >
-              {/* Left Column */}
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '18px' }}>
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      background: 'rgba(0, 102, 255, 0.12)',
-                      border: '1px solid rgba(0, 102, 255, 0.3)',
-                      color: '#0066ff',
-                      padding: '6px 16px',
-                      borderRadius: '20px',
-                      fontSize: '0.78rem',
-                      fontWeight: 800,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.8px',
-                    }}
-                  >
-                    BUILT FOR SEBI RAs &amp; IAs
-                  </span>
-
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      background: 'rgba(16, 185, 129, 0.14)',
-                      border: '1px solid rgba(16, 185, 129, 0.35)',
-                      color: '#059669',
-                      padding: '6px 14px',
-                      borderRadius: '20px',
-                      fontSize: '0.82rem',
-                      fontWeight: 700,
-                    }}
-                  >
-                    <i className="fas fa-shield-halved"></i> 100% Audit Ready &bull; Enterprise Customizable
-                  </span>
-                </div>
-
-                <h1 className="sp-h1">
-                  Run Your Entire SEBI RA / IA Business on Autopilot
-                </h1>
-
-                <p className="sp-p-lead">
-                  From Lead Capture, PAN OCR, DigiLocker KYC &amp; Aadhaar eSign to Live Signals,
-                  18% GST Billing &amp; Reg 25(3) Audit Exports — 100% customizable at enterprise scale.
-                </p>
-
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', marginBottom: '32px' }}>
-                  <button
-                    type="button"
-                    className="btn-tech-primary"
-                    onClick={() => setAppointmentModalOpen(true)}
-                    style={{
-                      background: 'linear-gradient(135deg, #0066ff, #0052cc)',
-                      color: '#fff',
-                      border: 'none',
-                      padding: '14px 28px',
-                      borderRadius: '12px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                      boxShadow: '0 8px 24px rgba(0, 102, 255, 0.28)',
-                      fontSize: '0.94rem',
-                    }}
-                  >
-                    <i className="fas fa-calendar-check"></i> Book Free Live Demo
-                  </button>
-
-                  <Link
-                    href="/#quote"
-                    className="btn-tech-outline"
-                    style={{
-                      border: '1.5px solid rgba(0, 102, 255, 0.35)',
-                      color: '#0066ff',
-                      background: 'rgba(0, 102, 255, 0.06)',
-                      padding: '14px 24px',
-                      borderRadius: '12px',
-                      fontWeight: 700,
-                      textDecoration: 'none',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      fontSize: '0.94rem',
-                    }}
-                  >
-                    <i className="fas fa-layer-group"></i> Request Custom Enterprise Build
-                  </Link>
-                </div>
-
-                {/* Key Metrics Bento Row */}
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(3, 1fr)',
-                    gap: '12px',
-                    paddingTop: '20px',
-                    borderTop: '1px solid rgba(0, 102, 255, 0.12)',
-                  }}
-                >
-                  {[
-                    { value: '100%', label: 'AUDIT READINESS' },
-                    { value: '6-Stage', label: 'KYC TO SIGNALS' },
-                    { value: '5-Year', label: 'REG 25(3) VAULT' },
-                  ].map((m, idx) => (
-                    <div
-                      key={idx}
-                      className="sp-metric-card"
-                      style={{ textAlign: 'center', padding: '14px 10px' }}
-                    >
-                      <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#0066ff', lineHeight: 1.1 }}>
-                        {m.value}
-                      </div>
-                      <div className="sp-text-muted" style={{ fontSize: '0.7rem', textTransform: 'uppercase', fontWeight: 700, marginTop: '4px' }}>
-                        {m.label}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+          >
+            <div>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '6px 14px',
+                  borderRadius: '999px',
+                  background: isDark ? 'rgba(69,196,214,0.14)' : '#E6F7FA',
+                  border: `1px solid ${isDark ? 'rgba(69,196,214,0.3)' : '#C5ECF2'}`,
+                  color: tealCol,
+                  fontSize: '0.74rem',
+                  fontWeight: 800,
+                  marginBottom: '18px',
+                }}
+              >
+                <ShieldCheck size={15} />
+                <span>Built Exclusively for SEBI Registered RAs &amp; IAs</span>
               </div>
 
-              {/* Right Column: Live SEBI Remotion Motion Graphic */}
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <div style={{ width: '100%', maxWidth: '540px', position: 'relative' }}>
+              <h1
+                style={{
+                  fontSize: 'clamp(2.05rem, 3.4vw, 2.85rem)',
+                  fontWeight: 800,
+                  lineHeight: 1.14,
+                  margin: '0 0 18px',
+                  letterSpacing: '-0.028em',
+                }}
+              >
+                Run Your Entire <span style={{ color: tealCol }}>SEBI RA / IA</span> Business on
+                Autopilot — With <span style={{ color: '#059669' }}>0% Revenue Share</span>.
+              </h1>
+
+              <p style={{ fontSize: '1rem', color: bodyCol, lineHeight: 1.68, margin: '0 0 26px', maxWidth: '560px' }}>
+                Automate client onboarding (CVL KRA + Digio eSign), GST invoicing, WhatsApp &amp;
+                Telegram tip delivery, AI research reports, and 5-year SEBI audit trails—all from
+                one white-label platform. Keep 100% of your subscription fees.
+              </p>
+
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '26px' }}>
+                <button
+                  type="button"
+                  onClick={() => setIsAppointmentOpen(true)}
+                  style={{
+                    padding: '13px 22px',
+                    borderRadius: '10px',
+                    border: 'none',
+                    background: '#0B5D6B',
+                    color: '#FFFFFF',
+                    fontWeight: 700,
+                    fontSize: '0.92rem',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    boxShadow: '0 8px 20px -6px rgba(11, 93, 107, 0.35)',
+                  }}
+                >
+                  <Calendar size={16} />
+                  <span>Book a Free 15-Min Live Demo</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={scrollToPricing}
+                  style={{
+                    padding: '13px 20px',
+                    borderRadius: '10px',
+                    border: `1.5px solid ${borderCol}`,
+                    background: cardBg,
+                    color: headingCol,
+                    fontWeight: 700,
+                    fontSize: '0.9rem',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <CreditCard size={16} style={{ color: tealCol }} />
+                  <span>View Plans &amp; 15-Day Free Trial</span>
+                </button>
+              </div>
+
+              {/* Balanced 2x2 Trust Bar */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px', maxWidth: '540px' }}>
+                {[
+                  { icon: MessageCircle, label: 'Direct Meta WhatsApp API' },
+                  { icon: FileCheck2, label: 'CVL KRA & Digio Integrated' },
+                  { icon: Server, label: '100% Indian Servers' },
+                  { icon: ShieldCheck, label: 'SEBI Reg. 25 Audit-Ready' },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.label}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        padding: '10px 12px',
+                        borderRadius: '10px',
+                        background: mutedBg,
+                        border: `1px solid ${borderCol}`,
+                        fontSize: '0.79rem',
+                        fontWeight: 700,
+                      }}
+                    >
+                      <Icon size={15} style={{ color: '#059669', flexShrink: 0 }} />
+                      <span>{item.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <SebiHeroMotionGraphic isDark={isDark} />
+            </div>
+          </div>
+        </section>
+
+        {/* 2. PROBLEM SECTION (4 Pain Point Cards) */}
+        <section style={{ padding: '72px 20px', background: mutedBg, borderBottom: `1px solid ${borderCol}` }}>
+          <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
+            <div style={{ textAlign: 'center', maxWidth: '760px', margin: '0 auto 42px' }}>
+              <span style={{ fontSize: '0.74rem', fontWeight: 800, color: tealCol, letterSpacing: '0.08em' }}>
+                THE HIDDEN COST OF FRAGMENTED TOOLS
+              </span>
+              <h2 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.3rem)', fontWeight: 800, margin: '8px 0 0' }}>
+                Still Juggling 7 Different Tools and Losing 15% of Your Revenue?
+              </h2>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '18px' }}>
+              {PAIN_POINTS.map((p) => {
+                const Icon = p.icon;
+                return (
+                  <div
+                    key={p.title}
+                    style={{
+                      background: cardBg,
+                      border: `1px solid ${borderCol}`,
+                      borderRadius: '16px',
+                      padding: '24px',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '42px',
+                        height: '42px',
+                        borderRadius: '10px',
+                        background: '#FFF1F2',
+                        color: '#E11D48',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginBottom: '14px',
+                      }}
+                    >
+                      <Icon size={20} />
+                    </div>
+                    <h3 style={{ margin: '0 0 8px', fontSize: '1.08rem', fontWeight: 800 }}>{p.title}</h3>
+                    <p style={{ margin: 0, fontSize: '0.88rem', color: bodyCol, lineHeight: 1.6 }}>{p.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 3. HOW IT WORKS (5-Step Visual Autopilot Flow) */}
+        <section style={{ padding: '72px 20px', borderBottom: `1px solid ${borderCol}` }}>
+          <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
+            <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 44px' }}>
+              <span style={{ fontSize: '0.74rem', fontWeight: 800, color: tealCol, letterSpacing: '0.08em' }}>
+                HOW IT WORKS
+              </span>
+              <h2 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.3rem)', fontWeight: 800, margin: '8px 0 0' }}>
+                From Payment to 5-Year Audit — Completely Hands-Free
+              </h2>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+              {AUTOPILOT_STEPS.map((st) => (
+                <div
+                  key={st.num}
+                  style={{
+                    background: mutedBg,
+                    border: `1px solid ${borderCol}`,
+                    borderRadius: '16px',
+                    padding: '22px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                  }}
+                >
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '10px',
+                      background: '#0B5D6B',
+                      color: '#FFFFFF',
+                      fontWeight: 800,
+                      fontSize: '0.85rem',
+                    }}
+                  >
+                    {st.num}
+                  </span>
+                  <h3 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 800 }}>{st.title}</h3>
+                  <p style={{ margin: 0, fontSize: '0.84rem', color: bodyCol, lineHeight: 1.6 }}>{st.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 4. CORE & "GAME-CHANGER" FEATURES (3-Pillar Clean Grid — No Sparkles Icon) */}
+        <section style={{ padding: '72px 20px', background: mutedBg, borderBottom: `1px solid ${borderCol}` }}>
+          <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
+            <div style={{ textAlign: 'center', maxWidth: '760px', margin: '0 auto 32px' }}>
+              <span style={{ fontSize: '0.74rem', fontWeight: 800, color: tealCol, letterSpacing: '0.08em' }}>
+                CORE &amp; GAME-CHANGER FEATURES
+              </span>
+              <h2 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.3rem)', fontWeight: 800, margin: '8px 0 0' }}>
+                Everything You Need to Scale — Plus Features No One Else Offers
+              </h2>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '28px' }}>
+              {FEATURE_PILLARS.map((pillar) => {
+                const active = pillar.id === activePillar;
+                return (
+                  <button
+                    key={pillar.id}
+                    type="button"
+                    onClick={() => setActivePillar(pillar.id)}
+                    style={{
+                      padding: '11px 18px',
+                      borderRadius: '12px',
+                      border: active ? '1.5px solid #45C4D6' : `1px solid ${borderCol}`,
+                      background: active ? (isDark ? 'rgba(69,196,214,0.16)' : '#E6F7FA') : cardBg,
+                      color: active ? tealCol : bodyCol,
+                      fontWeight: 700,
+                      fontSize: '0.88rem',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <span>{pillar.label}</span>
+                    {pillar.badge === 'Unique USP' && (
+                      <span style={{ padding: '2px 8px', borderRadius: '999px', background: '#ECFDF5', color: '#059669', fontSize: '0.68rem', fontWeight: 800 }}>
+                        Unique USP
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '18px' }}>
+              {selectedPillar.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    style={{
+                      background: cardBg,
+                      border: `1px solid ${borderCol}`,
+                      borderRadius: '16px',
+                      padding: '24px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '10px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div
+                        style={{
+                          width: '38px',
+                          height: '38px',
+                          borderRadius: '10px',
+                          background: isDark ? 'rgba(69,196,214,0.14)' : '#E6F7FA',
+                          color: tealCol,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Icon size={18} />
+                      </div>
+                      <span style={{ padding: '3px 10px', borderRadius: '999px', background: '#ECFDF5', color: '#059669', fontSize: '0.68rem', fontWeight: 700 }}>
+                        {selectedPillar.badge}
+                      </span>
+                    </div>
+                    <h3 style={{ margin: 0, fontSize: '1.06rem', fontWeight: 800 }}>{item.title}</h3>
+                    <p style={{ margin: 0, fontSize: '0.87rem', color: bodyCol, lineHeight: 1.6 }}>{item.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 5. TRANSPARENT PRICING SECTION */}
+        <section id="pricing" style={{ padding: '72px 20px', borderBottom: `1px solid ${borderCol}` }}>
+          <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
+            <div style={{ textAlign: 'center', maxWidth: '760px', margin: '0 auto 24px' }}>
+              <span style={{ fontSize: '0.74rem', fontWeight: 800, color: tealCol, letterSpacing: '0.08em' }}>
+                TRANSPARENT PRICING • 15-DAY FULL-FEATURED FREE TRIAL
+              </span>
+              <h2 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.3rem)', fontWeight: 800, margin: '8px 0 10px' }}>
+                Simple Flat Pricing. Keep 100% of Your Hard-Earned Fees.
+              </h2>
+              <p style={{ margin: 0, fontSize: '0.92rem', color: bodyCol }}>
+                Start with a <strong>15-Day Full-Featured Free Trial</strong>. Monthly billing requires a 3-month advance, Half-Yearly requires 6 months advance, and Annual billing gives an <strong>extra 15% discount</strong>.
+              </p>
+            </div>
+
+            {/* Billing Mode Selector */}
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '34px' }}>
+              {(
+                [
+                  { months: 3 as const, label: 'Monthly (Min. 3 Months Advance)' },
+                  { months: 6 as const, label: 'Half-Yearly (Min. 6 Months Advance)' },
+                  { months: 12 as const, label: 'Annual Billing (Save 15% Extra)' },
+                ] as const
+              ).map((b) => {
+                const active = billingMonths === b.months;
+                return (
+                  <button
+                    key={b.months}
+                    type="button"
+                    onClick={() => setBillingMonths(b.months)}
+                    style={{
+                      padding: '10px 18px',
+                      borderRadius: '10px',
+                      border: active ? '1.5px solid #45C4D6' : `1px solid ${borderCol}`,
+                      background: active ? (isDark ? 'rgba(69,196,214,0.18)' : '#E6F7FA') : cardBg,
+                      color: active ? tealCol : bodyCol,
+                      fontWeight: 700,
+                      fontSize: '0.84rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {b.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '20px', alignItems: 'stretch' }}>
+              {PRICING_TIERS.map((tier) => {
+                const effectiveMonthly =
+                  billingMonths === 12 ? Math.round(tier.monthlyPrice * 0.85) : tier.monthlyPrice;
+                const totalAdvance =
+                  billingMonths === 12
+                    ? Math.round(tier.monthlyPrice * 12 * 0.85)
+                    : tier.monthlyPrice * billingMonths;
+
+                return (
+                  <div
+                    key={tier.slug}
+                    style={{
+                      background: cardBg,
+                      border: tier.popular ? '2px solid #45C4D6' : `1px solid ${borderCol}`,
+                      borderRadius: '18px',
+                      padding: '28px 24px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      boxShadow: tier.popular ? '0 20px 44px -16px rgba(11, 93, 107, 0.22)' : 'none',
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                        <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>{tier.name}</h3>
+                        {tier.popular && (
+                          <span style={{ padding: '4px 10px', borderRadius: '999px', background: '#E6F7FA', color: '#0B5D6B', fontSize: '0.68rem', fontWeight: 800 }}>
+                            Most Popular
+                          </span>
+                        )}
+                      </div>
+
+                      <div style={{ marginBottom: '8px' }}>
+                        <span style={{ fontSize: '2.1rem', fontWeight: 800, color: tealCol }}>{formatINR(effectiveMonthly)}</span>{' '}
+                        <span style={{ fontSize: '0.84rem', color: bodyCol }}>/ month</span>
+                      </div>
+
+                      <div style={{ padding: '8px 11px', borderRadius: '9px', background: mutedBg, border: `1px solid ${borderCol}`, fontSize: '0.78rem', fontWeight: 700, color: headingCol, marginBottom: '18px' }}>
+                        Payable Now ({billingMonths}M Advance):{' '}
+                        <span style={{ color: '#059669' }}>{formatINR(totalAdvance)}</span>
+                        {billingMonths === 12 && ' (15% OFF Applied)'}
+                      </div>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px' }}>
+                        {tier.features.map((f) => (
+                          <div key={f} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.86rem' }}>
+                            <CheckCircle2 size={16} style={{ color: '#059669', flexShrink: 0, marginTop: '2px' }} />
+                            <span>{f}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <Link
+                        href={`/checkout?service=${encodeURIComponent(tier.slug)}&months=${billingMonths}`}
+                        style={{
+                          width: '100%',
+                          padding: '12px',
+                          borderRadius: '10px',
+                          background: '#0B5D6B',
+                          color: '#FFFFFF',
+                          fontWeight: 700,
+                          fontSize: '0.9rem',
+                          textDecoration: 'none',
+                          textAlign: 'center',
+                        }}
+                      >
+                        Buy Now ({formatINR(totalAdvance)}) &rarr;
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setIsAppointmentOpen(true)}
+                        style={{
+                          width: '100%',
+                          padding: '10px',
+                          borderRadius: '10px',
+                          border: `1px solid ${borderCol}`,
+                          background: 'transparent',
+                          color: tealCol,
+                          fontWeight: 700,
+                          fontSize: '0.84rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Book Demo / 15-Day Free Trial
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Customise Service & Dedicated Enterprise Showcase */}
+            <div
+              style={{
+                marginTop: '34px',
+                borderRadius: '20px',
+                border: `1px solid ${isDark ? 'rgba(69, 196, 214, 0.35)' : 'rgba(11, 93, 107, 0.18)'}`,
+                background: isDark
+                  ? 'linear-gradient(135deg, rgba(11, 93, 107, 0.24) 0%, rgba(15, 23, 42, 0.96) 55%, rgba(69, 196, 214, 0.1) 100%)'
+                  : 'linear-gradient(135deg, #F4FAFB 0%, #FFFFFF 52%, #E6F7FA 100%)',
+                boxShadow: isDark
+                  ? '0 20px 50px -24px rgba(0, 0, 0, 0.6)'
+                  : '0 20px 50px -24px rgba(11, 93, 107, 0.18)',
+                overflow: 'hidden',
+                position: 'relative',
+              }}
+            >
+              {/* Top Accent Bar */}
+              <div
+                style={{
+                  height: '4px',
+                  width: '100%',
+                  background: 'linear-gradient(90deg, #0B5D6B 0%, #45C4D6 50%, #059669 100%)',
+                }}
+              />
+
+              <div
+                style={{
+                  padding: '30px 28px',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+                  gap: '26px',
+                  alignItems: 'center',
+                }}
+              >
+                {/* Left: Value Proposition & Custom Capabilities */}
+                <div>
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '5px 12px',
+                      borderRadius: '999px',
+                      background: isDark ? 'rgba(69, 196, 214, 0.14)' : '#E6F7FA',
+                      border: `1px solid ${isDark ? 'rgba(69, 196, 214, 0.3)' : 'rgba(69, 196, 214, 0.5)'}`,
+                      color: tealCol,
+                      fontSize: '0.72rem',
+                      fontWeight: 800,
+                      letterSpacing: '0.06em',
+                      marginBottom: '12px',
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: '7px',
+                        height: '7px',
+                        borderRadius: '50%',
+                        background: '#059669',
+                        boxShadow: '0 0 0 3px rgba(5, 150, 105, 0.2)',
+                      }}
+                    />
+                    DEDICATED ENTERPRISE &amp; BESPOKE BUILD
+                  </div>
+
+                  <h3
+                    style={{
+                      margin: '0 0 10px',
+                      fontSize: 'clamp(1.28rem, 2.2vw, 1.62rem)',
+                      fontWeight: 800,
+                      lineHeight: 1.22,
+                      color: headingCol,
+                    }}
+                  >
+                    Need Custom Features or a{' '}
+                    <span style={{ color: tealCol }}>Dedicated Enterprise Setup?</span>
+                  </h3>
+
+                  <p
+                    style={{
+                      margin: '0 0 18px',
+                      fontSize: '0.92rem',
+                      lineHeight: 1.6,
+                      color: bodyCol,
+                    }}
+                  >
+                    Partner directly with <strong>SapCod Innovation Lab</strong> to tailor modules,
+                    broker APIs, or white-label workflows around your exact SEBI RA/IA business model.
+                  </p>
+
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                      gap: '10px',
+                    }}
+                  >
+                    {[
+                      { icon: Zap, title: 'Custom Broker & Algo Bridges', sub: 'Zerodha, Dhan, Upstox, Angel' },
+                      { icon: Server, title: 'Dedicated Indian Cloud DB', sub: 'Isolated Mumbai servers' },
+                      { icon: Globe, title: 'Full White-Label Domain', sub: '100% your brand identity' },
+                      { icon: ShieldCheck, title: '48-Hr Guided Migration', sub: 'Excel, Telegram & Gateways' },
+                    ].map((item) => {
+                      const ItemIcon = item.icon;
+                      return (
+                        <div
+                          key={item.title}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: '10px',
+                            padding: '10px 12px',
+                            borderRadius: '11px',
+                            background: isDark ? 'rgba(15, 23, 42, 0.65)' : 'rgba(255, 255, 255, 0.85)',
+                            border: `1px solid ${borderCol}`,
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: '28px',
+                              height: '28px',
+                              borderRadius: '8px',
+                              background: isDark ? 'rgba(69, 196, 214, 0.14)' : '#E6F7FA',
+                              color: tealCol,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0,
+                              marginTop: '1px',
+                            }}
+                          >
+                            <ItemIcon size={15} />
+                          </div>
+                          <div>
+                            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: headingCol, lineHeight: 1.25 }}>
+                              {item.title}
+                            </div>
+                            <div style={{ fontSize: '0.72rem', color: bodyCol, marginTop: '2px' }}>
+                              {item.sub}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Right: High-Converting Direct Architect Action Panel */}
+                <div
+                  style={{
+                    padding: '22px',
+                    borderRadius: '16px',
+                    background: isDark ? 'rgba(15, 23, 42, 0.9)' : '#FFFFFF',
+                    border: `1px solid ${isDark ? 'rgba(69, 196, 214, 0.3)' : '#D5E9EE'}`,
+                    boxShadow: isDark
+                      ? '0 12px 30px -16px rgba(0,0,0,0.5)'
+                      : '0 12px 30px -16px rgba(11, 93, 107, 0.15)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '14px',
+                  }}
+                >
                   <div
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      padding: '8px 16px',
-                      background: 'rgba(0, 102, 255, 0.08)',
-                      borderRadius: '14px 14px 0 0',
-                      border: '1px solid rgba(0, 102, 255, 0.2)',
-                      borderBottom: 'none',
-                      fontSize: '0.74rem',
-                      fontFamily: 'monospace',
+                      gap: '8px',
+                      flexWrap: 'wrap',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0066ff', fontWeight: 800 }}>
-                      <span className="live-beacon blue" style={{ width: '8px', height: '8px' }}></span>
-                      <span>// LIVE SEBI COMPLIANCE ENGINE</span>
-                    </div>
-                    <span style={{ color: '#10b981', fontWeight: 700 }}>60 FPS • Real-Time</span>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: tealCol, letterSpacing: '0.06em' }}>
+                      DIRECT ARCHITECT ACCESS
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '0.7rem',
+                        fontWeight: 700,
+                        padding: '3px 9px',
+                        borderRadius: '999px',
+                        background: isDark ? 'rgba(5, 150, 105, 0.18)' : '#ECFDF5',
+                        color: '#059669',
+                      }}
+                    >
+                      Avg. Reply &lt; 15 mins
+                    </span>
                   </div>
 
-                  <RemotionPlayerCard
-                    component={SebiRaIaComposition}
-                    durationInFrames={480}
-                    compositionWidth={560}
-                    compositionHeight={440}
-                    fps={60}
-                    style={{ borderRadius: '0 0 18px 18px' }}
-                  />
+                  {/* Mini KPI Strip */}
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(3, 1fr)',
+                      gap: '8px',
+                      padding: '10px',
+                      borderRadius: '10px',
+                      background: isDark ? 'rgba(11, 93, 107, 0.16)' : '#F4FAFB',
+                      border: `1px solid ${borderCol}`,
+                      textAlign: 'center',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '0.92rem', fontWeight: 800, color: headingCol }}>48 Hrs</div>
+                      <div style={{ fontSize: '0.68rem', color: bodyCol }}>Go-Live SLA</div>
+                    </div>
+                    <div style={{ borderLeft: `1px solid ${borderCol}`, borderRight: `1px solid ${borderCol}` }}>
+                      <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#059669' }}>0% Cut</div>
+                      <div style={{ fontSize: '0.68rem', color: bodyCol }}>Rev Share</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.92rem', fontWeight: 800, color: tealCol }}>15 Days</div>
+                      <div style={{ fontSize: '0.68rem', color: bodyCol }}>Free Trial</div>
+                    </div>
+                  </div>
+
+                  {/* Primary & Secondary CTAs */}
+                  <button
+                    type="button"
+                    onClick={() => setIsAppointmentOpen(true)}
+                    style={{
+                      width: '100%',
+                      padding: '13px 18px',
+                      borderRadius: '11px',
+                      border: 'none',
+                      background: 'linear-gradient(135deg, #0B5D6B 0%, #0E7485 100%)',
+                      color: '#FFFFFF',
+                      fontWeight: 700,
+                      fontSize: '0.92rem',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      boxShadow: '0 10px 22px -10px rgba(11, 93, 107, 0.65)',
+                    }}
+                  >
+                    <Calendar size={16} />
+                    Contact SapCod Directly
+                    <ArrowRight size={15} />
+                  </button>
+
+                  <a
+                    href="https://wa.me/919876543210?text=Hi%20SapCod%20Innovation%20Lab%2C%20I%20need%20a%20customized%20SEBI%20RA%2FIA%20plan."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      width: '100%',
+                      padding: '11px 16px',
+                      borderRadius: '11px',
+                      border: `1px solid ${isDark ? 'rgba(5, 150, 105, 0.4)' : '#A7F3D0'}`,
+                      background: isDark ? 'rgba(5, 150, 105, 0.14)' : '#ECFDF5',
+                      color: isDark ? '#34D399' : '#059669',
+                      fontWeight: 700,
+                      fontSize: '0.88rem',
+                      textDecoration: 'none',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                    }}
+                  >
+                    <MessageCircle size={16} />
+                    Chat on WhatsApp Now
+                  </a>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px',
+                      fontSize: '0.73rem',
+                      color: bodyCol,
+                      textAlign: 'center',
+                    }}
+                  >
+                    <CheckCircle2 size={13} color="#059669" />
+                    No obligation • Free SEBI architecture &amp; compliance walkthrough
+                  </div>
                 </div>
               </div>
+            </div>
+
+            <p style={{ textAlign: 'center', fontSize: '0.84rem', color: bodyCol, marginTop: '20px', fontStyle: 'italic' }}>
+              Note: Digio eSign, CVL KRA, and Meta WhatsApp API actuals are billed directly at cost—zero markup from Sapcod.
+            </p>
+          </div>
+        </section>
+
+        {/* 6. PRACTICAL FAQ ACCORDION */}
+        <section style={{ padding: '72px 20px', background: mutedBg, borderBottom: `1px solid ${borderCol}` }}>
+          <div style={{ maxWidth: '880px', margin: '0 auto' }}>
+            <div style={{ textAlign: 'center', marginBottom: '36px' }}>
+              <span style={{ fontSize: '0.74rem', fontWeight: 800, color: tealCol, letterSpacing: '0.08em' }}>
+                FREQUENTLY ASKED QUESTIONS
+              </span>
+              <h2 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.2rem)', fontWeight: 800, margin: '8px 0 0' }}>
+                Practical Questions Every RA &amp; IA Asks Before Starting
+              </h2>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {FAQS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div
+                    key={item.q}
+                    style={{
+                      background: cardBg,
+                      border: isOpen ? '1.5px solid #45C4D6' : `1px solid ${borderCol}`,
+                      borderRadius: '14px',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      style={{
+                        width: '100%',
+                        padding: '18px 20px',
+                        background: 'none',
+                        border: 'none',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '12px',
+                        textAlign: 'left',
+                        fontWeight: 700,
+                        fontSize: '0.96rem',
+                        color: headingCol,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <span>{item.q}</span>
+                      <ChevronDown
+                        size={18}
+                        style={{
+                          flexShrink: 0,
+                          color: tealCol,
+                          transform: isOpen ? 'rotate(180deg)' : 'none',
+                          transition: 'transform 0.2s ease',
+                        }}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div style={{ padding: '0 20px 18px', fontSize: '0.9rem', color: bodyCol, lineHeight: 1.6 }}>
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        {/* ============================================================
-            CORE FEATURES PRESENTATION (BELOW HERO BANNER: 01 TO 06)
-            ============================================================ */}
-        <section className="sp-subservices-section" style={{ padding: '56px 0' }}>
-          <div className="container">
-            <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 38px' }}>
-              <span
+        {/* 7. FINAL CALL-TO-ACTION */}
+        <section style={{ padding: '72px 20px' }}>
+          <div
+            style={{
+              maxWidth: '1080px',
+              margin: '0 auto',
+              background: 'linear-gradient(135deg, #0B5D6B 0%, #084853 100%)',
+              color: '#FFFFFF',
+              borderRadius: '24px',
+              padding: '48px 28px',
+              textAlign: 'center',
+            }}
+          >
+            <h2 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.3rem)', fontWeight: 800, margin: '0 0 12px', color: '#FFFFFF' }}>
+              Ready to Put Your SEBI RA/IA Business on Autopilot?
+            </h2>
+            <p style={{ maxWidth: '640px', margin: '0 auto 28px', fontSize: '1rem', color: '#E6F7FA', lineHeight: 1.6 }}>
+              Stop losing money to commissions and stop worrying about SEBI audits. Let Sapcod handle the tech while you focus on research.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => setIsAppointmentOpen(true)}
                 style={{
-                  display: 'inline-block',
-                  fontSize: '0.75rem',
+                  padding: '13px 24px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  background: '#FFFFFF',
+                  color: '#0B5D6B',
                   fontWeight: 800,
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
-                  color: '#059669',
-                  marginBottom: '10px',
+                  fontSize: '0.95rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  cursor: 'pointer',
                 }}
               >
-                6 Core Compliance &amp; Revenue Modules
-              </span>
-              <h2
+                <Zap size={17} />
+                <span>Schedule Your Free Demo Now</span>
+              </button>
+
+              <a
+                href="https://wa.me/919876543210?text=Hi%20SapCod%20Innovation%20Lab%2C%20I%20want%20to%20learn%20more%20about%20the%20SEBI%20RA%2FIA%20Autopilot%20platform."
+                target="_blank"
+                rel="noopener noreferrer"
                 style={{
-                  fontSize: 'clamp(1.6rem, 3vw, 2.25rem)',
-                  fontWeight: 800,
-                  color: titleColor,
-                  marginBottom: '10px',
+                  padding: '13px 22px',
+                  borderRadius: '10px',
+                  border: '1.5px solid #45C4D6',
+                  background: 'rgba(69, 196, 214, 0.14)',
+                  color: '#FFFFFF',
+                  fontWeight: 700,
+                  fontSize: '0.95rem',
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
                 }}
               >
-                Everything a SEBI RA / IA Firm Needs in One System
-              </h2>
-              <p style={{ color: mutedColor, fontSize: '0.98rem' }}>
-                Eliminate manual spreadsheets, disconnected tools, and audit anxiety with automated
-                end-to-end compliance and client execution.
-              </p>
-            </div>
-
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))',
-                gap: '24px',
-              }}
-            >
-              {CORE_MODULES.map((mod) => (
-                <div
-                  key={mod.num}
-                  style={{
-                    background: cardBg,
-                    border: cardBorder,
-                    borderRadius: '18px',
-                    padding: '26px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    gap: '18px',
-                    boxShadow: cardShadow,
-                  }}
-                >
-                  <div>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'flex-start',
-                        justifyContent: 'space-between',
-                        gap: '12px',
-                        marginBottom: '14px',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <div
-                          style={{
-                            width: '42px',
-                            height: '42px',
-                            borderRadius: '12px',
-                            background: mod.bgGlow,
-                            color: mod.accent,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '1.1rem',
-                            flexShrink: 0,
-                          }}
-                        >
-                          <i className={mod.icon}></i>
-                        </div>
-                        <h3 style={{ fontSize: '1.08rem', fontWeight: 800, color: titleColor, margin: 0, lineHeight: 1.3 }}>
-                          {mod.title}
-                        </h3>
-                      </div>
-
-                      <span
-                        style={{
-                          fontSize: '0.74rem',
-                          fontWeight: 800,
-                          fontFamily: 'monospace',
-                          padding: '4px 10px',
-                          borderRadius: '8px',
-                          background: mod.bgGlow,
-                          color: mod.accent,
-                          flexShrink: 0,
-                        }}
-                      >
-                        {mod.num}
-                      </span>
-                    </div>
-
-                    <p style={{ fontSize: '0.9rem', lineHeight: 1.6, color: mutedColor, margin: 0 }}>
-                      {mod.summary}
-                    </p>
-                  </div>
-
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '8px',
-                      borderTop: isLight
-                        ? '1px solid rgba(15, 23, 42, 0.08)'
-                        : '1px solid rgba(148, 163, 184, 0.14)',
-                      paddingTop: '14px',
-                    }}
-                  >
-                    {mod.highlights.map((item) => (
-                      <div
-                        key={item}
-                        style={{
-                          fontSize: '0.82rem',
-                          fontWeight: 600,
-                          color: titleColor,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '9px',
-                        }}
-                      >
-                        <i className="fas fa-check-circle" style={{ color: mod.accent, fontSize: '0.8rem', flexShrink: 0 }}></i>
-                        <span>{item}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* ============================================================
-                PLATFORM VISUAL SHOWCASE GALLERY
-                ============================================================ */}
-            <div style={{ marginTop: '54px' }}>
-              <div style={{ textAlign: 'center', maxWidth: '680px', margin: '0 auto 28px' }}>
-                <span
-                  style={{
-                    display: 'inline-block',
-                    fontSize: '0.75rem',
-                    fontWeight: 800,
-                    letterSpacing: '0.1em',
-                    textTransform: 'uppercase',
-                    color: '#0284c7',
-                    marginBottom: '8px',
-                  }}
-                >
-                  // PRODUCT VISUAL TOUR
-                </span>
-                <h2 style={{ fontSize: 'clamp(1.45rem, 2.8vw, 2rem)', fontWeight: 800, color: titleColor }}>
-                  Inside the SEBI RA / IA Command Interface
-                </h2>
-              </div>
-
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-                  gap: '20px',
-                }}
-              >
-                {SHOWCASE_GALLERY.map((item) => (
-                  <div
-                    key={item.src}
-                    style={{
-                      background: cardBg,
-                      border: cardBorder,
-                      borderRadius: '18px',
-                      overflow: 'hidden',
-                      boxShadow: cardShadow,
-                      display: 'flex',
-                      flexDirection: 'column',
-                    }}
-                  >
-                    <div
-                      style={{
-                        background: subSurfaceBg,
-                        padding: '12px',
-                        borderBottom: isLight
-                          ? '1px solid rgba(15, 23, 42, 0.07)'
-                          : '1px solid rgba(255, 255, 255, 0.06)',
-                      }}
-                    >
-                      <img
-                        src={item.src}
-                        alt={item.title}
-                        style={{
-                          width: '100%',
-                          height: '220px',
-                          objectFit: 'cover',
-                          borderRadius: '10px',
-                          display: 'block',
-                        }}
-                      />
-                    </div>
-                    <div style={{ padding: '16px 20px' }}>
-                      <h3 style={{ fontSize: '1.02rem', fontWeight: 800, color: titleColor, marginBottom: '4px' }}>
-                        {item.title}
-                      </h3>
-                      <p style={{ fontSize: '0.84rem', color: mutedColor, margin: 0, lineHeight: 1.5 }}>
-                        {item.caption}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* ============================================================
-                ENTERPRISE-LEVEL CUSTOMIZATION SECTION
-                ============================================================ */}
-            <div
-              style={{
-                marginTop: '44px',
-                background: cardBg,
-                border: cardBorder,
-                borderRadius: '22px',
-                padding: '32px 28px',
-                boxShadow: cardShadow,
-              }}
-            >
-              <div style={{ textAlign: 'center', maxWidth: '740px', margin: '0 auto 28px' }}>
-                <span
-                  style={{
-                    display: 'inline-block',
-                    fontSize: '0.74rem',
-                    fontWeight: 800,
-                    letterSpacing: '0.1em',
-                    textTransform: 'uppercase',
-                    color: '#10b981',
-                    marginBottom: '8px',
-                  }}
-                >
-                  // 100% TAILORED TO YOUR FIRM
-                </span>
-                <h2 style={{ fontSize: 'clamp(1.45rem, 2.8vw, 2rem)', fontWeight: 800, color: titleColor, marginBottom: '8px' }}>
-                  Enterprise-Level Customization — Built Around Your Exact Workflow
-                </h2>
-                <p style={{ fontSize: '0.94rem', color: mutedColor, margin: 0, lineHeight: 1.6 }}>
-                  Every SEBI RA / IA practice operates differently. We customize every module, integration,
-                  compliance rule, and brand touchpoint to match your exact enterprise requirements.
-                </p>
-              </div>
-
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                  gap: '16px',
-                }}
-              >
-                {[
-                  {
-                    icon: 'fas fa-palette',
-                    color: '#0284c7',
-                    title: '100% White-Label Brand',
-                    desc: 'Your own domain, custom client portal UI, branded 18% GST tax invoice templates, and custom email/WhatsApp sender.',
-                  },
-                  {
-                    icon: 'fas fa-plug',
-                    color: '#10b981',
-                    title: 'Custom API & Gateway Hooks',
-                    desc: 'Integrate your preferred broker bridge, Cashfree/PineLabs/Razorpay, Digio/Protean eSign, or internal CRM/ERP.',
-                  },
-                  {
-                    icon: 'fas fa-sliders',
-                    color: '#6366f1',
-                    title: 'Bespoke Compliance Rules',
-                    desc: 'Customize MITC agreements, ₹1.51L fee cap logic, multi-tier L1–L4 approval flows, and custom Reg 25(3) audit folders.',
-                  },
-                  {
-                    icon: 'fas fa-server',
-                    color: '#0d9488',
-                    title: 'Dedicated VPC / On-Premise',
-                    desc: 'Deploy on your own private cloud or dedicated server with isolated database, strict NDA, and full IP ownership.',
-                  },
-                ].map((feat) => (
-                  <div
-                    key={feat.title}
-                    style={{
-                      background: subSurfaceBg,
-                      border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255, 255, 255, 0.07)',
-                      borderRadius: '14px',
-                      padding: '20px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-                      <i className={feat.icon} style={{ color: feat.color, fontSize: '1.1rem' }}></i>
-                      <h3 style={{ fontSize: '0.98rem', fontWeight: 800, color: titleColor, margin: 0 }}>{feat.title}</h3>
-                    </div>
-                    <p style={{ fontSize: '0.84rem', color: mutedColor, margin: 0, lineHeight: 1.55 }}>{feat.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* ============================================================
-                CONNECTS WITH YOUR STACK BAR
-                ============================================================ */}
-            <div
-              style={{
-                marginTop: '34px',
-                background: cardBg,
-                border: cardBorder,
-                borderRadius: '16px',
-                padding: '18px 22px',
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '14px',
-                boxShadow: cardShadow,
-              }}
-            >
-              <span
-                style={{
-                  fontSize: '0.78rem',
-                  fontWeight: 800,
-                  letterSpacing: '0.07em',
-                  color: mutedColor,
-                  textTransform: 'uppercase',
-                }}
-              >
-                Connects With Your Stack:
-              </span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-                {STACK_INTEGRATIONS.map((tool) => (
-                  <span
-                    key={tool.name}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '7px',
-                      padding: '6px 12px',
-                      borderRadius: '999px',
-                      background: subSurfaceBg,
-                      border: isLight
-                        ? '1px solid rgba(15, 23, 42, 0.08)'
-                        : '1px solid rgba(148, 163, 184, 0.18)',
-                      fontSize: '0.8rem',
-                      fontWeight: 600,
-                      color: titleColor,
-                    }}
-                  >
-                    <i className={tool.icon} style={{ color: tool.color }}></i>
-                    {tool.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* ============================================================
-                BOTTOM DEMO CTA BANNER
-                ============================================================ */}
-            <div
-              style={{
-                marginTop: '36px',
-                borderRadius: '22px',
-                padding: '34px 30px',
-                background: isLight
-                  ? 'linear-gradient(135deg, rgba(2, 132, 199, 0.08) 0%, rgba(16, 185, 129, 0.09) 100%)'
-                  : 'linear-gradient(135deg, rgba(2, 132, 199, 0.14) 0%, rgba(16, 185, 129, 0.14) 100%)',
-                border: '1px solid rgba(2, 132, 199, 0.25)',
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '20px',
-              }}
-            >
-              <div>
-                <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#059669', letterSpacing: '0.08em' }}>
-                  WHITE-LABEL &amp; DEDICATED CLOUD DEPLOYMENT
-                </div>
-                <h3 style={{ fontSize: '1.55rem', fontWeight: 800, color: titleColor, marginTop: '4px' }}>
-                  Ready to Automate Your SEBI RA / IA Practice?
-                </h3>
-                <p style={{ color: mutedColor, fontSize: '0.94rem', marginTop: '4px', marginBottom: 0 }}>
-                  Schedule a live walkthrough of the KYC pipeline, Reg 25(3) 8-folder export, and custom enterprise setup.
-                </p>
-              </div>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
-                <button
-                  type="button"
-                  onClick={() => setAppointmentModalOpen(true)}
-                  style={{
-                    background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
-                    color: '#ffffff',
-                    border: 'none',
-                    borderRadius: '12px',
-                    padding: '14px 26px',
-                    fontSize: '0.95rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    boxShadow: '0 10px 26px rgba(16, 185, 129, 0.28)',
-                  }}
-                >
-                  <i className="fas fa-calendar-check"></i> Book Free Live Demo &rarr;
-                </button>
-                <Link
-                  href="/#quote"
-                  style={{
-                    background: cardBg,
-                    color: titleColor,
-                    border: cardBorder,
-                    borderRadius: '12px',
-                    padding: '14px 22px',
-                    fontSize: '0.95rem',
-                    fontWeight: 700,
-                    textDecoration: 'none',
-                  }}
-                >
-                  Request Custom Quote
-                </Link>
-              </div>
+                <MessageCircle size={17} />
+                <span>Chat on WhatsApp</span>
+                <ArrowRight size={15} />
+              </a>
             </div>
           </div>
         </section>
@@ -809,9 +1167,9 @@ export default function SebiRaIaPageClient() {
       <Footer />
 
       <AppointmentModal
-        isOpen={appointmentModalOpen}
-        onClose={() => setAppointmentModalOpen(false)}
+        isOpen={isAppointmentOpen}
+        onClose={() => setIsAppointmentOpen(false)}
       />
-    </>
+    </div>
   );
 }

@@ -311,7 +311,7 @@ export async function POST(req: NextRequest) {
           html: `
             <h2>Technical Strategy Consultation Confirmed</h2>
             <p>Dear <strong>${clientName}</strong>,</p>
-            <p>Your 1-on-1 technical strategy consultation with the senior architecture team at <strong>SapCod Innovation Lab Pvt Ltd</strong> has been scheduled and reserved.</p>
+            <p>Your 1-on-1 technical strategy consultation with the senior architecture team at <strong>SapCod Innovation Lab</strong> has been scheduled and reserved.</p>
             
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #0284c7; border-radius:12px; padding:20px; color:#1e293b; margin:20px 0;">
               <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
@@ -339,7 +339,7 @@ export async function POST(req: NextRequest) {
 
             <p style="margin-top:20px;">We look forward to meeting with you.<br/>
             <strong>Engineering &amp; Solutions Consultation Desk</strong><br/>
-            SapCod Innovation Lab Pvt Ltd<br/>
+            SapCod Innovation Lab<br/>
             <a href="https://sapcod.com" style="color:#0066ff; text-decoration:none;">https://sapcod.com</a></p>
           `,
         }),

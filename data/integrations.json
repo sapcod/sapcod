@@ -1,0 +1,31 @@
+{
+  "razorpay": {
+    "enabled": true,
+    "mode": "test",
+    "keyId": "",
+    "keySecret": ""
+  },
+  "cashfree": {
+    "enabled": true,
+    "mode": "sandbox",
+    "appId": "",
+    "secretKey": ""
+  },
+  "email": {
+    "smtpHost": "smtp.hostinger.com",
+    "smtpPort": "465",
+    "smtpUser": "info@sapcod.com",
+    "smtpPass": "Sanju@~12345",
+    "adminEmail": "sapcod.com@gmail.com"
+  },
+  "googleMeet": {
+    "enabled": true,
+    "calendarLink": "https://calendly.com/sapcod",
+    "apiKey": ""
+  },
+  "telegram": {
+    "enabled": false,
+    "botToken": "",
+    "chatId": ""
+  }
+}

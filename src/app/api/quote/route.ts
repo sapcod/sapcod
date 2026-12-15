@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import prisma from '@/lib/prisma';
 import { processStage1Inquiry, processStage3ProjectOnboarding } from '@/lib/ai-engine';
 import { analyzeLeadWithGemini } from '@/lib/gemini-lead-engine';
-import { sendBrandedEmail, sendAdminLeadAlert } from '@/lib/email';
+import { sendBrandedEmail, sendAdminLeadAlert, sendQuoteAndAccountEmail } from '@/lib/email';
 import { sendTelegramLeadAlert, sendToN8nWebhook } from '@/lib/gemini-lead-engine';
 import { getCurrentUser, hashPassword } from '@/lib/auth';
 import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
@@ -11,10 +11,19 @@ import { DepartmentType } from '@prisma/client';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { sanitizeText, sanitizeEmail, sanitizePhone } from '@/lib/sanitize';
 
-function generateUniqueRef(prefix: string): string {
-  const year = new Date().getFullYear();
-  const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
-  return `${prefix}-${year}-${rand}`;
+async function generateSimpleQuoteSeries(): Promise<string> {
+  try {
+    const count = await prisma.quotation.count();
+    let seq = 1001 + count;
+    for (let i = 0; i < 10; i++) {
+      const candidate = `QT-${seq + i}`;
+      const exists = await prisma.quotation.findUnique({ where: { quoteRef: candidate }, select: { id: true } });
+      if (!exists) return candidate;
+    }
+  } catch {
+    // Fallback if count fails
+  }
+  return `QT-${Math.floor(1000 + Math.random() * 9000)}`;
 }
 
 function resolveDepartment(serviceCategory: string): DepartmentType {
@@ -206,7 +215,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Please provide a valid email address.' }, { status: 400 });
   }
 
-  let quoteRef = generateUniqueRef('SCL');
+  let quoteRef = await generateSimpleQuoteSeries();
   const assignedDept = resolveDepartment(serviceCategory);
   const ipAddress =
     req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
@@ -288,7 +297,7 @@ export async function POST(req: NextRequest) {
         break;
       } catch (qErr: any) {
         if (qErr?.code === 'P2002' && attempt < 2) {
-          quoteRef = generateUniqueRef('SCL');
+          quoteRef = `QT-${Math.floor(1000 + Math.random() * 90000)}`;
           continue;
         }
         throw qErr;
@@ -331,8 +340,9 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // Guarantee Client Quote+Credentials Email & Admin Notification to sapcod.com@gmail.com
     const automation = aiResult?.automation ?? {
-      aiEngine: 'PENDING',
+      aiEngine: 'READY',
       clientEmailSent: false,
       clientEmailSimulated: false,
       adminEmailSent: false,
@@ -341,6 +351,38 @@ export async function POST(req: NextRequest) {
       gmailDraftCreated: false,
       crmSynced: false,
     };
+
+    try {
+      const [clientMailRes, adminMailRes] = await Promise.allSettled([
+        sendQuoteAndAccountEmail({
+          to: email,
+          fullName,
+          quoteRef: quotation?.quoteRef || quoteRef,
+          serviceCategory,
+          budgetRange,
+          currency,
+          timeline,
+          tempPassword: autoPassword,
+          isNewClient,
+        }),
+        sendAdminLeadAlert({
+          type: `New Quote Request [#${quotation?.quoteRef || quoteRef}]`,
+          senderName: fullName,
+          senderEmail: email,
+          senderPhone: phone,
+          details: `Quote Series: #${quotation?.quoteRef || quoteRef}\nService: ${serviceCategory}\nBudget: ${budgetRange} (${currency})\nTimeline: ${timeline}\nCompany: ${companyName || 'N/A'}\nPortal Account: ${isNewClient ? 'Auto-Created' : 'Existing Client'}\n\nRequirements:\n${projectDetails}`,
+        }),
+      ]);
+      if (clientMailRes.status === 'fulfilled' && clientMailRes.value?.success) {
+        automation.clientEmailSent = true;
+        automation.clientEmailSimulated = Boolean(clientMailRes.value.simulated);
+      }
+      if (adminMailRes.status === 'fulfilled' && adminMailRes.value?.success) {
+        automation.adminEmailSent = true;
+      }
+    } catch (mailErr) {
+      console.error('Direct quote confirmation email error:', mailErr);
+    }
 
     return NextResponse.json({
       success: true,

@@ -364,7 +364,7 @@ export default function Faq({ onOpenAppointment, onOpenQuote }: FaqProps) {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#0066ff',
+                  color: '#0B5D6B',
                   textDecoration: 'underline',
                   cursor: 'pointer',
                   fontWeight: 600,
@@ -430,19 +430,19 @@ export default function Faq({ onOpenAppointment, onOpenQuote }: FaqProps) {
                 className="faq-v2-contact-option"
                 style={{
                   width: '100%',
-                  background: 'rgba(51, 153, 102, 0.08)',
-                  border: '1px solid rgba(51, 153, 102, 0.25)',
+                  background: '#ECFDF5',
+                  border: '1px solid #A7F3D0',
                   cursor: 'pointer',
                   textAlign: 'left',
                 }}
                 onClick={onOpenAppointment}
               >
-                <div className="co-icon ci-green" style={{ background: '#339966', color: '#fff' }}>
+                <div className="co-icon ci-green" style={{ background: '#059669', color: '#fff' }}>
                   <i className="fas fa-calendar-check"></i>
                 </div>
                 <div className="co-info">
-                  <h4>Schedule Strategy Call</h4>
-                  <span>Pick from 5 daily slots in your timezone</span>
+                  <h4 style={{ color: '#0F172A' }}>Schedule Strategy Call</h4>
+                  <span style={{ color: '#059669' }}>Pick from 5 daily slots in your timezone</span>
                 </div>
               </button>
 
@@ -452,19 +452,19 @@ export default function Faq({ onOpenAppointment, onOpenQuote }: FaqProps) {
                 className="faq-v2-contact-option"
                 style={{
                   width: '100%',
-                  background: 'rgba(0, 102, 255, 0.08)',
-                  border: '1px solid rgba(0, 102, 255, 0.25)',
+                  background: '#E6F7FA',
+                  border: '1px solid #45C4D6',
                   cursor: 'pointer',
                   textAlign: 'left',
                 }}
                 onClick={onOpenQuote}
               >
-                <div className="co-icon ci-blue" style={{ background: '#0066ff', color: '#fff' }}>
+                <div className="co-icon ci-blue" style={{ background: '#0B5D6B', color: '#fff' }}>
                   <i className="fas fa-file-invoice"></i>
                 </div>
                 <div className="co-info">
-                  <h4>Request Project Quote</h4>
-                  <span>Automated AI brief &amp; sprint estimation</span>
+                  <h4 style={{ color: '#0F172A' }}>Request Project Quote</h4>
+                  <span style={{ color: '#0B5D6B' }}>Automated AI brief &amp; sprint estimation</span>
                 </div>
               </button>
 

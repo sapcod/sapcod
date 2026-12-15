@@ -166,7 +166,7 @@ export async function POST(req: NextRequest) {
 
             <p style="margin-top:20px;">Warm regards,<br/>
             <strong>Client Solutions Team</strong><br/>
-            SapCod Innovation Lab Pvt Ltd<br/>
+            SapCod Innovation Lab<br/>
             <a href="${siteUrl}" style="color:#0066ff; text-decoration:none;">${siteUrl}</a> | <a href="mailto:info@sapcod.com" style="color:#38bdf8; text-decoration:none;">info@sapcod.com</a></p>
           `,
         }),

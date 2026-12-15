@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import RemotionPlayerCard from '@/components/remotion/RemotionPlayerCard';
 import { SaaSEdgeComposition } from '@/components/remotion/SaaSEdgeComposition';
@@ -9,7 +9,6 @@ import { AiAgentsComposition } from '@/components/remotion/AiAgentsComposition';
 import { AlgoTradingComposition } from '@/components/remotion/AlgoTradingComposition';
 import { WorkflowAutomationComposition } from '@/components/remotion/WorkflowAutomationComposition';
 import { GeoGrowthComposition } from '@/components/remotion/GeoGrowthComposition';
-import { DEFAULT_SERVICE_PRICING, ServicePriceItem } from '@/lib/pricing-data';
 import {
   WalletIcon,
   SecurityShieldIcon,
@@ -30,129 +29,6 @@ interface ServicesSectionProps {
 }
 
 export default function ServicesSection({ onOpenAppointment, onOpenQuote }: ServicesSectionProps) {
-  const [pricing, setPricing] = useState<Record<string, ServicePriceItem>>(DEFAULT_SERVICE_PRICING);
-
-  useEffect(() => {
-    fetch('/api/pricing')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && data.pricingList) {
-          const map: Record<string, ServicePriceItem> = {};
-          data.pricingList.forEach((item: any) => {
-            map[item.serviceSlug] = item;
-          });
-          setPricing((prev) => ({ ...prev, ...map }));
-        }
-      })
-      .catch(() => {});
-  }, []);
-
-  const renderPriceBox = (slug: string) => {
-    const item = pricing[slug] || DEFAULT_SERVICE_PRICING[slug];
-    if (!item) return null;
-
-    return (
-      <div
-        className="svc-price-box"
-        style={{
-          margin: '18px 0 16px',
-          padding: '14px 18px',
-          borderRadius: '14px',
-          background: 'rgba(0, 102, 255, 0.04)',
-          border: '1px solid rgba(0, 102, 255, 0.14)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
-        }}
-      >
-        <div>
-          <div
-            style={{
-              fontSize: '0.72rem',
-              textTransform: 'uppercase',
-              letterSpacing: '0.8px',
-              color: '#64748b',
-              fontWeight: 700,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <i className="fas fa-tag" style={{ color: '#0066ff' }}></i> Starting Investment Tier
-            <span
-              style={{
-                fontSize: '0.68rem',
-                padding: '1px 6px',
-                borderRadius: '4px',
-                background: 'rgba(51, 153, 102, 0.1)',
-                color: '#339966',
-                fontWeight: 600,
-              }}
-            >
-              Direct Engineering Rates
-            </span>
-          </div>
-          <div
-            style={{
-              fontSize: '1.25rem',
-              fontWeight: 800,
-              color: 'var(--text-primary)',
-              marginTop: '2px',
-              display: 'flex',
-              alignItems: 'baseline',
-              gap: '6px',
-              flexWrap: 'wrap',
-            }}
-          >
-            <span style={{ color: '#0066ff' }}>${item.startingPriceUsd?.toLocaleString()}</span>
-            <span style={{ fontSize: '0.85rem', color: '#94a3b8', fontWeight: 500 }}>/</span>
-            <span style={{ fontSize: '1.05rem', color: '#339966' }}>₹{item.startingPriceInr?.toLocaleString()}</span>
-            <span style={{ fontSize: '0.75rem', fontWeight: 500, color: '#64748b' }}>({item.billingModel})</span>
-          </div>
-        </div>
-
-        <div style={{ textAlign: 'right' }}>
-          <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'block' }}>Estimated Timeline</span>
-          <strong style={{ fontSize: '0.86rem', color: 'var(--text-primary)' }}>{item.deliveryTimeline}</strong>
-        </div>
-
-        {/* 100% Flexible Pricing & Urgent Delivery Disclaimer */}
-        <div
-          style={{
-            width: '100%',
-            marginTop: '6px',
-            paddingTop: '8px',
-            borderTop: '1px dashed rgba(0, 102, 255, 0.16)',
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: '8px',
-            fontSize: '0.74rem',
-            color: 'var(--text-muted, #64748b)',
-            lineHeight: 1.45,
-          }}
-        >
-          <span
-            style={{
-              color: '#0066ff',
-              fontWeight: 800,
-              whiteSpace: 'nowrap',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-            }}
-          >
-            <i className="fas fa-bolt"></i> 100% Flexible:
-          </span>
-          <span>
-            Every project is unique. Final prices and delivery schedules adapt to your exact scope and budget. <strong>For priority business launches, urgent fast-track delivery is available upon request.</strong>
-          </span>
-        </div>
-      </div>
-    );
-  };
-
   return (
     <section className="svc-premium" id="services">
       <div className="container">
@@ -223,7 +99,6 @@ export default function ServicesSection({ onOpenAppointment, onOpenQuote }: Serv
               </div>
 
               {/* Admin Managed Basic Price */}
-              {renderPriceBox('web-saas-development')}
 
               <Link href="/services/web-saas-development" className="svc-service-link">
                 Explore Web &amp; SaaS Solutions <i className="fas fa-arrow-right"></i>
@@ -283,7 +158,6 @@ export default function ServicesSection({ onOpenAppointment, onOpenQuote }: Serv
               </div>
 
               {/* Admin Managed Basic Price */}
-              {renderPriceBox('custom-core-software')}
 
               <Link href="/services/custom-core-software" className="svc-service-link">
                 Explore Enterprise Core Software <i className="fas fa-arrow-right"></i>
@@ -343,7 +217,6 @@ export default function ServicesSection({ onOpenAppointment, onOpenQuote }: Serv
               </div>
 
               {/* Admin Managed Basic Price */}
-              {renderPriceBox('ai-integration-agents')}
 
               <Link href="/services/ai-integration-agents" className="svc-service-link">
                 Explore Applied AI &amp; Agents <i className="fas fa-arrow-right"></i>
@@ -403,7 +276,6 @@ export default function ServicesSection({ onOpenAppointment, onOpenQuote }: Serv
               </div>
 
               {/* Admin Managed Basic Price */}
-              {renderPriceBox('auto-trading-strategy')}
 
               <Link href="/services/auto-trading-strategy" className="svc-service-link">
                 Explore Algo Trading Architecture <i className="fas fa-arrow-right"></i>
@@ -462,7 +334,6 @@ export default function ServicesSection({ onOpenAppointment, onOpenQuote }: Serv
               </div>
 
               {/* Admin Managed Basic Price */}
-              {renderPriceBox('workflow-automation')}
 
               <Link href="/services/workflow-automation" className="svc-service-link">
                 Explore Automation Capabilities <i className="fas fa-arrow-right"></i>
@@ -522,7 +393,6 @@ export default function ServicesSection({ onOpenAppointment, onOpenQuote }: Serv
               </div>
 
               {/* Admin Managed Basic Price */}
-              {renderPriceBox('digital-marketing-branding')}
 
               <Link href="/services/digital-marketing-branding" className="svc-service-link">
                 Explore GEO &amp; Growth Strategy <i className="fas fa-arrow-right"></i>

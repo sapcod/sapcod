@@ -46,31 +46,35 @@
 }
 
 [data-theme="light"] {
-  --portal-bg: #f8fafc;
-  --portal-surface: #ffffff;
-  --portal-surface-hover: #f1f5f9;
-  --portal-surface-active: #e2e8f0;
-  --portal-border: #e2e8f0;
-  --portal-border-hover: #cbd5e1;
-  --portal-border-active: #0066ff;
-  --portal-text-main: #0f172a;
+  --portal-bg: #F4FAFB;
+  --portal-surface: #FFFFFF;
+  --portal-surface-hover: #F4FAFB;
+  --portal-surface-active: #E6F7FA;
+  --portal-border: #E2ECEF;
+  --portal-border-hover: #45C4D6;
+  --portal-border-active: #45C4D6;
+  --portal-primary: #0B5D6B;
+  --portal-primary-hover: #084853;
+  --portal-accent: #059669;
+  --portal-cyan: #45C4D6;
+  --portal-text-main: #0F172A;
   --portal-text-secondary: #334155;
   --portal-text-muted: #475569;
-  --portal-text-subtle: #64748b;
-  --portal-kanban-col-bg: #f8fafc;
-  --portal-kanban-card-bg: #ffffff;
-  --portal-badge-bg: #e2e8f0;
-  --portal-chat-sidebar-bg: #f8fafc;
-  --portal-chat-bubble-incoming-bg: #f1f5f9;
-  --portal-chat-bubble-incoming-text: #0f172a;
-  --portal-chat-input-bg: #ffffff;
-  --portal-card-soft-bg: #f8fafc;
+  --portal-text-subtle: #64748B;
+  --portal-kanban-col-bg: #F4FAFB;
+  --portal-kanban-card-bg: #FFFFFF;
+  --portal-badge-bg: #E6F7FA;
+  --portal-chat-sidebar-bg: #F4FAFB;
+  --portal-chat-bubble-incoming-bg: #F4FAFB;
+  --portal-chat-bubble-incoming-text: #0F172A;
+  --portal-chat-input-bg: #FFFFFF;
+  --portal-card-soft-bg: #F4FAFB;
 }
 
 /* Authoritative Light Mode Contrast Enforcement */
 [data-theme="light"] .portal-root {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
+  background-color: #F4FAFB !important;
+  color: #0F172A !important;
 }
 
 [data-theme="light"] .portal-card,
@@ -79,9 +83,9 @@
 [data-theme="light"] .portal-sidebar,
 [data-theme="light"] .portal-table-wrap,
 [data-theme="light"] .portal-user-badge {
-  background-color: #ffffff !important;
-  border-color: #e2e8f0 !important;
-  color: #0f172a !important;
+  background-color: #FFFFFF !important;
+  border-color: #E2ECEF !important;
+  color: #0F172A !important;
 }
 
 [data-theme="light"] .portal-table td {
@@ -1166,7 +1170,41 @@
   .portal-login-right {
     padding: 24px 20px;
   }
-  .portal-demo-grid {
-    grid-template-columns: 1fr;
+}
+
+/* Mobile-Friendly Portal Shell (Admin, Staff & Client) */
+@media (max-width: 900px) {
+  .portal-root {
+    flex-direction: column !important;
+  }
+  .portal-sidebar {
+    width: 100% !important;
+    min-width: 100% !important;
+    position: sticky !important;
+    top: 0;
+    z-index: 40;
+    border-right: none !important;
+    border-bottom: 1px solid var(--portal-border) !important;
+    padding: 12px 14px !important;
+    gap: 10px !important;
+  }
+  .portal-sidebar nav {
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .portal-sidebar nav::-webkit-scrollbar {
+    display: none;
+  }
+  .portal-sidebar nav button {
+    width: auto !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  .portal-root main {
+    padding: 18px 14px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
 }

@@ -7,6 +7,12 @@ import AppointmentModal from '@/components/AppointmentModal';
 import JsonLd from '@/components/JsonLd';
 import { SERVICES_CATALOG } from '@/lib/seo-data';
 import ServiceDetailPageClient from './ServiceDetailPageClient';
+import DigitalMarketingLandingClient from './DigitalMarketingLandingClient';
+import WebSaaSLandingClient from './WebSaaSLandingClient';
+import CustomCoreLandingClient from './CustomCoreLandingClient';
+import AiAgentsLandingClient from './AiAgentsLandingClient';
+import AlgoTradingLandingClient from './AlgoTradingLandingClient';
+import WorkflowAutomationLandingClient from './WorkflowAutomationLandingClient';
 
 interface PageProps {
   params: Promise<{ serviceSlug: string }>;
@@ -92,7 +98,21 @@ export default async function ServicePage({ params }: PageProps) {
   return (
     <>
       <JsonLd data={serviceSchema} />
-      <ServiceDetailPageClient service={service} />
+      {serviceSlug === 'digital-marketing-branding' ? (
+        <DigitalMarketingLandingClient service={service} />
+      ) : serviceSlug === 'web-saas-development' ? (
+        <WebSaaSLandingClient service={service} />
+      ) : serviceSlug === 'custom-core-software' ? (
+        <CustomCoreLandingClient service={service} />
+      ) : serviceSlug === 'ai-integration-agents' ? (
+        <AiAgentsLandingClient service={service} />
+      ) : serviceSlug === 'auto-trading-strategy' ? (
+        <AlgoTradingLandingClient service={service} />
+      ) : serviceSlug === 'workflow-automation' ? (
+        <WorkflowAutomationLandingClient service={service} />
+      ) : (
+        <ServiceDetailPageClient service={service} />
+      )}
     </>
   );
 }

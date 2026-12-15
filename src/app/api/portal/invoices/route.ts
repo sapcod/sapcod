@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import prisma from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
 import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
+import { sendInvoiceEmail } from '@/lib/email';
 import { InvoiceStatus } from '@prisma/client';
 
 function generateInvoiceRef(): string {
@@ -159,6 +160,18 @@ export async function POST(req: NextRequest) {
           },
         })
         .catch(() => null);
+
+      await sendInvoiceEmail({
+        to: client.email,
+        clientName: client.fullName,
+        invoiceRef: invoice.invoiceRef,
+        description: invoice.description,
+        amount: invoice.amount,
+        currency: invoice.currency,
+        status: invoice.status,
+        dueDate: invoice.dueDate ? invoice.dueDate.toISOString().slice(0, 10) : null,
+        projectTitle: invoice.project?.title || null,
+      }).catch(() => null);
     }
 
     return NextResponse.json({ success: true, invoice }, { status: 201 });
@@ -227,6 +240,19 @@ export async function PATCH(req: NextRequest) {
         })
         .catch(() => null);
 
+      if (updated.clientUser?.email) {
+        await sendInvoiceEmail({
+          to: updated.clientUser.email,
+          clientName: updated.clientUser.fullName,
+          invoiceRef: updated.invoiceRef,
+          description: updated.description,
+          amount: updated.amount,
+          currency: updated.currency,
+          status: updated.status,
+          projectTitle: updated.project?.title || null,
+        }).catch(() => null);
+      }
+
       return NextResponse.json({ success: true, invoice: updated });
     }
 
@@ -282,6 +308,20 @@ export async function PATCH(req: NextRequest) {
         },
       })
       .catch(() => null);
+
+    if (invoice.clientUser?.email && status) {
+      await sendInvoiceEmail({
+        to: invoice.clientUser.email,
+        clientName: invoice.clientUser.fullName,
+        invoiceRef: invoice.invoiceRef,
+        description: invoice.description,
+        amount: invoice.amount,
+        currency: invoice.currency,
+        status: invoice.status,
+        dueDate: invoice.dueDate ? invoice.dueDate.toISOString().slice(0, 10) : null,
+        projectTitle: invoice.project?.title || null,
+      }).catch(() => null);
+    }
 
     return NextResponse.json({ success: true, invoice });
   } catch (err: unknown) {

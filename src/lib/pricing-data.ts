@@ -12,8 +12,39 @@ export interface ServicePriceItem {
   billingModel: string;
   priceNote: string;
   includedFeatures: string[];
+  whatYouGet?: string[];
+  whatYouCanDo?: string[];
   deliveryTimeline: string;
   badgeText: string;
+}
+
+export function getServiceCapabilities(service?: Partial<ServicePriceItem> | null): {
+  whatYouGet: string[];
+  whatYouCanDo: string[];
+} {
+  const whatYouGet =
+    service?.whatYouGet && service.whatYouGet.length > 0
+      ? service.whatYouGet
+      : service?.includedFeatures && service.includedFeatures.length > 0
+      ? service.includedFeatures
+      : [
+          'Dedicated Client Portal Workspace & Milestone Tracker',
+          'Full Source Code / Deployment Access & Documentation',
+          'Automated GST/Enterprise Invoicing & Priority Support Desk',
+          '30-Day Post-Launch Warranty & Engineering Handover',
+        ];
+
+  const whatYouCanDo =
+    service?.whatYouCanDo && service.whatYouCanDo.length > 0
+      ? service.whatYouCanDo
+      : [
+          'Track live sprint progress, builds, and staging URLs in your Client Portal',
+          'Approve milestones, download invoices, and manage payments online',
+          'Chat directly with assigned engineers & raise priority tickets',
+          'Request feature iterations, custom integrations, or scale-up sprints anytime',
+        ];
+
+  return { whatYouGet, whatYouCanDo };
 }
 
 export const DEFAULT_SERVICE_PRICING: Record<string, ServicePriceItem> = {
@@ -31,6 +62,18 @@ export const DEFAULT_SERVICE_PRICING: Record<string, ServicePriceItem> = {
       'Stripe & Razorpay Payment Integration (Credit Cards, UPI, Netbanking)',
       'Easy Admin Dashboard to Manage Content & Users',
       'Fast Global Hosting, SEO Setup & 30-Day Launch Warranty',
+    ],
+    whatYouGet: [
+      'Complete Next.js 15 + React 19 production web app / SaaS MVP',
+      'Database schema, auth system, role-based access & admin dashboard',
+      'Integrated Razorpay & Cashfree payment gateway + webhook sync',
+      'SEO metadata, OpenGraph, sitemap & 30-day post-launch warranty',
+    ],
+    whatYouCanDo: [
+      'Launch & onboard paying customers immediately with built-in billing',
+      'Manage users, content, pricing, and analytics from your Admin panel',
+      'Scale horizontally on Vercel / AWS / Docker with clean TypeScript code',
+      'Monitor sprint builds and staging previews live in SapCod Client Portal',
     ],
     deliveryTimeline: '3-5 Weeks (Flexible / Fast-Track Available)',
     badgeText: 'Top Requested',
@@ -50,6 +93,18 @@ export const DEFAULT_SERVICE_PRICING: Record<string, ServicePriceItem> = {
       'Bank-Grade AES-256 Encryption & Strict Role-Based Security',
       'Guaranteed 99.9% Uptime with Full Source Code Handover',
     ],
+    whatYouGet: [
+      'Custom-engineered ERP/CRM/operational software tailored to your workflow',
+      'High-speed transaction engine, AES-256 encryption & audit logging',
+      'Zero-downtime legacy data migration & Tally/SAP/Bank API bridges',
+      'Full source code ownership, technical docs & team training',
+    ],
+    whatYouCanDo: [
+      'Run multi-branch operations, billing, and approvals from one unified system',
+      'Assign granular staff roles & automate daily operational reporting',
+      'Connect external accounting, banking, and webhook APIs seamlessly',
+      'Track every engineering milestone & UAT build in your Client Portal',
+    ],
     deliveryTimeline: '4-8 Weeks (Flexible / Fast-Track Available)',
     badgeText: 'Enterprise Grade',
   },
@@ -67,6 +122,18 @@ export const DEFAULT_SERVICE_PRICING: Record<string, ServicePriceItem> = {
       'Automated Document Scanner (Invoices, IDs, Receipts & Forms)',
       'Strict Factual Guardrails to Prevent False or Made-up Information',
       'Full CRM & Webhook Integration with 60 Days of Hands-on Tuning',
+    ],
+    whatYouGet: [
+      'Custom autonomous AI agents + RAG knowledge base over your docs',
+      'AI voice/chat assistant with hallucination guardrails & memory',
+      'OCR/Document parser for invoices, IDs, PDFs & forms',
+      'CRM/WhatsApp webhook integration + 60 days of prompt & accuracy tuning',
+    ],
+    whatYouCanDo: [
+      'Automate 24/7 customer support, lead qualification & appointment booking',
+      'Query internal PDFs, SOPs, and contracts with cited factual answers',
+      'Trigger multi-step CRM actions automatically from voice or chat',
+      'Review AI conversation logs & tune responses from your dashboard',
     ],
     deliveryTimeline: '3-5 Weeks (Flexible / Fast-Track Available)',
     badgeText: 'High ROI',
@@ -86,6 +153,18 @@ export const DEFAULT_SERVICE_PRICING: Record<string, ServicePriceItem> = {
       'Deep Historical Backtesting & Live Paper Trading Simulation',
       'Cloud VPS Setup with 24/7 Watchdog and Automatic Reconnect',
     ],
+    whatYouGet: [
+      'Production-ready algorithmic trading bot (Python / PineScript / AFL)',
+      'Direct broker API bridge (Zerodha, AngelOne, Dhan, Binance, IBKR)',
+      'Multi-account copy-trading engine + daily drawdown kill-switch',
+      'Historical backtest report, paper-trading mode & 24/7 VPS watchdog',
+    ],
+    whatYouCanDo: [
+      'Execute automated strategies across multiple client/prop accounts simultaneously',
+      'Enforce strict max-loss, trailing SL, and lot-size risk controls in real time',
+      'Monitor live P&L, order logs, and Telegram alerts from anywhere',
+      'Switch seamlessly between paper-trading sandbox and live broker execution',
+    ],
     deliveryTimeline: '2-4 Weeks (Flexible / Fast-Track Available)',
     badgeText: 'FinTech Ready',
   },
@@ -103,6 +182,18 @@ export const DEFAULT_SERVICE_PRICING: Record<string, ServicePriceItem> = {
       'Instant Notifications via WhatsApp, Slack, Teams, or SMS',
       'Self-Healing Logic with Auto-Retry on Internet or API Hiccups',
       'Complete Video Walkthrough, Documentation & Team Training',
+    ],
+    whatYouGet: [
+      'Self-hosted workflow automation cluster (zero recurring SaaS fees)',
+      'End-to-end lead capture, WhatsApp/Email auto-responders & CRM sync',
+      'Automated invoice generation, payment matching & Slack/Teams alerts',
+      'Error-recovery retry queues, video SOPs & team handover session',
+    ],
+    whatYouCanDo: [
+      'Eliminate manual copy-pasting between forms, WhatsApp, CRM & sheets',
+      'Route incoming leads to sales staff instantly with automated follow-ups',
+      'Trigger instant receipts, reminders, and status updates on every payment',
+      'Add new workflow triggers anytime without per-task SaaS charges',
     ],
     deliveryTimeline: '1-3 Weeks (Flexible / Fast-Track Available)',
     badgeText: 'Fast Turnaround',
@@ -122,7 +213,103 @@ export const DEFAULT_SERVICE_PRICING: Record<string, ServicePriceItem> = {
       'High-Converting Landing Pages & Persuasive Copywriting',
       'Transparent Monthly Growth Dashboard Showing Real Leads & Traffic',
     ],
+    whatYouGet: [
+      'GEO (Generative Engine Optimization) for ChatGPT, Perplexity & Gemini',
+      'Technical SEO audit, schema markup & programmatic landing pages',
+      'Meta & Google Ads server-side CAPI tracking + high-converting copy',
+      'Brand visual kit & live monthly ROI/lead attribution dashboard',
+    ],
+    whatYouCanDo: [
+      'Rank your brand in both Google Search and AI answer engines',
+      'Track exact ad spend to qualified lead & revenue conversion',
+      'Launch high-converting campaign landing pages in days',
+      'Review weekly growth metrics & creative deliverables in Client Portal',
+    ],
     deliveryTimeline: '2-3 Weeks Initial Setup (Flexible Sprints)',
     badgeText: 'GEO Powered',
+  },
+  'sebi-starter': {
+    serviceSlug: 'sebi-starter',
+    serviceName: 'SEBI RA/IA Autopilot — Starter (Solo RA/IA)',
+    startingPriceUsd: 35,
+    startingPriceInr: 2499,
+    billingModel: 'Monthly (Min. 3 Months Advance)',
+    priceNote: 'Up to 50 Active Clients with 0% Revenue Share, CVL KRA + Digio eSign, Direct WhatsApp API, Auto Telegram & 5-Year Audit Vault. Includes 15-Day Full-Featured Free Trial.',
+    includedFeatures: [
+      'Up to 50 Active Clients • 0% Revenue Share',
+      'CVL KRA + Digio Aadhaar eSign Onboarding',
+      'Direct Meta WhatsApp API + Auto Telegram',
+      '5-Year Tamper-Proof Audit Vault & GST Invoicing',
+    ],
+    whatYouGet: [
+      'SEBI RA/IA Autopilot SaaS workspace (up to 50 active clients, 0% rev share)',
+      'Automated CVL KRA verification + Digio Aadhaar eSign onboarding',
+      'Direct Meta WhatsApp API + Auto Telegram channel/group access control',
+      '5-Year immutable SEBI audit vault + automated GST invoicing',
+    ],
+    whatYouCanDo: [
+      'Onboard new subscribers with KYC, risk profiling & eSign in under 2 minutes',
+      'Broadcast trade calls & research reports simultaneously to WhatsApp & Telegram',
+      'Auto-remove expired subscribers from paid Telegram channels',
+      'Export SEBI-ready compliance logs & GST invoices with 1 click',
+    ],
+    deliveryTimeline: '48 Hours Go-Live (15-Day Free Trial)',
+    badgeText: 'Solo RA/IA',
+  },
+  'sebi-growth': {
+    serviceSlug: 'sebi-growth',
+    serviceName: 'SEBI RA/IA Autopilot — Growth Autopilot',
+    startingPriceUsd: 79,
+    startingPriceInr: 5999,
+    billingModel: 'Monthly (Min. 3 Months Advance)',
+    priceNote: 'Up to 200 Active Clients with 0% Revenue Share, 1-Click Annual Audit Pack, Auditor Seat, AI Research Report Generator, AI Ad-Code Guard & Broker Execution Links.',
+    includedFeatures: [
+      'Up to 200 Active Clients • 0% Revenue Share',
+      '1-Click Annual Audit Pack + Read-Only Auditor Seat',
+      'AI Research Report Generator & AI Ad-Code Guard',
+      'Affiliate Portal & 1-Click Broker Execution Links',
+    ],
+    whatYouGet: [
+      'SEBI RA/IA Growth Autopilot workspace (up to 200 active clients, 0% rev share)',
+      '1-Click Annual SEBI Audit Pack + dedicated Read-Only Auditor Seat',
+      'AI Research Report Generator + AI Ad-Code Compliance Guard',
+      'Affiliate/Partner portal + 1-click broker order execution links',
+    ],
+    whatYouCanDo: [
+      'Generate compliant research reports & scan marketing copy for SEBI ad-code',
+      'Give your CA/Auditor read-only access to your 5-year compliance vault',
+      'Run referral/affiliate campaigns with automated payout tracking',
+      'Send 1-click broker execution baskets directly to subscribers',
+    ],
+    deliveryTimeline: '48 Hours Go-Live (15-Day Free Trial)',
+    badgeText: 'Most Popular',
+  },
+  'sebi-enterprise': {
+    serviceSlug: 'sebi-enterprise',
+    serviceName: 'SEBI RA/IA Autopilot — White-Label Enterprise',
+    startingPriceUsd: 169,
+    startingPriceInr: 12999,
+    billingModel: 'Monthly (Min. 3 Months Advance)',
+    priceNote: 'Unlimited Clients with 0% Revenue Share, Custom Domain, Full White-Label Branding & Team Roles.',
+    includedFeatures: [
+      'Unlimited Clients • 0% Revenue Share',
+      'Custom Domain & Full White-Label Branding',
+      'Multi-User Team Roles & Permissions',
+      'All Growth Autopilot Features Included',
+    ],
+    whatYouGet: [
+      'Unlimited clients white-label SEBI RA/IA platform on your custom domain',
+      'Full custom branding, logo, email sender & white-label client portal',
+      'Multi-user team roles & granular staff permissions',
+      'All Growth Autopilot features + priority dedicated engineering support',
+    ],
+    whatYouCanDo: [
+      'Operate a fully branded wealth-tech & advisory platform under your own domain',
+      'Assign research analysts, sales reps & compliance officers with custom roles',
+      'Scale to thousands of subscribers with 0% revenue share',
+      'Integrate custom broker APIs, webhooks, and enterprise ERP workflows',
+    ],
+    deliveryTimeline: '48 Hours Go-Live (15-Day Free Trial)',
+    badgeText: 'Enterprise',
   },
 };

@@ -6,19 +6,19 @@
 
 .svc-premium {
     position: relative;
-    padding: 120px 0;
-    background-color: #f8fafc;
+    padding: 104px 0;
+    background-color: #FFFFFF;
     overflow: hidden;
     isolation: isolate;
-    border-top: 1px solid rgba(15, 23, 42, 0.06);
-    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    border-top: 1px solid #E2ECEF;
+    border-bottom: 1px solid #E2ECEF;
     transition: background-color 0.25s ease;
 }
 
 [data-theme="dark"] .svc-premium {
-    background-color: #090d16;
-    border-top-color: rgba(255, 255, 255, 0.06);
-    border-bottom-color: rgba(255, 255, 255, 0.06);
+    background-color: #071015;
+    border-top-color: rgba(69, 196, 214, 0.16);
+    border-bottom-color: rgba(69, 196, 214, 0.16);
 }
 
 /* Background elements - clean architectural canvas */
@@ -47,28 +47,28 @@
     align-items: center;
     gap: 8px;
     padding: 6px 12px;
-    background: rgba(0, 102, 255, 0.06);
-    border: 1px solid rgba(0, 102, 255, 0.16);
-    border-radius: 6px;
+    background: #E6F7FA;
+    border: 1px solid #C5ECF2;
+    border-radius: 999px;
     font-family: var(--font-code, monospace);
     font-size: 0.72rem;
-    font-weight: 600;
-    color: #0066ff;
+    font-weight: 700;
+    color: #0B5D6B;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     margin-bottom: 20px;
 }
 
 [data-theme="dark"] .svc-premium-chip {
-    background: rgba(0, 102, 255, 0.1);
-    border-color: rgba(0, 102, 255, 0.25);
-    color: #60a5fa;
+    background: rgba(69, 196, 214, 0.12);
+    border-color: rgba(69, 196, 214, 0.28);
+    color: #45C4D6;
 }
 
 .svc-premium-title {
     font-size: clamp(2.2rem, 4.2vw, 3.2rem);
     font-weight: 800;
-    color: #090d16;
+    color: #0F172A;
     margin-bottom: 16px;
     line-height: 1.15;
     letter-spacing: -0.03em;
@@ -79,7 +79,7 @@
 }
 
 .svc-premium-title .text-gradient {
-    color: #0066ff;
+    color: #0B5D6B;
     background: none;
     -webkit-text-fill-color: initial;
     animation: none;
@@ -109,22 +109,22 @@
     grid-template-columns: 0.9fr 1.1fr;
     gap: 48px;
     align-items: center;
-    background: #ffffff;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    border-radius: 12px;
+    background: #FFFFFF;
+    border: 1px solid #E2ECEF;
+    border-radius: 16px;
     padding: 40px;
-    box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.03);
+    box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.05);
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 [data-theme="dark"] .svc-service-item {
-    background: #0f1523;
-    border-color: rgba(255, 255, 255, 0.08);
+    background: #0E1F28;
+    border-color: rgba(69, 196, 214, 0.16);
     box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.4);
 }
 
 .svc-service-item:hover {
-    border-color: rgba(0, 102, 255, 0.4);
+    border-color: #45C4D6;
 }
 
 .svc-service-item.reverse .svc-service-visual {
@@ -615,7 +615,7 @@
 }
 
 .svc-feature-item i {
-    color: #10b981;
+    color: #059669;
     font-size: 0.8rem;
     margin-top: 3px;
     flex-shrink: 0;
@@ -652,10 +652,10 @@
 }
 
 .svc-service-tech span {
-    padding: 3px 8px;
-    background: rgba(15, 23, 42, 0.04);
-    border: 1px solid rgba(15, 23, 42, 0.06);
-    border-radius: 4px;
+    padding: 4px 10px;
+    background: #F4FAFB;
+    border: 1px solid #E2ECEF;
+    border-radius: 6px;
     font-family: var(--font-code, monospace);
     font-size: 0.7rem;
     font-weight: 600;
@@ -673,21 +673,21 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 16px;
-    background: transparent;
-    color: #0066ff;
-    border: 1px solid rgba(0, 102, 255, 0.25);
-    border-radius: 6px;
+    padding: 10px 18px;
+    background: #E6F7FA;
+    color: #0B5D6B;
+    border: 1px solid #45C4D6;
+    border-radius: 8px;
     text-decoration: none;
     font-weight: 600;
-    font-size: 0.82rem;
+    font-size: 0.84rem;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .svc-service-link:hover {
-    background: #0066ff;
+    background: #0B5D6B;
     color: #ffffff;
-    border-color: #0066ff;
+    border-color: #0B5D6B;
     transform: translateY(-1px);
 }
 

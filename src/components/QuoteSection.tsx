@@ -340,11 +340,11 @@ export default function QuoteSection() {
             bottom: '30px',
             right: '30px',
             zIndex: 999999,
-            background: 'rgba(15, 23, 42, 0.95)',
-            border: '1px solid #10b981',
+            background: '#0F172A',
+            border: '1px solid #45C4D6',
             borderRadius: '12px',
             padding: '14px 20px',
-            boxShadow: '0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(16, 185, 129, 0.3)',
+            boxShadow: '0 20px 40px rgba(15, 23, 42, 0.28)',
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
@@ -359,7 +359,7 @@ export default function QuoteSection() {
               width: '28px',
               height: '28px',
               borderRadius: '50%',
-              background: '#10b981',
+              background: '#059669',
               display: 'grid',
               placeItems: 'center',
               color: '#fff',
@@ -496,9 +496,9 @@ export default function QuoteSection() {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '10px',
-                    background: 'rgba(0, 102, 255, 0.15)',
-                    border: '1.5px solid #0066ff',
-                    color: '#38bdf8',
+                    background: '#E6F7FA',
+                    border: '1.5px solid #45C4D6',
+                    color: '#0B5D6B',
                     padding: '10px 24px',
                     borderRadius: '12px',
                     fontFamily: 'monospace',
@@ -514,28 +514,28 @@ export default function QuoteSection() {
                 {/* Live Automation Pipeline Status Card */}
                 <div
                   style={{
-                    background: 'rgba(15, 23, 42, 0.7)',
-                    border: '1px solid rgba(56, 189, 248, 0.22)',
+                    background: '#F4FAFB',
+                    border: '1px solid #E2ECEF',
                     borderRadius: '12px',
                     padding: '14px 16px',
                     maxWidth: '540px',
                     margin: '0 auto 16px',
                     textAlign: 'left',
                     fontSize: '0.82rem',
-                    color: '#cbd5e1',
+                    color: '#475569',
                   }}
                 >
-                  <div style={{ fontWeight: 700, color: '#38bdf8', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ fontWeight: 700, color: '#0B5D6B', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <i className="fas fa-bolt"></i>
                     <span>Automated Pipeline Receipt</span>
                   </div>
                   <div style={{ display: 'grid', gap: '6px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                       <span>
-                        <i className="fas fa-envelope-circle-check" style={{ color: successData.automation?.clientEmailSent ? '#10b981' : '#38bdf8', marginRight: '6px' }}></i>
+                        <i className="fas fa-envelope-circle-check" style={{ color: successData.automation?.clientEmailSent ? '#059669' : '#0B5D6B', marginRight: '6px' }}></i>
                         Confirmation Email
                       </span>
-                      <strong style={{ color: successData.automation?.clientEmailSent ? '#10b981' : '#94a3b8' }}>
+                      <strong style={{ color: successData.automation?.clientEmailSent ? '#059669' : '#475569' }}>
                         {successData.automation?.clientEmailSent
                           ? `Sent to ${successData.email}`
                           : successData.automation?.clientEmailSimulated
@@ -545,19 +545,19 @@ export default function QuoteSection() {
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                       <span>
-                        <i className="fas fa-sliders" style={{ color: '#38bdf8', marginRight: '6px' }}></i>
+                        <i className="fas fa-sliders" style={{ color: '#0B5D6B', marginRight: '6px' }}></i>
                         Budget &amp; Timeline
                       </span>
-                      <strong style={{ color: '#f8fafc' }}>
+                      <strong style={{ color: '#0F172A' }}>
                         {successData.budgetRange} ({successData.currency}) • {successData.timeline || 'TBD'}
                       </strong>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                       <span>
-                        <i className="fas fa-users-gear" style={{ color: '#10b981', marginRight: '6px' }}></i>
+                        <i className="fas fa-users-gear" style={{ color: '#059669', marginRight: '6px' }}></i>
                         Assigned Queue &amp; CRM
                       </span>
-                      <strong style={{ color: '#10b981' }}>
+                      <strong style={{ color: '#059669' }}>
                         {successData.assignedDepartment || 'DEVELOPER'} {successData.automation?.crmSynced ? '• CRM Synced' : ''}
                       </strong>
                     </div>
@@ -567,8 +567,8 @@ export default function QuoteSection() {
                 {successData.clientAccountCreated && successData.autoCredentials && (
                   <div
                     style={{
-                      background: 'rgba(16, 185, 129, 0.08)',
-                      border: '1px solid rgba(16, 185, 129, 0.3)',
+                      background: '#ECFDF5',
+                      border: '1px solid #A7F3D0',
                       borderRadius: '12px',
                       padding: '16px',
                       maxWidth: '540px',
@@ -577,7 +577,7 @@ export default function QuoteSection() {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#10b981', fontWeight: 700, fontSize: '0.88rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#059669', fontWeight: 700, fontSize: '0.88rem' }}>
                         <i className="fas fa-shield-halved"></i>
                         <span>Client Portal Credentials Ready</span>
                       </div>
@@ -585,9 +585,9 @@ export default function QuoteSection() {
                         type="button"
                         onClick={copyCredentials}
                         style={{
-                          background: 'rgba(16, 185, 129, 0.16)',
-                          border: '1px solid rgba(16, 185, 129, 0.35)',
-                          color: '#34d399',
+                          background: '#FFFFFF',
+                          border: '1px solid #A7F3D0',
+                          color: '#059669',
                           borderRadius: '6px',
                           padding: '3px 10px',
                           fontSize: '0.75rem',
@@ -598,10 +598,10 @@ export default function QuoteSection() {
                         <i className="fas fa-copy" style={{ marginRight: '5px' }}></i>Copy Login
                       </button>
                     </div>
-                    <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+                    <div style={{ fontSize: '0.82rem', color: '#475569', lineHeight: 1.5 }}>
                       A private portal account has been provisioned (and emailed to you if SMTP is active). Proposals, milestones, and invoices appear here after team review.
                     </div>
-                    <div style={{ marginTop: '10px', fontSize: '0.82rem', fontFamily: 'monospace', color: '#38bdf8', background: 'rgba(2, 6, 23, 0.5)', padding: '8px 10px', borderRadius: '8px' }}>
+                    <div style={{ marginTop: '10px', fontSize: '0.82rem', fontFamily: 'monospace', color: '#0B5D6B', background: '#FFFFFF', border: '1px solid #E2ECEF', padding: '8px 10px', borderRadius: '8px' }}>
                       Login: <strong>{successData.autoCredentials.email}</strong> • Password: <strong>{successData.autoCredentials.tempPassword}</strong>
                     </div>
                   </div>
@@ -611,7 +611,7 @@ export default function QuoteSection() {
                   <Link
                     href="/portal/login"
                     style={{
-                      background: '#0066ff',
+                      background: '#0B5D6B',
                       color: '#fff',
                       padding: '12px 24px',
                       borderRadius: '10px',
@@ -630,9 +630,9 @@ export default function QuoteSection() {
                     type="button"
                     onClick={downloadQuoteReceipt}
                     style={{
-                      background: 'rgba(56, 189, 248, 0.12)',
-                      border: '1px solid rgba(56, 189, 248, 0.35)',
-                      color: '#38bdf8',
+                      background: '#E6F7FA',
+                      border: '1px solid #45C4D6',
+                      color: '#0B5D6B',
                       padding: '12px 18px',
                       borderRadius: '10px',
                       fontWeight: 700,
@@ -659,13 +659,14 @@ export default function QuoteSection() {
                       setStep(1);
                     }}
                     style={{
-                      background: 'rgba(255, 255, 255, 0.08)',
-                      color: '#cbd5e1',
-                      border: '1px solid rgba(255, 255, 255, 0.15)',
+                      background: '#FFFFFF',
+                      color: '#475569',
+                      border: '1px solid #E2ECEF',
                       padding: '12px 24px',
                       borderRadius: '10px',
                       cursor: 'pointer',
                       fontSize: '0.9rem',
+                      fontWeight: 600,
                     }}
                   >
                     Submit Another Inquiry
@@ -720,7 +721,7 @@ export default function QuoteSection() {
                     {step === 1 && (
                       <div className="quote-v2-form-step active" data-step="1">
                         <h4>
-                          <i className="fas fa-building" style={{ marginRight: '8px', color: '#0066ff' }}></i>
+                          <i className="fas fa-building" style={{ marginRight: '8px', color: '#0B5D6B' }}></i>
                           Organization &amp; Contact Details
                         </h4>
                         <p className="step-desc">
@@ -862,7 +863,7 @@ export default function QuoteSection() {
                     {step === 2 && (
                       <div className="quote-v2-form-step active" data-step="2">
                         <h4>
-                          <i className="fas fa-clipboard-list" style={{ marginRight: '8px', color: '#0066ff' }}></i>
+                          <i className="fas fa-clipboard-list" style={{ marginRight: '8px', color: '#0B5D6B' }}></i>
                           Technical Specifications
                         </h4>
                         <p className="step-desc">
@@ -941,7 +942,7 @@ export default function QuoteSection() {
                     {step === 3 && (
                       <div className="quote-v2-form-step active" data-step="3">
                         <h4>
-                          <i className="fas fa-layer-group" style={{ marginRight: '8px', color: '#0066ff' }}></i>
+                          <i className="fas fa-layer-group" style={{ marginRight: '8px', color: '#0B5D6B' }}></i>
                           Interactive Budget &amp; Delivery Timeline
                         </h4>
                         <p className="step-desc">
@@ -954,14 +955,14 @@ export default function QuoteSection() {
                             margin: '10px 0 14px',
                             padding: '10px 14px',
                             borderRadius: '10px',
-                            background: 'rgba(0, 102, 255, 0.06)',
-                            border: '1px dashed rgba(0, 102, 255, 0.25)',
+                            background: '#F4FAFB',
+                            border: '1px dashed #45C4D6',
                             fontSize: '0.8rem',
-                            color: 'var(--text-muted, #94a3b8)',
+                            color: 'var(--text-muted, #475569)',
                             lineHeight: 1.45,
                           }}
                         >
-                          <strong style={{ color: '#0066ff' }}>
+                          <strong style={{ color: '#0B5D6B' }}>
                             <i className="fas fa-bolt" style={{ marginRight: '6px' }}></i>
                             100% Flexible &amp; Tailored:
                           </strong>{' '}
@@ -969,8 +970,8 @@ export default function QuoteSection() {
                         </div>
 
                         <div className="quote-v2-currency-note" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <i className="fas fa-globe"></i>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#475569', fontSize: '0.82rem', fontWeight: 600 }}>
+                            <i className="fas fa-globe" style={{ color: '#0B5D6B' }}></i>
                             <span>Multi-Rail Invoicing: USD ($) &amp; INR (₹)</span>
                           </div>
                           <div style={{ display: 'flex', gap: '6px' }}>
@@ -983,11 +984,11 @@ export default function QuoteSection() {
                                 })
                               }
                               style={{
-                                padding: '4px 12px',
-                                borderRadius: '6px',
-                                border: formData.currency === 'USD' ? '1px solid #3b82f6' : '1px solid rgba(148,163,184,0.35)',
-                                background: formData.currency === 'USD' ? '#0066ff' : 'rgba(15,23,42,0.7)',
-                                color: '#fff',
+                                padding: '5px 12px',
+                                borderRadius: '8px',
+                                border: formData.currency === 'USD' ? '1.5px solid #45C4D6' : '1px solid #E2ECEF',
+                                background: formData.currency === 'USD' ? '#E6F7FA' : '#FFFFFF',
+                                color: formData.currency === 'USD' ? '#0B5D6B' : '#475569',
                                 fontSize: '0.74rem',
                                 fontWeight: 700,
                                 cursor: 'pointer',
@@ -1012,11 +1013,11 @@ export default function QuoteSection() {
                                 })
                               }
                               style={{
-                                padding: '4px 12px',
-                                borderRadius: '6px',
-                                border: formData.currency === 'INR' ? '1px solid #3b82f6' : '1px solid rgba(148,163,184,0.35)',
-                                background: formData.currency === 'INR' ? '#0066ff' : 'rgba(15,23,42,0.7)',
-                                color: '#fff',
+                                padding: '5px 12px',
+                                borderRadius: '8px',
+                                border: formData.currency === 'INR' ? '1.5px solid #45C4D6' : '1px solid #E2ECEF',
+                                background: formData.currency === 'INR' ? '#E6F7FA' : '#FFFFFF',
+                                color: formData.currency === 'INR' ? '#0B5D6B' : '#475569',
                                 fontSize: '0.74rem',
                                 fontWeight: 700,
                                 cursor: 'pointer',
@@ -1029,7 +1030,7 @@ export default function QuoteSection() {
 
                         {/* Interactive Budget Range Selector */}
                         <div style={{ marginTop: '14px', marginBottom: '18px' }}>
-                          <label style={{ display: 'block', fontSize: '0.84rem', color: 'var(--text-secondary, #cbd5e1)', marginBottom: '10px', fontWeight: 700 }}>
+                          <label style={{ display: 'block', fontSize: '0.84rem', color: 'var(--text-main, #0F172A)', marginBottom: '10px', fontWeight: 700 }}>
                             Select Target Investment Scope <span className="required-star">*</span>
                           </label>
 
@@ -1046,20 +1047,20 @@ export default function QuoteSection() {
                                     textAlign: 'left',
                                     padding: '13px 14px',
                                     borderRadius: '12px',
-                                    border: selected ? '2px solid #0066ff' : '1px solid rgba(148,163,184,0.25)',
-                                    background: selected ? 'rgba(0, 102, 255, 0.2)' : 'rgba(15, 23, 42, 0.85)',
+                                    border: selected ? '1.5px solid #45C4D6' : '1px solid #E2ECEF',
+                                    background: selected ? '#E6F7FA' : '#FFFFFF',
                                     cursor: 'pointer',
                                     transition: 'all 0.16s ease',
-                                    boxShadow: selected ? '0 0 18px rgba(0, 102, 255, 0.32)' : 'none',
-                                    color: '#f8fafc',
+                                    boxShadow: selected ? '0 8px 20px -8px rgba(69, 196, 214, 0.4)' : 'none',
+                                    color: '#0F172A',
                                   }}
                                 >
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px', gap: '6px' }}>
-                                    <span style={{ fontSize: '0.7rem', color: selected ? '#60a5fa' : '#94a3b8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+                                    <span style={{ fontSize: '0.7rem', color: selected ? '#0B5D6B' : '#475569', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.4px' }}>
                                       {tier.tag}
                                     </span>
                                     {selected ? (
-                                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>
+                                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.68rem', fontWeight: 800, color: '#0B5D6B' }}>
                                         <i className="fas fa-circle-check"></i> SELECTED
                                       </span>
                                     ) : (
@@ -1067,17 +1068,17 @@ export default function QuoteSection() {
                                     )}
                                   </div>
 
-                                  <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#ffffff' }}>
+                                  <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#0F172A' }}>
                                     {formData.currency === 'USD' ? tier.range : tier.inr}
                                   </div>
 
                                   {tier.inr !== tier.range && (
-                                    <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '2px' }}>
+                                    <div style={{ fontSize: '0.72rem', color: '#475569', marginTop: '2px' }}>
                                       Approx: {formData.currency === 'USD' ? tier.inr : tier.range}
                                     </div>
                                   )}
 
-                                  <div style={{ fontSize: '0.72rem', color: '#10b981', marginTop: '6px', fontWeight: 600 }}>
+                                  <div style={{ fontSize: '0.72rem', color: '#059669', marginTop: '6px', fontWeight: 600 }}>
                                     <i className="fas fa-hourglass-half" style={{ marginRight: '4px' }}></i>
                                     {tier.timeline}
                                   </div>
@@ -1092,9 +1093,9 @@ export default function QuoteSection() {
                               marginTop: '12px',
                               padding: '10px 14px',
                               borderRadius: '10px',
-                              background: formData.budgetRange ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)',
-                              border: formData.budgetRange ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid rgba(245, 158, 11, 0.35)',
-                              color: formData.budgetRange ? '#34d399' : '#fbbf24',
+                              background: formData.budgetRange ? '#ECFDF5' : '#FFF1F2',
+                              border: formData.budgetRange ? '1px solid #A7F3D0' : '1px solid #FECDD3',
+                              color: formData.budgetRange ? '#059669' : '#E11D48',
                               fontSize: '0.82rem',
                               fontWeight: 600,
                               display: 'flex',
@@ -1115,17 +1116,17 @@ export default function QuoteSection() {
                         <div
                           style={{
                             padding: '14px 18px',
-                            background: 'rgba(0, 102, 255, 0.05)',
-                            border: '1px solid rgba(0, 102, 255, 0.25)',
+                            background: '#F4FAFB',
+                            border: '1px solid #E2ECEF',
                             borderRadius: '12px',
                             marginTop: '12px',
                           }}
                         >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#38bdf8', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0B5D6B', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>
                             <i className="fas fa-bolt"></i>
                             <span>Instant Automated Confirmation &amp; Routing</span>
                           </div>
-                          <p style={{ fontSize: '0.78rem', color: 'var(--text-muted, #94a3b8)', margin: 0, lineHeight: 1.5 }}>
+                          <p style={{ fontSize: '0.78rem', color: 'var(--text-muted, #475569)', margin: 0, lineHeight: 1.5 }}>
                             Once you submit, we immediately send a confirmation email to <strong>{formData.email || 'your inbox'}</strong>, sync your scope to our Solutions Architect queue under a <strong>24-Hour SLA</strong>, and provision your Client Portal login.
                           </p>
                         </div>

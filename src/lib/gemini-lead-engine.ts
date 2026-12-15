@@ -567,7 +567,7 @@ function generateIntelligentFallbackAnalysis(payload: LeadPayload, calendarLink:
       New Delhi, India | Serving Clients Across 15+ Countries</p>
     </div>
     <div class="footer">
-      Reference ID: ${payload.quoteRef || 'SAP-QT-CONFIRMED'} &bull; SapCod Innovation Lab Pvt Ltd &bull; Confidential Proposal Briefing
+      Reference ID: ${payload.quoteRef || 'SAP-QT-CONFIRMED'} &bull; SapCod Innovation Lab &bull; Confidential Proposal Briefing
     </div>
   </div>
 </body>

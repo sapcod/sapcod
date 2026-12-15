@@ -3,11 +3,14 @@
 import React, { useState, useEffect } from 'react';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
+import ClientShowcaseSection from '@/components/ClientShowcaseSection';
+import TryItSection from '@/components/TryItSection';
 import About from '@/components/About';
 import ServicesSection from '@/components/ServicesSection';
 import Faq from '@/components/Faq';
 import QuoteSection from '@/components/QuoteSection';
 import ContactSection from '@/components/ContactSection';
+import FooterLogosStrip from '@/components/FooterLogosStrip';
 import Footer from '@/components/Footer';
 import AppointmentModal from '@/components/AppointmentModal';
 import PromoPopupModal from '@/components/PromoPopupModal';
@@ -53,11 +56,17 @@ export default function HomePage() {
       />
 
       <main>
-        {/* Exact Locked SapCod Tech Hero Section */}
+        {/* Clean Fintech SaaS Hero Section */}
         <Hero
           onOpenQuote={handleOpenQuote}
           onOpenAppointment={handleOpenAppointment}
         />
+
+        {/* Horizontal Scrollable / Marquee Client Showcase */}
+        <ClientShowcaseSection />
+
+        {/* Interactive Strategy & Client Access "Try It" Section */}
+        <TryItSection />
 
         {/* About Section */}
         <About
@@ -80,6 +89,9 @@ export default function HomePage() {
         {/* Contact Section (Email & Appointment / Callback triggers) */}
         <ContactSection onOpenAppointment={handleOpenAppointment} />
       </main>
+
+      {/* Logo-Only Strip Above Footer (Admin Managed) */}
+      <FooterLogosStrip />
 
       {/* Ultra-Premium Footer */}
       <Footer />

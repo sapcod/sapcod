@@ -6,19 +6,19 @@
 
 .sapcod-footer-v2 {
     position: relative;
-    background-color: #ffffff;
+    background-color: #FFFFFF;
     color: #475569;
     overflow: hidden;
     isolation: isolate;
-    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    border-top: 1px solid #E2ECEF;
     transition: background-color 0.25s ease;
     font-family: var(--font-primary, 'Open Sans', sans-serif);
 }
 
 [data-theme="dark"] .sapcod-footer-v2 {
-    background-color: #060911;
+    background-color: #060D11;
     color: #94a3b8;
-    border-top-color: rgba(255, 255, 255, 0.08);
+    border-top-color: rgba(69, 196, 214, 0.16);
 }
 
 /* Background elements */
@@ -83,10 +83,10 @@
 .footer-v2-newsletter input {
     flex: 1;
     padding: 12px 16px;
-    border-radius: 8px;
-    border: 1px solid rgba(15, 23, 42, 0.12);
-    background: #f8fafc;
-    color: #090d16;
+    border-radius: 10px;
+    border: 1px solid #E2ECEF;
+    background: #F4FAFB;
+    color: #0F172A;
     font-size: 0.88rem;
     font-family: inherit;
     outline: none;
@@ -95,20 +95,20 @@
 }
 
 [data-theme="dark"] .footer-v2-newsletter input {
-    background: #0b0f19;
-    border-color: rgba(255, 255, 255, 0.1);
+    background: #0C1A22;
+    border-color: rgba(69, 196, 214, 0.2);
     color: #f8fafc;
 }
 
 .footer-v2-newsletter input:focus {
-    border-color: #0066ff;
+    border-color: #45C4D6;
 }
 
 .footer-v2-newsletter button {
     padding: 12px 22px;
-    border-radius: 8px;
-    border: 1px solid #0066ff;
-    background: #0066ff;
+    border-radius: 10px;
+    border: 1px solid #0B5D6B;
+    background: #0B5D6B;
     color: #ffffff;
     font-weight: 600;
     font-size: 0.88rem;
@@ -121,8 +121,8 @@
 }
 
 .footer-v2-newsletter button:hover {
-    background: #0052cc;
-    border-color: #0052cc;
+    background: #084853;
+    border-color: #084853;
     transform: translateY(-1px);
 }
 
@@ -236,8 +236,8 @@
 }
 
 .footer-v2-social a:hover {
-    background: #0066ff;
-    border-color: #0066ff;
+    background: #0B5D6B;
+    border-color: #0B5D6B;
     color: #ffffff;
     transform: translateY(-2px);
 }
@@ -282,7 +282,7 @@
 }
 
 .footer-v2-links ul li a:hover {
-    color: #0066ff;
+    color: #0B5D6B;
 }
 
 /* ===== Contact Column ===== */
@@ -320,7 +320,7 @@
 }
 
 .footer-v2-contact ul li i {
-    color: #0066ff;
+    color: #0B5D6B;
     font-size: 0.85rem;
     margin-top: 3px;
     width: 14px;
@@ -337,7 +337,7 @@
 }
 
 .footer-v2-contact ul li a:hover {
-    color: #0066ff;
+    color: #0B5D6B;
 }
 
 /* Payment Methods */
@@ -432,7 +432,7 @@
 }
 
 .footer-v2-bottom-links a:hover {
-    color: #0066ff;
+    color: #0B5D6B;
 }
 
 /* Back to Top */
@@ -472,9 +472,9 @@
 }
 
 .footer-v2-back-top:hover {
-    background: #0066ff;
+    background: #0B5D6B;
     color: #ffffff;
-    border-color: #0066ff;
+    border-color: #0B5D6B;
 }
 
 /* ===== Responsive ===== */

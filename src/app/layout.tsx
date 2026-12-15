@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import JsonLd from '@/components/JsonLd';
 import AmbientCyberBackground from '@/components/AmbientCyberBackground';
+import WhatsAppMultiWidget from '@/components/WhatsAppMultiWidget';
 import ScrollRevealObserver from '@/components/ScrollRevealObserver';
 
 export const metadata: Metadata = {
@@ -109,7 +110,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         {/* Google Tag (GTM-NWHKRQRL) */}
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NWHKRQRL" />
@@ -128,8 +129,8 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  var saved = localStorage.getItem('sapcod-theme');
-                  var theme = saved === 'light' ? 'light' : 'dark';
+                  var saved = localStorage.getItem('sapcod-fintech-theme');
+                  var theme = saved === 'dark' ? 'dark' : 'light';
                   document.documentElement.setAttribute('data-theme', theme);
                 } catch(e) {}
               })();
@@ -150,10 +151,11 @@ export default function RootLayout({
         />
         {/* Performance preconnects */}
         <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossOrigin="anonymous" />
-        <meta name="theme-color" content="#3B82F6" />
+        <meta name="theme-color" content="#0B5D6B" />
       </head>
       <body>
         <AmbientCyberBackground />
+        <WhatsAppMultiWidget />
         <ScrollRevealObserver />
         <JsonLd data={[organizationSchema, websiteSchema]} />
         {children}

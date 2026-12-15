@@ -62,7 +62,7 @@ const SERVICE_OPTIONS = [
 
 export default function AppointmentModal({ isOpen, onClose }: AppointmentModalProps) {
   const [activeTab, setActiveTab] = useState<'appointment' | 'callback'>('appointment');
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
 
   // Appointment State
   const [selectedDate, setSelectedDate] = useState<string>(() => {
@@ -118,11 +118,11 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
       // Fallback to Asia/Kolkata
     }
 
-    const currentTheme = (document.documentElement.getAttribute('data-theme') as 'dark' | 'light') || 'dark';
+    const currentTheme = (document.documentElement.getAttribute('data-theme') as 'dark' | 'light') || 'light';
     setTheme(currentTheme);
 
     const handleThemeChange = (e: any) => {
-      const newTheme = e.detail?.theme || (document.documentElement.getAttribute('data-theme') as 'dark' | 'light') || 'dark';
+      const newTheme = e.detail?.theme || (document.documentElement.getAttribute('data-theme') as 'dark' | 'light') || 'light';
       setTheme(newTheme);
     };
 
@@ -294,21 +294,21 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
 
   // Theme-aware color palette
   const colors = {
-    overlayBg: isDark ? 'rgba(3, 7, 18, 0.85)' : 'rgba(15, 23, 42, 0.65)',
-    modalBg: isDark ? '#080e1b' : '#ffffff',
-    modalBorder: isDark ? 'rgba(0, 102, 255, 0.28)' : 'rgba(0, 102, 255, 0.2)',
-    textPrimary: isDark ? '#f8fafc' : '#0f172a',
+    overlayBg: isDark ? 'rgba(3, 7, 18, 0.85)' : 'rgba(15, 23, 42, 0.55)',
+    modalBg: isDark ? '#071015' : '#FFFFFF',
+    modalBorder: isDark ? 'rgba(69, 196, 214, 0.25)' : '#E2ECEF',
+    textPrimary: isDark ? '#f8fafc' : '#0F172A',
     textSecondary: isDark ? '#cbd5e1' : '#334155',
-    textMuted: isDark ? '#94a3b8' : '#64748b',
-    textSubtle: isDark ? '#64748b' : '#94a3b8',
-    cardBg: isDark ? 'rgba(15, 23, 42, 0.6)' : '#f8fafc',
-    cardBorder: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-    inputBg: isDark ? '#0b1323' : '#f8fafc',
-    inputBorder: isDark ? 'rgba(255, 255, 255, 0.12)' : '#cbd5e1',
-    inputText: isDark ? '#ffffff' : '#0f172a',
-    primary: '#0066ff',
-    primaryHover: '#0052cc',
-    accentGreen: '#10b981',
+    textMuted: isDark ? '#94a3b8' : '#475569',
+    textSubtle: isDark ? '#64748b' : '#64748B',
+    cardBg: isDark ? '#0C1A22' : '#F4FAFB',
+    cardBorder: isDark ? 'rgba(69, 196, 214, 0.16)' : '#E2ECEF',
+    inputBg: isDark ? '#0E1F28' : '#FFFFFF',
+    inputBorder: isDark ? 'rgba(69, 196, 214, 0.2)' : '#E2ECEF',
+    inputText: isDark ? '#ffffff' : '#0F172A',
+    primary: '#0B5D6B',
+    primaryHover: '#084853',
+    accentGreen: '#059669',
   };
 
   // Google Calendar URL Builder
@@ -1075,7 +1075,7 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
                     width: '100%',
                     background: isDayFull
                       ? '#64748b'
-                      : 'linear-gradient(135deg, #0066ff 0%, #0052cc 100%)',
+                      : '#0B5D6B',
                     color: '#ffffff',
                     border: 'none',
                     padding: '14px 20px',
@@ -1088,7 +1088,7 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: '10px',
-                    boxShadow: isDayFull ? 'none' : '0 8px 24px rgba(0, 102, 255, 0.4)',
+                    boxShadow: isDayFull ? 'none' : '0 8px 24px rgba(11, 93, 107, 0.28)',
                     transition: 'all 0.2s ease',
                   }}
                 >

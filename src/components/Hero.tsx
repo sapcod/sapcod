@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { ArrowRight, Layers } from 'lucide-react';
 import { StatisticsIcon, SecurityShieldIcon, TrendUpIcon } from './AttachedIcons';
 
 interface HeroProps {
@@ -9,321 +10,264 @@ interface HeroProps {
   onOpenAppointment?: () => void;
 }
 
-export default function Hero({ onOpenQuote, onOpenAppointment }: HeroProps) {
+interface TerminalScriptStep {
+  type: 'command' | 'output';
+  prompt?: string;
+  text: string;
+  delay: number;
+  className?: string;
+  isFinal?: boolean;
+}
+
+const TERMINAL_SCRIPT: TerminalScriptStep[] = [
+  { type: 'command', prompt: 'sapcod@root:~$', text: 'system.init()', delay: 350 },
+  { type: 'output', text: 'Initializing SapCod AI Engine...', delay: 250, className: 'terminal-output' },
+  { type: 'output', text: '✓ System ready', delay: 200, className: 'terminal-success' },
+  { type: 'command', prompt: 'sapcod@root:~$', text: 'ai.analyze --market=fintech --mode=deepseek', delay: 450 },
+  { type: 'output', text: 'Running AI analysis on algorithmic execution models...', delay: 240, className: 'terminal-output' },
+  {
+    type: 'output',
+    text: '[LATENCY] Execution Latency: <span class="terminal-val">&lt; 42ms</span> (sub-second fills)',
+    delay: 220,
+    className: 'terminal-output',
+  },
+  {
+    type: 'output',
+    text: 'ROI Prediction: <span class="terminal-val">+42.8%</span> (confidence: 94%)',
+    delay: 220,
+    className: 'terminal-output',
+  },
+  { type: 'command', prompt: 'sapcod@root:~$', text: 'projects.list --status=active', delay: 400 },
+  {
+    type: 'output',
+    text: 'Active Projects: <span class="terminal-val">156</span>',
+    delay: 200,
+    className: 'terminal-output',
+  },
+  {
+    type: 'output',
+    text: 'Completed: <span class="terminal-val">175+</span> | In Progress: <span class="terminal-val">24</span>',
+    delay: 200,
+    className: 'terminal-output',
+  },
+  { type: 'command', prompt: 'sapcod@root:~$', text: 'clients.satisfaction()', delay: 350 },
+  {
+    type: 'output',
+    text: 'Client Satisfaction Rate: <span class="terminal-val">98%</span> <span class="terminal-success">✓</span>',
+    delay: 200,
+    className: 'terminal-output',
+  },
+  {
+    type: 'output',
+    text: '5-Star Reviews: <span class="terminal-val">250+</span>',
+    delay: 200,
+    className: 'terminal-output',
+  },
+  { type: 'command', prompt: 'sapcod@root:~$', text: 'security.status()', delay: 350 },
+  {
+    type: 'output',
+    text: 'Encryption: <span class="terminal-val">AES-256</span> | Protocol: <span class="terminal-val">TLS 1.3</span>',
+    delay: 200,
+    className: 'terminal-output',
+  },
+  {
+    type: 'output',
+    text: 'ISO 27001 Certified <span class="terminal-success">●</span> GDPR Compliant <span class="terminal-success">●</span>',
+    delay: 200,
+    className: 'terminal-output',
+  },
+  { type: 'command', prompt: 'sapcod@root:~$', text: 'team.status()', delay: 350 },
+  {
+    type: 'output',
+    text: 'Engineers Online: <span class="terminal-val">50+</span>',
+    delay: 200,
+    className: 'terminal-output',
+  },
+  {
+    type: 'output',
+    text: 'Support: <span class="terminal-success">AVAILABLE 24/7</span>',
+    delay: 200,
+    className: 'terminal-output',
+  },
+  { type: 'command', prompt: 'sapcod@root:~$', text: '', delay: 4200, isFinal: true },
+];
+
+export default function Hero({ onOpenQuote }: HeroProps) {
+  const heroSectionRef = useRef<HTMLElement>(null);
   const terminalBodyRef = useRef<HTMLDivElement>(null);
   const terminalRef = useRef<HTMLDivElement>(null);
   const card1Ref = useRef<HTMLDivElement>(null);
   const card2Ref = useRef<HTMLDivElement>(null);
+  const card3Ref = useRef<HTMLDivElement>(null);
 
+  // Restore original live typing terminal animation
   useEffect(() => {
     const terminalBody = terminalBodyRef.current;
     if (!terminalBody) return;
 
     let isMounted = true;
-    let timeoutId: NodeJS.Timeout;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
-    const terminalScript = [
-      {
-        type: 'command',
-        prompt: 'sapcod@root:~$',
-        text: 'system.init()',
-        delay: 350,
-      },
-      {
-        type: 'output',
-        text: 'Initializing SapCod AI Engine...',
-        delay: 250,
-        className: 'terminal-output',
-      },
-      {
-        type: 'output',
-        text: '✓ System ready',
-        delay: 200,
-        className: 'terminal-success',
-      },
-      {
-        type: 'command',
-        prompt: 'sapcod@root:~$',
-        text: 'ai.analyze --market=fintech --mode=deepseek',
-        delay: 500,
-      },
-      {
-        type: 'output',
-        text: 'Running AI analysis on algorithmic execution models...',
-        delay: 250,
-        className: 'terminal-output',
-      },
-      {
-        type: 'output',
-        text: '[LATENCY] Execution Latency: <span class="terminal-val">&lt; 42ms</span> (sub-second fills)',
-        delay: 220,
-        className: 'terminal-output',
-      },
-      {
-        type: 'output',
-        text: 'ROI Prediction: <span class="terminal-val">+42.8%</span> (confidence: 94%)',
-        delay: 220,
-        className: 'terminal-output',
-      },
-      {
-        type: 'command',
-        prompt: 'sapcod@root:~$',
-        text: 'projects.list --status=active',
-        delay: 450,
-      },
-      {
-        type: 'output',
-        text: 'Active Projects: <span class="terminal-val">156</span>',
-        delay: 200,
-        className: 'terminal-output',
-      },
-      {
-        type: 'output',
-        text: 'Completed: <span class="terminal-val">175+</span> | In Progress: <span class="terminal-val">24</span>',
-        delay: 200,
-        className: 'terminal-output',
-      },
-      {
-        type: 'command',
-        prompt: 'sapcod@root:~$',
-        text: 'clients.satisfaction()',
-        delay: 350,
-      },
-      {
-        type: 'output',
-        text: 'Client Satisfaction Rate: <span class="terminal-val">98%</span> <span class="terminal-success">✓</span>',
-        delay: 200,
-        className: 'terminal-output',
-      },
-      {
-        type: 'output',
-        text: '5-Star Reviews: <span class="terminal-val">250+</span>',
-        delay: 200,
-        className: 'terminal-output',
-      },
-      {
-        type: 'command',
-        prompt: 'sapcod@root:~$',
-        text: 'security.status()',
-        delay: 350,
-      },
-      {
-        type: 'output',
-        text: 'Encryption: <span class="terminal-val">AES-256</span> | Protocol: <span class="terminal-val">TLS 1.3</span>',
-        delay: 200,
-        className: 'terminal-output',
-      },
-      {
-        type: 'output',
-        text: 'ISO 27001 Certified <span class="terminal-success">●</span> GDPR Compliant <span class="terminal-success">●</span>',
-        delay: 200,
-        className: 'terminal-output',
-      },
-      {
-        type: 'command',
-        prompt: 'sapcod@root:~$',
-        text: 'team.status()',
-        delay: 350,
-      },
-      {
-        type: 'output',
-        text: 'Engineers Online: <span class="terminal-val">50+</span>',
-        delay: 200,
-        className: 'terminal-output',
-      },
-      {
-        type: 'output',
-        text: 'Support: <span class="terminal-success">AVAILABLE 24/7</span>',
-        delay: 200,
-        className: 'terminal-output',
-      },
-      {
-        type: 'command',
-        prompt: 'sapcod@root:~$',
-        text: '_',
-        delay: 900,
-        isFinal: true,
-      },
-    ];
+    const schedule = (fn: () => void, ms: number) => {
+      if (timeoutId) clearTimeout(timeoutId);
+      timeoutId = setTimeout(fn, ms);
+    };
 
-    let currentLineIndex = 0;
+    const runSequence = () => {
+      if (!isMounted) return;
+      terminalBody.innerHTML = '';
+      let stepIndex = 0;
 
-    function createTerminalLine(type: string, promptText?: string, text?: string) {
-      const lineDiv = document.createElement('div');
-      lineDiv.className = 'terminal-line';
+      const appendOutputLine = (step: TerminalScriptStep) => {
+        const line = document.createElement('div');
+        line.className = `terminal-line ${step.className || 'terminal-output'}`;
+        line.innerHTML = step.text;
+        terminalBody.appendChild(line);
+        terminalBody.scrollTop = terminalBody.scrollHeight;
+      };
 
-      if (type === 'command') {
+      const typeCommandLine = (step: TerminalScriptStep, onComplete: () => void) => {
+        const line = document.createElement('div');
+        line.className = 'terminal-line terminal-command-row';
+
         const promptSpan = document.createElement('span');
         promptSpan.className = 'terminal-prompt';
-        promptSpan.textContent = promptText || 'sapcod@root:~$';
-        lineDiv.appendChild(promptSpan);
+        promptSpan.textContent = step.prompt || 'sapcod@root:~$';
 
         const cmdSpan = document.createElement('span');
         cmdSpan.className = 'terminal-command';
-        cmdSpan.id = 'typing-' + currentLineIndex;
-        lineDiv.appendChild(cmdSpan);
 
-        const cursor = document.createElement('span');
-        cursor.className = 'terminal-cursor';
-        cursor.id = 'cursor-' + currentLineIndex;
-        lineDiv.appendChild(cursor);
-      } else if (type === 'output') {
-        lineDiv.innerHTML = '<span class="terminal-output">' + (text || '') + '</span>';
-      }
+        const cursorSpan = document.createElement('span');
+        cursorSpan.className = 'terminal-cursor';
+        cursorSpan.setAttribute('aria-hidden', 'true');
 
-      return lineDiv;
-    }
+        line.appendChild(promptSpan);
+        line.appendChild(document.createTextNode(' '));
+        line.appendChild(cmdSpan);
+        line.appendChild(cursorSpan);
+        terminalBody.appendChild(line);
+        terminalBody.scrollTop = terminalBody.scrollHeight;
 
-    function typeText(
-      element: HTMLElement,
-      text: string,
-      cursor: HTMLElement | null,
-      callback: () => void,
-      speed: number = 45
-    ) {
-      let charIndex = 0;
-
-      function typeNextChar() {
-        if (!isMounted) return;
-        if (charIndex < text.length) {
-          element.textContent += text.charAt(charIndex);
-          charIndex++;
-          let delay = speed + Math.random() * 30;
-          if (Math.random() < 0.08) delay += 120;
-          if (terminalBody) terminalBody.scrollTop = terminalBody.scrollHeight;
-          timeoutId = setTimeout(typeNextChar, delay);
-        } else {
-          timeoutId = setTimeout(() => {
-            if (cursor) cursor.style.display = 'none';
-            if (callback) callback();
-          }, 200);
+        if (!step.text) {
+          onComplete();
+          return;
         }
-      }
 
-      typeNextChar();
-    }
-
-    function processNextCommand() {
-      if (!isMounted || !terminalBody) return;
-
-      if (currentLineIndex >= terminalScript.length) {
-        timeoutId = setTimeout(() => {
-          if (!isMounted || !terminalBody) return;
-          terminalBody.innerHTML = '';
-          currentLineIndex = 0;
-          processNextCommand();
-        }, 5000);
-        return;
-      }
-
-      const cmd = terminalScript[currentLineIndex];
-
-      if (cmd.type === 'command') {
-        const lineDiv = createTerminalLine(cmd.type, cmd.prompt, cmd.text);
-        terminalBody.appendChild(lineDiv);
-
-        const textEl = document.getElementById('typing-' + currentLineIndex);
-        const cursorEl = document.getElementById('cursor-' + currentLineIndex);
-
-        timeoutId = setTimeout(() => {
-          if (textEl && isMounted) {
-            typeText(textEl, cmd.text, cursorEl, () => {
-              currentLineIndex++;
-              timeoutId = setTimeout(processNextCommand, 180);
-            });
+        let charIndex = 0;
+        const typeNextChar = () => {
+          if (!isMounted) return;
+          if (charIndex < step.text.length) {
+            cmdSpan.textContent += step.text.charAt(charIndex);
+            charIndex += 1;
+            terminalBody.scrollTop = terminalBody.scrollHeight;
+            schedule(typeNextChar, 22);
+          } else {
+            if (!step.isFinal) {
+              cursorSpan.remove();
+            }
+            onComplete();
           }
-        }, cmd.delay || 250);
-      } else if (cmd.type === 'output') {
-        timeoutId = setTimeout(() => {
-          if (!isMounted || !terminalBody) return;
-          const lineDiv = createTerminalLine(cmd.type, '', cmd.text);
-          if (cmd.className) {
-            const outSpan = lineDiv.querySelector('.terminal-output');
-            if (outSpan) outSpan.className = cmd.className;
-          }
-          terminalBody.appendChild(lineDiv);
-          terminalBody.scrollTop = terminalBody.scrollHeight;
-          currentLineIndex++;
-          processNextCommand();
-        }, cmd.delay || 180);
-      }
-    }
+        };
 
-    timeoutId = setTimeout(processNextCommand, 600);
+        schedule(typeNextChar, 60);
+      };
 
-    // Parallax 3D mouse tracking
+      const processNextStep = () => {
+        if (!isMounted) return;
+        if (stepIndex >= TERMINAL_SCRIPT.length) {
+          schedule(runSequence, 1800);
+          return;
+        }
+
+        const step = TERMINAL_SCRIPT[stepIndex];
+        stepIndex += 1;
+
+        if (step.type === 'command') {
+          typeCommandLine(step, () => {
+            schedule(processNextStep, step.delay);
+          });
+        } else {
+          appendOutputLine(step);
+          schedule(processNextStep, step.delay);
+        }
+      };
+
+      schedule(processNextStep, 220);
+    };
+
+    runSequence();
+
+    return () => {
+      isMounted = false;
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, []);
+
+  // Restore gentle 3D mouse-tracking parallax on the terminal & floating cards
+  useEffect(() => {
+    const sectionEl = heroSectionRef.current;
+    if (!sectionEl) return;
+
     const handleMouseMove = (e: MouseEvent) => {
-      if (window.innerWidth < 768) return;
-      const x = (e.clientX / window.innerWidth - 0.5) * 16;
-      const y = (e.clientY / window.innerHeight - 0.5) * 12;
+      if (window.innerWidth <= 1024) return;
+      const rect = sectionEl.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
 
       if (terminalRef.current) {
-        terminalRef.current.style.transform = `translateY(-10px) rotateY(${x * 0.25}deg) rotateX(${-y * 0.25}deg)`;
+        terminalRef.current.style.transform = `perspective(1000px) rotateY(${x * 5}deg) rotateX(${-y * 4}deg)`;
       }
       if (card1Ref.current) {
-        card1Ref.current.style.transform = `translate(${x * 0.8}px, ${y * 0.8}px)`;
+        card1Ref.current.style.transform = `translate3d(${x * 16}px, ${y * 14}px, 0)`;
       }
       if (card2Ref.current) {
-        card2Ref.current.style.transform = `translate(${-x * 0.6}px, ${-y * 0.6}px)`;
+        card2Ref.current.style.transform = `translate3d(${-x * 14}px, ${-y * 12}px, 0)`;
+      }
+      if (card3Ref.current) {
+        card3Ref.current.style.transform = `translate3d(${x * 18}px, ${-y * 10}px, 0)`;
       }
     };
 
     const handleMouseLeave = () => {
-      if (terminalRef.current) terminalRef.current.style.transform = 'translateY(0)';
-      if (card1Ref.current) card1Ref.current.style.transform = 'translate(0, 0)';
-      if (card2Ref.current) card2Ref.current.style.transform = 'translate(0, 0)';
+      if (terminalRef.current) {
+        terminalRef.current.style.transform = 'perspective(1000px) rotateY(0deg) rotateX(0deg)';
+      }
+      if (card1Ref.current) card1Ref.current.style.transform = 'translate3d(0, 0, 0)';
+      if (card2Ref.current) card2Ref.current.style.transform = 'translate3d(0, 0, 0)';
+      if (card3Ref.current) card3Ref.current.style.transform = 'translate3d(0, 0, 0)';
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseleave', handleMouseLeave);
+    sectionEl.addEventListener('mousemove', handleMouseMove);
+    sectionEl.addEventListener('mouseleave', handleMouseLeave);
 
     return () => {
-      isMounted = false;
-      clearTimeout(timeoutId);
-      window.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseleave', handleMouseLeave);
+      sectionEl.removeEventListener('mousemove', handleMouseMove);
+      sectionEl.removeEventListener('mouseleave', handleMouseLeave);
     };
   }, []);
 
   return (
-    <section className="sapcod-hero-tech" id="home">
+    <section className="sapcod-hero-tech" id="home" ref={heroSectionRef}>
       <div className="hero-tech-container">
         <div className="hero-tech-grid">
           {/* Left Content */}
           <div className="hero-tech-content">
-            {/* Status */}
-            <div className="hero-tech-status">
-              <span className="status-light"></span>
-              <span>SYSTEM ONLINE • AVAILABLE FOR PROJECTS</span>
+            <div className="hero-fintech-eyebrow">
+              <span className="eyebrow-dot" />
+              <span>AI FINTECH SAAS &amp; SEBI AUTOMATION</span>
             </div>
 
-            {/* Heading */}
             <h1 className="hero-tech-heading">
-              Growth Of<br />
-              <span className="highlight-blue">Future</span> with{' '}
-              <span className="highlight-green">AI</span> &amp;<br />
-              <span className="highlight-purple">Intelligence</span>
+              Intelligent <span className="highlight-teal">FinTech SaaS</span> &amp; Research Automation
             </h1>
 
-            {/* Code Line */}
-            <div className="hero-tech-code-line">
-              <span className="code-bracket">&#123;</span>
-              <span className="code-text">sapcod.</span>
-              <span className="code-highlight">build</span>
-              <span className="code-text">(</span>
-              <span className="code-string">&quot;digital_excellence&quot;</span>
-              <span className="code-text">)</span>
-              <span className="code-bracket">&#125;</span>
-            </div>
-
-            {/* Description */}
             <p className="hero-tech-desc">
-              We architect intelligent solutions — from high-performance websites to AI-driven
-              trading systems and enterprise software. SapCod Innovation Lab transforms complex technology into
-              compounding enterprise growth.
+              We architect institutional software — from real-time SEBI research call delivery and
+              sub-second algorithmic trading engines to high-concurrency SaaS platforms that scale with
+              compliance built in.
             </p>
 
-            {/* CTA */}
+            {/* Primary Deep Teal CTA & Secondary Outlined Button */}
             <div className="hero-tech-cta">
               <button
                 type="button"
@@ -336,44 +280,59 @@ export default function Hero({ onOpenQuote, onOpenAppointment }: HeroProps) {
                   }
                 }}
               >
-                <i className="fas fa-terminal"></i> Initialize Project
-                <i className="fas fa-arrow-right"></i>
+                <span>Initialize Project</span>
+                <ArrowRight size={16} />
               </button>
-              <Link href="#services" className="btn-tech-outline">
-                <i className="fas fa-cube"></i> Explore Modules
+
+              <Link href="#try-it" className="btn-tech-outline">
+                <Layers size={16} />
+                <span>Explore Live Sandbox</span>
               </Link>
+            </div>
+
+            {/* Clean Fintech Telemetry Metrics */}
+            <div className="hero-fintech-metrics">
+              <div className="hero-metric-item">
+                <span className="hero-metric-val">99.9%</span>
+                <span className="hero-metric-lbl">Production SLA</span>
+              </div>
+              <div className="hero-metric-item">
+                <span className="hero-metric-val">&lt; 42ms</span>
+                <span className="hero-metric-lbl">Signal &amp; Algo Speed</span>
+              </div>
+              <div className="hero-metric-item">
+                <span className="hero-metric-val">156+</span>
+                <span className="hero-metric-lbl">Active Deployments</span>
+              </div>
             </div>
           </div>
 
-          {/* Right Visual */}
-          <div className="hero-tech-visual" style={{ position: 'relative' }}>
-            {/* Motion Graphics SVG Flowlines Backdrop */}
+          {/* Right Visual: Restored Typing Terminal + Floating Telemetry Cards + Circuit Flowlines */}
+          <div className="hero-tech-visual">
+            {/* Motion Graphics SVG Circuit Flowlines Backdrop */}
             <div className="cyber-motion-backdrop" aria-hidden="true">
-              <svg width="100%" height="100%" viewBox="0 0 500 400" fill="none" style={{ position: 'absolute', inset: 0 }}>
-                {/* Circuit Grid Paths */}
-                <path d="M20 50 H 180 V 160 H 320" stroke="rgba(0,102,255,0.18)" strokeWidth="1.5" />
-                <path d="M20 50 H 180 V 160 H 320" stroke="rgba(0,102,255,0.7)" strokeWidth="2" className="stroke-flow-line" />
-                <path d="M480 320 H 340 V 220 H 220" stroke="rgba(16,185,129,0.18)" strokeWidth="1.5" />
-                <path d="M480 320 H 340 V 220 H 220" stroke="rgba(16,185,129,0.7)" strokeWidth="2" className="stroke-flow-line-fast" />
-                <circle cx="180" cy="160" r="4" fill="#0066ff" className="motion-pulse" />
-                <circle cx="340" cy="220" r="4" fill="#10b981" className="motion-pulse" />
+              <svg width="100%" height="100%" viewBox="0 0 540 420" fill="none" className="hero-circuit-svg">
+                <path d="M18 62 H 190 V 170 H 345" stroke="rgba(11, 93, 107, 0.16)" strokeWidth="1.5" />
+                <path d="M18 62 H 190 V 170 H 345" stroke="#45C4D6" strokeOpacity="0.85" strokeWidth="2.2" className="stroke-flow-line" />
+                <path d="M518 338 H 360 V 230 H 235" stroke="rgba(5, 150, 105, 0.16)" strokeWidth="1.5" />
+                <path d="M518 338 H 360 V 230 H 235" stroke="#059669" strokeOpacity="0.78" strokeWidth="2.2" className="stroke-flow-line-fast" />
+                <circle cx="190" cy="170" r="4.5" fill="#45C4D6" className="motion-pulse" />
+                <circle cx="360" cy="230" r="4.5" fill="#059669" className="motion-pulse" />
               </svg>
             </div>
 
-            {/* Terminal Window */}
+            {/* Live Typing Terminal Window */}
             <div className="hero-tech-terminal" ref={terminalRef}>
               <div className="terminal-header">
-                <span className="terminal-dot red"></span>
-                <span className="terminal-dot yellow"></span>
-                <span className="terminal-dot green"></span>
+                <span className="terminal-dot red" />
+                <span className="terminal-dot yellow" />
+                <span className="terminal-dot green" />
                 <span className="terminal-title">sapcod@root: ~/production</span>
               </div>
-              <div className="terminal-body" id="terminalBody" ref={terminalBodyRef}>
-                {/* Lines generated by typing effect */}
-              </div>
+              <div className="terminal-body" id="terminalBody" ref={terminalBodyRef} />
             </div>
 
-            {/* Float Card 1: 99.9% Uptime SLA with Attached StatisticsIcon */}
+            {/* Float Card 1: 99.9% Uptime SLA */}
             <div className="hero-tech-float-card fc-1" ref={card1Ref}>
               <StatisticsIcon size={38} badgeVariant="cyan" animated={true} />
               <div className="fc-info">
@@ -382,7 +341,7 @@ export default function Hero({ onOpenQuote, onOpenAppointment }: HeroProps) {
               </div>
             </div>
 
-            {/* Float Card 2: AES-256 Encryption with Attached SecurityShieldIcon */}
+            {/* Float Card 2: AES-256 Encryption */}
             <div className="hero-tech-float-card fc-2" ref={card2Ref}>
               <SecurityShieldIcon size={38} badgeVariant="mint" animated={true} />
               <div className="fc-info">
@@ -391,19 +350,11 @@ export default function Hero({ onOpenQuote, onOpenAppointment }: HeroProps) {
               </div>
             </div>
 
-            {/* Float Card 3: Execution Speed with Attached TrendUpIcon */}
-            <div
-              className="hero-tech-float-card fc-3 motion-float"
-              style={{
-                position: 'absolute',
-                top: '44%',
-                right: '-24px',
-                zIndex: 4,
-              }}
-            >
+            {/* Float Card 3: Execution Speed */}
+            <div className="hero-tech-float-card fc-3 motion-float" ref={card3Ref}>
               <TrendUpIcon size={38} badgeVariant="mint" animated={true} />
               <div className="fc-info">
-                <div className="fc-val" style={{ color: '#10b981' }}>&lt; 42ms</div>
+                <div className="fc-val fc-val-success">&lt; 42ms</div>
                 <div className="fc-lbl">Algo Speed</div>
               </div>
             </div>

@@ -40,6 +40,9 @@ export async function GET(req: NextRequest) {
               select: {
                 companyName: true,
                 designation: true,
+                industry: true,
+                websiteUrl: true,
+                billingAddress: true,
               },
             },
             _count: {
@@ -80,6 +83,9 @@ export async function GET(req: NextRequest) {
               select: {
                 companyName: true,
                 designation: true,
+                industry: true,
+                websiteUrl: true,
+                billingAddress: true,
               },
             },
             _count: {
@@ -372,17 +378,31 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// PATCH: Update user status (suspend / activate), department, role, or password
+// PATCH: Update user status (suspend / activate), department, role, client profile, or password
 export async function PATCH(req: NextRequest) {
   try {
     await ensureCoreDatabaseReady();
     const caller = await getCurrentUser();
-    if (!caller || caller.role !== 'SUPER_ADMIN') {
-      return NextResponse.json({ error: 'Only Super Administrators can modify user accounts.' }, { status: 403 });
+    if (!caller || !['SUPER_ADMIN', 'MANAGER'].includes(caller.role)) {
+      return NextResponse.json({ error: 'Only Administrators or Managers can modify user accounts.' }, { status: 403 });
     }
 
     const body = await req.json();
-    const { id, isActive, role, department, designation, escalationLevel, password, fullName } = body;
+    const id = body.id || body.userId;
+    const {
+      isActive,
+      role,
+      department,
+      designation,
+      escalationLevel,
+      password,
+      fullName,
+      phone,
+      companyName,
+      industry,
+      websiteUrl,
+      billingAddress,
+    } = body;
 
     if (!id) {
       return NextResponse.json({ error: 'User ID is required.' }, { status: 400 });
@@ -392,12 +412,16 @@ export async function PATCH(req: NextRequest) {
     const targetUser = await withDbRetry(() =>
       prisma.user.findUnique({
         where: { id },
-        include: { staffProfile: true },
+        include: { staffProfile: true, clientProfile: true },
       })
     );
 
     if (!targetUser) {
       return NextResponse.json({ error: 'User not found.' }, { status: 404 });
+    }
+
+    if (caller.role !== 'SUPER_ADMIN' && targetUser.role !== 'CLIENT') {
+      return NextResponse.json({ error: 'Only Super Administrators can modify staff/admin accounts.' }, { status: 403 });
     }
 
     // Prevent suspending self
@@ -408,7 +432,8 @@ export async function PATCH(req: NextRequest) {
     const updateData: any = {};
     if (typeof isActive === 'boolean') updateData.isActive = isActive;
     if (fullName) updateData.fullName = fullName.trim();
-    if (role) updateData.role = role.toUpperCase();
+    if (phone !== undefined) updateData.phone = phone ? String(phone).trim() : null;
+    if (role && caller.role === 'SUPER_ADMIN') updateData.role = role.toUpperCase();
     if (password && password.trim().length >= 6) {
       updateData.passwordHash = await hashPassword(password.trim());
     }
@@ -418,6 +443,34 @@ export async function PATCH(req: NextRequest) {
         where: { id },
         data: updateData,
       });
+
+      // Update client profile if client fields supplied
+      if (
+        u.role === 'CLIENT' &&
+        (companyName !== undefined ||
+          designation !== undefined ||
+          industry !== undefined ||
+          websiteUrl !== undefined ||
+          billingAddress !== undefined)
+      ) {
+        const cpData: any = {};
+        if (companyName !== undefined) cpData.companyName = companyName ? String(companyName).trim() : null;
+        if (designation !== undefined) cpData.designation = designation ? String(designation).trim() : null;
+        if (industry !== undefined) cpData.industry = industry ? String(industry).trim() : null;
+        if (websiteUrl !== undefined) cpData.websiteUrl = websiteUrl ? String(websiteUrl).trim() : null;
+        if (billingAddress !== undefined) cpData.billingAddress = billingAddress ? String(billingAddress).trim() : null;
+
+        if (targetUser.clientProfile) {
+          await prisma.clientProfile.update({
+            where: { userId: id },
+            data: cpData,
+          });
+        } else {
+          await prisma.clientProfile.create({
+            data: { userId: id, ...cpData },
+          });
+        }
+      }
 
       // Update staff profile if department or designation supplied
       if (department || designation || escalationLevel) {

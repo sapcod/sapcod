@@ -4,11 +4,11 @@ import React, { useEffect, useRef, useState, useLayoutEffect } from 'react';
 
 // Custom hook to detect light/dark theme dynamically from documentElement
 export function useCurrentTheme(): 'dark' | 'light' {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
 
   useEffect(() => {
     const checkTheme = () => {
-      const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
       setTheme(current);
     };
 
@@ -199,12 +199,12 @@ export default function RemotionPlayerCard({
         boxSizing: 'border-box',
         height: style?.height || (isScaled ? `${scaledHeight}px` : undefined),
         boxShadow: isLight
-          ? '0 10px 30px -10px rgba(0, 102, 255, 0.12), 0 2px 10px rgba(0, 0, 0, 0.04)'
-          : '0 25px 60px -15px rgba(0, 0, 0, 0.75), 0 0 50px -10px rgba(0, 102, 255, 0.35)',
+          ? '0 10px 30px -10px rgba(11, 93, 107, 0.12), 0 2px 10px rgba(15, 23, 42, 0.04)'
+          : '0 25px 60px -15px rgba(0, 0, 0, 0.75), 0 0 50px -10px rgba(69, 196, 214, 0.25)',
         border: isLight
-          ? '1px solid rgba(0, 102, 255, 0.22)'
-          : '1px solid rgba(255, 255, 255, 0.14)',
-        background: isLight ? '#ffffff' : '#060913',
+          ? '1px solid #E2ECEF'
+          : '1px solid rgba(69, 196, 214, 0.2)',
+        background: isLight ? '#FFFFFF' : '#071015',
         transition: 'background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease',
         ...style,
       }}

@@ -8,6 +8,8 @@ import TaskKanbanBoard from '@/components/TaskKanbanBoard';
 import SlaCountdownBadge from '@/components/SlaCountdownBadge';
 import ProjectDeliveryManager from '@/components/portal/ProjectDeliveryManager';
 import BillingInvoicesManager from '@/components/portal/BillingInvoicesManager';
+import LiveSupportDesk from '@/components/portal/LiveSupportDesk';
+import { PortalBarChart, PortalPieChart } from '@/components/portal/PortalCharts';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 
 interface TaskItem {
@@ -48,17 +50,20 @@ export default function StaffPortalPage() {
   const [taskViewMode, setTaskViewMode] = useState<'kanban' | 'table'>('kanban');
   const [selectedTask, setSelectedTask] = useState<TaskItem | null>(null);
   const [syncingTaskId, setSyncingTaskId] = useState<string | null>(null);
+  const [myPermissions, setMyPermissions] = useState<string[]>(['leads', 'projects', 'tickets', 'chat']);
+  const [assignedLeads, setAssignedLeads] = useState<any[]>([]);
+  const [leadEdits, setLeadEdits] = useState<Record<string, { status: string; notes: string }>>({});
 
   const [loading, setLoading] = useState(true);
   const [escalationNotice, setEscalationNotice] = useState<string>('');
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
 
   // Ticket reply state
   const [replyTicketId, setReplyTicketId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
 
   useEffect(() => {
-    const savedTheme = (localStorage.getItem('sapcod-theme') as 'dark' | 'light') || 'dark';
+    const savedTheme = (localStorage.getItem('sapcod-fintech-theme') as 'dark' | 'light') || (localStorage.getItem('sapcod-theme') as 'dark' | 'light') || 'light';
     setTheme(savedTheme);
     document.documentElement.setAttribute('data-theme', savedTheme);
 
@@ -97,9 +102,10 @@ export default function StaffPortalPage() {
   const loadStaffData = async () => {
     setLoading(true);
     try {
-      const [tasksRes, tickRes] = await Promise.all([
+      const [tasksRes, tickRes, crmRes] = await Promise.all([
         fetchJsonSafe<{ success?: boolean; tasks?: TaskItem[]; error?: string }>('/api/portal/tasks'),
         fetchJsonSafe<{ success?: boolean; tickets?: TicketItem[]; error?: string }>('/api/portal/tickets'),
+        fetchJsonSafe<{ success?: boolean; leads?: any[]; myPermissions?: string[] }>('/api/portal/team-crm'),
       ]);
       const errors: string[] = [];
       if (tasksRes.ok && tasksRes.data?.success) {
@@ -111,6 +117,10 @@ export default function StaffPortalPage() {
         setTickets(tickRes.data.tickets || []);
       } else {
         errors.push(tickRes.error || 'Failed to load support tickets');
+      }
+      if (crmRes.ok && crmRes.data?.success) {
+        if (crmRes.data.myPermissions) setMyPermissions(crmRes.data.myPermissions);
+        if (crmRes.data.leads) setAssignedLeads(crmRes.data.leads);
       }
       if (errors.length > 0) {
         setEscalationNotice(`❌ ${errors[0]}`);
@@ -276,30 +286,46 @@ export default function StaffPortalPage() {
             <i className="fas fa-users-cog" style={{ color: '#ec4899' }}></i>
             <span>HR &amp; Team</span>
           </button>
-          <button
-            type="button"
-            className={`portal-nav-btn ${activeDept === 'SUPPORT' ? 'active' : ''}`}
-            onClick={() => setActiveDept('SUPPORT')}
-          >
-            <i className="fas fa-headset" style={{ color: '#10b981' }}></i>
-            <span>Support Desk</span>
-          </button>
-          <button
-            type="button"
-            className={`portal-nav-btn ${activeDept === 'CLIENT_PROJECTS' ? 'active' : ''}`}
-            onClick={() => setActiveDept('CLIENT_PROJECTS')}
-          >
-            <i className="fas fa-diagram-project" style={{ color: '#06b6d4' }}></i>
-            <span>Client Projects</span>
-          </button>
-          <button
-            type="button"
-            className={`portal-nav-btn ${activeDept === 'CLIENT_BILLING' ? 'active' : ''}`}
-            onClick={() => setActiveDept('CLIENT_BILLING')}
-          >
-            <i className="fas fa-receipt" style={{ color: '#fbbf24' }}></i>
-            <span>Client Billing</span>
-          </button>
+          {(myPermissions.includes('leads') || user.role !== 'STAFF') && (
+            <button
+              type="button"
+              className={`portal-nav-btn ${activeDept === 'LEADS_CRM' ? 'active' : ''}`}
+              onClick={() => setActiveDept('LEADS_CRM')}
+            >
+              <i className="fas fa-user-tie" style={{ color: '#0B5D6B' }}></i>
+              <span>My Leads CRM ({assignedLeads.length})</span>
+            </button>
+          )}
+          {(myPermissions.includes('tickets') || myPermissions.includes('chat') || user.role !== 'STAFF') && (
+            <button
+              type="button"
+              className={`portal-nav-btn ${activeDept === 'SUPPORT' ? 'active' : ''}`}
+              onClick={() => setActiveDept('SUPPORT')}
+            >
+              <i className="fas fa-headset" style={{ color: '#10b981' }}></i>
+              <span>Support Desk</span>
+            </button>
+          )}
+          {(myPermissions.includes('projects') || user.role !== 'STAFF') && (
+            <button
+              type="button"
+              className={`portal-nav-btn ${activeDept === 'CLIENT_PROJECTS' ? 'active' : ''}`}
+              onClick={() => setActiveDept('CLIENT_PROJECTS')}
+            >
+              <i className="fas fa-diagram-project" style={{ color: '#06b6d4' }}></i>
+              <span>Client Projects</span>
+            </button>
+          )}
+          {(myPermissions.includes('invoices') || user.role !== 'STAFF') && (
+            <button
+              type="button"
+              className={`portal-nav-btn ${activeDept === 'CLIENT_BILLING' ? 'active' : ''}`}
+              onClick={() => setActiveDept('CLIENT_BILLING')}
+            >
+              <i className="fas fa-receipt" style={{ color: '#fbbf24' }}></i>
+              <span>Client Billing</span>
+            </button>
+          )}
           <button
             type="button"
             className={`portal-nav-btn ${activeDept === 'TEAM_CHAT' ? 'active' : ''}`}
@@ -395,6 +421,29 @@ export default function StaffPortalPage() {
           </div>
         )}
 
+        {/* Visual Charts & Productivity Metrics */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '16px', marginBottom: '20px' }}>
+          <PortalPieChart
+            title="Tasks Breakdown"
+            subtitle="Completed vs Active department tasks"
+            centerValue={tasks.length}
+            centerLabel="Tasks"
+            slices={[
+              { label: 'Completed', value: tasks.filter((t) => t.status === 'COMPLETED').length, color: '#059669' },
+              { label: 'In Progress', value: tasks.filter((t) => t.status !== 'COMPLETED').length, color: '#45C4D6' },
+            ]}
+          />
+          <PortalBarChart
+            title="Staff Workload Overview"
+            subtitle="Tasks & Support Queue"
+            data={[
+              { label: 'Dept Tasks', value: deptTasks.length, color: '#0B5D6B' },
+              { label: 'Completed', value: tasks.filter((t) => t.status === 'COMPLETED').length, color: '#059669' },
+              { label: 'Support', value: tickets.length, color: '#45C4D6' },
+            ]}
+          />
+        </div>
+
         {/* Productivity Metrics */}
         <div className="portal-stats-grid">
           <div className="portal-stat-box">
@@ -438,8 +487,109 @@ export default function StaffPortalPage() {
           </div>
         </div>
 
-        {/* WORKSPACE: CLIENT PROJECTS / BILLING / TEAM CHAT */}
-        {activeDept === 'CLIENT_PROJECTS' ? (
+        {/* WORKSPACE: LEADS CRM / CLIENT PROJECTS / BILLING / TEAM CHAT */}
+        {activeDept === 'LEADS_CRM' ? (
+          <div className="portal-card" style={{ padding: '22px', borderRadius: '14px', marginBottom: '32px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '16px' }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>Assigned Leads CRM ({assignedLeads.length})</h2>
+                <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--portal-text-muted)' }}>
+                  Leads assigned to you by Admin. Update status &amp; follow-up notes in real time.
+                </p>
+              </div>
+              <span style={{ padding: '4px 10px', borderRadius: '999px', background: '#E6F7FA', color: '#0B5D6B', fontSize: '0.74rem', fontWeight: 800 }}>
+                Role Permissions: {myPermissions.join(', ')}
+              </span>
+            </div>
+
+            {assignedLeads.length === 0 ? (
+              <div style={{ padding: '24px', textAlign: 'center', color: 'var(--portal-text-muted)', border: '1px dashed var(--portal-border)', borderRadius: '12px' }}>
+                No leads assigned to you yet. Admin can assign leads to you from the Team &amp; Leads CRM tab.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {assignedLeads.map((lead) => {
+                  const draft = leadEdits[lead.key] || { status: lead.status, notes: lead.notes || '' };
+                  return (
+                    <div key={lead.key} style={{ padding: '14px', borderRadius: '12px', border: '1px solid var(--portal-border)', background: 'var(--portal-surface, #fff)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', flexWrap: 'wrap', gap: '10px', marginBottom: '10px' }}>
+                        <div>
+                          <span style={{ fontSize: '0.68rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: '#E6F7FA', color: '#0B5D6B', marginRight: '6px' }}>
+                            {lead.leadType}
+                          </span>
+                          <strong style={{ fontSize: '0.96rem' }}>{lead.name}</strong>
+                          <span style={{ fontSize: '0.78rem', color: 'var(--portal-text-muted)', marginLeft: '8px' }}>({lead.ref})</span>
+                          <div style={{ fontSize: '0.8rem', color: 'var(--portal-text-muted)', marginTop: '4px' }}>
+                            {lead.email} {lead.phone ? `• ${lead.phone}` : ''} • <strong>{lead.service}</strong>
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', gap: '6px' }}>
+                          {lead.phone && (
+                            <a
+                              href={`https://wa.me/${String(lead.phone).replace(/[^0-9]/g, '')}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ padding: '6px 10px', borderRadius: '8px', background: '#ECFDF5', color: '#059669', fontWeight: 700, fontSize: '0.76rem', textDecoration: 'none' }}
+                            >
+                              WhatsApp
+                            </a>
+                          )}
+                          <a
+                            href={`mailto:${lead.email}`}
+                            style={{ padding: '6px 10px', borderRadius: '8px', background: '#F1F5F9', color: '#0F172A', fontWeight: 700, fontSize: '0.76rem', textDecoration: 'none' }}
+                          >
+                            Email
+                          </a>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '170px 1fr auto', gap: '8px', alignItems: 'center' }}>
+                        <select
+                          value={draft.status}
+                          onChange={(e) => setLeadEdits({ ...leadEdits, [lead.key]: { ...draft, status: e.target.value } })}
+                          style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontWeight: 700, fontSize: '0.8rem' }}
+                        >
+                          {['NEW', 'CONTACTED', 'QUALIFIED', 'PROPOSAL_SENT', 'CONVERTED', 'LOST'].map((st) => (
+                            <option key={st} value={st}>{st}</option>
+                          ))}
+                        </select>
+                        <input
+                          type="text"
+                          value={draft.notes}
+                          onChange={(e) => setLeadEdits({ ...leadEdits, [lead.key]: { ...draft, notes: e.target.value } })}
+                          placeholder="Add call / follow-up notes..."
+                          style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.82rem' }}
+                        />
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const res = await fetchJsonSafe<{ success?: boolean }>('/api/portal/team-crm', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                action: 'update_lead_status',
+                                leadKey: lead.key,
+                                status: draft.status,
+                                notes: draft.notes,
+                              }),
+                            });
+                            if (res.ok && res.data?.success) {
+                              setEscalationNotice(`Lead ${lead.name} updated to ${draft.status}`);
+                              loadStaffData();
+                            }
+                          }}
+                          style={{ padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#0B5D6B', color: '#FFFFFF', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer' }}
+                        >
+                          Save Update
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : activeDept === 'CLIENT_PROJECTS' ? (
           <div style={{ marginBottom: '32px' }}>
             <ProjectDeliveryManager
               currentUserRole={user.role}
@@ -457,6 +607,10 @@ export default function StaffPortalPage() {
         ) : activeDept === 'TEAM_CHAT' ? (
           <div style={{ marginBottom: '32px' }}>
             <TeamChatWidget currentUser={user} defaultChannel="general" />
+          </div>
+        ) : activeDept === 'SUPPORT' ? (
+          <div style={{ marginBottom: '32px' }}>
+            <LiveSupportDesk mode="team" />
           </div>
         ) : activeDept !== 'SUPPORT' ? (
           <div className="portal-card">
