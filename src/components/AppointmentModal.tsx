@@ -348,92 +348,89 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
       }}
     >
       <div
+        className="sapcod-apt-modal"
         style={{
           position: 'relative',
-          width: 'min(760px, 100%)',
-          maxHeight: '92vh',
+          width: 'min(1040px, 100%)',
+          maxHeight: '94dvh',
           overflowY: 'auto',
           background: colors.modalBg,
           border: `1px solid ${colors.modalBorder}`,
-          borderRadius: '24px',
+          borderRadius: '20px',
           boxShadow: isDark
-            ? '0 25px 70px rgba(0, 0, 0, 0.8), 0 0 50px rgba(0, 102, 255, 0.18)'
-            : '0 25px 70px rgba(15, 23, 42, 0.25), 0 0 40px rgba(0, 102, 255, 0.12)',
+            ? '0 28px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(69, 196, 214, 0.14)'
+            : '0 28px 70px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(11, 93, 107, 0.08)',
           color: colors.textPrimary,
-          padding: '28px 24px',
+          padding: 0,
+          overflowX: 'hidden',
           transition: 'all 0.2s ease',
         }}
       >
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={resetAndClose}
-          aria-label="Close Modal"
+        <style>{`
+          .sapcod-apt-body { padding: 18px 22px 20px; }
+          .sapcod-apt-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: start; }
+          .sapcod-apt-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+          @media (max-width: 860px) {
+            .sapcod-apt-grid { grid-template-columns: 1fr; gap: 14px; }
+          }
+          @media (max-width: 600px) {
+            .sapcod-apt-body { padding: 14px 14px 16px; }
+            .sapcod-apt-form-row { grid-template-columns: 1fr; gap: 8px; }
+          }
+        `}</style>
+
+        {/* Premium SapCod Top Header Bar */}
+        <div
           style={{
-            position: 'absolute',
-            top: '20px',
-            right: '20px',
-            background: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.06)',
-            border: `1px solid ${colors.cardBorder}`,
-            color: colors.textSecondary,
-            borderRadius: '50%',
-            width: '38px',
-            height: '38px',
-            display: 'grid',
-            placeItems: 'center',
-            cursor: 'pointer',
-            fontSize: '18px',
-            transition: 'all 0.15s ease',
+            background: 'linear-gradient(135deg, #0B5D6B 0%, #093540 100%)',
+            padding: '16px 22px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '12px',
+            color: '#FFFFFF',
           }}
         >
-          <i className="fas fa-times"></i>
-        </button>
-
-        {/* Modal Header */}
-        <div style={{ textAlign: 'center', marginBottom: '22px', paddingRight: '28px' }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              background: isDark ? 'rgba(0, 102, 255, 0.12)' : 'rgba(0, 102, 255, 0.08)',
-              border: '1px solid rgba(0, 102, 255, 0.3)',
-              color: colors.primary,
-              padding: '4px 14px',
-              borderRadius: '20px',
-              fontSize: '0.74rem',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.8px',
-              marginBottom: '10px',
-            }}
-          >
-            <i className="fas fa-shield-halved" style={{ fontSize: '0.78rem' }}></i>
-            Verified Senior Engineer Consultation
+          <div style={{ paddingRight: '38px' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#45C4D6', marginBottom: '3px' }}>
+              <i className="fas fa-shield-halved" style={{ fontSize: '0.72rem' }}></i>
+              Verified Senior Engineer Consultation
+            </div>
+            <h2 style={{ fontSize: 'clamp(1.12rem, 2vw, 1.38rem)', fontWeight: 800, color: '#FFFFFF', margin: 0, letterSpacing: '-0.02em' }}>
+              Smart Appointment &amp; Callback System
+            </h2>
+            <p style={{ color: 'rgba(226, 236, 239, 0.85)', fontSize: '0.76rem', margin: '2px 0 0' }}>
+              5 Daily Slots • Real-Time Availability • Auto-Converted to Your Local Timezone
+            </p>
           </div>
 
-          <h2
+          <button
+            type="button"
+            onClick={resetAndClose}
+            aria-label="Close Modal"
             style={{
-              fontSize: '1.65rem',
-              fontWeight: 800,
-              color: colors.textPrimary,
-              margin: '2px 0 6px',
-              letterSpacing: '-0.02em',
+              position: 'absolute',
+              top: '14px',
+              right: '14px',
+              background: 'rgba(255, 255, 255, 0.14)',
+              border: '1px solid rgba(255, 255, 255, 0.25)',
+              color: '#FFFFFF',
+              borderRadius: '50%',
+              width: '34px',
+              height: '34px',
+              display: 'grid',
+              placeItems: 'center',
+              cursor: 'pointer',
+              fontSize: '15px',
+              transition: 'all 0.15s ease',
             }}
           >
-            Smart Appointment &amp; Callback System
-          </h2>
-          <p
-            style={{
-              color: colors.textMuted,
-              fontSize: '0.88rem',
-              margin: 0,
-              lineHeight: 1.5,
-            }}
-          >
-            Strict 5 Slots / Day Rule • Real-Time Availability Engine • Auto-Converted to Your Local Timezone
-          </p>
+            <i className="fas fa-times"></i>
+          </button>
         </div>
+
+        <div className="sapcod-apt-body">
 
         {/* Success View */}
         {successMsg ? (
@@ -606,11 +603,11 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
               style={{
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
-                gap: '8px',
-                background: isDark ? 'rgba(15, 23, 42, 0.7)' : '#f1f5f9',
-                padding: '6px',
-                borderRadius: '14px',
-                marginBottom: '20px',
+                gap: '6px',
+                background: isDark ? '#0C1A22' : '#F4FAFB',
+                padding: '5px',
+                borderRadius: '12px',
+                marginBottom: '14px',
                 border: `1px solid ${colors.cardBorder}`,
               }}
             >
@@ -621,16 +618,16 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
                   background: activeTab === 'appointment' ? colors.primary : 'transparent',
                   color: activeTab === 'appointment' ? '#fff' : colors.textMuted,
                   border: 'none',
-                  padding: '10px 14px',
-                  borderRadius: '10px',
+                  padding: '8px 12px',
+                  borderRadius: '9px',
                   fontWeight: 700,
-                  fontSize: '0.88rem',
+                  fontSize: '0.82rem',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '8px',
-                  boxShadow: activeTab === 'appointment' ? '0 4px 14px rgba(0, 102, 255, 0.35)' : 'none',
+                  gap: '7px',
+                  boxShadow: activeTab === 'appointment' ? '0 4px 12px rgba(11, 93, 107, 0.25)' : 'none',
                   transition: 'all 0.18s ease',
                 }}
               >
@@ -644,16 +641,16 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
                   background: activeTab === 'callback' ? colors.primary : 'transparent',
                   color: activeTab === 'callback' ? '#fff' : colors.textMuted,
                   border: 'none',
-                  padding: '10px 14px',
-                  borderRadius: '10px',
+                  padding: '8px 12px',
+                  borderRadius: '9px',
                   fontWeight: 700,
-                  fontSize: '0.88rem',
+                  fontSize: '0.82rem',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '8px',
-                  boxShadow: activeTab === 'callback' ? '0 4px 14px rgba(0, 102, 255, 0.35)' : 'none',
+                  gap: '7px',
+                  boxShadow: activeTab === 'callback' ? '0 4px 12px rgba(11, 93, 107, 0.25)' : 'none',
                   transition: 'all 0.18s ease',
                 }}
               >
@@ -682,435 +679,380 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
               </div>
             )}
 
-            {/* TAB 1: 5-SLOT APPOINTMENT BOOKING */}
+            {/* TAB 1: 5-SLOT APPOINTMENT BOOKING — Single-Screen 2-Column Layout */}
             {activeTab === 'appointment' ? (
-              <form onSubmit={handleBookAppointment}>
-                {/* Timezone Bar */}
+              <form onSubmit={handleBookAppointment} className="sapcod-apt-grid">
+                {/* LEFT COLUMN: Timezone, Date & 5 Slots */}
                 <div
                   style={{
-                    background: isDark ? 'rgba(0, 102, 255, 0.08)' : 'rgba(0, 102, 255, 0.05)',
-                    border: `1px solid ${colors.modalBorder}`,
-                    padding: '11px 16px',
-                    borderRadius: '12px',
-                    marginBottom: '18px',
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '10px',
+                    background: colors.cardBg,
+                    border: `1px solid ${colors.cardBorder}`,
+                    borderRadius: '14px',
+                    padding: '14px',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fas fa-globe" style={{ color: colors.primary, fontSize: '0.95rem' }}></i>
-                    <span style={{ fontSize: '0.84rem', color: colors.textSecondary, fontWeight: 600 }}>
-                      Client Timezone:
-                    </span>
-                  </div>
-
-                  <select
-                    value={timezone}
-                    onChange={(e) => setTimezone(e.target.value)}
-                    style={{
-                      background: colors.inputBg,
-                      border: `1px solid ${colors.inputBorder}`,
-                      color: colors.primary,
-                      padding: '7px 12px',
-                      borderRadius: '8px',
-                      fontSize: '0.82rem',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      outline: 'none',
-                    }}
-                  >
-                    {POPULAR_TIMEZONES.map((tz) => (
-                      <option key={tz.value} value={tz.value}>
-                        {tz.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Date Selection: 7-Day Visual Strip + Custom Date Picker */}
-                <div style={{ marginBottom: '18px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 700, color: colors.textSecondary }}>
-                      Select Date (Next 7 Available Business Days)
-                    </label>
-                    <span style={{ fontSize: '0.76rem', color: isDayFull ? '#ef4444' : colors.accentGreen, fontWeight: 600 }}>
-                      {checkingSlots ? (
-                        <span>
-                          <i className="fas fa-spinner fa-spin" style={{ marginRight: '4px' }}></i> Checking availability...
-                        </span>
-                      ) : isDayFull ? (
-                        <span>⚠️ All 5 daily slots fully booked</span>
-                      ) : (
-                        <span>✓ {5 - bookedSlots.length} of 5 slots available</span>
-                      )}
-                    </span>
-                  </div>
-
-                  {/* 7-Day Strip */}
+                  {/* Timezone Bar */}
                   <div
                     style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(7, 1fr)',
-                      gap: '6px',
-                      marginBottom: '8px',
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '8px',
+                      marginBottom: '10px',
+                      paddingBottom: '10px',
+                      borderBottom: `1px solid ${colors.cardBorder}`,
                     }}
                   >
-                    {upcomingDays.map((item) => {
-                      const isSelected = selectedDate === item.iso;
-                      return (
-                        <button
-                          key={item.iso}
-                          type="button"
-                          onClick={() => setSelectedDate(item.iso)}
-                          style={{
-                            background: isSelected
-                              ? colors.primary
-                              : isDark
-                              ? 'rgba(15, 23, 42, 0.7)'
-                              : '#f8fafc',
-                            border: isSelected
-                              ? `1px solid ${colors.primary}`
-                              : `1px solid ${colors.cardBorder}`,
-                            color: isSelected ? '#ffffff' : colors.textPrimary,
-                            borderRadius: '10px',
-                            padding: '8px 4px',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            gap: '2px',
-                            transition: 'all 0.15s ease',
-                          }}
-                        >
-                          <span style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', opacity: 0.8 }}>
-                            {item.dayName}
-                          </span>
-                          <span style={{ fontSize: '1.05rem', fontWeight: 800 }}>
-                            {item.dayNumber}
-                          </span>
-                          <span style={{ fontSize: '0.65rem', opacity: 0.7 }}>
-                            {item.monthName}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <i className="fas fa-globe" style={{ color: colors.primary, fontSize: '0.85rem' }}></i>
+                      <span style={{ fontSize: '0.78rem', color: colors.textSecondary, fontWeight: 700 }}>
+                        Timezone:
+                      </span>
+                    </div>
 
-                  {/* Manual Date Input Helper */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '0.74rem', color: colors.textMuted }}>Or pick custom date:</span>
-                    <input
-                      type="date"
-                      value={selectedDate}
-                      min={new Date().toISOString().split('T')[0]}
-                      onChange={(e) => setSelectedDate(e.target.value)}
+                    <select
+                      value={timezone}
+                      onChange={(e) => setTimezone(e.target.value)}
                       style={{
                         background: colors.inputBg,
                         border: `1px solid ${colors.inputBorder}`,
-                        color: colors.inputText,
-                        padding: '4px 10px',
-                        borderRadius: '6px',
-                        fontSize: '0.78rem',
+                        color: colors.primary,
+                        padding: '5px 10px',
+                        borderRadius: '8px',
+                        fontSize: '0.76rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
                         outline: 'none',
+                        maxWidth: '230px',
                       }}
-                    />
+                    >
+                      {POPULAR_TIMEZONES.map((tz) => (
+                        <option key={tz.value} value={tz.value}>
+                          {tz.label}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                </div>
 
-                {/* 5 Daily Slots Grid */}
-                <div style={{ marginBottom: '20px' }}>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: colors.textSecondary, marginBottom: '8px' }}>
-                    Select Consultation Slot (Auto-calculated to {timezone}):
-                  </label>
+                  {/* Date Selection: 7-Day Visual Strip + Custom Date Picker */}
+                  <div style={{ marginBottom: '12px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', flexWrap: 'wrap', gap: '6px' }}>
+                      <label style={{ fontSize: '0.76rem', fontWeight: 800, color: colors.textSecondary, textTransform: 'uppercase' }}>
+                        1. Select Date
+                      </label>
+                      <span style={{ fontSize: '0.72rem', color: isDayFull ? '#ef4444' : colors.accentGreen, fontWeight: 700 }}>
+                        {checkingSlots ? (
+                          <span>
+                            <i className="fas fa-spinner fa-spin" style={{ marginRight: '4px' }}></i> Checking...
+                          </span>
+                        ) : isDayFull ? (
+                          <span>All 5 slots booked</span>
+                        ) : (
+                          <span>✓ {5 - bookedSlots.length} of 5 slots open</span>
+                        )}
+                      </span>
+                    </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '8px' }}>
-                    {IST_SLOTS.map((slot) => {
-                      const isBooked = bookedSlots.includes(slot.slotIndex);
-                      const isSelected = selectedSlotIndex === slot.slotIndex;
-                      const converted = convertSlotToClientTime(selectedDate, slot.slotIndex, timezone);
-
-                      return (
-                        <div
-                          key={slot.slotIndex}
-                          onClick={() => {
-                            if (!isBooked) setSelectedSlotIndex(slot.slotIndex);
-                          }}
-                          style={{
-                            padding: '10px 12px',
-                            borderRadius: '10px',
-                            border: isSelected
-                              ? `1.5px solid ${colors.primary}`
-                              : isBooked
-                              ? `1px solid ${colors.cardBorder}`
-                              : `1px solid ${colors.cardBorder}`,
-                            background: isSelected
-                              ? isDark
-                                ? 'rgba(0, 102, 255, 0.18)'
-                                : 'rgba(0, 102, 255, 0.08)'
-                              : isBooked
-                              ? isDark
-                                ? 'rgba(0,0,0,0.3)'
-                                : '#f1f5f9'
-                              : isDark
-                              ? 'rgba(15, 23, 42, 0.5)'
-                              : '#ffffff',
-                            cursor: isBooked ? 'not-allowed' : 'pointer',
-                            opacity: isBooked ? 0.45 : 1,
-                            transition: 'all 0.15s ease',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '4px',
-                            boxShadow: isSelected ? '0 0 12px rgba(0, 102, 255, 0.25)' : 'none',
-                          }}
-                        >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span
-                              style={{
-                                fontSize: '0.72rem',
-                                fontWeight: 700,
-                                color: isSelected ? colors.primary : colors.textMuted,
-                                textTransform: 'uppercase',
-                              }}
-                            >
-                              Slot {slot.slotIndex}
-                            </span>
-                            <span
-                              style={{
-                                fontSize: '0.68rem',
-                                padding: '2px 6px',
-                                borderRadius: '4px',
-                                fontWeight: 700,
-                                background: isBooked
-                                  ? 'rgba(239, 68, 68, 0.15)'
-                                  : isSelected
-                                  ? colors.primary
-                                  : 'rgba(16, 185, 129, 0.15)',
-                                color: isBooked
-                                  ? '#ef4444'
-                                  : isSelected
-                                  ? '#ffffff'
-                                  : colors.accentGreen,
-                              }}
-                            >
-                              {isBooked ? 'Booked' : isSelected ? 'Selected' : 'Available'}
-                            </span>
-                          </div>
-
-                          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: colors.textPrimary }}>
-                            {converted.clientDisplay}
-                          </div>
-
-                          <div style={{ fontSize: '0.7rem', color: colors.textSubtle }}>
-                            IST: {slot.istLabel.replace(' IST', '')}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Service of Interest Selector */}
-                <div style={{ marginBottom: '18px' }}>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: colors.textSecondary, marginBottom: '8px' }}>
-                    Service of Interest (Aligned with Enterprise Catalog)
-                  </label>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '8px' }}>
-                    {SERVICE_OPTIONS.map((srv) => {
-                      const isSelected = appForm.serviceInterest === srv.id;
-                      return (
-                        <div
-                          key={srv.id}
-                          onClick={() => setAppForm({ ...appForm, serviceInterest: srv.id })}
-                          style={{
-                            padding: '10px 12px',
-                            borderRadius: '10px',
-                            border: isSelected
-                              ? `1.5px solid ${colors.primary}`
-                              : `1px solid ${colors.cardBorder}`,
-                            background: isSelected
-                              ? isDark
-                                ? 'rgba(0, 102, 255, 0.14)'
-                                : 'rgba(0, 102, 255, 0.06)'
-                              : isDark
-                              ? 'rgba(15, 23, 42, 0.4)'
-                              : '#ffffff',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            gap: '10px',
-                            transition: 'all 0.15s ease',
-                          }}
-                        >
-                          <i
-                            className={`fas ${srv.icon}`}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '5px', marginBottom: '7px' }}>
+                      {upcomingDays.map((item) => {
+                        const isSelected = selectedDate === item.iso;
+                        return (
+                          <button
+                            key={item.iso}
+                            type="button"
+                            onClick={() => setSelectedDate(item.iso)}
                             style={{
-                              color: isSelected ? colors.primary : srv.badgeColor,
-                              fontSize: '1rem',
-                              marginTop: '2px',
+                              background: isSelected ? colors.primary : colors.inputBg,
+                              border: isSelected ? `1.5px solid ${colors.primary}` : `1px solid ${colors.cardBorder}`,
+                              color: isSelected ? '#ffffff' : colors.textPrimary,
+                              borderRadius: '9px',
+                              padding: '6px 2px',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              alignItems: 'center',
+                              gap: '1px',
+                              transition: 'all 0.15s ease',
                             }}
-                          ></i>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ fontSize: '0.82rem', fontWeight: 700, color: colors.textPrimary, lineHeight: 1.3 }}>
+                          >
+                            <span style={{ fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', opacity: 0.8 }}>
+                              {item.dayName}
+                            </span>
+                            <span style={{ fontSize: '0.94rem', fontWeight: 800 }}>{item.dayNumber}</span>
+                            <span style={{ fontSize: '0.6rem', opacity: 0.7 }}>{item.monthName}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                      <span style={{ fontSize: '0.72rem', color: colors.textMuted }}>Or custom date:</span>
+                      <input
+                        type="date"
+                        value={selectedDate}
+                        min={new Date().toISOString().split('T')[0]}
+                        onChange={(e) => setSelectedDate(e.target.value)}
+                        style={{
+                          background: colors.inputBg,
+                          border: `1px solid ${colors.inputBorder}`,
+                          color: colors.inputText,
+                          padding: '4px 8px',
+                          borderRadius: '7px',
+                          fontSize: '0.74rem',
+                          outline: 'none',
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* 5 Daily Slots Grid */}
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, color: colors.textSecondary, marginBottom: '6px', textTransform: 'uppercase' }}>
+                      2. Pick Slot ({timezone})
+                    </label>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: '6px' }}>
+                      {IST_SLOTS.map((slot) => {
+                        const isBooked = bookedSlots.includes(slot.slotIndex);
+                        const isSelected = selectedSlotIndex === slot.slotIndex;
+                        const converted = convertSlotToClientTime(selectedDate, slot.slotIndex, timezone);
+
+                        return (
+                          <div
+                            key={slot.slotIndex}
+                            onClick={() => {
+                              if (!isBooked) setSelectedSlotIndex(slot.slotIndex);
+                            }}
+                            style={{
+                              padding: '8px 10px',
+                              borderRadius: '9px',
+                              border: isSelected ? `1.5px solid ${colors.primary}` : `1px solid ${colors.cardBorder}`,
+                              background: isSelected
+                                ? isDark
+                                  ? 'rgba(69, 196, 214, 0.16)'
+                                  : '#E6F7FA'
+                                : isBooked
+                                ? isDark
+                                  ? 'rgba(0,0,0,0.3)'
+                                  : '#f1f5f9'
+                                : colors.inputBg,
+                              cursor: isBooked ? 'not-allowed' : 'pointer',
+                              opacity: isBooked ? 0.48 : 1,
+                              transition: 'all 0.15s ease',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '2px',
+                            }}
+                          >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                              <span style={{ fontSize: '0.66rem', fontWeight: 800, color: isSelected ? colors.primary : colors.textMuted }}>
+                                SLOT {slot.slotIndex}
+                              </span>
+                              <span
+                                style={{
+                                  fontSize: '0.64rem',
+                                  padding: '1px 6px',
+                                  borderRadius: '999px',
+                                  fontWeight: 700,
+                                  background: isBooked ? 'rgba(239, 68, 68, 0.15)' : isSelected ? colors.primary : 'rgba(5, 150, 105, 0.14)',
+                                  color: isBooked ? '#ef4444' : isSelected ? '#ffffff' : colors.accentGreen,
+                                }}
+                              >
+                                {isBooked ? 'Booked' : isSelected ? 'Selected' : 'Open'}
+                              </span>
+                            </div>
+                            <div style={{ fontSize: '0.78rem', fontWeight: 700, color: colors.textPrimary }}>
+                              {converted.clientDisplay}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* RIGHT COLUMN: Service & Client Details */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, color: colors.textSecondary, marginBottom: '6px', textTransform: 'uppercase' }}>
+                      3. Service Focus
+                    </label>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '6px' }}>
+                      {SERVICE_OPTIONS.map((srv) => {
+                        const isSelected = appForm.serviceInterest === srv.id;
+                        return (
+                          <div
+                            key={srv.id}
+                            onClick={() => setAppForm({ ...appForm, serviceInterest: srv.id })}
+                            style={{
+                              padding: '8px 10px',
+                              borderRadius: '9px',
+                              border: isSelected ? `1.5px solid ${colors.primary}` : `1px solid ${colors.cardBorder}`,
+                              background: isSelected
+                                ? isDark
+                                  ? 'rgba(69, 196, 214, 0.14)'
+                                  : '#E6F7FA'
+                                : colors.inputBg,
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '8px',
+                              transition: 'all 0.15s ease',
+                            }}
+                          >
+                            <i className={`fas ${srv.icon}`} style={{ color: isSelected ? colors.primary : srv.badgeColor, fontSize: '0.88rem' }}></i>
+                            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: colors.textPrimary, lineHeight: 1.25 }}>
                               {srv.name}
                             </div>
-                            <div style={{ fontSize: '0.71rem', color: colors.textMuted, marginTop: '2px', lineHeight: 1.35 }}>
-                              {srv.desc}
-                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
+
+                  {/* Form Fields: Name, Email, Phone, Company */}
+                  <div className="sapcod-apt-form-row" style={{ marginBottom: 0 }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: colors.textMuted, marginBottom: '3px' }}>
+                        Full Name *
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Sanjeev Kumar"
+                        value={appForm.clientName}
+                        onChange={(e) => setAppForm({ ...appForm, clientName: e.target.value })}
+                        style={{
+                          width: '100%',
+                          background: colors.inputBg,
+                          border: `1px solid ${colors.inputBorder}`,
+                          color: colors.inputText,
+                          padding: '8px 10px',
+                          borderRadius: '8px',
+                          fontSize: '0.84rem',
+                          boxSizing: 'border-box',
+                          outline: 'none',
+                        }}
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: colors.textMuted, marginBottom: '3px' }}>
+                        Corporate Email *
+                      </label>
+                      <input
+                        type="email"
+                        placeholder="e.g. name@company.com"
+                        value={appForm.email}
+                        onChange={(e) => setAppForm({ ...appForm, email: e.target.value })}
+                        style={{
+                          width: '100%',
+                          background: colors.inputBg,
+                          border: `1px solid ${colors.inputBorder}`,
+                          color: colors.inputText,
+                          padding: '8px 10px',
+                          borderRadius: '8px',
+                          fontSize: '0.84rem',
+                          boxSizing: 'border-box',
+                          outline: 'none',
+                        }}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="sapcod-apt-form-row" style={{ marginBottom: '4px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: colors.textMuted, marginBottom: '3px' }}>
+                        Phone / WhatsApp *
+                      </label>
+                      <input
+                        type="tel"
+                        placeholder="e.g. +91 98765 43210"
+                        value={appForm.phone}
+                        onChange={(e) => setAppForm({ ...appForm, phone: e.target.value })}
+                        style={{
+                          width: '100%',
+                          background: colors.inputBg,
+                          border: `1px solid ${colors.inputBorder}`,
+                          color: colors.inputText,
+                          padding: '8px 10px',
+                          borderRadius: '8px',
+                          fontSize: '0.84rem',
+                          boxSizing: 'border-box',
+                          outline: 'none',
+                        }}
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: colors.textMuted, marginBottom: '3px' }}>
+                        Company (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Apex Labs"
+                        value={appForm.companyName}
+                        onChange={(e) => setAppForm({ ...appForm, companyName: e.target.value })}
+                        style={{
+                          width: '100%',
+                          background: colors.inputBg,
+                          border: `1px solid ${colors.inputBorder}`,
+                          color: colors.inputText,
+                          padding: '8px 10px',
+                          borderRadius: '8px',
+                          fontSize: '0.84rem',
+                          boxSizing: 'border-box',
+                          outline: 'none',
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Submit Action */}
+                  <button
+                    type="submit"
+                    disabled={loading || isDayFull}
+                    style={{
+                      width: '100%',
+                      background: isDayFull ? '#64748b' : '#0B5D6B',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '12px 18px',
+                      borderRadius: '10px',
+                      fontWeight: 800,
+                      fontSize: '0.9rem',
+                      cursor: isDayFull ? 'not-allowed' : 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      boxShadow: isDayFull ? 'none' : '0 8px 20px rgba(11, 93, 107, 0.28)',
+                      transition: 'all 0.2s ease',
+                    }}
+                  >
+                    {loading ? (
+                      <>
+                        <i className="fas fa-circle-notch fa-spin"></i>
+                        <span>Locking Slot &amp; Dispatching Invites...</span>
+                      </>
+                    ) : isDayFull ? (
+                      'Daily Limit Reached - Pick Another Date'
+                    ) : (
+                      <>
+                        <i className="fas fa-calendar-check"></i>
+                        <span>Confirm 1-on-1 Senior Lead Consultation</span>
+                      </>
+                    )}
+                  </button>
                 </div>
-
-                {/* Form Fields: Name, Email, Phone, Company */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: colors.textMuted, marginBottom: '4px' }}>
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. David Miller"
-                      value={appForm.clientName}
-                      onChange={(e) => setAppForm({ ...appForm, clientName: e.target.value })}
-                      style={{
-                        width: '100%',
-                        background: colors.inputBg,
-                        border: `1px solid ${colors.inputBorder}`,
-                        color: colors.inputText,
-                        padding: '10px 12px',
-                        borderRadius: '9px',
-                        fontSize: '0.88rem',
-                        boxSizing: 'border-box',
-                        outline: 'none',
-                      }}
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: colors.textMuted, marginBottom: '4px' }}>
-                      Corporate Email *
-                    </label>
-                    <input
-                      type="email"
-                      placeholder="e.g. david@enterprise.com"
-                      value={appForm.email}
-                      onChange={(e) => setAppForm({ ...appForm, email: e.target.value })}
-                      style={{
-                        width: '100%',
-                        background: colors.inputBg,
-                        border: `1px solid ${colors.inputBorder}`,
-                        color: colors.inputText,
-                        padding: '10px 12px',
-                        borderRadius: '9px',
-                        fontSize: '0.88rem',
-                        boxSizing: 'border-box',
-                        outline: 'none',
-                      }}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '22px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: colors.textMuted, marginBottom: '4px' }}>
-                      Phone (Direct / WhatsApp) *
-                    </label>
-                    <input
-                      type="tel"
-                      placeholder="e.g. +1 (555) 019-2834"
-                      value={appForm.phone}
-                      onChange={(e) => setAppForm({ ...appForm, phone: e.target.value })}
-                      style={{
-                        width: '100%',
-                        background: colors.inputBg,
-                        border: `1px solid ${colors.inputBorder}`,
-                        color: colors.inputText,
-                        padding: '10px 12px',
-                        borderRadius: '9px',
-                        fontSize: '0.88rem',
-                        boxSizing: 'border-box',
-                        outline: 'none',
-                      }}
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: colors.textMuted, marginBottom: '4px' }}>
-                      Company / Organization (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Apex Global Labs"
-                      value={appForm.companyName}
-                      onChange={(e) => setAppForm({ ...appForm, companyName: e.target.value })}
-                      style={{
-                        width: '100%',
-                        background: colors.inputBg,
-                        border: `1px solid ${colors.inputBorder}`,
-                        color: colors.inputText,
-                        padding: '10px 12px',
-                        borderRadius: '9px',
-                        fontSize: '0.88rem',
-                        boxSizing: 'border-box',
-                        outline: 'none',
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* Submit Action */}
-                <button
-                  type="submit"
-                  disabled={loading || isDayFull}
-                  style={{
-                    width: '100%',
-                    background: isDayFull
-                      ? '#64748b'
-                      : '#0B5D6B',
-                    color: '#ffffff',
-                    border: 'none',
-                    padding: '14px 20px',
-                    borderRadius: '12px',
-                    fontWeight: 800,
-                    fontSize: '0.96rem',
-                    letterSpacing: '-0.01em',
-                    cursor: isDayFull ? 'not-allowed' : 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '10px',
-                    boxShadow: isDayFull ? 'none' : '0 8px 24px rgba(11, 93, 107, 0.28)',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  {loading ? (
-                    <>
-                      <i className="fas fa-circle-notch fa-spin"></i>
-                      <span>Locking Slot &amp; Dispatching Invites...</span>
-                    </>
-                  ) : isDayFull ? (
-                    'Daily Limit Reached - Pick Another Date Above'
-                  ) : (
-                    <>
-                      <i className="fas fa-calendar-check"></i>
-                      <span>Confirm 1-on-1 Senior Lead Consultation</span>
-                    </>
-                  )}
-                </button>
               </form>
             ) : (
               /* TAB 2: SCHEDULED CALLBACK REQUEST */
               <form onSubmit={handleRequestCallback}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div className="sapcod-apt-form-row">
                   <div>
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: colors.textMuted, marginBottom: '4px' }}>
                       Full Name *
@@ -1160,7 +1102,7 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div className="sapcod-apt-form-row">
                   <div>
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: colors.textMuted, marginBottom: '4px' }}>
                       Email Address (Optional)
@@ -1273,6 +1215,7 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
             )}
           </>
         )}
+        </div>
       </div>
     </div>
   );
