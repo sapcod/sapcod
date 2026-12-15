@@ -317,16 +317,10 @@ export default function Hero({ onOpenQuote }: HeroProps) {
                   letter-spacing: -0.03em;
                 }
                 .hero-typing-gradient {
-                  background: linear-gradient(135deg, #0B5D6B 0%, #0EA5E9 52%, #10B981 100%);
-                  -webkit-background-clip: text;
-                  background-clip: text;
-                  -webkit-text-fill-color: transparent;
+                  color: #0B5D6B;
                 }
                 [data-theme="dark"] .hero-typing-gradient {
-                  background: linear-gradient(135deg, #45C4D6 0%, #38BDF8 52%, #34D399 100%);
-                  -webkit-background-clip: text;
-                  background-clip: text;
-                  -webkit-text-fill-color: transparent;
+                  color: #45C4D6;
                 }
                 .hero-typing-cursor {
                   display: inline-block;
@@ -335,8 +329,11 @@ export default function Hero({ onOpenQuote }: HeroProps) {
                   margin-left: 4px;
                   vertical-align: -0.07em;
                   border-radius: 2px;
-                  background: #0EA5E9;
+                  background: #0B5D6B;
                   animation: heroCursorBlink 0.9s steps(1) infinite;
+                }
+                [data-theme="dark"] .hero-typing-cursor {
+                  background: #45C4D6;
                 }
                 @media (max-width: 480px) {
                   .hero-typing-line {
