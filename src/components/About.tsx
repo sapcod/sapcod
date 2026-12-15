@@ -92,28 +92,28 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                 }}
               />
 
-              {/* Bottom 90% Translucent Overlay with Short Founder Message */}
+              {/* Bottom 90% Translucent Overlay with Compact Founder Message */}
               <div
                 style={{
                   position: 'absolute',
-                  left: '16px',
-                  right: '16px',
-                  bottom: '16px',
-                  background: 'rgba(11, 17, 32, 0.90)',
-                  backdropFilter: 'blur(10px)',
-                  WebkitBackdropFilter: 'blur(10px)',
+                  left: '10px',
+                  right: '10px',
+                  bottom: '10px',
+                  background: 'rgba(11, 17, 32, 0.86)',
+                  backdropFilter: 'blur(8px)',
+                  WebkitBackdropFilter: 'blur(8px)',
                   border: '1px solid rgba(255, 255, 255, 0.14)',
-                  borderRadius: '14px',
-                  padding: '16px 18px',
+                  borderRadius: '12px',
+                  padding: '9px 12px',
                   color: '#f8fafc',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                   <div>
-                    <h4 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 700, color: '#ffffff' }}>
+                    <h4 style={{ margin: 0, fontSize: '0.94rem', fontWeight: 700, color: '#ffffff' }}>
                       Sanjeev Kumar
                     </h4>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#45C4D6', marginTop: '2px' }}>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 600, color: '#45C4D6', marginTop: '1px' }}>
                       Founder, SapCod Innovation Lab
                     </div>
                   </div>
@@ -125,13 +125,13 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '5px',
-                      padding: '5px 11px',
-                      borderRadius: '8px',
+                      gap: '4px',
+                      padding: '4px 8px',
+                      borderRadius: '7px',
                       background: 'rgba(69, 196, 214, 0.16)',
                       border: '1px solid rgba(69, 196, 214, 0.35)',
                       color: '#45C4D6',
-                      fontSize: '0.75rem',
+                      fontSize: '0.7rem',
                       fontWeight: 600,
                       textDecoration: 'none',
                     }}
@@ -139,7 +139,7 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                     <i className="fab fa-linkedin"></i> LinkedIn
                   </a>
                 </div>
-                <p style={{ margin: '10px 0 0', fontSize: '0.84rem', lineHeight: 1.55, color: '#cbd5e1' }}>
+                <p style={{ margin: '5px 0 0', fontSize: '0.73rem', lineHeight: 1.38, color: '#cbd5e1' }}>
                   &ldquo;We build reliable software, SEBI compliance platforms, and trading systems with personal accountability and honest engineering.&rdquo;
                 </p>
               </div>

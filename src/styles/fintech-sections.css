@@ -1774,20 +1774,26 @@
     .tryit-panel-title {
         font-size: 1.25rem;
     }
+    .fintech-marquee-track {
+        gap: 10px;
+    }
     .fintech-client-card {
-        width: 210px;
-        padding: 14px;
+        width: 112px;
+        padding: 10px 8px;
+        gap: 6px;
+        border-radius: 12px;
     }
     .fintech-client-card.is-logo-only .client-card-logo-box {
-        height: 60px;
-        padding: 8px 12px;
+        height: 46px;
+        padding: 6px;
+        border-radius: 10px;
     }
     .fintech-client-card.is-logo-only .client-card-brand {
-        font-size: 0.85rem;
+        font-size: 0.72rem;
     }
     .client-card-logo-box {
-        width: 34px;
-        height: 34px;
+        width: 30px;
+        height: 30px;
     }
     .tryit-mg-nodes-3,
     .tryit-mg-erp-grid,

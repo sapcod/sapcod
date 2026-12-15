@@ -39,6 +39,7 @@ import PressLogosManager from '@/components/portal/PressLogosManager';
 type AdminTab =
   | 'dashboard'
   | 'clients'
+  | 'inquiries'
   | 'crm-work'
   | 'invoices'
   | 'transactions'
@@ -69,6 +70,8 @@ export default function SuperAdminPortalPage() {
   const [clients, setClients] = useState<any[]>([]);
   const [transactions, setTransactions] = useState<any[]>([]);
   const [subscribers, setSubscribers] = useState<any[]>([]);
+  const [inquiries, setInquiries] = useState<any[]>([]);
+  const [inquiryEdits, setInquiryEdits] = useState<Record<string, { status: string; adminNotes: string }>>({});
 
   // Service Pricing editor
   const [pricingList, setPricingList] = useState<ServicePriceItem[]>(Object.values(DEFAULT_SERVICE_PRICING));
@@ -87,7 +90,7 @@ export default function SuperAdminPortalPage() {
   };
 
   const loadAllData = async () => {
-    const [qRes, pRes, iRes, aRes, tRes, uRes, prRes, txRes, nlRes] = await Promise.all([
+    const [qRes, pRes, iRes, aRes, tRes, uRes, prRes, txRes, nlRes, inqRes] = await Promise.all([
       fetchJsonSafe<{ quotations?: any[] }>('/api/quote'),
       fetchJsonSafe<{ projects?: any[] }>('/api/portal/projects'),
       fetchJsonSafe<{ invoices?: any[] }>('/api/portal/invoices'),
@@ -97,6 +100,7 @@ export default function SuperAdminPortalPage() {
       fetchJsonSafe<{ pricingList?: ServicePriceItem[] }>('/api/pricing'),
       fetchJsonSafe<{ transactions?: any[] }>('/api/transactions'),
       fetchJsonSafe<{ subscribers?: any[] }>('/api/newsletter'),
+      fetchJsonSafe<{ inquiries?: any[] }>('/api/contact'),
     ]);
 
     if (qRes.ok && qRes.data?.quotations) setQuotes(qRes.data.quotations);
@@ -106,6 +110,7 @@ export default function SuperAdminPortalPage() {
     if (tRes.ok && tRes.data?.tickets) setTickets(tRes.data.tickets);
     if (txRes.ok && txRes.data?.transactions) setTransactions(txRes.data.transactions);
     if (nlRes.ok && nlRes.data?.subscribers) setSubscribers(nlRes.data.subscribers);
+    if (inqRes.ok && inqRes.data?.inquiries) setInquiries(inqRes.data.inquiries);
     if (uRes.ok && uRes.data?.users) {
       setClients(uRes.data.users.filter((u: any) => u.role === 'CLIENT'));
     }
@@ -195,6 +200,7 @@ export default function SuperAdminPortalPage() {
   const navItems: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={17} /> },
     { id: 'clients', label: 'Clients 360°', icon: <Users size={17} /> },
+    { id: 'inquiries', label: `Contact Inquiries (${inquiries.length})`, icon: <MessageSquare size={17} /> },
     { id: 'crm-work', label: 'CRM & Projects', icon: <Briefcase size={17} /> },
     { id: 'invoices', label: 'Invoices', icon: <FileText size={17} /> },
     { id: 'transactions', label: 'Transactions', icon: <CreditCard size={17} /> },
@@ -494,6 +500,93 @@ export default function SuperAdminPortalPage() {
 
             {/* 10. TEAM BUILDER */}
             {activeTab === 'clients' && <AdminClientsManager onRefreshParent={loadAllData} />}
+
+            {activeTab === 'inquiries' && (
+              <div className="portal-card" style={{ padding: '22px', borderRadius: '14px' }}>
+                <h3 style={{ margin: '0 0 14px', fontSize: '1.1rem', fontWeight: 800 }}>
+                  Website Contact &amp; &ldquo;Send Us a Message&rdquo; Inquiries ({inquiries.length})
+                </h3>
+                {inquiries.length === 0 ? (
+                  <p style={{ color: 'var(--portal-text-muted)', fontSize: '0.9rem' }}>No contact inquiries yet.</p>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {inquiries.map((inq: any) => {
+                      const draft = inquiryEdits[inq.id] || {
+                        status: inq.status || 'NEW',
+                        adminNotes: inq.adminNotes || '',
+                      };
+                      return (
+                        <div key={inq.id} style={{ padding: '14px 16px', borderRadius: '12px', border: '1px solid #E2ECEF', background: '#F8FAFC' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
+                            <div>
+                              <strong style={{ fontSize: '0.96rem', color: '#0F172A' }}>{inq.name}</strong>{' '}
+                              <span style={{ fontSize: '0.76rem', color: '#0B5D6B', fontWeight: 700 }}>• {inq.subject || inq.serviceType || 'General Inquiry'}</span>
+                              <div style={{ fontSize: '0.78rem', color: '#475569', marginTop: '2px' }}>
+                                {inq.email} {inq.phone ? `• ${inq.phone}` : ''} • {new Date(inq.createdAt).toLocaleString()}
+                              </div>
+                            </div>
+                            <div style={{ display: 'flex', gap: '6px' }}>
+                              <a href={`mailto:${inq.email}`} style={{ padding: '5px 10px', borderRadius: '7px', background: '#FFFFFF', border: '1px solid #CBD5E1', color: '#0B5D6B', fontWeight: 700, fontSize: '0.75rem', textDecoration: 'none' }}>
+                                Email
+                              </a>
+                              {inq.phone && (
+                                <a href={`https://wa.me/${String(inq.phone).replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" style={{ padding: '5px 10px', borderRadius: '7px', background: '#ECFDF5', color: '#059669', fontWeight: 700, fontSize: '0.75rem', textDecoration: 'none' }}>
+                                  WhatsApp
+                                </a>
+                              )}
+                            </div>
+                          </div>
+
+                          <p style={{ margin: '0 0 10px', fontSize: '0.85rem', color: '#334155', background: '#FFFFFF', padding: '10px 12px', borderRadius: '8px', border: '1px solid #E2ECEF', lineHeight: 1.5 }}>
+                            {inq.message}
+                          </p>
+
+                          <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr auto', gap: '8px', alignItems: 'center' }}>
+                            <select
+                              value={draft.status}
+                              onChange={(e) => setInquiryEdits({ ...inquiryEdits, [inq.id]: { ...draft, status: e.target.value } })}
+                              style={{ padding: '7px 9px', borderRadius: '8px', border: '1px solid #CBD5E1', fontWeight: 700, fontSize: '0.78rem' }}
+                            >
+                              {['NEW', 'CONTACTED', 'QUALIFIED', 'PROPOSAL_SENT', 'CONVERTED', 'REJECTED'].map((st) => (
+                                <option key={st} value={st}>{st}</option>
+                              ))}
+                            </select>
+                            <input
+                              type="text"
+                              value={draft.adminNotes}
+                              onChange={(e) => setInquiryEdits({ ...inquiryEdits, [inq.id]: { ...draft, adminNotes: e.target.value } })}
+                              placeholder="Add admin follow-up notes..."
+                              style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }}
+                            />
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const res = await fetchJsonSafe<{ success?: boolean }>('/api/contact', {
+                                  method: 'PATCH',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({
+                                    inquiryId: inq.id,
+                                    status: draft.status,
+                                    adminNotes: draft.adminNotes,
+                                  }),
+                                });
+                                if (res.ok && res.data?.success) {
+                                  flash(`Updated inquiry from ${inq.name}!`);
+                                  loadAllData();
+                                }
+                              }}
+                              style={{ padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#0B5D6B', color: '#FFFFFF', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}
+                            >
+                              Save
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             {activeTab === 'team' && <TeamBuilderManager />}
 

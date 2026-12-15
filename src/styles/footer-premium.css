@@ -143,8 +143,8 @@
 /* ===== Main Footer Grid ===== */
 .footer-v2-main {
     display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr 1.1fr;
-    gap: 48px;
+    grid-template-columns: 1.4fr 0.9fr 1fr 1fr 0.95fr;
+    gap: 36px;
     padding: 56px 0 48px;
 }
 
@@ -491,7 +491,11 @@
 
 @media (max-width: 640px) {
     .footer-v2-main {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px 14px;
+    }
+    .footer-v2-company {
+        grid-column: 1 / -1;
     }
     .footer-v2-newsletter {
         flex-direction: column;

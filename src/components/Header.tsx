@@ -510,7 +510,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
 
               {/* Login Button */}
               <Link href="/portal/login" className="nav-client-btn" title="Login">
-                <i className="fas fa-arrow-right-to-bracket"></i> Login
+                Login
               </Link>
 
               {/* Schedule Appointment Trigger */}
@@ -534,7 +534,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                 onClick={onOpenAppointment}
                 title="Book 1-on-1 Consultation Call"
               >
-                <i className="fas fa-calendar-check"></i> Book Call
+                Book Call
               </button>
 
               {/* Get Quote CTA */}
@@ -544,12 +544,12 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                 onClick={() => {
                   if (onOpenQuote) onOpenQuote();
                   else {
-                    const el = document.getElementById('quote');
-                    if (el) el.scrollIntoView({ behavior: 'auto' });
+                    const el = document.getElementById('quote-form') || document.getElementById('quote');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
                   }
                 }}
               >
-                Get Quote <i className="fas fa-arrow-right"></i>
+                Get Quote
               </button>
 
               {/* Mobile Hamburger */}
@@ -833,7 +833,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
               if (onOpenAppointment) onOpenAppointment();
             }}
           >
-            <i className="fas fa-calendar-check"></i> Book Consultation Call
+            Book Call
           </button>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
@@ -844,12 +844,12 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                 closeMenus();
                 if (onOpenQuote) onOpenQuote();
                 else {
-                  const el = document.getElementById('quote');
-                  if (el) el.scrollIntoView({ behavior: 'auto' });
+                  const el = document.getElementById('quote-form') || document.getElementById('quote');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
                 }
               }}
             >
-              <i className="fas fa-paper-plane"></i> Get Quote
+              Get Quote
             </button>
 
             <Link
@@ -863,7 +863,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                 borderColor: '#45C4D6',
               }}
             >
-              <i className="fas fa-arrow-right-to-bracket"></i> Login
+              Login
             </Link>
           </div>
         </div>

@@ -542,12 +542,16 @@ export async function POST(req: NextRequest) {
       redirectUrl,
     });
 
+    const isHttps =
+      req.headers.get('x-forwarded-proto') === 'https' ||
+      req.url.startsWith('https://');
+
     // Set cookie on Next.js 15 cookies() store
     try {
       const cookieStore = await cookies();
       cookieStore.set(getAuthCookieName(), token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: isHttps,
         sameSite: 'lax',
         maxAge: 7 * 24 * 60 * 60,
         path: '/',
@@ -560,7 +564,7 @@ export async function POST(req: NextRequest) {
     try {
       response.cookies.set(getAuthCookieName(), token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: isHttps,
         sameSite: 'lax',
         maxAge: 7 * 24 * 60 * 60,
         path: '/',

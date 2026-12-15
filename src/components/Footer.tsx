@@ -230,8 +230,11 @@ export default function Footer() {
                 <span>Tech Park, New Delhi, India - 110076</span>
               </li>
             </ul>
+          </div>
 
-            <h4 style={{ marginTop: '20px' }}>We Accept</h4>
+          {/* We Accept */}
+          <div className="footer-v2-accept">
+            <h4>We Accept</h4>
             <div className="footer-v2-payment">
               <span className="payment-brand-pill" title="Visa">
                 <svg width="28" height="10" viewBox="0 0 48 16" fill="none" aria-hidden="true">
