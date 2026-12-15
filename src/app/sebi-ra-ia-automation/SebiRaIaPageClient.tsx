@@ -24,6 +24,7 @@ import {
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { RelatedSolutionsStrip } from '@/components/ServiceSeoExtras';
+import LeadMagnetCard from '@/components/LeadMagnetCard';
 import AppointmentModal from '@/components/AppointmentModal';
 import { useCurrentTheme } from '@/components/remotion/RemotionPlayerCard';
 import SebiHeroMotionGraphic from '@/components/SebiHeroMotionGraphic';
@@ -1029,6 +1030,9 @@ export default function SebiRaIaPageClient() {
             </p>
           </div>
         </section>
+
+        {/* LEAD MAGNET: FREE 2026 SEBI RA/IA COMPLIANCE CHECKLIST */}
+        <LeadMagnetCard />
 
         {/* 6. PRACTICAL FAQ ACCORDION */}
         <section style={{ padding: '72px 20px', background: mutedBg, borderBottom: `1px solid ${borderCol}` }}>

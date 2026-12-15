@@ -27,6 +27,7 @@ import {
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { RelatedSolutionsStrip } from '@/components/ServiceSeoExtras';
+import LeadMagnetCard from '@/components/LeadMagnetCard';
 import AppointmentModal from '@/components/AppointmentModal';
 import RemotionPlayerCard from '@/components/remotion/RemotionPlayerCard';
 import { WorkflowAutomationComposition } from '@/components/remotion/WorkflowAutomationComposition';
@@ -758,6 +759,9 @@ export default function WorkflowAutomationLandingClient({ service }: Props) {
             </p>
           </div>
         </section>
+
+        {/* LEAD MAGNET: TOP 10 N8N WORKFLOWS FOR INDIAN BUSINESSES */}
+        <LeadMagnetCard />
 
         {/* 7. FREQUENTLY ASKED TECHNICAL QUESTIONS */}
         <section style={{ padding: '72px 20px' }}>

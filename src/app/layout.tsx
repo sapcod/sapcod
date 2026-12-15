@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import JsonLd from '@/components/JsonLd';
 import AmbientCyberBackground from '@/components/AmbientCyberBackground';
-import WhatsAppMultiWidget from '@/components/WhatsAppMultiWidget';
+import FloatingWhatsApp from '@/components/FloatingWhatsApp';
+import { BookingProvider } from '@/components/BookingModal';
+import LeadMagnetDrawer from '@/components/LeadMagnetDrawer';
 import ScrollRevealObserver from '@/components/ScrollRevealObserver';
 import CookieConsentBanner from '@/components/CookieConsentBanner';
 
@@ -188,12 +190,15 @@ export default function RootLayout({
         <meta name="theme-color" content="#0B5D6B" />
       </head>
       <body>
-        <AmbientCyberBackground />
-        <WhatsAppMultiWidget />
-        <CookieConsentBanner />
-        <ScrollRevealObserver />
-        <JsonLd data={[organizationSchema, localBusinessSchema, websiteSchema]} />
-        {children}
+        <BookingProvider>
+          <AmbientCyberBackground />
+          <FloatingWhatsApp />
+          <LeadMagnetDrawer />
+          <CookieConsentBanner />
+          <ScrollRevealObserver />
+          <JsonLd data={[organizationSchema, localBusinessSchema, websiteSchema]} />
+          {children}
+        </BookingProvider>
       </body>
     </html>
   );

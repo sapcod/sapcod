@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { InlineBookingCalendar } from '@/components/BookingModal';
 
 interface ContactSectionProps {
   onOpenAppointment?: () => void;
@@ -131,6 +132,9 @@ export default function ContactSection({ onOpenAppointment }: ContactSectionProp
             </span>
           </button>
         </div>
+
+        {/* Inline 1-Click 15-Min Calendar */}
+        <InlineBookingCalendar />
 
         {/* Main Grid */}
         <div className="contact-v2-main">
