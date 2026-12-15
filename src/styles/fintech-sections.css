@@ -402,7 +402,7 @@
     border-radius: 18px;
     padding: 24px;
     display: grid;
-    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-columns: 360px minmax(0, 1fr);
     gap: 24px;
     align-items: stretch;
     max-width: 100%;
@@ -441,7 +441,7 @@
 .tryit-tab-btn {
     width: 100%;
     text-align: left;
-    padding: 14px 16px;
+    padding: 16px 18px;
     border-radius: 12px;
     background: #FFFFFF;
     border: 1px solid #E2ECEF;
@@ -1756,31 +1756,30 @@
         padding: 40px 0;
     }
     .fintech-tryit-section .container {
-        padding-left: 0;
-        padding-right: 0;
+        padding-left: 12px;
+        padding-right: 12px;
         max-width: 100%;
     }
     .fintech-tryit-section .fintech-sec-header {
-        padding-left: 14px;
-        padding-right: 14px;
+        padding-left: 4px;
+        padding-right: 4px;
     }
     .fintech-tryit-shell {
-        padding: 8px 4px;
-        gap: 8px;
-        border-radius: 0;
-        border-left: none;
-        border-right: none;
+        padding: 12px;
+        gap: 10px;
+        border-radius: 14px;
+        border: 1px solid #E2ECEF;
     }
     .tryit-sidebar {
         grid-template-columns: 1fr;
-        gap: 6px;
+        gap: 8px;
     }
     .tryit-tab-btn {
-        padding: 10px;
+        padding: 14px 14px;
     }
     .tryit-panel-card {
-        padding: 10px 6px;
-        border-radius: 10px;
+        padding: 12px 10px;
+        border-radius: 12px;
         overflow: hidden;
     }
     .tryit-panel-top {
