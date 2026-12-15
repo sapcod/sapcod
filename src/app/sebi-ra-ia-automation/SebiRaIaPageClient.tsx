@@ -277,9 +277,9 @@ export default function SebiRaIaPageClient() {
         onOpenQuote={() => setIsAppointmentOpen(true)}
       />
 
-      <main style={{ paddingTop: '88px' }}>
+      <main>
         {/* 1. HERO SECTION */}
-        <section style={{ padding: '48px 24px 68px', borderBottom: `1px solid ${borderCol}` }}>
+        <section style={{ padding: '120px 24px 68px', borderBottom: `1px solid ${borderCol}` }}>
           <div
             style={{
               maxWidth: '1240px',

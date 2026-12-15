@@ -665,14 +665,24 @@ export default function ClientPortalPage() {
                       )}
 
                       {p.milestones?.length > 0 && (
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '8px', marginBottom: '14px' }}>
-                          {p.milestones.map((m) => (
-                            <div key={m.id} style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #E2ECEF', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <CheckCircle2 size={16} style={{ color: m.isCompleted ? '#059669' : '#94A3B8', flexShrink: 0 }} />
-                              <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>{m.title}</span>
-                            </div>
-                          ))}
-                        </div>
+                        <>
+                          <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#0B5D6B', marginBottom: '8px', textTransform: 'uppercase' }}>
+                            Milestones ({p.milestones.filter((m) => m.isCompleted).length} / {p.milestones.length} Completed)
+                          </div>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '8px', marginBottom: '14px' }}>
+                            {p.milestones.map((m) => (
+                              <div key={m.id} style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--portal-border, #E2ECEF)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                  <CheckCircle2 size={16} style={{ color: m.isCompleted ? '#059669' : '#94A3B8', flexShrink: 0 }} />
+                                  <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>{m.title}</span>
+                                </div>
+                                <span style={{ fontSize: '0.68rem', fontWeight: 700, color: m.isCompleted ? '#059669' : '#64748B' }}>
+                                  {m.isCompleted ? 'Done' : m.dueDate ? new Date(m.dueDate).toLocaleDateString('en-IN') : 'Pending'}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </>
                       )}
 
                       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
@@ -695,7 +705,30 @@ export default function ClientPortalPage() {
 
             {/* 3. INVOICES & PAYMENTS */}
             {activeTab === 'invoices' && (
-              <div className="portal-card" style={{ padding: '22px', borderRadius: '14px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '12px' }}>
+                  <div className="portal-card" style={{ padding: '14px 16px', borderRadius: '12px' }}>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--portal-text-muted)', textTransform: 'uppercase' }}>Total Invoices</div>
+                    <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#0B5D6B', marginTop: '4px' }}>{invoices.length}</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>All issued bills</div>
+                  </div>
+                  <div className="portal-card" style={{ padding: '14px 16px', borderRadius: '12px' }}>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--portal-text-muted)', textTransform: 'uppercase' }}>Paid Amount</div>
+                    <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#059669', marginTop: '4px' }}>
+                      ₹{invoices.filter((i) => i.status === 'PAID').reduce((s, i) => s + Number(i.amount || 0), 0).toLocaleString('en-IN')}
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>{invoices.filter((i) => i.status === 'PAID').length} settled</div>
+                  </div>
+                  <div className="portal-card" style={{ padding: '14px 16px', borderRadius: '12px' }}>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--portal-text-muted)', textTransform: 'uppercase' }}>Pending / Due</div>
+                    <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#D97706', marginTop: '4px' }}>
+                      ₹{invoices.filter((i) => i.status !== 'PAID').reduce((s, i) => s + Number(i.amount || 0), 0).toLocaleString('en-IN')}
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>{invoices.filter((i) => i.status !== 'PAID').length} awaiting payment</div>
+                  </div>
+                </div>
+
+                <div className="portal-card" style={{ padding: '22px', borderRadius: '14px' }}>
                 <h3 style={{ margin: '0 0 14px', fontSize: '1.1rem', fontWeight: 800 }}>
                   Your Invoices &amp; Payment History
                 </h3>
@@ -794,6 +827,7 @@ export default function ClientPortalPage() {
                     </div>
                   </div>
                 )}
+              </div>
               </div>
             )}
 

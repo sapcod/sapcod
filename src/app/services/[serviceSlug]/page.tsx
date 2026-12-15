@@ -4,7 +4,6 @@ import dynamic from 'next/dynamic';
 import { notFound } from 'next/navigation';
 import JsonLd from '@/components/JsonLd';
 import { SERVICES_CATALOG } from '@/lib/seo-data';
-import { ServiceBreadcrumbs } from '@/components/ServiceSeoExtras';
 
 const ServiceDetailPageClient = dynamic(() => import('./ServiceDetailPageClient'));
 const DigitalMarketingLandingClient = dynamic(() => import('./DigitalMarketingLandingClient'));
@@ -298,7 +297,6 @@ export default async function ServicePage({ params }: PageProps) {
   return (
     <>
       <JsonLd data={schemas} />
-      <ServiceBreadcrumbs pageTitle={seo?.breadcrumbName || service.title} />
       {serviceSlug === 'digital-marketing-branding' ? (
         <DigitalMarketingLandingClient service={service} />
       ) : serviceSlug === 'web-saas-development' ? (

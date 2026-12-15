@@ -1,8 +1,55 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { CheckCircle2, FileText, FolderPlus, Printer, Users } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  FileText,
+  FolderPlus,
+  IndianRupee,
+  Mail,
+  MessageCircle,
+  Phone,
+  Printer,
+  Search,
+  UserCheck,
+  Users,
+} from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
+
+interface QuoteCrmMeta {
+  assignedToId?: string;
+  assignedToName?: string;
+  dealValue?: number;
+  followUpDate?: string;
+  notes?: string;
+  lastUpdatedAt?: string;
+  lastUpdatedBy?: string;
+  history?: Array<{ at: string; by: string; action: string }>;
+}
+
+function parseQuoteCrmMeta(proposalNotes?: string | null): QuoteCrmMeta {
+  if (!proposalNotes) return { history: [] };
+  try {
+    const parsed = JSON.parse(proposalNotes);
+    if (parsed && typeof parsed === 'object') {
+      return {
+        assignedToId: parsed.assignedToId || '',
+        assignedToName: parsed.assignedToName || '',
+        dealValue: typeof parsed.dealValue === 'number' ? parsed.dealValue : Number(parsed.dealValue) || 0,
+        followUpDate: parsed.followUpDate || '',
+        notes: parsed.notes || '',
+        lastUpdatedAt: parsed.lastUpdatedAt,
+        lastUpdatedBy: parsed.lastUpdatedBy,
+        history: Array.isArray(parsed.history) ? parsed.history : [],
+      };
+    }
+  } catch {
+    return { notes: proposalNotes, history: [] };
+  }
+  return { history: [] };
+}
 
 interface QuoteItem {
   id: string;
@@ -15,7 +62,11 @@ interface QuoteItem {
   budgetRange: string;
   currency: string;
   status: string;
+  proposalUrl?: string | null;
+  proposalNotes?: string | null;
+  clientProposalSummary?: string | null;
   clientUserId?: string | null;
+  project?: { id: string; projectCode: string; title: string } | null;
   createdAt: string;
 }
 
@@ -114,8 +165,29 @@ export default function AdminCrmWorkspace({
   const [quotes, setQuotes] = useState<QuoteItem[]>([]);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [invoices, setInvoices] = useState<InvoiceItem[]>([]);
-  const [staffList, setStaffList] = useState<Array<{ id: string; fullName: string; department?: string }>>([]);
+  const [staffList, setStaffList] = useState<Array<{ id: string; fullName: string; role?: string; department?: string }>>([]);
   const [notice, setNotice] = useState('');
+
+  // Advanced CRM & Lead Tracking state
+  const [leadSearch, setLeadSearch] = useState('');
+  const [leadStatusFilter, setLeadStatusFilter] = useState('ALL');
+  const [leadAssigneeFilter, setLeadAssigneeFilter] = useState('ALL');
+  const [expandedQuoteId, setExpandedQuoteId] = useState<string | null>(null);
+  const [savingQuoteId, setSavingQuoteId] = useState<string | null>(null);
+  const [quoteDrafts, setQuoteDrafts] = useState<
+    Record<
+      string,
+      {
+        status: string;
+        assignedToId: string;
+        dealValue: string;
+        followUpDate: string;
+        proposalUrl: string;
+        clientProposalSummary: string;
+        notes: string;
+      }
+    >
+  >({});
 
   // Quick work sync edit state
   const [editingProjId, setEditingProjId] = useState<string | null>(null);
@@ -140,7 +212,7 @@ export default function AdminCrmWorkspace({
     if (pRes.ok && pRes.data?.projects) setProjects(pRes.data.projects);
     if (iRes.ok && iRes.data?.invoices) setInvoices(iRes.data.invoices);
     if (uRes.ok && uRes.data?.users) {
-      setStaffList(uRes.data.users.filter((u) => u.role === 'STAFF' || u.role === 'MANAGER'));
+      setStaffList(uRes.data.users.filter((u) => u.role === 'STAFF' || u.role === 'MANAGER' || u.role === 'SUPER_ADMIN'));
     }
   };
 
@@ -157,11 +229,141 @@ export default function AdminCrmWorkspace({
     const res = await fetchJsonSafe('/api/quote', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ quoteId, status }),
+      body: JSON.stringify({
+        quoteId,
+        status,
+        crmMeta: { historyEntry: `Stage updated to ${status}` },
+      }),
     });
     if (res.ok) {
       flash(`Quote updated to ${status}`);
       loadAll();
+    }
+  };
+
+  const enrichedQuotes = useMemo(
+    () => quotes.map((q) => ({ ...q, meta: parseQuoteCrmMeta(q.proposalNotes) })),
+    [quotes]
+  );
+
+  const crmMetrics = useMemo(() => {
+    let unassigned = 0;
+    let activePipeline = 0;
+    let pipelineValue = 0;
+    let wonCount = 0;
+    let wonValue = 0;
+    for (const q of enrichedQuotes) {
+      if (!q.meta.assignedToId) unassigned++;
+      const val = Number(q.meta.dealValue || 0);
+      if (q.status === 'APPROVED') {
+        wonCount++;
+        wonValue += val;
+      } else if (q.status !== 'REJECTED') {
+        activePipeline++;
+        pipelineValue += val;
+      }
+    }
+    return { unassigned, activePipeline, pipelineValue, wonCount, wonValue };
+  }, [enrichedQuotes]);
+
+  const filteredQuotes = useMemo(() => {
+    const qStr = leadSearch.trim().toLowerCase();
+    return enrichedQuotes.filter((q) => {
+      if (leadStatusFilter !== 'ALL' && q.status !== leadStatusFilter) return false;
+      if (leadAssigneeFilter === 'UNASSIGNED' && q.meta.assignedToId) return false;
+      if (
+        leadAssigneeFilter !== 'ALL' &&
+        leadAssigneeFilter !== 'UNASSIGNED' &&
+        q.meta.assignedToId !== leadAssigneeFilter
+      ) {
+        return false;
+      }
+      if (!qStr) return true;
+      return (
+        String(q.quoteRef || '').toLowerCase().includes(qStr) ||
+        String(q.fullName || '').toLowerCase().includes(qStr) ||
+        String(q.email || '').toLowerCase().includes(qStr) ||
+        String(q.phone || '').toLowerCase().includes(qStr) ||
+        String(q.companyName || '').toLowerCase().includes(qStr) ||
+        String(q.serviceCategory || '').toLowerCase().includes(qStr) ||
+        String(q.meta.assignedToName || '').toLowerCase().includes(qStr)
+      );
+    });
+  }, [enrichedQuotes, leadSearch, leadStatusFilter, leadAssigneeFilter]);
+
+  const toggleQuoteEditor = (q: QuoteItem & { meta: QuoteCrmMeta }) => {
+    if (expandedQuoteId === q.id) {
+      setExpandedQuoteId(null);
+      return;
+    }
+    setQuoteDrafts((prev) => ({
+      ...prev,
+      [q.id]: {
+        status: q.status || 'SUBMITTED',
+        assignedToId: q.meta.assignedToId || '',
+        dealValue: q.meta.dealValue ? String(q.meta.dealValue) : '',
+        followUpDate: q.meta.followUpDate || '',
+        proposalUrl: q.proposalUrl || '',
+        clientProposalSummary: q.clientProposalSummary || '',
+        notes: q.meta.notes || '',
+      },
+    }));
+    setExpandedQuoteId(q.id);
+  };
+
+  const updateQuoteDraft = (id: string, patch: Partial<(typeof quoteDrafts)[string]>) => {
+    setQuoteDrafts((prev) => ({
+      ...prev,
+      [id]: { ...(prev[id] || {}), ...patch } as any,
+    }));
+  };
+
+  const saveQuoteCrm = async (q: QuoteItem & { meta: QuoteCrmMeta }) => {
+    const d = quoteDrafts[q.id];
+    if (!d) return;
+    setSavingQuoteId(q.id);
+    const assignee = staffList.find((s) => s.id === d.assignedToId);
+    const changes: string[] = [];
+    if (d.status !== q.status) changes.push(`Stage → ${d.status}`);
+    if ((d.assignedToId || '') !== (q.meta.assignedToId || '')) {
+      changes.push(assignee ? `Assigned to ${assignee.fullName}` : 'Unassigned');
+    }
+    if (Number(d.dealValue || 0) !== Number(q.meta.dealValue || 0)) {
+      changes.push(`Deal Value → ₹${Number(d.dealValue || 0).toLocaleString('en-IN')}`);
+    }
+    if ((d.followUpDate || '') !== (q.meta.followUpDate || '')) {
+      changes.push(d.followUpDate ? `Follow-up → ${d.followUpDate}` : 'Cleared follow-up');
+    }
+    if ((d.notes || '').trim() !== (q.meta.notes || '').trim()) {
+      changes.push('Updated lead notes');
+    }
+    try {
+      const res = await fetchJsonSafe<{ success?: boolean }>('/api/quote', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          quoteId: q.id,
+          status: d.status,
+          proposalUrl: d.proposalUrl.trim(),
+          clientProposalSummary: d.clientProposalSummary.trim(),
+          crmMeta: {
+            assignedToId: d.assignedToId || '',
+            assignedToName: assignee ? assignee.fullName : '',
+            dealValue: Number(d.dealValue || 0),
+            followUpDate: d.followUpDate || '',
+            notes: d.notes.trim(),
+            historyEntry: changes.length > 0 ? changes.join(' • ') : 'CRM lead updated',
+          },
+        }),
+      });
+      if (res.ok && res.data?.success) {
+        flash(`Saved CRM & assignment for #${q.quoteRef}`);
+        await loadAll();
+      } else {
+        flash('Could not save CRM lead update.');
+      }
+    } finally {
+      setSavingQuoteId(null);
     }
   };
 
@@ -338,86 +540,455 @@ export default function AdminCrmWorkspace({
         </div>
       )}
 
-      {/* 1. MINI CRM */}
+      {/* 1. ADVANCED CRM & LEAD PIPELINE */}
       {section === 'crm' && (
-        <div className="portal-card" style={{ padding: '20px', borderRadius: '14px' }}>
-          <h3 style={{ margin: '0 0 14px', fontSize: '1.1rem', fontWeight: 800 }}>
-            Client Inquiries &amp; CRM Pipeline
-          </h3>
-          {quotes.length === 0 ? (
-            <p style={{ color: '#475569', fontSize: '0.9rem' }}>No quote inquiries received yet.</p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {quotes.map((q) => (
-                <div
-                  key={q.id}
-                  style={{
-                    padding: '14px 16px',
-                    borderRadius: '12px',
-                    border: '1px solid #E2ECEF',
-                    background: '#FFFFFF',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: '12px',
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontWeight: 800, color: '#0B5D6B', fontSize: '0.85rem' }}>
-                        #{q.quoteRef}
-                      </span>
-                      <strong style={{ color: '#0F172A' }}>{q.fullName}</strong>
-                      {q.companyName && <span style={{ color: '#475569', fontSize: '0.82rem' }}>({q.companyName})</span>}
-                    </div>
-                    <div style={{ fontSize: '0.8rem', color: '#475569', marginTop: '3px' }}>
-                      {q.serviceCategory} • {q.budgetRange} • {q.email} • {q.phone}
-                    </div>
-                  </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {/* Pipeline Summary Strip */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '12px' }}>
+            <div className="portal-card" style={{ padding: '14px 16px', borderRadius: '12px' }}>
+              <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--portal-text-muted)', textTransform: 'uppercase' }}>
+                Unassigned Leads
+              </div>
+              <div style={{ fontSize: '1.4rem', fontWeight: 900, color: crmMetrics.unassigned > 0 ? '#D97706' : '#059669', marginTop: '4px' }}>
+                {crmMetrics.unassigned}
+              </div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Needs team owner</div>
+            </div>
+            <div className="portal-card" style={{ padding: '14px 16px', borderRadius: '12px' }}>
+              <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--portal-text-muted)', textTransform: 'uppercase' }}>
+                Active Pipeline
+              </div>
+              <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#1D4ED8', marginTop: '4px' }}>
+                {crmMetrics.activePipeline}
+              </div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>In review / proposal</div>
+            </div>
+            <div className="portal-card" style={{ padding: '14px 16px', borderRadius: '12px' }}>
+              <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--portal-text-muted)', textTransform: 'uppercase' }}>
+                Open Deal Value
+              </div>
+              <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#0B5D6B', marginTop: '4px' }}>
+                ₹{crmMetrics.pipelineValue.toLocaleString('en-IN')}
+              </div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Estimated quotes</div>
+            </div>
+            <div className="portal-card" style={{ padding: '14px 16px', borderRadius: '12px' }}>
+              <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--portal-text-muted)', textTransform: 'uppercase' }}>
+                Converted / Won
+              </div>
+              <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#059669', marginTop: '4px' }}>
+                {crmMetrics.wonCount} (₹{crmMetrics.wonValue.toLocaleString('en-IN')})
+              </div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Approved projects</div>
+            </div>
+          </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    <select
-                      value={q.status}
-                      onChange={(e) => updateQuoteStage(q.id, e.target.value)}
+          <div className="portal-card" style={{ padding: '20px', borderRadius: '14px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>
+                  Client Inquiries &amp; CRM Lead Tracker
+                </h3>
+                <p style={{ margin: '3px 0 0', fontSize: '0.78rem', color: 'var(--portal-text-muted)' }}>
+                  Assign quote leads to staff, track follow-ups, log deal values, and convert leads into live client projects.
+                </p>
+              </div>
+              <span style={{ padding: '4px 10px', borderRadius: '999px', background: '#E6F7FA', color: '#0B5D6B', fontSize: '0.74rem', fontWeight: 800 }}>
+                Showing {filteredQuotes.length} of {quotes.length}
+              </span>
+            </div>
+
+            {/* Search & Filters */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+                gap: '10px',
+                marginBottom: '16px',
+                padding: '12px',
+                borderRadius: '12px',
+                background: 'var(--portal-bg, #F8FAFC)',
+                border: '1px solid var(--portal-border, #E2ECEF)',
+              }}
+            >
+              <div style={{ position: 'relative' }}>
+                <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#64748B' }} />
+                <input
+                  type="text"
+                  value={leadSearch}
+                  onChange={(e) => setLeadSearch(e.target.value)}
+                  placeholder="Search ref, name, email, phone..."
+                  style={{
+                    width: '100%',
+                    padding: '8px 10px 8px 30px',
+                    borderRadius: '8px',
+                    border: '1px solid var(--portal-border, #CBD5E1)',
+                    fontSize: '0.8rem',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+
+              <select
+                value={leadStatusFilter}
+                onChange={(e) => setLeadStatusFilter(e.target.value)}
+                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--portal-border, #CBD5E1)', fontSize: '0.8rem', fontWeight: 600 }}
+              >
+                <option value="ALL">All Lead Stages</option>
+                <option value="SUBMITTED">New Inquiry</option>
+                <option value="UNDER_REVIEW">In Review</option>
+                <option value="PROPOSAL_SENT">Proposal Sent</option>
+                <option value="APPROVED">Converted / Approved</option>
+                <option value="REJECTED">Closed / Lost</option>
+              </select>
+
+              <select
+                value={leadAssigneeFilter}
+                onChange={(e) => setLeadAssigneeFilter(e.target.value)}
+                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--portal-border, #CBD5E1)', fontSize: '0.8rem', fontWeight: 600 }}
+              >
+                <option value="ALL">All Team Members</option>
+                <option value="UNASSIGNED">Unassigned Only</option>
+                {staffList.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.fullName} {m.role ? `(${m.role})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {filteredQuotes.length === 0 ? (
+              <p style={{ color: 'var(--portal-text-muted)', fontSize: '0.9rem' }}>No quote inquiries match your filter.</p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {filteredQuotes.map((q) => {
+                  const isExpanded = expandedQuoteId === q.id;
+                  const draft = quoteDrafts[q.id];
+                  const waPhone = String(q.phone || '').replace(/\D/g, '');
+                  const statusColor =
+                    q.status === 'APPROVED'
+                      ? { bg: '#ECFDF5', text: '#047857' }
+                      : q.status === 'PROPOSAL_SENT'
+                        ? { bg: '#F5F3FF', text: '#6D28D9' }
+                        : q.status === 'UNDER_REVIEW'
+                          ? { bg: '#EFF6FF', text: '#1D4ED8' }
+                          : q.status === 'REJECTED'
+                            ? { bg: '#FFF1F2', text: '#BE123C' }
+                            : { bg: '#E6F7FA', text: '#0B5D6B' };
+
+                  return (
+                    <div
+                      key={q.id}
                       style={{
-                        padding: '6px 10px',
-                        borderRadius: '8px',
-                        border: '1px solid #CBD5E1',
-                        fontSize: '0.78rem',
-                        fontWeight: 700,
-                        color: '#0F172A',
+                        padding: '16px',
+                        borderRadius: '14px',
+                        border: isExpanded ? '1.5px solid #0B5D6B' : '1px solid var(--portal-border, #E2ECEF)',
                       }}
                     >
-                      <option value="SUBMITTED">New Inquiry</option>
-                      <option value="UNDER_REVIEW">In Review</option>
-                      <option value="PROPOSAL_SENT">Proposal Sent</option>
-                      <option value="APPROVED">Converted / Approved</option>
-                    </select>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'grid', gap: '5px', flex: '1 1 360px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <span style={{ fontWeight: 800, color: '#0B5D6B', fontSize: '0.86rem' }}>#{q.quoteRef}</span>
+                            <strong style={{ fontSize: '0.96rem' }}>{q.fullName}</strong>
+                            {q.companyName && <span style={{ color: 'var(--portal-text-muted)', fontSize: '0.8rem' }}>({q.companyName})</span>}
+                            <span style={{ padding: '2px 9px', borderRadius: '999px', fontSize: '0.68rem', fontWeight: 800, background: statusColor.bg, color: statusColor.text }}>
+                              {q.status.replace('_', ' ')}
+                            </span>
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                padding: '2px 9px',
+                                borderRadius: '999px',
+                                fontSize: '0.68rem',
+                                fontWeight: 700,
+                                background: q.meta.assignedToName ? '#F0FDF4' : '#FEF3C7',
+                                color: q.meta.assignedToName ? '#166534' : '#92400E',
+                              }}
+                            >
+                              <UserCheck size={11} />
+                              {q.meta.assignedToName ? `Owner: ${q.meta.assignedToName}` : 'Unassigned'}
+                            </span>
+                            {q.project && (
+                              <span style={{ padding: '2px 8px', borderRadius: '999px', fontSize: '0.68rem', fontWeight: 800, background: '#ECFDF5', color: '#047857' }}>
+                                Project #{q.project.projectCode}
+                              </span>
+                            )}
+                          </div>
 
-                    {q.status !== 'APPROVED' && q.clientUserId && (
-                      <button
-                        type="button"
-                        onClick={() => convertQuoteToProject(q)}
-                        style={{
-                          padding: '7px 12px',
-                          borderRadius: '8px',
-                          border: 'none',
-                          background: '#0B5D6B',
-                          color: '#FFFFFF',
-                          fontWeight: 700,
-                          fontSize: '0.76rem',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        Start Client Project →
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', fontSize: '0.78rem', color: 'var(--portal-text-muted)' }}>
+                            <span><strong style={{ color: 'var(--portal-text)' }}>{q.serviceCategory}</strong> • {q.budgetRange}</span>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Mail size={12} /> {q.email}</span>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Phone size={12} /> {q.phone}</span>
+                            {Number(q.meta.dealValue || 0) > 0 && (
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', color: '#059669', fontWeight: 800 }}>
+                                <IndianRupee size={12} /> {Number(q.meta.dealValue).toLocaleString('en-IN')}
+                              </span>
+                            )}
+                            {q.meta.followUpDate && (
+                              <span style={{ color: '#B45309', fontWeight: 700 }}>Follow-up: {q.meta.followUpDate}</span>
+                            )}
+                          </div>
+
+                          {q.meta.notes && !isExpanded && (
+                            <div
+                              style={{
+                                fontSize: '0.76rem',
+                                color: 'var(--portal-text-muted)',
+                                background: 'var(--portal-bg, #F8FAFC)',
+                                padding: '6px 10px',
+                                borderRadius: '8px',
+                                borderLeft: '3px solid #45C4D6',
+                              }}
+                            >
+                              <strong>Latest Note:</strong> {q.meta.notes}
+                            </div>
+                          )}
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          {waPhone.length >= 10 && (
+                            <a
+                              href={`https://wa.me/${waPhone}?text=${encodeURIComponent(
+                                `Hi ${q.fullName}, regarding your SapCod project quote #${q.quoteRef} for ${q.serviceCategory}.`
+                              )}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                padding: '6px 10px',
+                                borderRadius: '8px',
+                                border: '1px solid #BBF7D0',
+                                background: '#F0FDF4',
+                                color: '#15803D',
+                                fontWeight: 700,
+                                fontSize: '0.74rem',
+                                textDecoration: 'none',
+                              }}
+                            >
+                              <MessageCircle size={13} /> WhatsApp
+                            </a>
+                          )}
+
+                          <select
+                            value={q.status}
+                            onChange={(e) => updateQuoteStage(q.id, e.target.value)}
+                            style={{
+                              padding: '6px 10px',
+                              borderRadius: '8px',
+                              border: '1px solid var(--portal-border, #CBD5E1)',
+                              fontSize: '0.74rem',
+                              fontWeight: 700,
+                            }}
+                          >
+                            <option value="SUBMITTED">New Inquiry</option>
+                            <option value="UNDER_REVIEW">In Review</option>
+                            <option value="PROPOSAL_SENT">Proposal Sent</option>
+                            <option value="APPROVED">Converted / Approved</option>
+                            <option value="REJECTED">Closed / Lost</option>
+                          </select>
+
+                          {q.status !== 'APPROVED' && q.clientUserId && (
+                            <button
+                              type="button"
+                              onClick={() => convertQuoteToProject(q)}
+                              style={{
+                                padding: '6px 12px',
+                                borderRadius: '8px',
+                                border: 'none',
+                                background: '#059669',
+                                color: '#FFFFFF',
+                                fontWeight: 700,
+                                fontSize: '0.74rem',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Start Project →
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => toggleQuoteEditor(q)}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '5px',
+                              padding: '6px 12px',
+                              borderRadius: '8px',
+                              border: '1px solid #0B5D6B',
+                              background: isExpanded ? '#0B5D6B' : '#FFFFFF',
+                              color: isExpanded ? '#FFFFFF' : '#0B5D6B',
+                              fontWeight: 800,
+                              fontSize: '0.74rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                            {isExpanded ? 'Close CRM' : 'Manage & Assign'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {isExpanded && draft && (
+                        <div
+                          style={{
+                            marginTop: '14px',
+                            paddingTop: '14px',
+                            borderTop: '1px dashed var(--portal-border, #CBD5E1)',
+                            display: 'grid',
+                            gap: '12px',
+                          }}
+                        >
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+                            <div>
+                              <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#0B5D6B', marginBottom: '4px' }}>
+                                ASSIGN TO TEAM MEMBER
+                              </label>
+                              <select
+                                value={draft.assignedToId}
+                                onChange={(e) => updateQuoteDraft(q.id, { assignedToId: e.target.value })}
+                                style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--portal-border, #CBD5E1)', fontSize: '0.82rem', fontWeight: 600 }}
+                              >
+                                <option value="">-- Unassigned --</option>
+                                {staffList.map((m) => (
+                                  <option key={m.id} value={m.id}>
+                                    {m.fullName} {m.role ? `(${m.role})` : ''}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <div>
+                              <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#0B5D6B', marginBottom: '4px' }}>
+                                LEAD STAGE / OUTCOME
+                              </label>
+                              <select
+                                value={draft.status}
+                                onChange={(e) => updateQuoteDraft(q.id, { status: e.target.value })}
+                                style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--portal-border, #CBD5E1)', fontSize: '0.82rem', fontWeight: 600 }}
+                              >
+                                <option value="SUBMITTED">New Inquiry</option>
+                                <option value="UNDER_REVIEW">In Review / Qualified</option>
+                                <option value="PROPOSAL_SENT">Proposal Sent</option>
+                                <option value="APPROVED">Converted / Approved</option>
+                                <option value="REJECTED">Closed / Lost</option>
+                              </select>
+                            </div>
+
+                            <div>
+                              <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#0B5D6B', marginBottom: '4px' }}>
+                                ESTIMATED DEAL VALUE (₹)
+                              </label>
+                              <input
+                                type="number"
+                                min={0}
+                                value={draft.dealValue}
+                                onChange={(e) => updateQuoteDraft(q.id, { dealValue: e.target.value })}
+                                placeholder="e.g. 250000"
+                                style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--portal-border, #CBD5E1)', fontSize: '0.82rem', boxSizing: 'border-box' }}
+                              />
+                            </div>
+
+                            <div>
+                              <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#0B5D6B', marginBottom: '4px' }}>
+                                NEXT FOLLOW-UP DATE
+                              </label>
+                              <input
+                                type="date"
+                                value={draft.followUpDate}
+                                onChange={(e) => updateQuoteDraft(q.id, { followUpDate: e.target.value })}
+                                style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--portal-border, #CBD5E1)', fontSize: '0.82rem', boxSizing: 'border-box' }}
+                              />
+                            </div>
+
+                            <div>
+                              <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#0B5D6B', marginBottom: '4px' }}>
+                                PROPOSAL DOCUMENT URL
+                              </label>
+                              <input
+                                type="url"
+                                value={draft.proposalUrl}
+                                onChange={(e) => updateQuoteDraft(q.id, { proposalUrl: e.target.value })}
+                                placeholder="https://..."
+                                style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--portal-border, #CBD5E1)', fontSize: '0.82rem', boxSizing: 'border-box' }}
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#0B5D6B', marginBottom: '4px' }}>
+                              LEAD HISAB-KITAB &amp; CALL / DISCUSSION NOTES
+                            </label>
+                            <textarea
+                              rows={3}
+                              value={draft.notes}
+                              onChange={(e) => updateQuoteDraft(q.id, { notes: e.target.value })}
+                              placeholder="Lead ki complete detail, client requirement, negotiation status, aur next action yahan likhein..."
+                              style={{ width: '100%', padding: '9px 11px', borderRadius: '10px', border: '1px solid var(--portal-border, #CBD5E1)', fontSize: '0.82rem', lineHeight: 1.5, boxSizing: 'border-box', resize: 'vertical' }}
+                            />
+                          </div>
+
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                            <span style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>
+                              {q.meta.lastUpdatedAt
+                                ? `Last updated ${new Date(q.meta.lastUpdatedAt).toLocaleString('en-IN')} by ${q.meta.lastUpdatedBy || 'Admin'}`
+                                : `Submitted on ${new Date(q.createdAt).toLocaleString('en-IN')}`}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={savingQuoteId === q.id}
+                              onClick={() => saveQuoteCrm(q)}
+                              style={{
+                                padding: '9px 18px',
+                                borderRadius: '9px',
+                                border: 'none',
+                                background: '#0B5D6B',
+                                color: '#FFFFFF',
+                                fontWeight: 800,
+                                fontSize: '0.82rem',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {savingQuoteId === q.id ? 'Saving...' : 'Save CRM & Assignment'}
+                            </button>
+                          </div>
+
+                          {Array.isArray(q.meta.history) && q.meta.history.length > 0 && (
+                            <div
+                              style={{
+                                background: 'var(--portal-bg, #F8FAFC)',
+                                border: '1px solid var(--portal-border, #E2ECEF)',
+                                borderRadius: '10px',
+                                padding: '10px 12px',
+                              }}
+                            >
+                              <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0B5D6B', marginBottom: '6px', textTransform: 'uppercase' }}>
+                                Lead Activity &amp; Audit History
+                              </div>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '140px', overflowY: 'auto' }}>
+                                {q.meta.history.map((h: any, idx: number) => (
+                                  <div key={idx} style={{ fontSize: '0.74rem', color: 'var(--portal-text-muted)' }}>
+                                    <strong style={{ color: 'var(--portal-text)' }}>
+                                      {new Date(h.at).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}
+                                    </strong>{' '}
+                                    — {h.action} <span style={{ opacity: 0.75 }}>({h.by})</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       )}
 

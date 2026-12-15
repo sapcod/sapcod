@@ -508,10 +508,52 @@ export async function PATCH(req: NextRequest) {
       aiScopeEstimate,
       createProjectOnApprove,
       createDefaultMilestones,
+      crmMeta,
     } = body;
 
     if (!quoteId) {
       return NextResponse.json({ error: 'quoteId is required.' }, { status: 400 });
+    }
+
+    let resolvedProposalNotes = proposalNotes;
+    if (crmMeta && typeof crmMeta === 'object') {
+      const existing = await withDbRetry(() =>
+        prisma.quotation.findUnique({
+          where: { id: quoteId },
+          select: { proposalNotes: true },
+        })
+      );
+
+      let prevObj: Record<string, any> = {};
+      if (existing?.proposalNotes) {
+        try {
+          const parsed = JSON.parse(existing.proposalNotes);
+          if (parsed && typeof parsed === 'object') prevObj = parsed;
+        } catch {
+          prevObj = { notes: existing.proposalNotes };
+        }
+      }
+
+      const prevHistory = Array.isArray(prevObj.history) ? prevObj.history : [];
+      const newEntry = crmMeta.historyEntry
+        ? [
+            {
+              at: new Date().toISOString(),
+              by: user.email || user.role,
+              action: String(crmMeta.historyEntry),
+            },
+            ...prevHistory,
+          ].slice(0, 40)
+        : prevHistory;
+
+      const { historyEntry: _omit, ...restMeta } = crmMeta;
+      resolvedProposalNotes = JSON.stringify({
+        ...prevObj,
+        ...restMeta,
+        history: newEntry,
+        lastUpdatedAt: new Date().toISOString(),
+        lastUpdatedBy: user.email || user.role,
+      });
     }
 
     const updated = await withDbRetry(() =>
@@ -520,7 +562,7 @@ export async function PATCH(req: NextRequest) {
         data: {
           ...(status ? { status } : {}),
           ...(proposalUrl !== undefined ? { proposalUrl } : {}),
-          ...(proposalNotes !== undefined ? { proposalNotes } : {}),
+          ...(resolvedProposalNotes !== undefined ? { proposalNotes: resolvedProposalNotes } : {}),
           ...(clientProposalSummary !== undefined ? { clientProposalSummary } : {}),
           ...(aiScopeEstimate !== undefined ? { aiScopeEstimate } : {}),
           ...(status === 'PROPOSAL_SENT' ? { proposalSentAt: new Date() } : {}),

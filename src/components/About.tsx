@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import {
   SecurityShieldIcon,
-  RetinaScanIcon,
   BigDataCloudIcon,
   WalletIcon,
   DecentralizationIcon,
@@ -15,11 +15,43 @@ interface AboutProps {
 }
 
 export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 95%', 'center 52%'],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 24,
+    mass: 0.5,
+    restDelta: 0.0005,
+  });
+
+  // Founder Photo: enters Left -> Right when scrolling down; reverses Right -> Left when scrolling up
+  const photoX = useTransform(smoothProgress, [0, 0.85, 1], [-140, 0, 0]);
+  const photoOpacity = useTransform(smoothProgress, [0, 0.55, 1], [0, 1, 1]);
+
+  // 4 Small Value Grid Cards: enter Right -> Left (staggered) when scrolling down; reverse Left -> Right when scrolling up
+  const card1X = useTransform(smoothProgress, [0.05, 0.72, 1], [130, 0, 0]);
+  const card1Opacity = useTransform(smoothProgress, [0.05, 0.52, 1], [0, 1, 1]);
+
+  const card2X = useTransform(smoothProgress, [0.14, 0.80, 1], [140, 0, 0]);
+  const card2Opacity = useTransform(smoothProgress, [0.14, 0.60, 1], [0, 1, 1]);
+
+  const card3X = useTransform(smoothProgress, [0.22, 0.88, 1], [150, 0, 0]);
+  const card3Opacity = useTransform(smoothProgress, [0.22, 0.68, 1], [0, 1, 1]);
+
+  const card4X = useTransform(smoothProgress, [0.30, 0.96, 1], [160, 0, 0]);
+  const card4Opacity = useTransform(smoothProgress, [0.30, 0.76, 1], [0, 1, 1]);
+
   return (
     <section
+      ref={sectionRef}
       className="about-premium-v3"
       id="about"
-      style={{ position: 'relative', overflow: 'hidden' }}
+      style={{ position: 'relative', overflowX: 'clip' }}
     >
       {/* Subtle Full-Width Background Image */}
       <div
@@ -65,7 +97,10 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
         {/* Main Content Grid */}
         <div className="about-v3-main">
           {/* Left: Full-Bleed Founder Card with 90% Translucent Bottom Message */}
-          <div className="about-v3-visual">
+          <motion.div
+            className="about-v3-visual"
+            style={{ x: photoX, opacity: photoOpacity, willChange: 'transform, opacity' }}
+          >
             <div
               className="about-v3-founder-card"
               style={{
@@ -144,7 +179,7 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
                 </p>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right: Content */}
           <div className="about-v3-content">
@@ -167,34 +202,46 @@ export default function About({ onOpenAppointment, onOpenQuote }: AboutProps) {
 
             {/* Core Values with Attached Icons */}
             <div className="about-v3-values">
-              <div className="about-v3-value">
+              <motion.div
+                className="about-v3-value"
+                style={{ x: card1X, opacity: card1Opacity, willChange: 'transform, opacity' }}
+              >
                 <BigDataCloudIcon size={46} badgeVariant="cyan" animated={true} />
                 <div className="value-content">
                   <h5>AI-First Approach</h5>
                   <p>Intelligence embedded in every solution we build</p>
                 </div>
-              </div>
-              <div className="about-v3-value">
+              </motion.div>
+              <motion.div
+                className="about-v3-value"
+                style={{ x: card2X, opacity: card2Opacity, willChange: 'transform, opacity' }}
+              >
                 <WalletIcon size={46} badgeVariant="mint" animated={true} />
                 <div className="value-content">
                   <h5>Client Partnership</h5>
                   <p>Your success is our success — we grow together</p>
                 </div>
-              </div>
-              <div className="about-v3-value">
+              </motion.div>
+              <motion.div
+                className="about-v3-value"
+                style={{ x: card3X, opacity: card3Opacity, willChange: 'transform, opacity' }}
+              >
                 <DecentralizationIcon size={46} badgeVariant="purple" animated={true} />
                 <div className="value-content">
                   <h5>Innovation Driven</h5>
                   <p>Always ahead of the technology curve</p>
                 </div>
-              </div>
-              <div className="about-v3-value">
+              </motion.div>
+              <motion.div
+                className="about-v3-value"
+                style={{ x: card4X, opacity: card4Opacity, willChange: 'transform, opacity' }}
+              >
                 <SecurityShieldIcon size={46} badgeVariant="blue" animated={true} />
                 <div className="value-content">
                   <h5>Quality Assured</h5>
                   <p>Rigorous testing for flawless delivery</p>
                 </div>
-              </div>
+              </motion.div>
             </div>
 
             {/* CTA */}

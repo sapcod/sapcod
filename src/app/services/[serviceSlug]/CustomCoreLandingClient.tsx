@@ -289,11 +289,11 @@ export default function CustomCoreLandingClient({ service }: Props) {
 
       <Header onOpenAppointment={() => setAppointmentModalOpen(true)} />
 
-      <main style={{ paddingTop: '92px' }}>
+      <main>
         {/* 1. HERO SECTION */}
         <section
           style={{
-            padding: '48px 20px 64px',
+            padding: '120px 20px 64px',
             background:
               'radial-gradient(circle at 12% 15%, rgba(69, 196, 214, 0.15) 0%, transparent 45%), radial-gradient(circle at 88% 20%, rgba(5, 150, 105, 0.1) 0%, transparent 40%)',
           }}

@@ -94,21 +94,62 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// PATCH: Update appointment status or meeting link (Manager / Super Admin)
+// PATCH: Update appointment status, meeting link, assignment, or CRM tracking (Manager / Super Admin)
 export async function PATCH(req: NextRequest) {
   try {
     await ensureCoreDatabaseReady();
 
     const user = await getCurrentUser();
-    if (!user || (user.role !== 'MANAGER' && user.role !== 'SUPER_ADMIN')) {
+    if (!user || (user.role !== 'MANAGER' && user.role !== 'SUPER_ADMIN' && user.role !== 'STAFF')) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
     }
 
     const body = await req.json();
-    const { appointmentId, status, meetingLink, adminNotes } = body;
+    const { appointmentId, status, meetingLink, adminNotes, crmMeta } = body;
 
     if (!appointmentId) {
       return NextResponse.json({ error: 'appointmentId is required.' }, { status: 400 });
+    }
+
+    let resolvedAdminNotes = adminNotes;
+    if (crmMeta && typeof crmMeta === 'object') {
+      const existing = await withDbRetry(() =>
+        prisma.appointment.findUnique({
+          where: { id: appointmentId },
+          select: { adminNotes: true },
+        })
+      );
+
+      let prevObj: Record<string, any> = {};
+      if (existing?.adminNotes) {
+        try {
+          const parsed = JSON.parse(existing.adminNotes);
+          if (parsed && typeof parsed === 'object') prevObj = parsed;
+        } catch {
+          prevObj = { notes: existing.adminNotes };
+        }
+      }
+
+      const prevHistory = Array.isArray(prevObj.history) ? prevObj.history : [];
+      const newEntry = crmMeta.historyEntry
+        ? [
+            {
+              at: new Date().toISOString(),
+              by: user.email || user.role,
+              action: String(crmMeta.historyEntry),
+            },
+            ...prevHistory,
+          ].slice(0, 40)
+        : prevHistory;
+
+      const { historyEntry: _omit, ...restMeta } = crmMeta;
+      resolvedAdminNotes = JSON.stringify({
+        ...prevObj,
+        ...restMeta,
+        history: newEntry,
+        lastUpdatedAt: new Date().toISOString(),
+        lastUpdatedBy: user.email || user.role,
+      });
     }
 
     const updated = await withDbRetry(() =>
@@ -117,7 +158,7 @@ export async function PATCH(req: NextRequest) {
         data: {
           ...(status ? { status } : {}),
           ...(meetingLink !== undefined ? { meetingLink } : {}),
-          ...(adminNotes !== undefined ? { adminNotes } : {}),
+          ...(resolvedAdminNotes !== undefined ? { adminNotes: resolvedAdminNotes } : {}),
         },
       })
     );

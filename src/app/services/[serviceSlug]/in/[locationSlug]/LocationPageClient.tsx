@@ -49,7 +49,7 @@ export default function LocationPageClient({
         }}
       />
 
-      <main style={{ minHeight: '80vh', paddingTop: '90px' }}>
+      <main style={{ minHeight: '80vh' }}>
         {/* Localized Hero Banner */}
         <section className="sp-hero-section">
           <div className="container">

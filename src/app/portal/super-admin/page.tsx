@@ -27,6 +27,8 @@ import { fetchJsonSafe } from '@/lib/fetch-safe';
 import { DEFAULT_SERVICE_PRICING, ServicePriceItem } from '@/lib/pricing-data';
 import { PortalBarChart, PortalPieChart } from '@/components/portal/PortalCharts';
 import AdminCrmWorkspace from '@/components/portal/AdminCrmWorkspace';
+import BookedMeetingsManager, { TeamMemberLite } from '@/components/portal/BookedMeetingsManager';
+import ContactInquiriesManager from '@/components/portal/ContactInquiriesManager';
 import ManualInvoiceBuilder from '@/components/portal/ManualInvoiceBuilder';
 import LiveSupportDesk from '@/components/portal/LiveSupportDesk';
 import WhatsAppManager from '@/components/portal/WhatsAppManager';
@@ -75,6 +77,7 @@ export default function SuperAdminPortalPage() {
   const [appointments, setAppointments] = useState<any[]>([]);
   const [tickets, setTickets] = useState<any[]>([]);
   const [clients, setClients] = useState<any[]>([]);
+  const [teamMembers, setTeamMembers] = useState<TeamMemberLite[]>([]);
   const [transactions, setTransactions] = useState<any[]>([]);
   const [subscribers, setSubscribers] = useState<any[]>([]);
   const [inquiries, setInquiries] = useState<any[]>([]);
@@ -120,6 +123,16 @@ export default function SuperAdminPortalPage() {
     if (inqRes.ok && inqRes.data?.inquiries) setInquiries(inqRes.data.inquiries);
     if (uRes.ok && uRes.data?.users) {
       setClients(uRes.data.users.filter((u: any) => u.role === 'CLIENT'));
+      setTeamMembers(
+        uRes.data.users
+          .filter((u: any) => ['STAFF', 'MANAGER', 'SUPER_ADMIN'].includes(u.role))
+          .map((u: any) => ({
+            id: u.id,
+            fullName: u.fullName || u.email,
+            email: u.email,
+            role: u.role,
+          }))
+      );
     }
     if (prRes.ok && prRes.data?.pricingList) {
       setPricingList(prRes.data.pricingList);
@@ -711,39 +724,12 @@ export default function SuperAdminPortalPage() {
 
             {/* 4. BOOKED MEETINGS */}
             {activeTab === 'meetings' && (
-              <div className="portal-card" style={{ padding: '20px', borderRadius: '14px' }}>
-                <h3 style={{ margin: '0 0 14px', fontSize: '1.1rem', fontWeight: 800 }}>Booked Strategy Meetings</h3>
-                {appointments.length === 0 ? (
-                  <p style={{ color: 'var(--portal-text-muted)', fontSize: '0.9rem' }}>No meetings booked yet.</p>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    {appointments.map((a) => (
-                      <div key={a.id} style={{ padding: '14px 16px', borderRadius: '12px', border: '1px solid #E2ECEF', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <strong style={{ color: '#0B5D6B' }}>#{a.appointmentRef}</strong>
-                            <strong>{a.clientName}</strong>
-                            <span style={{ padding: '2px 8px', borderRadius: '999px', fontSize: '0.7rem', fontWeight: 700, background: a.status === 'COMPLETED' ? '#ECFDF5' : a.status === 'CANCELLED' ? '#FFF1F2' : '#E6F7FA', color: a.status === 'COMPLETED' ? '#059669' : a.status === 'CANCELLED' ? '#E11D48' : '#0B5D6B' }}>
-                              {a.status}
-                            </span>
-                          </div>
-                          <div style={{ fontSize: '0.8rem', color: 'var(--portal-text-muted)', marginTop: '3px' }}>
-                            {a.serviceInterest} • {a.scheduledDate} ({a.istTimeSlot}) • {a.email}
-                          </div>
-                        </div>
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                          <button type="button" onClick={() => updateAppointmentStatus(a.id, 'COMPLETED')} style={{ padding: '6px 12px', borderRadius: '8px', border: 'none', background: '#059669', color: '#FFFFFF', fontWeight: 700, fontSize: '0.76rem', cursor: 'pointer' }}>
-                            Mark Completed
-                          </button>
-                          <button type="button" onClick={() => updateAppointmentStatus(a.id, 'CANCELLED')} style={{ padding: '6px 12px', borderRadius: '8px', border: '1px solid #FECDD3', background: '#FFF1F2', color: '#E11D48', fontWeight: 700, fontSize: '0.76rem', cursor: 'pointer' }}>
-                            Cancel
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <BookedMeetingsManager
+                appointments={appointments}
+                teamMembers={teamMembers}
+                onRefresh={loadAllData}
+                onFlash={flash}
+              />
             )}
 
             {/* 5. LIVE SUPPORT CHAT */}
@@ -797,90 +783,12 @@ export default function SuperAdminPortalPage() {
             {activeTab === 'clients' && <AdminClientsManager onRefreshParent={loadAllData} />}
 
             {activeTab === 'inquiries' && (
-              <div className="portal-card" style={{ padding: '22px', borderRadius: '14px' }}>
-                <h3 style={{ margin: '0 0 14px', fontSize: '1.1rem', fontWeight: 800 }}>
-                  Website Contact &amp; &ldquo;Send Us a Message&rdquo; Inquiries ({inquiries.length})
-                </h3>
-                {inquiries.length === 0 ? (
-                  <p style={{ color: 'var(--portal-text-muted)', fontSize: '0.9rem' }}>No contact inquiries yet.</p>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    {inquiries.map((inq: any) => {
-                      const draft = inquiryEdits[inq.id] || {
-                        status: inq.status || 'NEW',
-                        adminNotes: inq.adminNotes || '',
-                      };
-                      return (
-                        <div key={inq.id} style={{ padding: '14px 16px', borderRadius: '12px', border: '1px solid #E2ECEF', background: '#F8FAFC' }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
-                            <div>
-                              <strong style={{ fontSize: '0.96rem', color: '#0F172A' }}>{inq.name}</strong>{' '}
-                              <span style={{ fontSize: '0.76rem', color: '#0B5D6B', fontWeight: 700 }}>• {inq.subject || inq.serviceType || 'General Inquiry'}</span>
-                              <div style={{ fontSize: '0.78rem', color: '#475569', marginTop: '2px' }}>
-                                {inq.email} {inq.phone ? `• ${inq.phone}` : ''} • {new Date(inq.createdAt).toLocaleString()}
-                              </div>
-                            </div>
-                            <div style={{ display: 'flex', gap: '6px' }}>
-                              <a href={`mailto:${inq.email}`} style={{ padding: '5px 10px', borderRadius: '7px', background: '#FFFFFF', border: '1px solid #CBD5E1', color: '#0B5D6B', fontWeight: 700, fontSize: '0.75rem', textDecoration: 'none' }}>
-                                Email
-                              </a>
-                              {inq.phone && (
-                                <a href={`https://wa.me/${String(inq.phone).replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" style={{ padding: '5px 10px', borderRadius: '7px', background: '#ECFDF5', color: '#059669', fontWeight: 700, fontSize: '0.75rem', textDecoration: 'none' }}>
-                                  WhatsApp
-                                </a>
-                              )}
-                            </div>
-                          </div>
-
-                          <p style={{ margin: '0 0 10px', fontSize: '0.85rem', color: '#334155', background: '#FFFFFF', padding: '10px 12px', borderRadius: '8px', border: '1px solid #E2ECEF', lineHeight: 1.5 }}>
-                            {inq.message}
-                          </p>
-
-                          <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr auto', gap: '8px', alignItems: 'center' }}>
-                            <select
-                              value={draft.status}
-                              onChange={(e) => setInquiryEdits({ ...inquiryEdits, [inq.id]: { ...draft, status: e.target.value } })}
-                              style={{ padding: '7px 9px', borderRadius: '8px', border: '1px solid #CBD5E1', fontWeight: 700, fontSize: '0.78rem' }}
-                            >
-                              {['NEW', 'CONTACTED', 'QUALIFIED', 'PROPOSAL_SENT', 'CONVERTED', 'REJECTED'].map((st) => (
-                                <option key={st} value={st}>{st}</option>
-                              ))}
-                            </select>
-                            <input
-                              type="text"
-                              value={draft.adminNotes}
-                              onChange={(e) => setInquiryEdits({ ...inquiryEdits, [inq.id]: { ...draft, adminNotes: e.target.value } })}
-                              placeholder="Add admin follow-up notes..."
-                              style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }}
-                            />
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                const res = await fetchJsonSafe<{ success?: boolean }>('/api/contact', {
-                                  method: 'PATCH',
-                                  headers: { 'Content-Type': 'application/json' },
-                                  body: JSON.stringify({
-                                    inquiryId: inq.id,
-                                    status: draft.status,
-                                    adminNotes: draft.adminNotes,
-                                  }),
-                                });
-                                if (res.ok && res.data?.success) {
-                                  flash(`Updated inquiry from ${inq.name}!`);
-                                  loadAllData();
-                                }
-                              }}
-                              style={{ padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#0B5D6B', color: '#FFFFFF', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}
-                            >
-                              Save
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+              <ContactInquiriesManager
+                inquiries={inquiries}
+                teamMembers={teamMembers}
+                onRefresh={loadAllData}
+                onFlash={flash}
+              />
             )}
 
             {activeTab === 'team' && <TeamBuilderManager />}

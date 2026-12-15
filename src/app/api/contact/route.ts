@@ -209,21 +209,62 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// PATCH: Update inquiry status or admin notes
+// PATCH: Update inquiry status, assignment, or CRM tracking
 export async function PATCH(req: NextRequest) {
   try {
     await ensureCoreDatabaseReady();
 
     const user = await getCurrentUser();
-    if (!user || (user.role !== 'MANAGER' && user.role !== 'SUPER_ADMIN')) {
+    if (!user || (user.role !== 'MANAGER' && user.role !== 'SUPER_ADMIN' && user.role !== 'STAFF')) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
     }
 
     const body = await req.json();
-    const { inquiryId, status, adminNotes } = body;
+    const { inquiryId, status, adminNotes, crmMeta } = body;
 
     if (!inquiryId) {
       return NextResponse.json({ error: 'inquiryId is required.' }, { status: 400 });
+    }
+
+    let resolvedAdminNotes = adminNotes;
+    if (crmMeta && typeof crmMeta === 'object') {
+      const existing = await withDbRetry(() =>
+        prisma.contactInquiry.findUnique({
+          where: { id: inquiryId },
+          select: { adminNotes: true },
+        })
+      );
+
+      let prevObj: Record<string, any> = {};
+      if (existing?.adminNotes) {
+        try {
+          const parsed = JSON.parse(existing.adminNotes);
+          if (parsed && typeof parsed === 'object') prevObj = parsed;
+        } catch {
+          prevObj = { notes: existing.adminNotes };
+        }
+      }
+
+      const prevHistory = Array.isArray(prevObj.history) ? prevObj.history : [];
+      const newEntry = crmMeta.historyEntry
+        ? [
+            {
+              at: new Date().toISOString(),
+              by: user.email || user.role,
+              action: String(crmMeta.historyEntry),
+            },
+            ...prevHistory,
+          ].slice(0, 40)
+        : prevHistory;
+
+      const { historyEntry: _omit, ...restMeta } = crmMeta;
+      resolvedAdminNotes = JSON.stringify({
+        ...prevObj,
+        ...restMeta,
+        history: newEntry,
+        lastUpdatedAt: new Date().toISOString(),
+        lastUpdatedBy: user.email || user.role,
+      });
     }
 
     const updated = await withDbRetry(() =>
@@ -231,7 +272,7 @@ export async function PATCH(req: NextRequest) {
         where: { id: inquiryId },
         data: {
           ...(status ? { status } : {}),
-          ...(adminNotes !== undefined ? { adminNotes } : {}),
+          ...(resolvedAdminNotes !== undefined ? { adminNotes: resolvedAdminNotes } : {}),
         },
       })
     );

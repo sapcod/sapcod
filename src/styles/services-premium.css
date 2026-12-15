@@ -6,9 +6,9 @@
 
 .svc-premium {
     position: relative;
-    padding: 104px 0;
+    padding: 84px 0 96px;
     background-color: #FFFFFF;
-    overflow: hidden;
+    overflow-x: clip;
     isolation: isolate;
     border-top: 1px solid #E2ECEF;
     border-bottom: 1px solid #E2ECEF;
@@ -736,5 +736,332 @@
     }
     .svc-float-badge {
         display: none;
+    }
+}
+
+/* ============================================
+   Pinned Sticky-Scroll Stacking Cards (What We Build)
+   ============================================ */
+
+.svc-stack-intro {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto 44px;
+    padding: 0 24px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.svc-stack-intro .svc-premium-header {
+    margin: 0 auto;
+    max-width: 780px;
+    text-align: center;
+}
+
+.svc-stack-intro .svc-premium-subtitle {
+    max-width: 660px;
+    margin: 0 auto;
+}
+
+.svc-stack-track {
+    position: relative;
+    height: 600vh;
+    width: 100%;
+}
+
+.svc-stack-sticky {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 96px;
+    padding-bottom: 40px;
+    box-sizing: border-box;
+}
+
+.svc-stack-container {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 24px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Stage where cards stack — full container width & centered */
+.svc-stack-stage-wrap {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.svc-stack-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(540px, 72dvh, 660px);
+}
+
+/* Individual Stacked Card */
+.svc-stack-card-motion {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center top;
+    will-change: transform, opacity;
+}
+
+.svc-stack-card {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 36px;
+    align-items: center;
+    background: #FFFFFF;
+    border: 1px solid #D5E9EE;
+    border-radius: 22px;
+    padding: 32px 40px;
+    box-shadow: 0 24px 50px -16px rgba(15, 23, 42, 0.14), 0 4px 16px -4px rgba(11, 93, 107, 0.08);
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+[data-theme="dark"] .svc-stack-card {
+    background: #0E1F28;
+    border-color: rgba(69, 196, 214, 0.24);
+    box-shadow: 0 28px 60px -14px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(69, 196, 214, 0.08);
+}
+
+.svc-stack-card.reverse .svc-service-visual {
+    order: 2;
+}
+
+.svc-stack-card.reverse .svc-service-content {
+    order: 1;
+}
+
+.svc-stack-card .svc-service-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+}
+
+.svc-stack-card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.svc-stack-card-badge {
+    font-family: var(--font-code, monospace);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #0B5D6B;
+    background: #E6F7FA;
+    border: 1px solid #C5ECF2;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.06em;
+}
+
+[data-theme="dark"] .svc-stack-card-badge {
+    background: rgba(69, 196, 214, 0.14);
+    border-color: rgba(69, 196, 214, 0.28);
+    color: #45C4D6;
+}
+
+.svc-stack-card .svc-service-content h3 {
+    font-size: clamp(1.3rem, 2.1vw, 1.72rem);
+    margin-bottom: 8px;
+    line-height: 1.2;
+}
+
+.svc-stack-card .svc-service-desc {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    margin-bottom: 14px;
+}
+
+.svc-stack-card .svc-service-features {
+    gap: 9px;
+    margin-bottom: 14px;
+}
+
+.svc-stack-card .svc-feature-item strong {
+    font-size: 0.85rem;
+}
+
+.svc-stack-card .svc-feature-item span {
+    font-size: 0.76rem;
+}
+
+.svc-stack-card .svc-service-tech {
+    margin-bottom: 16px;
+}
+
+.svc-stack-card .svc-service-link {
+    align-self: flex-start;
+}
+
+.svc-stack-card .svc-service-visual {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+/* Laptop / Compact Height Support */
+@media (max-height: 780px) and (min-width: 1025px) {
+    .svc-stack-sticky {
+        padding-top: 84px;
+        padding-bottom: 28px;
+    }
+    .svc-stack-stage {
+        height: clamp(490px, 76dvh, 580px);
+    }
+    .svc-stack-card {
+        padding: 22px 30px;
+        gap: 28px;
+    }
+    .svc-stack-card .svc-service-desc {
+        font-size: 0.86rem;
+        margin-bottom: 10px;
+    }
+    .svc-stack-card .svc-service-features {
+        gap: 7px;
+        margin-bottom: 10px;
+    }
+    .svc-stack-card .svc-service-tech {
+        margin-bottom: 12px;
+    }
+}
+
+/* Tablet & Mobile Responsive */
+@media (max-width: 1024px) {
+    .svc-stack-track {
+        height: 540vh;
+    }
+    .svc-stack-sticky {
+        padding-top: 68px;
+        padding-bottom: 14px;
+    }
+    .svc-stack-container {
+        gap: 14px;
+    }
+    .svc-stack-topbar .svc-premium-subtitle {
+        display: none;
+    }
+    .svc-stack-stage {
+        height: clamp(500px, 75dvh, 620px);
+    }
+    .svc-stack-card,
+    .svc-stack-card.reverse {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        gap: 16px;
+        padding: 20px 22px;
+        align-content: start;
+    }
+    .svc-stack-card.reverse .svc-service-visual {
+        order: -1;
+    }
+    .svc-stack-card .svc-service-visual {
+        max-width: 340px;
+        max-height: 195px;
+        overflow: hidden;
+        border-radius: 12px;
+    }
+    .svc-stack-card .svc-service-features {
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+    .svc-stack-card .svc-feature-item span {
+        display: none;
+    }
+    .svc-stack-card .svc-service-tech {
+        margin-bottom: 12px;
+    }
+}
+
+@media (max-width: 640px) {
+    .svc-premium {
+        padding: 56px 0 64px;
+    }
+    .svc-stack-intro {
+        padding: 0 16px;
+        margin-bottom: 24px;
+    }
+    .svc-stack-track {
+        height: 520vh;
+    }
+    .svc-stack-sticky {
+        padding-top: 76px;
+        padding-bottom: 24px;
+    }
+    .svc-stack-container {
+        padding: 0 16px;
+    }
+    .svc-stack-stage {
+        height: calc(100dvh - 115px);
+    }
+    .svc-stack-card,
+    .svc-stack-card.reverse {
+        padding: 14px 16px;
+        gap: 12px;
+        border-radius: 16px;
+    }
+    .svc-stack-card .svc-service-visual {
+        max-width: 260px;
+        max-height: 150px;
+    }
+    .svc-stack-card-head {
+        margin-bottom: 6px;
+    }
+    .svc-stack-card .svc-service-content h3 {
+        font-size: 1.12rem;
+        margin-bottom: 6px;
+    }
+    .svc-stack-card .svc-service-desc {
+        font-size: 0.8rem;
+        line-height: 1.45;
+        margin-bottom: 10px;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .svc-stack-card .svc-service-features {
+        gap: 5px;
+        margin-bottom: 10px;
+    }
+    .svc-stack-card .svc-feature-item strong {
+        font-size: 0.78rem;
+        margin-bottom: 0;
+    }
+    .svc-stack-card .svc-service-tech {
+        gap: 4px;
+        margin-bottom: 10px;
+    }
+    .svc-stack-card .svc-service-tech span {
+        padding: 3px 7px;
+        font-size: 0.64rem;
+    }
+    .svc-stack-card .svc-service-link {
+        padding: 8px 14px;
+        font-size: 0.78rem;
     }
 }

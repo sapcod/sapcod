@@ -254,7 +254,7 @@ export default function ServiceDetailPageClient({ service }: ServiceDetailPageCl
         }}
       />
 
-      <main style={{ minHeight: '80vh', paddingTop: '90px' }}>
+      <main style={{ minHeight: '80vh' }}>
         {/* ================================================================= */}
         {/* HERO SECTION: High-Impact Split Layout with Live Remotion Graphic */}
         {/* ================================================================= */}

@@ -22,11 +22,11 @@ export function useBookingModal() {
 }
 
 const CALL_SLOTS = [
-  { index: 0, label: '10:30 AM – 10:45 AM IST' },
-  { index: 1, label: '12:00 PM – 12:15 PM IST' },
-  { index: 2, label: '03:00 PM – 03:15 PM IST' },
-  { index: 3, label: '05:00 PM – 05:15 PM IST' },
-  { index: 4, label: '07:30 PM – 07:45 PM IST' },
+  { index: 1, label: '10:30 AM – 10:45 AM IST' },
+  { index: 2, label: '12:00 PM – 12:15 PM IST' },
+  { index: 3, label: '03:00 PM – 03:15 PM IST' },
+  { index: 4, label: '05:00 PM – 05:15 PM IST' },
+  { index: 5, label: '07:30 PM – 07:45 PM IST' },
 ];
 
 function getDefaultDateStr(): string {
@@ -38,7 +38,7 @@ function getDefaultDateStr(): string {
 function NativeQuickScheduler({ compact = false }: { compact?: boolean }) {
   const [date, setDate] = useState(getDefaultDateStr);
   const [bookedSlots, setBookedSlots] = useState<number[]>([]);
-  const [selectedSlot, setSelectedSlot] = useState<number>(0);
+  const [selectedSlot, setSelectedSlot] = useState<number>(1);
   const [clientName, setClientName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('+91 ');
