@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { RelatedSolutionsStrip } from '@/components/ServiceSeoExtras';
 import AppointmentModal from '@/components/AppointmentModal';
 import RemotionPlayerCard from '@/components/remotion/RemotionPlayerCard';
 import { EnterpriseCoreComposition } from '@/components/remotion/EnterpriseCoreComposition';
@@ -862,6 +863,7 @@ export default function CustomCoreLandingClient({ service }: Props) {
         </section>
       </main>
 
+      <RelatedSolutionsStrip currentSlug="custom-core-software" />
       <Footer />
 
       <AppointmentModal

@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { RelatedSolutionsStrip } from '@/components/ServiceSeoExtras';
 import AppointmentModal from '@/components/AppointmentModal';
 import RemotionPlayerCard from '@/components/remotion/RemotionPlayerCard';
 import { SaaSEdgeComposition } from '@/components/remotion/SaaSEdgeComposition';
@@ -862,6 +863,7 @@ export default function WebSaaSLandingClient({ service }: Props) {
         </section>
       </main>
 
+      <RelatedSolutionsStrip currentSlug="web-saas-development" />
       <Footer />
 
       <AppointmentModal

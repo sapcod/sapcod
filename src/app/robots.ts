@@ -6,7 +6,12 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/portal/super-admin', '/portal/manager', '/portal/staff', '/api/portal/'],
+        disallow: ['/portal/', '/admin/', '/api/'],
+      },
+      {
+        userAgent: ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'PerplexityBot', 'ClaudeBot'],
+        allow: '/',
+        disallow: ['/portal/', '/admin/', '/api/'],
       },
     ],
     sitemap: 'https://sapcod.com/sitemap.xml',

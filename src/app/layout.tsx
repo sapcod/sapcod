@@ -1,10 +1,16 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import JsonLd from '@/components/JsonLd';
 import AmbientCyberBackground from '@/components/AmbientCyberBackground';
 import WhatsAppMultiWidget from '@/components/WhatsAppMultiWidget';
 import ScrollRevealObserver from '@/components/ScrollRevealObserver';
 import CookieConsentBanner from '@/components/CookieConsentBanner';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://sapcod.com'),
@@ -94,6 +100,32 @@ export default function RootLayout({
       postalCode: '110025',
       addressCountry: 'IN',
     },
+    areaServed: ['India', 'UAE', 'United Kingdom', 'Singapore', 'United States'],
+    sameAs: [
+      'https://twitter.com/sapcod_com',
+      'https://facebook.com/sapcodcom',
+      'https://instagram.com/sapcod_com',
+      'https://youtube.com/@sapcod_com',
+    ],
+  };
+
+  const localBusinessSchema = {
+    '@type': 'LocalBusiness',
+    '@id': 'https://sapcod.com/#localbusiness',
+    name: 'SapCod Innovation Lab',
+    url: 'https://sapcod.com/',
+    image: 'https://sapcod.com/assets/og-image.jpg',
+    email: 'info@sapcod.com',
+    priceRange: '₹₹₹',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'DLF Tower, Jasola Vihar',
+      addressLocality: 'New Delhi',
+      addressRegion: 'Delhi',
+      postalCode: '110025',
+      addressCountry: 'IN',
+    },
+    areaServed: ['India', 'UAE', 'United Kingdom', 'Singapore', 'United States'],
     sameAs: [
       'https://twitter.com/sapcod_com',
       'https://facebook.com/sapcodcom',
@@ -112,7 +144,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" data-theme="light" suppressHydrationWarning>
+    <html lang="en-IN" data-theme="light" suppressHydrationWarning>
       <head>
         {/* Google Tag (GTM-NWHKRQRL) */}
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NWHKRQRL" />
@@ -160,7 +192,7 @@ export default function RootLayout({
         <WhatsAppMultiWidget />
         <CookieConsentBanner />
         <ScrollRevealObserver />
-        <JsonLd data={[organizationSchema, websiteSchema]} />
+        <JsonLd data={[organizationSchema, localBusinessSchema, websiteSchema]} />
         {children}
       </body>
     </html>

@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { RelatedSolutionsStrip } from '@/components/ServiceSeoExtras';
 import AppointmentModal from '@/components/AppointmentModal';
 import RemotionPlayerCard from '@/components/remotion/RemotionPlayerCard';
 import { AiAgentsComposition } from '@/components/remotion/AiAgentsComposition';
@@ -932,6 +933,7 @@ export default function AiAgentsLandingClient({ service }: Props) {
         </section>
       </main>
 
+      <RelatedSolutionsStrip currentSlug="ai-integration-agents" />
       <Footer />
 
       <AppointmentModal

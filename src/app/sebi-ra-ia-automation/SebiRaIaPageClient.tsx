@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { RelatedSolutionsStrip } from '@/components/ServiceSeoExtras';
 import AppointmentModal from '@/components/AppointmentModal';
 import { useCurrentTheme } from '@/components/remotion/RemotionPlayerCard';
 import SebiHeroMotionGraphic from '@/components/SebiHeroMotionGraphic';
@@ -1164,6 +1165,7 @@ export default function SebiRaIaPageClient() {
         </section>
       </main>
 
+      <RelatedSolutionsStrip currentSlug="auto-trading-strategy" />
       <Footer />
 
       <AppointmentModal

@@ -1,112 +1,35 @@
-'use client';
+import type { Metadata } from 'next';
+import HomeClient from '@/components/HomeClient';
 
-import React, { useState, useEffect } from 'react';
-import Header from '@/components/Header';
-import Hero from '@/components/Hero';
-import ClientShowcaseSection from '@/components/ClientShowcaseSection';
-import TryItSection from '@/components/TryItSection';
-import About from '@/components/About';
-import ServicesSection from '@/components/ServicesSection';
-import Faq from '@/components/Faq';
-import QuoteSection from '@/components/QuoteSection';
-import ContactSection from '@/components/ContactSection';
-import FooterLogosStrip from '@/components/FooterLogosStrip';
-import Footer from '@/components/Footer';
-import AppointmentModal from '@/components/AppointmentModal';
-import PromoPopupModal from '@/components/PromoPopupModal';
+export const metadata: Metadata = {
+  title: 'SapCod Innovation Lab | AI Agents, SEBI RA Software, Algo Trading & SaaS',
+  description:
+    'SapCod engineers 0%-commission SEBI RA/IA automation, sub-80ms Algo trading bots, AI voice agents, self-hosted n8n workflows, custom ERPs & SaaS MVPs in India.',
+  keywords: [
+    'SapCod Innovation Lab',
+    'AI software development India',
+    'SEBI RA automation software',
+    'custom SaaS development Delhi',
+    'algo trading developers India',
+  ],
+  alternates: {
+    canonical: 'https://sapcod.com/',
+  },
+  openGraph: {
+    title: 'SapCod Innovation Lab | AI Agents, SEBI RA Software, Algo Trading & SaaS',
+    description:
+      'SapCod engineers 0%-commission SEBI RA/IA automation, sub-80ms Algo trading bots, AI voice agents, self-hosted n8n workflows, custom ERPs & SaaS MVPs in India.',
+    url: 'https://sapcod.com/',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'SapCod Innovation Lab | AI Agents, SEBI RA Software, Algo Trading & SaaS',
+    description:
+      'SapCod engineers 0%-commission SEBI RA/IA automation, sub-80ms Algo trading bots, AI voice agents, self-hosted n8n workflows, custom ERPs & SaaS MVPs in India.',
+  },
+};
 
 export default function HomePage() {
-  const [appointmentModalOpen, setAppointmentModalOpen] = useState(false);
-
-  useEffect(() => {
-    const checkHash = () => {
-      if (window.location.hash === '#appointment-modal') {
-        setAppointmentModalOpen(true);
-      }
-    };
-    const handleOpenEvent = () => setAppointmentModalOpen(true);
-
-    checkHash();
-    window.addEventListener('hashchange', checkHash);
-    window.addEventListener('sapcod:open-appointment', handleOpenEvent);
-    return () => {
-      window.removeEventListener('hashchange', checkHash);
-      window.removeEventListener('sapcod:open-appointment', handleOpenEvent);
-    };
-  }, []);
-
-  const handleOpenAppointment = () => {
-    setAppointmentModalOpen(true);
-  };
-
-  const handleOpenQuote = () => {
-    const el = document.getElementById('quote-form') || document.getElementById('quote');
-    if (el) {
-      const y = el.getBoundingClientRect().top + window.scrollY - 82;
-      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-    }
-  };
-
-  return (
-    <>
-      {/* Exact SapCod Header with Nav, Mega-menu & Triggers */}
-      <Header
-        onOpenAppointment={handleOpenAppointment}
-        onOpenQuote={handleOpenQuote}
-      />
-
-      <main>
-        {/* Clean Fintech SaaS Hero Section */}
-        <Hero
-          onOpenQuote={handleOpenQuote}
-          onOpenAppointment={handleOpenAppointment}
-        />
-
-        {/* Horizontal Scrollable / Marquee Client Showcase */}
-        <ClientShowcaseSection />
-
-        {/* Interactive Strategy & Client Access "Try It" Section */}
-        <TryItSection />
-
-        {/* About Section */}
-        <About
-          onOpenAppointment={handleOpenAppointment}
-          onOpenQuote={handleOpenQuote}
-        />
-
-        {/* 6 Upgraded Enterprise Services Showcase */}
-        <ServicesSection />
-
-        {/* Interactive FAQ (Phone & WhatsApp removed, Appointment triggers active) */}
-        <Faq
-          onOpenAppointment={handleOpenAppointment}
-          onOpenQuote={handleOpenQuote}
-        />
-
-        {/* 3-Step Quote Request System with SAP-QT Reference */}
-        <QuoteSection />
-
-        {/* Contact Section (Email & Appointment / Callback triggers) */}
-        <ContactSection onOpenAppointment={handleOpenAppointment} />
-      </main>
-
-      {/* Logo-Only Strip Above Footer (Admin Managed) */}
-      <FooterLogosStrip />
-
-      {/* Ultra-Premium Footer */}
-      <Footer />
-
-      {/* Smart 5-Slots/Day Timezone Appointment & Callback Modal */}
-      <AppointmentModal
-        isOpen={appointmentModalOpen}
-        onClose={() => setAppointmentModalOpen(false)}
-      />
-
-      {/* Database-Driven Dynamic Promo Popup System */}
-      <PromoPopupModal
-        onOpenAppointment={handleOpenAppointment}
-        onOpenQuote={handleOpenQuote}
-      />
-    </>
-  );
+  return <HomeClient />;
 }

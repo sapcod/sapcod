@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { RelatedSolutionsStrip } from '@/components/ServiceSeoExtras';
 import AppointmentModal from '@/components/AppointmentModal';
 import RemotionPlayerCard from '@/components/remotion/RemotionPlayerCard';
 import { AlgoTradingComposition } from '@/components/remotion/AlgoTradingComposition';
@@ -928,6 +929,7 @@ export default function AlgoTradingLandingClient({ service }: Props) {
         </section>
       </main>
 
+      <RelatedSolutionsStrip currentSlug="auto-trading-strategy" />
       <Footer />
 
       <AppointmentModal

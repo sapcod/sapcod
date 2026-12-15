@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { RelatedSolutionsStrip } from '@/components/ServiceSeoExtras';
 import AppointmentModal from '@/components/AppointmentModal';
 import RemotionPlayerCard from '@/components/remotion/RemotionPlayerCard';
 import { WorkflowAutomationComposition } from '@/components/remotion/WorkflowAutomationComposition';
@@ -878,6 +879,7 @@ export default function WorkflowAutomationLandingClient({ service }: Props) {
         </section>
       </main>
 
+      <RelatedSolutionsStrip currentSlug="workflow-automation" />
       <Footer />
 
       <AppointmentModal
