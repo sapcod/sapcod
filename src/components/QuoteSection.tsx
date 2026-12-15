@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { createQuoteReceiptPdfBlob } from '@/lib/pdf-receipt';
 
 const DISPOSABLE_DOMAINS = [
   'tempmail.com',
@@ -19,11 +20,11 @@ const DISPOSABLE_DOMAINS = [
 ];
 
 const BUDGET_TIERS = [
-  { range: '$1,500 - $5,000', inr: '₹1.2L - ₹4L', timeline: '2-3 Weeks (Fast-Track MVP)', tag: 'MVP Scope' },
-  { range: '$5,000 - $15,000', inr: '₹4L - ₹12L', timeline: '3-5 Weeks', tag: 'Growth Tier' },
-  { range: '$15,000 - $35,000', inr: '₹12L - ₹28L', timeline: '5-8 Weeks', tag: 'Enterprise Grade' },
-  { range: '$35,000 - $75,000', inr: '₹28L - ₹60L', timeline: '2-4 Months', tag: 'Custom Infrastructure' },
-  { range: 'Enterprise ($75k+)', inr: '₹60L+', timeline: '3-6 Months Sprint', tag: 'Institutional Scale' },
+  { range: 'Starts from $1,500', inr: 'Starts from ₹1.2L', timeline: '2-3 Weeks (Fast-Track MVP)', tag: 'MVP Scope' },
+  { range: 'Starts from $5,000', inr: 'Starts from ₹4L', timeline: '3-5 Weeks', tag: 'Growth Tier' },
+  { range: 'Starts from $15,000', inr: 'Starts from ₹12L', timeline: '5-8 Weeks', tag: 'Enterprise Grade' },
+  { range: 'Starts from $35,000', inr: 'Starts from ₹28L', timeline: '2-4 Months', tag: 'Custom Infrastructure' },
+  { range: 'Starts from $75,000', inr: 'Starts from ₹60L', timeline: '3-6 Months Sprint', tag: 'Institutional Scale' },
   { range: 'Flexible / Custom Scope', inr: 'Flexible / Custom Scope', timeline: 'Discuss on Discovery Call', tag: 'Guided Estimate' },
 ];
 
@@ -314,40 +315,24 @@ export default function QuoteSection() {
 
   const downloadQuoteReceipt = () => {
     if (!successData) return;
-    const lines = [
-      'SAPCOD TECHNOLOGIES — QUOTATION CONFIRMATION RECEIPT',
-      '====================================================',
-      `Quote Reference: #${successData.quoteRef}`,
-      `Date: ${new Date().toLocaleString()}`,
-      `Client Name: ${successData.fullName}`,
-      `Client Email: ${successData.email}`,
-      `Service Category: ${successData.serviceCategory}`,
-      `Selected Budget Tier: ${successData.budgetRange} (${successData.currency})`,
-      `Estimated Timeline: ${successData.timeline || 'Discuss on call'}`,
-      `Assigned Department: ${successData.assignedDepartment || 'DEVELOPER'}`,
-      `Confirmation Email Status: ${successData.automation?.clientEmailSent ? 'Delivered' : 'Logged / Queued'}`,
-      '',
-      ...(successData.clientAccountCreated && successData.autoCredentials
-        ? [
-            'CLIENT PORTAL ACCESS',
-            '--------------------',
-            `Portal URL: ${window.location.origin}/portal/login`,
-            `Login Email: ${successData.autoCredentials.email}`,
-            `Temporary Password: ${successData.autoCredentials.tempPassword || ''}`,
-            '',
-          ]
-        : [
-            `Client Portal: ${window.location.origin}/portal/login (${successData.email})`,
-            '',
-          ]),
-      'Next Step: Our Solutions Architect reviews your brief and publishes your tailored proposal within 24 hours.',
-    ].join('\n');
-
-    const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+    const blob = createQuoteReceiptPdfBlob({
+      quoteRef: successData.quoteRef,
+      fullName: successData.fullName,
+      email: successData.email,
+      serviceCategory: successData.serviceCategory,
+      budgetRange: successData.budgetRange,
+      currency: successData.currency,
+      timeline: successData.timeline,
+      assignedDepartment: successData.assignedDepartment,
+      portalUrl: successData.portalUrl || '/portal/login',
+      username: successData.autoCredentials?.email || successData.email,
+      tempPassword: successData.autoCredentials?.tempPassword,
+      emailSent: Boolean(successData.automation?.clientEmailSent),
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `SapCod-Quote-${successData.quoteRef}.txt`;
+    a.download = `SapCod-Quote-${successData.quoteRef}.pdf`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -949,26 +934,6 @@ export default function QuoteSection() {
                           Select a baseline tier (100% flexible to your final scope).
                         </p>
 
-                        {/* Reassuring Flexibility & Urgent Delivery Note */}
-                        <div
-                          style={{
-                            margin: '10px 0 14px',
-                            padding: '10px 14px',
-                            borderRadius: '10px',
-                            background: '#F4FAFB',
-                            border: '1px dashed #45C4D6',
-                            fontSize: '0.8rem',
-                            color: 'var(--text-muted, #475569)',
-                            lineHeight: 1.45,
-                          }}
-                        >
-                          <strong style={{ color: '#0B5D6B' }}>
-                            <i className="fas fa-bolt" style={{ marginRight: '6px' }}></i>
-                            100% Flexible &amp; Tailored:
-                          </strong>{' '}
-                          Tiers and timelines are baseline estimates. We adapt flexibly to your exact scope and budget. <strong>For priority business launches, urgent fast-track delivery is available upon request.</strong>
-                        </div>
-
                         <div className="quote-v2-currency-note" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#475569', fontSize: '0.82rem', fontWeight: 600 }}>
                             <i className="fas fa-globe" style={{ color: '#0B5D6B' }}></i>
@@ -1110,25 +1075,6 @@ export default function QuoteSection() {
                                 : 'Please click one of the budget options above to review and submit your quotation.'}
                             </span>
                           </div>
-                        </div>
-
-                        {/* Automated SLA Notification Box */}
-                        <div
-                          style={{
-                            padding: '14px 18px',
-                            background: '#F4FAFB',
-                            border: '1px solid #E2ECEF',
-                            borderRadius: '12px',
-                            marginTop: '12px',
-                          }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0B5D6B', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>
-                            <i className="fas fa-bolt"></i>
-                            <span>Instant Automated Confirmation &amp; Routing</span>
-                          </div>
-                          <p style={{ fontSize: '0.78rem', color: 'var(--text-muted, #475569)', margin: 0, lineHeight: 1.5 }}>
-                            Once you submit, we immediately send a confirmation email to <strong>{formData.email || 'your inbox'}</strong>, sync your scope to our Solutions Architect queue under a <strong>24-Hour SLA</strong>, and provision your Client Portal login.
-                          </p>
                         </div>
                       </div>
                     )}
@@ -1288,6 +1234,94 @@ export default function QuoteSection() {
               Reference <strong style={{ color: '#0B5D6B' }}>#{successData.quoteRef}</strong> has been logged for{' '}
               <strong>{successData.serviceCategory}</strong>. Confirmation sent to <strong>{successData.email}</strong>.
             </p>
+
+            {/* Client Portal Login Details */}
+            <div
+              style={{
+                textAlign: 'left',
+                padding: '14px',
+                borderRadius: '12px',
+                background: '#F4FAFB',
+                border: '1px solid #C5ECF2',
+                marginBottom: '16px',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '8px',
+                  marginBottom: '8px',
+                }}
+              >
+                <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0B5D6B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  <i className="fas fa-key" style={{ marginRight: '5px' }}></i>
+                  Client Portal Login Details
+                </span>
+                {successData.autoCredentials?.tempPassword && (
+                  <button
+                    type="button"
+                    onClick={copyCredentials}
+                    style={{
+                      padding: '3px 9px',
+                      borderRadius: '6px',
+                      border: '1px solid #C5ECF2',
+                      background: '#FFFFFF',
+                      color: '#0B5D6B',
+                      fontSize: '0.7rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Copy
+                  </button>
+                )}
+              </div>
+              <div style={{ fontSize: '0.82rem', color: '#0F172A', display: 'grid', gap: '5px' }}>
+                <div>
+                  <span style={{ color: '#64748B' }}>Username (Email): </span>
+                  <strong>{successData.autoCredentials?.email || successData.email}</strong>
+                </div>
+                {successData.autoCredentials?.tempPassword ? (
+                  <div>
+                    <span style={{ color: '#64748B' }}>Password: </span>
+                    <code
+                      style={{
+                        background: '#FFFFFF',
+                        border: '1px solid #C5ECF2',
+                        padding: '2px 8px',
+                        borderRadius: '6px',
+                        color: '#0B5D6B',
+                        fontWeight: 800,
+                        fontSize: '0.84rem',
+                      }}
+                    >
+                      {successData.autoCredentials.tempPassword}
+                    </code>
+                  </div>
+                ) : (
+                  <div style={{ fontSize: '0.76rem', color: '#475569' }}>
+                    Linked to your existing Client Portal account. Use your existing password to sign in.
+                  </div>
+                )}
+              </div>
+              <div style={{ marginTop: '10px' }}>
+                <Link
+                  href={successData.portalUrl || '/portal/login'}
+                  onClick={() => setShowSuccessPopup(false)}
+                  style={{
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    color: '#0B5D6B',
+                    textDecoration: 'underline',
+                  }}
+                >
+                  Open Client Portal Login →
+                </Link>
+              </div>
+            </div>
+
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
               <button
                 type="button"
@@ -1303,7 +1337,7 @@ export default function QuoteSection() {
                   cursor: 'pointer',
                 }}
               >
-                Download Receipt
+                Download Receipt (PDF)
               </button>
               <button
                 type="button"
