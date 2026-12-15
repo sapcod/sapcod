@@ -230,7 +230,7 @@ export default function Footer() {
               </li>
               <li>
                 <i className="fas fa-map-marker-alt"></i>
-                <span>Tech Park, New Delhi, India - 110076</span>
+                <span>DLF Tower, Jasola Vihar, New Delhi, Delhi 110025</span>
               </li>
             </ul>
           </div>

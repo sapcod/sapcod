@@ -4,6 +4,7 @@ import JsonLd from '@/components/JsonLd';
 import AmbientCyberBackground from '@/components/AmbientCyberBackground';
 import WhatsAppMultiWidget from '@/components/WhatsAppMultiWidget';
 import ScrollRevealObserver from '@/components/ScrollRevealObserver';
+import CookieConsentBanner from '@/components/CookieConsentBanner';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://sapcod.com'),
@@ -87,9 +88,10 @@ export default function RootLayout({
     email: 'info@sapcod.com',
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Tech Park, Sarita Vihar',
+      streetAddress: 'DLF Tower, Jasola Vihar',
       addressLocality: 'New Delhi',
-      postalCode: '110076',
+      addressRegion: 'Delhi',
+      postalCode: '110025',
       addressCountry: 'IN',
     },
     sameAs: [
@@ -156,6 +158,7 @@ export default function RootLayout({
       <body>
         <AmbientCyberBackground />
         <WhatsAppMultiWidget />
+        <CookieConsentBanner />
         <ScrollRevealObserver />
         <JsonLd data={[organizationSchema, websiteSchema]} />
         {children}

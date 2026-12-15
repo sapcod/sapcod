@@ -230,8 +230,8 @@ export default function ContactSection({ onOpenAppointment }: ContactSectionProp
             {/* Location Box */}
             <div className="contact-v2-map">
               <i className="fas fa-map-marker-alt"></i>
-              <p>New Delhi, India 110076</p>
-              <span>📍 Tech Park, Sarita Vihar &amp; South Delhi Hub</span>
+              <p>DLF Tower, Jasola Vihar</p>
+              <span>📍 New Delhi, Delhi 110025, India</span>
             </div>
           </div>
 
