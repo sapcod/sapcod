@@ -109,7 +109,7 @@ export default function Hero({ onOpenQuote }: HeroProps) {
         if (charIdx < current.length) {
           charIdx++;
           setTypedText(current.slice(0, charIdx));
-          timeoutId = setTimeout(tick, 135);
+          timeoutId = setTimeout(tick, 125);
         } else {
           timeoutId = setTimeout(() => {
             isDeleting = true;
@@ -120,11 +120,11 @@ export default function Hero({ onOpenQuote }: HeroProps) {
         if (charIdx > 0) {
           charIdx--;
           setTypedText(current.slice(0, charIdx));
-          timeoutId = setTimeout(tick, 80);
+          timeoutId = setTimeout(tick, 75);
         } else {
           isDeleting = false;
           wordIdx = (wordIdx + 1) % words.length;
-          timeoutId = setTimeout(tick, 400);
+          timeoutId = setTimeout(tick, 450);
         }
       }
     };
@@ -305,26 +305,48 @@ export default function Hero({ onOpenQuote }: HeroProps) {
                   0%, 49% { opacity: 1; }
                   50%, 100% { opacity: 0; }
                 }
+                .hero-typing-line {
+                  display: block;
+                  white-space: nowrap;
+                  min-height: 1.22em;
+                  margin: 4px 0;
+                  font-family: 'Space Grotesk', 'Plus Jakarta Sans', var(--font-sans, system-ui), sans-serif;
+                  font-size: clamp(1.55rem, 6.8vw, 3.65rem);
+                  font-weight: 900;
+                  line-height: 1.15;
+                  letter-spacing: -0.03em;
+                }
+                .hero-typing-gradient {
+                  background: linear-gradient(135deg, #0B5D6B 0%, #0EA5E9 52%, #10B981 100%);
+                  -webkit-background-clip: text;
+                  background-clip: text;
+                  -webkit-text-fill-color: transparent;
+                }
+                [data-theme="dark"] .hero-typing-gradient {
+                  background: linear-gradient(135deg, #45C4D6 0%, #38BDF8 52%, #34D399 100%);
+                  -webkit-background-clip: text;
+                  background-clip: text;
+                  -webkit-text-fill-color: transparent;
+                }
                 .hero-typing-cursor {
                   display: inline-block;
-                  width: 3px;
-                  height: 0.92em;
-                  margin-left: 3px;
-                  vertical-align: -0.08em;
-                  background: currentColor;
+                  width: 3.5px;
+                  height: 0.88em;
+                  margin-left: 4px;
+                  vertical-align: -0.07em;
+                  border-radius: 2px;
+                  background: #0EA5E9;
                   animation: heroCursorBlink 0.9s steps(1) infinite;
+                }
+                @media (max-width: 480px) {
+                  .hero-typing-line {
+                    font-size: clamp(1.38rem, 7.4vw, 2.15rem);
+                  }
                 }
               `}</style>
               <span style={{ display: 'block' }}>Intelligent</span>
-              <span
-                className="highlight-teal"
-                style={{
-                  display: 'block',
-                  whiteSpace: 'nowrap',
-                  minHeight: '1.2em',
-                }}
-              >
-                {typedText}
+              <span className="hero-typing-line">
+                <span className="hero-typing-gradient">{typedText}</span>
                 <span className="hero-typing-cursor" aria-hidden="true" />
               </span>
               <span style={{ display: 'block' }}>&amp; Research Automation</span>
