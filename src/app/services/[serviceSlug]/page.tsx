@@ -1,18 +1,20 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import { notFound } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AppointmentModal from '@/components/AppointmentModal';
 import JsonLd from '@/components/JsonLd';
 import { SERVICES_CATALOG } from '@/lib/seo-data';
-import ServiceDetailPageClient from './ServiceDetailPageClient';
-import DigitalMarketingLandingClient from './DigitalMarketingLandingClient';
-import WebSaaSLandingClient from './WebSaaSLandingClient';
-import CustomCoreLandingClient from './CustomCoreLandingClient';
-import AiAgentsLandingClient from './AiAgentsLandingClient';
-import AlgoTradingLandingClient from './AlgoTradingLandingClient';
-import WorkflowAutomationLandingClient from './WorkflowAutomationLandingClient';
+
+const ServiceDetailPageClient = dynamic(() => import('./ServiceDetailPageClient'));
+const DigitalMarketingLandingClient = dynamic(() => import('./DigitalMarketingLandingClient'));
+const WebSaaSLandingClient = dynamic(() => import('./WebSaaSLandingClient'));
+const CustomCoreLandingClient = dynamic(() => import('./CustomCoreLandingClient'));
+const AiAgentsLandingClient = dynamic(() => import('./AiAgentsLandingClient'));
+const AlgoTradingLandingClient = dynamic(() => import('./AlgoTradingLandingClient'));
+const WorkflowAutomationLandingClient = dynamic(() => import('./WorkflowAutomationLandingClient'));
 
 interface PageProps {
   params: Promise<{ serviceSlug: string }>;

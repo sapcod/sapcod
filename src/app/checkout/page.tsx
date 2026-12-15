@@ -24,6 +24,7 @@ function CheckoutInner() {
   const params = useSearchParams();
   const initialSlug = params.get('service') || 'web-saas-development';
   const invoiceRefParam = params.get('invoiceRef') || '';
+  const initialCoupon = (params.get('coupon') || '').trim().toUpperCase();
   const rawMonths = Number(params.get('months') || 1);
   const initialMonths = [3, 6, 12].includes(rawMonths) ? rawMonths : 1;
 
@@ -54,7 +55,7 @@ function CheckoutInner() {
     companyName: '',
   });
 
-  const [couponInput, setCouponInput] = useState('');
+  const [couponInput, setCouponInput] = useState(initialCoupon);
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountAmount: number; description: string } | null>(null);
   const [couponMsg, setCouponMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [showCouponCelebration, setShowCouponCelebration] = useState(false);
@@ -310,7 +311,7 @@ function CheckoutInner() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'radial-gradient(circle at 12% 8%, #E0F5F9 0%, #F4FAFB 40%, #FFFFFF 100%)', color: '#0F172A', padding: '28px 16px 64px', fontFamily: 'var(--font-sans, Inter, sans-serif)' }}>
+    <div className="checkout-shell" style={{ minHeight: '100vh', background: 'radial-gradient(circle at 12% 8%, #E0F5F9 0%, #F4FAFB 40%, #FFFFFF 100%)', color: '#0F172A', padding: '12px 16px', fontFamily: 'var(--font-sans, Inter, sans-serif)', display: 'flex', alignItems: 'center', boxSizing: 'border-box' }}>
       <style>{`
         @keyframes couponBurst {
           0% { opacity: 0; transform: scale(0.86) translateY(8px); }
@@ -322,38 +323,131 @@ function CheckoutInner() {
           0% { opacity: 1; transform: translate(0, 0) scale(1); }
           100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.3); }
         }
+        .checkout-grid {
+          display: grid;
+          grid-template-columns: 1.04fr 0.96fr;
+          gap: 16px;
+          align-items: stretch;
+        }
+        .checkout-form-2col {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 9px;
+        }
+        .checkout-billed-2col {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+          font-size: 0.78rem;
+        }
+        @media (max-width: 960px) {
+          .checkout-shell {
+            display: block !important;
+            padding: 14px 12px 40px !important;
+          }
+          .checkout-grid {
+            grid-template-columns: 1fr !important;
+            gap: 14px !important;
+          }
+        }
+        @media (max-width: 640px) {
+          .checkout-form-2col,
+          .checkout-billed-2col {
+            grid-template-columns: 1fr !important;
+          }
+          .checkout-steps-bar {
+            padding: 8px 10px !important;
+            gap: 6px !important;
+          }
+          .checkout-step-label {
+            font-size: 0.68rem !important;
+          }
+          .checkout-card {
+            padding: 16px 14px !important;
+            border-radius: 16px !important;
+          }
+        }
       `}</style>
 
-      <div style={{ maxWidth: '1140px', margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px', flexWrap: 'wrap', gap: '12px' }}>
-          <Link href="/#services" style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', color: '#0B5D6B', fontWeight: 700, fontSize: '0.88rem', textDecoration: 'none' }}>
-            <ArrowLeft size={16} /> Back to Services
+      <div style={{ maxWidth: '1160px', width: '100%', margin: '0 auto' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '10px' }}>
+          <Link href="/#services" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#0B5D6B', fontWeight: 700, fontSize: '0.82rem', textDecoration: 'none' }}>
+            <ArrowLeft size={15} /> Back to Services
           </Link>
-          <img src="/assets/sapcod_logo.png" alt="SapCod Innovation Lab" style={{ height: '34px' }} />
+          <img src="/assets/sapcod_logo.png" alt="SapCod Innovation Lab" style={{ height: '28px' }} />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))', gap: '24px', alignItems: 'start' }}>
+        {/* 3-Step Checkout Progress Bar */}
+        <div
+          className="checkout-steps-bar"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            padding: '7px 14px',
+            borderRadius: '10px',
+            background: '#FFFFFF',
+            border: '1px solid #D5E9EE',
+            marginBottom: '12px',
+            flexWrap: 'wrap',
+          }}
+        >
+          {[
+            { num: '1', label: 'Select Service & Details', active: true },
+            { num: '2', label: 'Secure Gateway Payment', active: false },
+            { num: '3', label: 'Confirmed & Receipt', active: false },
+          ].map((s, idx) => (
+            <React.Fragment key={s.num}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span
+                  style={{
+                    width: '20px',
+                    height: '20px',
+                    borderRadius: '50%',
+                    display: 'grid',
+                    placeItems: 'center',
+                    fontSize: '0.68rem',
+                    fontWeight: 800,
+                    background: s.active ? '#0B5D6B' : '#E2ECEF',
+                    color: s.active ? '#FFFFFF' : '#475569',
+                  }}
+                >
+                  {s.num}
+                </span>
+                <span className="checkout-step-label" style={{ fontSize: '0.74rem', fontWeight: s.active ? 800 : 600, color: s.active ? '#0B5D6B' : '#64748B' }}>
+                  {s.label}
+                </span>
+              </div>
+              {idx < 2 && <div style={{ flex: 1, minWidth: '12px', height: '1px', background: '#CBD5E1' }} />}
+            </React.Fragment>
+          ))}
+        </div>
+
+        <div className="checkout-grid">
           {/* Left: Client Details & Payment Gateway */}
           <form
             onSubmit={handlePayNow}
+            className="checkout-card"
             style={{
               background: '#FFFFFF',
               border: '1px solid #D5E9EE',
-              borderRadius: '20px',
-              padding: '28px',
+              borderRadius: '18px',
+              padding: '18px 20px',
               display: 'flex',
               flexDirection: 'column',
-              gap: '18px',
+              gap: '10px',
               boxShadow: '0 20px 45px -28px rgba(11, 93, 107, 0.22)',
+              minWidth: 0,
             }}
           >
             <div>
-              <span style={{ display: 'inline-block', padding: '4px 11px', borderRadius: '999px', background: '#E6F7FA', color: '#0B5D6B', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.05em' }}>
+              <span style={{ display: 'inline-block', padding: '3px 9px', borderRadius: '999px', background: '#E6F7FA', color: '#0B5D6B', fontSize: '0.64rem', fontWeight: 800, letterSpacing: '0.05em' }}>
                 {paymentLinkData ? `INVOICE PAYMENT LINK • #${paymentLinkData.invoiceRef}` : 'INSTANT SERVICE CHECKOUT'}
               </span>
-              <h1 style={{ margin: '8px 0 4px', fontSize: '1.52rem', fontWeight: 800 }}>Complete Your Order</h1>
-              <p style={{ margin: 0, fontSize: '0.86rem', color: '#475569' }}>
-                Your Client Portal account &amp; project workspace activate automatically right after gateway confirmation.
+              <h1 style={{ margin: '5px 0 2px', fontSize: '1.25rem', fontWeight: 800 }}>Complete Your Order</h1>
+              <p style={{ margin: 0, fontSize: '0.78rem', color: '#475569' }}>
+                Client Portal &amp; workspace activate automatically right after gateway confirmation.
               </p>
             </div>
 
@@ -418,22 +512,22 @@ function CheckoutInner() {
               </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '12px' }}>
+            <div className="checkout-form-2col">
               <div>
-                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '5px' }}>Full Name *</label>
-                <input type="text" required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Your full name" style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #CBD5E1' }} />
+                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, marginBottom: '3px' }}>Full Name *</label>
+                <input type="text" required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Your full name" style={{ width: '100%', padding: '8px 10px', borderRadius: '9px', border: '1px solid #CBD5E1', fontSize: '0.84rem', boxSizing: 'border-box' }} />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '5px' }}>Email Address *</label>
-                <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@company.com" style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #CBD5E1' }} />
+                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, marginBottom: '3px' }}>Email Address *</label>
+                <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@company.com" style={{ width: '100%', padding: '8px 10px', borderRadius: '9px', border: '1px solid #CBD5E1', fontSize: '0.84rem', boxSizing: 'border-box' }} />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '5px' }}>Phone / WhatsApp *</label>
-                <input type="tel" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+91 98765 43210" style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #CBD5E1' }} />
+                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, marginBottom: '3px' }}>Phone / WhatsApp *</label>
+                <input type="tel" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+91 98765 43210" style={{ width: '100%', padding: '8px 10px', borderRadius: '9px', border: '1px solid #CBD5E1', fontSize: '0.84rem', boxSizing: 'border-box' }} />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '5px' }}>Company Name</label>
-                <input type="text" value={form.companyName} onChange={(e) => setForm({ ...form, companyName: e.target.value })} placeholder="Optional" style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #CBD5E1' }} />
+                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, marginBottom: '3px' }}>Company Name</label>
+                <input type="text" value={form.companyName} onChange={(e) => setForm({ ...form, companyName: e.target.value })} placeholder="Optional" style={{ width: '100%', padding: '8px 10px', borderRadius: '9px', border: '1px solid #CBD5E1', fontSize: '0.84rem', boxSizing: 'border-box' }} />
               </div>
             </div>
 
@@ -499,17 +593,48 @@ function CheckoutInner() {
               )}
             </div>
 
+            {/* Coupon Box — Placed just above Proceed to Pay */}
+            {!paymentLinkData && (
+              <div style={{ padding: '9px 11px', borderRadius: '10px', background: '#F4FAFB', border: '1px solid #D5E9EE' }}>
+                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, marginBottom: '4px', color: '#0F172A' }}>Have a Coupon Code?</label>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <div style={{ position: 'relative', flex: 1 }}>
+                    <Tag size={13} color="#475569" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }} />
+                    <input
+                      type="text"
+                      value={couponInput}
+                      onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                      placeholder="Try SAPCOD10"
+                      style={{ width: '100%', padding: '7px 10px 7px 29px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#FFFFFF', fontWeight: 700, fontSize: '0.82rem', textTransform: 'uppercase', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleApplyCoupon}
+                    style={{ padding: '7px 14px', borderRadius: '8px', border: 'none', background: '#0B5D6B', color: '#FFFFFF', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer' }}
+                  >
+                    Apply
+                  </button>
+                </div>
+                {couponMsg && (
+                  <div style={{ marginTop: '4px', fontSize: '0.75rem', fontWeight: 700, color: couponMsg.type === 'ok' ? '#059669' : '#E11D48' }}>
+                    {couponMsg.text}
+                  </div>
+                )}
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={paying || !anyGatewayEnabled}
               style={{
-                padding: '14px 20px',
-                borderRadius: '12px',
+                padding: '12px 16px',
+                borderRadius: '11px',
                 border: 'none',
                 background: 'linear-gradient(135deg, #0B5D6B 0%, #0E7485 100%)',
                 color: '#FFFFFF',
                 fontWeight: 800,
-                fontSize: '0.98rem',
+                fontSize: '0.92rem',
                 cursor: paying || !anyGatewayEnabled ? 'not-allowed' : 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -518,38 +643,39 @@ function CheckoutInner() {
                 boxShadow: '0 12px 26px -12px rgba(11, 93, 107, 0.7)',
               }}
             >
-              <CreditCard size={18} />
+              <CreditCard size={17} />
               {paying ? 'Redirecting to Gateway...' : `Proceed to Pay ${symbol}${finalAmount.toLocaleString('en-IN')} via ${gateway}`}
             </button>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '0.76rem', color: '#475569' }}>
-              <Lock size={13} color="#0B5D6B" />
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '0.72rem', color: '#475569' }}>
+              <Lock size={12} color="#0B5D6B" />
               <span>256-bit Encrypted Checkout • Redirects to {gateway} Payment Page</span>
             </div>
           </form>
 
           {/* Right: Live Client Details Card + Order Summary */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', minWidth: 0 }}>
             {/* Live Client Preview Card above Order Summary */}
             <div
+              className="checkout-card"
               style={{
                 background: '#FFFFFF',
                 border: '1px solid #D5E9EE',
-                borderRadius: '18px',
-                padding: '20px 22px',
+                borderRadius: '16px',
+                padding: '13px 16px',
                 boxShadow: '0 14px 34px -24px rgba(11, 93, 107, 0.18)',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0B5D6B', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#0B5D6B', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
                   Billed To • Live Client Details
                 </span>
-                <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#ECFDF5', color: '#059669' }}>
+                <span style={{ fontSize: '0.66rem', fontWeight: 700, padding: '2px 7px', borderRadius: '999px', background: '#ECFDF5', color: '#059669' }}>
                   Live Sync
                 </span>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.83rem' }}>
+              <div className="checkout-billed-2col">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', borderRadius: '10px', background: '#F4FAFB', border: '1px solid #E2ECEF' }}>
                   <User size={14} color="#0B5D6B" />
                   <div style={{ overflow: 'hidden' }}>
@@ -594,16 +720,19 @@ function CheckoutInner() {
 
             {/* Order Summary Card */}
             <div
+              className="checkout-card"
               style={{
                 background: '#FFFFFF',
                 border: '1px solid #D5E9EE',
-                borderRadius: '20px',
-                padding: '24px',
+                borderRadius: '18px',
+                padding: '16px 18px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '16px',
+                gap: '10px',
                 position: 'relative',
                 overflow: 'hidden',
+                flex: 1,
+                justifyContent: 'space-between',
                 boxShadow: '0 20px 45px -28px rgba(11, 93, 107, 0.22)',
               }}
             >
@@ -716,37 +845,6 @@ function CheckoutInner() {
                   </>
                 )}
               </div>
-
-              {/* Coupon Box */}
-              {!paymentLinkData && (
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '6px' }}>Have a Coupon Code?</label>
-                  <div style={{ display: 'flex', gap: '8px' }}>
-                    <div style={{ position: 'relative', flex: 1 }}>
-                      <Tag size={14} color="#475569" style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)' }} />
-                      <input
-                        type="text"
-                        value={couponInput}
-                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                        placeholder="Try SAPCOD10"
-                        style={{ width: '100%', padding: '9px 12px 9px 32px', borderRadius: '9px', border: '1px solid #CBD5E1', fontWeight: 700, textTransform: 'uppercase' }}
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleApplyCoupon}
-                      style={{ padding: '9px 16px', borderRadius: '9px', border: 'none', background: '#0B5D6B', color: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}
-                    >
-                      Apply
-                    </button>
-                  </div>
-                  {couponMsg && (
-                    <div style={{ marginTop: '6px', fontSize: '0.8rem', fontWeight: 700, color: couponMsg.type === 'ok' ? '#059669' : '#E11D48' }}>
-                      {couponMsg.text}
-                    </div>
-                  )}
-                </div>
-              )}
 
               <div style={{ borderTop: '1px solid #E2ECEF', paddingTop: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.88rem', color: '#475569' }}>

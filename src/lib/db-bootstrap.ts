@@ -1148,6 +1148,89 @@ export async function ensureCoreDatabaseReady(force = false): Promise<boolean> {
         console.warn('[Core DB Bootstrap] User check/seed warning:', seedErr);
       }
 
+      // Ensure Partner & Affiliate tables exist
+      await safeExecute(
+        `CREATE TABLE IF NOT EXISTS "Partner" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "fullName" TEXT NOT NULL,
+          "email" TEXT NOT NULL,
+          "phone" TEXT,
+          "companyName" TEXT,
+          "website" TEXT,
+          "passwordHash" TEXT NOT NULL,
+          "partnerCode" TEXT NOT NULL,
+          "status" TEXT NOT NULL DEFAULT 'ACTIVE',
+          "commissionRate" REAL NOT NULL DEFAULT 15,
+          "payoutMethod" TEXT NOT NULL DEFAULT 'UPI',
+          "payoutDetails" TEXT,
+          "totalEarnings" REAL NOT NULL DEFAULT 0,
+          "pendingPayout" REAL NOT NULL DEFAULT 0,
+          "paidOut" REAL NOT NULL DEFAULT 0,
+          "lastLogin" DATETIME,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );`,
+        'Create Partner'
+      );
+      await safeExecute(`CREATE UNIQUE INDEX IF NOT EXISTS "Partner_email_key" ON "Partner"("email");`, 'Partner email idx');
+      await safeExecute(`CREATE UNIQUE INDEX IF NOT EXISTS "Partner_partnerCode_key" ON "Partner"("partnerCode");`, 'Partner code idx');
+
+      await safeExecute(
+        `CREATE TABLE IF NOT EXISTS "PartnerEvent" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "partnerId" TEXT NOT NULL,
+          "eventType" TEXT NOT NULL,
+          "sourceUrl" TEXT,
+          "landingPage" TEXT,
+          "ipAddress" TEXT,
+          "userAgent" TEXT,
+          "deviceType" TEXT,
+          "browser" TEXT,
+          "os" TEXT,
+          "country" TEXT,
+          "campaignTag" TEXT,
+          "materialId" TEXT,
+          "conversionAmount" REAL NOT NULL DEFAULT 0,
+          "commissionAmount" REAL NOT NULL DEFAULT 0,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY ("partnerId") REFERENCES "Partner"("id") ON DELETE CASCADE ON UPDATE CASCADE
+        );`,
+        'Create PartnerEvent'
+      );
+
+      await safeExecute(
+        `CREATE TABLE IF NOT EXISTS "PartnerPromoMaterial" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "title" TEXT NOT NULL,
+          "description" TEXT,
+          "category" TEXT NOT NULL DEFAULT 'General',
+          "sizeLabel" TEXT NOT NULL DEFAULT '1200x628',
+          "imageUrl" TEXT NOT NULL,
+          "targetPath" TEXT NOT NULL DEFAULT '/',
+          "ctaText" TEXT NOT NULL DEFAULT 'Explore SapCod',
+          "isActive" INTEGER NOT NULL DEFAULT 1,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );`,
+        'Create PartnerPromoMaterial'
+      );
+
+      await safeExecute(
+        `CREATE TABLE IF NOT EXISTS "PartnerPayout" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "partnerId" TEXT NOT NULL,
+          "amount" REAL NOT NULL,
+          "status" TEXT NOT NULL DEFAULT 'REQUESTED',
+          "method" TEXT NOT NULL DEFAULT 'UPI',
+          "payoutDetails" TEXT,
+          "referenceNote" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY ("partnerId") REFERENCES "Partner"("id") ON DELETE CASCADE ON UPDATE CASCADE
+        );`,
+        'Create PartnerPayout'
+      );
+
       isCoreBootstrapped = true;
       return true;
     } catch (err: any) {

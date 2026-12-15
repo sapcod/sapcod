@@ -6,6 +6,13 @@ import fs from 'fs';
 
 export const OFFICIAL_ADMIN_EMAIL = 'sapcod.com@gmail.com';
 
+export interface EmailAttachment {
+  filename: string;
+  content: string;
+  encoding?: 'base64' | 'utf-8';
+  contentType?: string;
+}
+
 export interface EmailOptions {
   to: string;
   subject: string;
@@ -13,6 +20,8 @@ export interface EmailOptions {
   text?: string;
   replyTo?: string;
   badge?: string;
+  rawHtml?: boolean;
+  customAttachments?: EmailAttachment[];
 }
 
 function getEmailTransporter() {
@@ -67,6 +76,8 @@ export async function sendBrandedEmail({
   text,
   replyTo,
   badge = 'Official Notification',
+  rawHtml = false,
+  customAttachments = [],
 }: EmailOptions) {
   const fromEmail = process.env.SMTP_USER || OFFICIAL_ADMIN_EMAIL;
   const legalCompanyName = 'SapCod Innovation Lab';
@@ -76,16 +87,27 @@ export async function sendBrandedEmail({
   const logoPath = path.join(process.cwd(), 'public', 'assets', 'sapcod_logo.png');
   const hasLocalLogo = fs.existsSync(logoPath);
 
-  const attachments: Array<{ filename: string; path: string; cid: string }> = [];
+  const attachments: Array<{ filename: string; path?: string; cid?: string; content?: string; encoding?: string; contentType?: string }> = [];
   let logoImgSrc = `${siteUrl}/assets/sapcod_logo.png`;
 
-  if (hasLocalLogo) {
+  if (!rawHtml && hasLocalLogo) {
     attachments.push({
       filename: 'sapcod_logo.png',
       path: logoPath,
       cid: 'sapcod-logo@cid',
     });
     logoImgSrc = 'cid:sapcod-logo@cid';
+  }
+
+  for (const att of customAttachments) {
+    if (att?.filename && att?.content) {
+      attachments.push({
+        filename: att.filename,
+        content: att.content,
+        encoding: att.encoding || 'base64',
+        contentType: att.contentType,
+      });
+    }
   }
 
   const brandedTemplate = `
@@ -160,7 +182,7 @@ export async function sendBrandedEmail({
       from: fromHeader,
       to,
       subject,
-      html: brandedTemplate,
+      html: rawHtml ? html : brandedTemplate,
       text: text || htmlToPlainText(html, subject),
       replyTo: replyTo || OFFICIAL_ADMIN_EMAIL,
       attachments: attachments.length > 0 ? attachments : undefined,

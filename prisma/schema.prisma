@@ -1107,6 +1107,93 @@ model AcquisitionAutopilotCampaign {
   @@index([createdAt])
 }
 
+// ==========================================
+// 11. PARTNER & AFFILIATE PROGRAM
+// ==========================================
+
+model Partner {
+  id             String   @id @default(uuid())
+  fullName       String
+  email          String   @unique
+  phone          String?
+  companyName    String?
+  website        String?
+  passwordHash   String
+  partnerCode    String   @unique
+  status         String   @default("ACTIVE") // "PENDING", "ACTIVE", "SUSPENDED"
+  commissionRate Float    @default(15)
+  payoutMethod   String   @default("UPI") // "UPI", "BANK_TRANSFER", "PAYPAL"
+  payoutDetails  String?
+  totalEarnings  Float    @default(0)
+  pendingPayout  Float    @default(0)
+  paidOut        Float    @default(0)
+  lastLogin      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  events  PartnerEvent[]
+  payouts PartnerPayout[]
+
+  @@index([partnerCode])
+  @@index([status])
+}
+
+model PartnerEvent {
+  id               String   @id @default(uuid())
+  partnerId        String
+  partner          Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  eventType        String   // "IMPRESSION", "CLICK", "CONVERSION"
+  sourceUrl        String?
+  landingPage      String?
+  ipAddress        String?
+  userAgent        String?
+  deviceType       String?  // "Desktop", "Mobile", "Tablet"
+  browser          String?
+  os               String?
+  country          String?
+  campaignTag      String?
+  materialId       String?
+  conversionAmount Float    @default(0)
+  commissionAmount Float    @default(0)
+  createdAt        DateTime @default(now())
+
+  @@index([partnerId])
+  @@index([eventType])
+  @@index([createdAt])
+}
+
+model PartnerPromoMaterial {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  category    String   @default("General")
+  sizeLabel   String   @default("1200x628")
+  imageUrl    String
+  targetPath  String   @default("/")
+  ctaText     String   @default("Explore SapCod")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+model PartnerPayout {
+  id            String   @id @default(uuid())
+  partnerId     String
+  partner       Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  amount        Float
+  status        String   @default("REQUESTED") // "REQUESTED", "APPROVED", "PAID", "REJECTED"
+  method        String   @default("UPI")
+  payoutDetails String?
+  referenceNote String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([partnerId])
+  @@index([status])
+}
+
 
 
 

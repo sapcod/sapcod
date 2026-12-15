@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Layers } from 'lucide-react';
 import { StatisticsIcon, SecurityShieldIcon, TrendUpIcon } from './AttachedIcons';
@@ -94,6 +94,48 @@ const TERMINAL_SCRIPT: TerminalScriptStep[] = [
 
 export default function Hero({ onOpenQuote }: HeroProps) {
   const heroSectionRef = useRef<HTMLElement>(null);
+  const [typedText, setTypedText] = useState('FinTech SaaS');
+
+  useEffect(() => {
+    const words = ['FinTech SaaS', 'SEBI RA/IA Tech', 'Algo Trading', 'AI Automation'];
+    let wordIdx = 0;
+    let charIdx = words[0].length;
+    let isDeleting = false;
+    let timeoutId: ReturnType<typeof setTimeout>;
+
+    const tick = () => {
+      const current = words[wordIdx];
+      if (!isDeleting) {
+        if (charIdx < current.length) {
+          charIdx++;
+          setTypedText(current.slice(0, charIdx));
+          timeoutId = setTimeout(tick, 75);
+        } else {
+          timeoutId = setTimeout(() => {
+            isDeleting = true;
+            tick();
+          }, 1800);
+        }
+      } else {
+        if (charIdx > 0) {
+          charIdx--;
+          setTypedText(current.slice(0, charIdx));
+          timeoutId = setTimeout(tick, 42);
+        } else {
+          isDeleting = false;
+          wordIdx = (wordIdx + 1) % words.length;
+          timeoutId = setTimeout(tick, 220);
+        }
+      }
+    };
+
+    timeoutId = setTimeout(() => {
+      isDeleting = true;
+      tick();
+    }, 1800);
+
+    return () => clearTimeout(timeoutId);
+  }, []);
   const terminalBodyRef = useRef<HTMLDivElement>(null);
   const terminalRef = useRef<HTMLDivElement>(null);
   const card1Ref = useRef<HTMLDivElement>(null);
@@ -258,7 +300,27 @@ export default function Hero({ onOpenQuote }: HeroProps) {
             </div>
 
             <h1 className="hero-tech-heading">
-              Intelligent <span className="highlight-teal">FinTech SaaS</span> &amp; Research Automation
+              <style>{`
+                @keyframes heroCursorBlink {
+                  0%, 49% { opacity: 1; }
+                  50%, 100% { opacity: 0; }
+                }
+                .hero-typing-cursor {
+                  display: inline-block;
+                  width: 3px;
+                  height: 0.92em;
+                  margin-left: 3px;
+                  vertical-align: -0.08em;
+                  background: currentColor;
+                  animation: heroCursorBlink 0.9s steps(1) infinite;
+                }
+              `}</style>
+              Intelligent{' '}
+              <span className="highlight-teal">
+                {typedText}
+                <span className="hero-typing-cursor" aria-hidden="true" />
+              </span>{' '}
+              &amp; Research Automation
             </h1>
 
             <p className="hero-tech-desc">

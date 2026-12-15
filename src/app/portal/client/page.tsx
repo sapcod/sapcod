@@ -23,6 +23,7 @@ import { fetchJsonSafe } from '@/lib/fetch-safe';
 import LiveSupportDesk from '@/components/portal/LiveSupportDesk';
 import { openPrintableInvoice } from '@/components/portal/AdminCrmWorkspace';
 import { PortalBarChart, PortalPieChart } from '@/components/portal/PortalCharts';
+import PortalPageHeader from '@/components/portal/PortalPageHeader';
 import { DEFAULT_SERVICE_PRICING, getServiceCapabilities } from '@/lib/pricing-data';
 
 interface MilestoneItem {
@@ -384,34 +385,7 @@ export default function ClientPortalPage() {
       </aside>
 
       {/* Main Content */}
-      <main style={{ flex: 1, padding: '26px 28px', maxWidth: '1220px' }}>
-        {/* Top Bar */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '22px' }}>
-          <div>
-            <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800 }}>
-              {navItems.find((n) => n.id === activeTab)?.label}
-            </h1>
-            <p style={{ margin: '4px 0 0', fontSize: '0.88rem', color: 'var(--portal-text-muted)' }}>
-              Welcome, <strong>{user?.fullName || 'Client'}</strong> • Everything stays updated in real time with our team.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setActiveTab('quotes')}
-            style={{
-              padding: '9px 16px',
-              borderRadius: '10px',
-              border: 'none',
-              background: '#0B5D6B',
-              color: '#FFFFFF',
-              fontWeight: 700,
-              fontSize: '0.84rem',
-              cursor: 'pointer',
-            }}
-          >
-            + Request New Service
-          </button>
-        </div>
+      <main style={{ flex: 1, minWidth: 0, width: '100%', padding: '24px 28px', alignSelf: 'stretch', minHeight: '100vh', boxSizing: 'border-box' }}>
 
         {notice && (
           <div
@@ -435,11 +409,137 @@ export default function ClientPortalPage() {
           </div>
         ) : (
           <>
+            {activeTab !== 'dashboard' && (() => {
+              const avgProgress = projects.length
+                ? Math.round(projects.reduce((acc, p) => acc + (p.progressPct || 0), 0) / projects.length)
+                : 0;
+              const clientMetaMap: Record<Exclude<ClientTab, 'dashboard'>, { badge: string; title: string; description: string; tips: string[]; stats: Array<{ label: string; value: string | number; subtext?: string; accent?: string }> }> = {
+                projects: {
+                  badge: 'DELIVERY • LIVE MILESTONES',
+                  title: 'Your Active Projects & Engineering Progress',
+                  description: 'Track real-time sprint progress, staging/production links, milestone completions, and architect updates for every active engagement.',
+                  tips: ['Live milestone checklist', 'Direct staging & production links', 'Synced with engineering team'],
+                  stats: [
+                    { label: 'Active Projects', value: projects.length, subtext: 'In your workspace', accent: '#0B5D6B' },
+                    { label: 'Avg Progress', value: `${avgProgress}%`, subtext: 'Across all projects', accent: '#059669' },
+                    { label: 'Booked Calls', value: appointments.length, subtext: 'Discovery & reviews', accent: '#0369A1' },
+                    { label: 'Pending Invoices', value: pendingInvoices.length, subtext: `${paidInvoices.length} paid`, accent: pendingInvoices.length > 0 ? '#E11D48' : '#059669' },
+                  ],
+                },
+                invoices: {
+                  badge: 'BILLING • INVOICES & RECEIPTS',
+                  title: 'Invoices, Online Payments & Downloadable Receipts',
+                  description: 'Pay pending invoices securely via Razorpay or Cashfree and download official GST-ready receipts anytime.',
+                  tips: ['Instant PAID status sync', 'Supports UPI, Cards & Netbanking', 'Print or save PDF invoices'],
+                  stats: [
+                    { label: 'Total Invoices', value: invoices.length, subtext: 'All billing records', accent: '#0B5D6B' },
+                    { label: 'Paid Invoices', value: paidInvoices.length, subtext: 'Verified & settled', accent: '#059669' },
+                    { label: 'Pending Invoices', value: pendingInvoices.length, subtext: 'Ready to pay online', accent: pendingInvoices.length > 0 ? '#E11D48' : '#059669' },
+                    { label: 'Active Projects', value: projects.length, subtext: 'Linked scopes', accent: '#0369A1' },
+                  ],
+                },
+                support: {
+                  badge: 'DIRECT HELP DESK • LIVE CHAT',
+                  title: 'Direct Engineering & Account Support Chat',
+                  description: 'Message your dedicated SapCod Solutions Architect and support desk directly for quick updates, revisions, or technical help.',
+                  tips: ['Fast response SLA', 'Full message history saved', 'Instant team notifications'],
+                  stats: [
+                    { label: 'Support Status', value: 'ONLINE', subtext: 'Direct desk ready', accent: '#059669' },
+                    { label: 'Active Projects', value: projects.length, subtext: 'Covered by support', accent: '#0B5D6B' },
+                    { label: 'Submitted Quotes', value: quotes.length, subtext: 'Scoped requests', accent: '#0369A1' },
+                    { label: 'Booked Meetings', value: appointments.length, subtext: 'Scheduled calls', accent: '#6D28D9' },
+                  ],
+                },
+                quotes: {
+                  badge: 'PROPOSALS • REQUESTED SERVICES',
+                  title: 'Your Service Requests, Deliverables & Proposals',
+                  description: 'Review every service you requested along with complete deliverables, capabilities included, and architect proposal status.',
+                  tips: ['See full "What You Get" & "What You Can Do"', 'Track Architect review status', 'Approve or discuss on a call'],
+                  stats: [
+                    { label: 'Submitted Quotes', value: quotes.length, subtext: 'Total requests', accent: '#0B5D6B' },
+                    { label: 'Approved / Active', value: quotes.filter((q) => q.status === 'APPROVED').length, subtext: 'Converted to projects', accent: '#059669' },
+                    { label: 'Under Review', value: quotes.filter((q) => q.status !== 'APPROVED').length, subtext: 'Architect scoping', accent: '#0369A1' },
+                    { label: 'Active Projects', value: projects.length, subtext: 'Live workspaces', accent: '#6D28D9' },
+                  ],
+                },
+                profile: {
+                  badge: 'ACCOUNT • PROFILE & SECURITY',
+                  title: 'Your Profile, Company Info & Password Settings',
+                  description: 'Keep your contact details, company information, and portal login password up to date.',
+                  tips: ['Update name, phone & company', 'Change portal password anytime', 'Changes sync across invoices'],
+                  stats: [
+                    { label: 'Account Role', value: 'CLIENT', subtext: user?.email || '', accent: '#0B5D6B' },
+                    { label: 'Projects', value: projects.length, subtext: 'Active workspaces', accent: '#059669' },
+                    { label: 'Invoices', value: invoices.length, subtext: `${paidInvoices.length} paid`, accent: '#0369A1' },
+                    { label: 'Quotes', value: quotes.length, subtext: 'Submitted briefs', accent: '#6D28D9' },
+                  ],
+                },
+              };
+              const meta = clientMetaMap[activeTab];
+              return (
+                <PortalPageHeader
+                  {...meta}
+                  actions={
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('quotes')}
+                      style={{
+                        padding: '8px 14px',
+                        borderRadius: '9px',
+                        border: 'none',
+                        background: '#45C4D6',
+                        color: '#071015',
+                        fontWeight: 800,
+                        fontSize: '0.78rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      + Request New Service
+                    </button>
+                  }
+                />
+              );
+            })()}
+
             {/* 1. DASHBOARD */}
             {activeTab === 'dashboard' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                <div
+                  style={{
+                    padding: '20px 24px',
+                    borderRadius: '16px',
+                    background: 'linear-gradient(135deg, #0B5D6B 0%, #0F172A 100%)',
+                    color: '#FFFFFF',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: '14px',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#45C4D6', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                      CLIENT WORKSPACE • LIVE SYNC
+                    </div>
+                    <h2 style={{ margin: '4px 0 6px', fontSize: '1.28rem', fontWeight: 900 }}>
+                      Welcome, {user?.fullName || 'Client'}!
+                    </h2>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: '#CBD5E1' }}>
+                      {projects.length} Active Projects • {paidInvoices.length} Paid Invoices • {pendingInvoices.length} Pending • {appointments.length} Booked Calls
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button type="button" onClick={() => setActiveTab('projects')} style={{ padding: '8px 14px', borderRadius: '9px', border: 'none', background: '#45C4D6', color: '#071015', fontWeight: 800, fontSize: '0.78rem', cursor: 'pointer' }}>
+                      Track Projects
+                    </button>
+                    <button type="button" onClick={() => setActiveTab('support')} style={{ padding: '8px 14px', borderRadius: '9px', border: '1px solid rgba(255,255,255,0.28)', background: 'transparent', color: '#FFFFFF', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
+                      Live Support
+                    </button>
+                  </div>
+                </div>
+
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
-                  <div className="portal-card" style={{ padding: '18px', borderRadius: '14px' }}>
+                  <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', borderTop: '3px solid #0B5D6B' }}>
                     <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--portal-text-muted)' }}>ACTIVE PROJECTS</div>
                     <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#0B5D6B', margin: '4px 0' }}>{projects.length}</div>
                     <button type="button" onClick={() => setActiveTab('projects')} style={{ background: 'none', border: 'none', padding: 0, color: '#0B5D6B', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
@@ -447,7 +547,7 @@ export default function ClientPortalPage() {
                     </button>
                   </div>
 
-                  <div className="portal-card" style={{ padding: '18px', borderRadius: '14px' }}>
+                  <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', borderTop: '3px solid #E11D48' }}>
                     <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--portal-text-muted)' }}>PENDING INVOICES</div>
                     <div style={{ fontSize: '1.8rem', fontWeight: 800, color: pendingInvoices.length > 0 ? '#E11D48' : '#059669', margin: '4px 0' }}>
                       {pendingInvoices.length}
@@ -457,7 +557,7 @@ export default function ClientPortalPage() {
                     </button>
                   </div>
 
-                  <div className="portal-card" style={{ padding: '18px', borderRadius: '14px' }}>
+                  <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', borderTop: '3px solid #45C4D6' }}>
                     <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--portal-text-muted)' }}>SUBMITTED QUOTES</div>
                     <div style={{ fontSize: '1.8rem', fontWeight: 800, margin: '4px 0' }}>{quotes.length}</div>
                     <button type="button" onClick={() => setActiveTab('quotes')} style={{ background: 'none', border: 'none', padding: 0, color: '#0B5D6B', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
@@ -465,7 +565,7 @@ export default function ClientPortalPage() {
                     </button>
                   </div>
 
-                  <div className="portal-card" style={{ padding: '18px', borderRadius: '14px' }}>
+                  <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', borderTop: '3px solid #059669' }}>
                     <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--portal-text-muted)' }}>DIRECT SUPPORT</div>
                     <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#059669', margin: '10px 0 6px' }}>● Live Chat Ready</div>
                     <button type="button" onClick={() => setActiveTab('support')} style={{ background: 'none', border: 'none', padding: 0, color: '#0B5D6B', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>

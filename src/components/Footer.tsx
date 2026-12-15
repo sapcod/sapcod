@@ -179,6 +179,9 @@ export default function Footer() {
                 <Link href="/#contact">Connect With Us</Link>
               </li>
               <li>
+                <Link href="/partner-with-us">Partner With Us</Link>
+              </li>
+              <li>
                 <Link href="/portal/login">Login</Link>
               </li>
             </ul>

@@ -26,57 +26,58 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
   const [isVisible, setIsVisible] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
 
-  const dismiss = (remember = false) => {
+  const dismiss = () => {
     setIsClosing(true);
-    if (remember && typeof window !== 'undefined') {
-      localStorage.setItem('sapcod_promo_dismissed', String(Date.now()));
-    }
     setTimeout(() => {
       setIsVisible(false);
       setIsClosing(false);
-    }, 280);
+    }, 380);
   };
 
   useEffect(() => {
+    let openTimer: ReturnType<typeof setTimeout> | null = null;
+    let closeTimer: ReturnType<typeof setTimeout> | null = null;
+    let loopTimer: ReturnType<typeof setInterval> | null = null;
+    let isMounted = true;
+
+    const fetchAndShowBanner = () => {
+      fetch(`/api/popups?ts=${Date.now()}`, { cache: 'no-store' })
+        .then((res) => res.json())
+        .then((data) => {
+          if (!isMounted || !data?.success || !data?.popup || !data.popup.isActive) return;
+          setPopup(data.popup);
+          setIsClosing(false);
+          setIsVisible(true);
+
+          if (closeTimer) clearTimeout(closeTimer);
+          // Smoothly auto-close after 5 seconds
+          closeTimer = setTimeout(() => {
+            if (isMounted) dismiss();
+          }, 5000);
+        })
+        .catch(() => {});
+    };
+
     const isPreview =
       typeof window !== 'undefined' &&
       (window.location.search.includes('preview_promo') || window.location.hash.includes('preview-promo'));
 
-    if (!isPreview && typeof window !== 'undefined') {
-      const dismissedAt = localStorage.getItem('sapcod_promo_dismissed');
-      if (dismissedAt && Date.now() - parseInt(dismissedAt, 10) < 24 * 60 * 60 * 1000) {
-        return;
-      }
-    }
+    // First appearance: 5 seconds after page load/refresh
+    openTimer = setTimeout(() => {
+      if (!isMounted) return;
+      fetchAndShowBanner();
 
-    let openTimer: ReturnType<typeof setTimeout> | null = null;
-    let closeTimer: ReturnType<typeof setTimeout> | null = null;
-    let isMounted = true;
-
-    fetch('/api/popups')
-      .then((res) => res.json())
-      .then((data) => {
-        if (!isMounted || !data?.success || !data?.popup || !data.popup.isActive) return;
-        setPopup(data.popup);
-
-        // Open 5 seconds after website opens
-        const openDelay = isPreview ? 300 : 5000;
-        openTimer = setTimeout(() => {
-          if (!isMounted) return;
-          setIsVisible(true);
-
-          // Auto-close after 5 seconds
-          closeTimer = setTimeout(() => {
-            if (isMounted) dismiss(false);
-          }, 5000);
-        }, openDelay);
-      })
-      .catch(() => {});
+      // Repeat every 2 minutes (120,000 ms) continuously
+      loopTimer = setInterval(() => {
+        if (isMounted) fetchAndShowBanner();
+      }, 120000);
+    }, isPreview ? 300 : 5000);
 
     return () => {
       isMounted = false;
       if (openTimer) clearTimeout(openTimer);
       if (closeTimer) clearTimeout(closeTimer);
+      if (loopTimer) clearInterval(loopTimer);
     };
   }, []);
 
@@ -88,7 +89,7 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
     .filter(Boolean);
 
   const handleCta = () => {
-    dismiss(true);
+    dismiss();
     if (popup.ctaLink === '#appointment' && onOpenAppointment) {
       onOpenAppointment();
     } else if (popup.ctaLink === '#quote' && onOpenQuote) {
@@ -101,7 +102,7 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
       role="dialog"
       aria-modal="true"
       aria-label={popup.title}
-      onClick={() => dismiss(true)}
+      onClick={dismiss}
       style={{
         position: 'fixed',
         inset: 0,
@@ -113,12 +114,12 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
         justifyContent: 'center',
         padding: '16px',
         opacity: isClosing ? 0 : 1,
-        transition: 'opacity 0.28s ease',
+        transition: 'opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
       }}
     >
       <style>{`
         @keyframes promoPopIn {
-          0% { opacity: 0; transform: translateY(18px) scale(0.95); }
+          0% { opacity: 0; transform: translateY(22px) scale(0.94); }
           100% { opacity: 1; transform: translateY(0) scale(1); }
         }
         @keyframes promoBarShrink {
@@ -137,15 +138,16 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
           borderRadius: '20px',
           overflow: 'hidden',
           boxShadow: '0 28px 64px -18px rgba(11, 93, 107, 0.35)',
-          animation: isClosing ? 'none' : 'promoPopIn 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
-          transform: isClosing ? 'translateY(12px) scale(0.97)' : 'none',
-          transition: 'transform 0.28s ease',
+          animation: isClosing ? 'none' : 'promoPopIn 0.45s cubic-bezier(0.16, 1, 0.3, 1)',
+          opacity: isClosing ? 0 : 1,
+          transform: isClosing ? 'translateY(16px) scale(0.95)' : 'translateY(0) scale(1)',
+          transition: 'opacity 0.38s ease, transform 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
           fontFamily: 'var(--font-sans, Inter, sans-serif)',
         }}
       >
         <button
           type="button"
-          onClick={() => dismiss(true)}
+          onClick={dismiss}
           aria-label="Close promotional banner"
           style={{
             position: 'absolute',
@@ -242,7 +244,7 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
             ) : (
               <Link
                 href={popup.ctaLink || '/checkout'}
-                onClick={() => dismiss(true)}
+                onClick={dismiss}
                 style={{
                   padding: '11px 20px',
                   borderRadius: '10px',

@@ -51,8 +51,8 @@ export const DEFAULT_SERVICE_PRICING: Record<string, ServicePriceItem> = {
   'web-saas-development': {
     serviceSlug: 'web-saas-development',
     serviceName: 'Next-Gen Web & Micro-SaaS MVP Development',
-    startingPriceUsd: 1299,
-    startingPriceInr: 99000,
+    startingPriceUsd: 599,
+    startingPriceInr: 49999,
     billingModel: 'MVP Package (Milestone Based)',
     priceNote: 'Complete production-grade web application or SaaS MVP with fast load times and clean code. Final cost and timeline adapt to your exact feature scope. Urgent fast-track delivery is available for priority launches.',
     includedFeatures: [
@@ -81,8 +81,8 @@ export const DEFAULT_SERVICE_PRICING: Record<string, ServicePriceItem> = {
   'custom-core-software': {
     serviceSlug: 'custom-core-software',
     serviceName: 'Custom Core Software & Enterprise IT',
-    startingPriceUsd: 2499,
-    startingPriceInr: 195000,
+    startingPriceUsd: 2999,
+    startingPriceInr: 249999,
     billingModel: 'Milestone Architecture',
     priceNote: 'Tailor-made business software, bespoke ERP/CRM systems, and custom automated tools. 100% flexible scope and pricing based on your operational workflow. Urgent sprint delivery available.',
     includedFeatures: [
@@ -111,8 +111,8 @@ export const DEFAULT_SERVICE_PRICING: Record<string, ServicePriceItem> = {
   'ai-integration-agents': {
     serviceSlug: 'ai-integration-agents',
     serviceName: 'Applied AI & Autonomous Multi-Agent Workflows',
-    startingPriceUsd: 1999,
-    startingPriceInr: 160000,
+    startingPriceUsd: 899,
+    startingPriceInr: 69999,
     billingModel: 'Implementation Package',
     priceNote: 'Smart AI assistants, autonomous workflow agents, and private document search bots. Custom-tailored to your exact business use case with variable scope. Urgent delivery sprints available.',
     includedFeatures: [
@@ -141,8 +141,8 @@ export const DEFAULT_SERVICE_PRICING: Record<string, ServicePriceItem> = {
   'auto-trading-strategy': {
     serviceSlug: 'auto-trading-strategy',
     serviceName: 'FinTech & Algorithmic Trading Suite',
-    startingPriceUsd: 1499,
-    startingPriceInr: 120000,
+    startingPriceUsd: 499,
+    startingPriceInr: 39999,
     billingModel: 'Strategy Package',
     priceNote: 'Automated trading software, broker API bridges, and real-time risk safeguards. Scope and pricing adjust to your strategy rules and broker count. Expedited same-week setup available for priority cases.',
     includedFeatures: [
@@ -171,8 +171,8 @@ export const DEFAULT_SERVICE_PRICING: Record<string, ServicePriceItem> = {
   'workflow-automation': {
     serviceSlug: 'workflow-automation',
     serviceName: 'Business Process & Workflow Automation',
-    startingPriceUsd: 999,
-    startingPriceInr: 79000,
+    startingPriceUsd: 399,
+    startingPriceInr: 29999,
     billingModel: 'Turnkey Implementation',
     priceNote: 'Automate repetitive tasks across sales, marketing, billing, and customer support. Fully tailored to your current software stack. Urgent rollout available within days for pressing bottlenecks.',
     includedFeatures: [
@@ -201,8 +201,8 @@ export const DEFAULT_SERVICE_PRICING: Record<string, ServicePriceItem> = {
   'digital-marketing-branding': {
     serviceSlug: 'digital-marketing-branding',
     serviceName: 'AI Growth Marketing, GEO & Branding',
-    startingPriceUsd: 799,
-    startingPriceInr: 65000,
+    startingPriceUsd: 399,
+    startingPriceInr: 29999,
     billingModel: 'Monthly / Campaign Retainer',
     priceNote: 'Generative Engine Optimization (GEO) to get recommended on ChatGPT and Perplexity, technical SEO, and brand design. Packages scale up or down with your growth targets.',
     includedFeatures: [

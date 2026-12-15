@@ -6,19 +6,19 @@
 
 .sapcod-footer-v2 {
     position: relative;
-    background-color: #FFFFFF;
+    background: linear-gradient(180deg, #F8FCFD 0%, #FFFFFF 28%);
     color: #475569;
     overflow: hidden;
     isolation: isolate;
-    border-top: 1px solid #E2ECEF;
+    border-top: 2px solid #C5ECF2;
     transition: background-color 0.25s ease;
     font-family: var(--font-primary, 'Open Sans', sans-serif);
 }
 
 [data-theme="dark"] .sapcod-footer-v2 {
-    background-color: #060D11;
+    background: linear-gradient(180deg, #09161D 0%, #060D11 35%);
     color: #94a3b8;
-    border-top-color: rgba(69, 196, 214, 0.16);
+    border-top-color: rgba(69, 196, 214, 0.25);
 }
 
 /* Background elements */
@@ -32,7 +32,7 @@
 .sapcod-footer-v2 .footer-container {
     position: relative;
     z-index: 1;
-    max-width: 1240px;
+    max-width: 1340px;
     margin: 0 auto;
     padding: 0 24px;
 }
@@ -143,9 +143,9 @@
 /* ===== Main Footer Grid ===== */
 .footer-v2-main {
     display: grid;
-    grid-template-columns: 1.4fr 0.9fr 1fr 1fr 0.95fr;
-    gap: 36px;
-    padding: 56px 0 48px;
+    grid-template-columns: 1.15fr 0.82fr 1.2fr 1.12fr 0.95fr;
+    gap: 24px;
+    padding: 52px 0 44px;
 }
 
 /* ===== Company Column ===== */
@@ -270,7 +270,8 @@
 .footer-v2-links ul li a {
     color: #475569;
     text-decoration: none;
-    font-size: 0.84rem;
+    font-size: 0.81rem;
+    white-space: nowrap;
     transition: color 0.2s ease;
     display: inline-flex;
     align-items: center;
@@ -329,7 +330,23 @@
 .footer-v2-contact ul li a {
     color: #475569;
     text-decoration: none;
+    font-size: 0.81rem;
+    white-space: nowrap;
     transition: color 0.2s;
+}
+
+.footer-v2-accept h4 {
+    font-family: var(--font-code, monospace);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #090d16;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+[data-theme="dark"] .footer-v2-accept h4 {
+    color: #f8fafc;
 }
 
 [data-theme="dark"] .footer-v2-contact ul li a {
@@ -490,27 +507,111 @@
 }
 
 @media (max-width: 640px) {
+    .sapcod-footer-v2 .footer-container {
+        padding: 0 14px;
+    }
+    .footer-v2-cta {
+        padding: 26px 0 20px;
+        gap: 12px;
+    }
+    .footer-v2-cta-left h3 {
+        font-size: 1.18rem;
+        margin-bottom: 4px;
+    }
+    .footer-v2-cta-left p {
+        font-size: 0.78rem;
+        line-height: 1.45;
+    }
+    .footer-v2-newsletter {
+        flex-direction: row;
+        gap: 6px;
+    }
+    .footer-v2-newsletter input {
+        padding: 9px 11px;
+        font-size: 0.78rem;
+        min-width: 0;
+    }
+    .footer-v2-newsletter button {
+        padding: 9px 13px;
+        font-size: 0.78rem;
+    }
     .footer-v2-main {
         grid-template-columns: 1fr 1fr;
-        gap: 20px 10px;
+        gap: 18px 10px;
+        padding: 22px 0 20px;
+    }
+    .footer-v2-company {
+        grid-column: 1 / -1;
+    }
+    .footer-v2-company p {
+        font-size: 0.78rem;
+        line-height: 1.5;
+        margin-bottom: 12px;
+    }
+    .footer-v2-certs {
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+    .footer-v2-cert-badge {
+        padding: 4px 8px;
+        font-size: 0.62rem;
+    }
+    .footer-v2-social a {
+        width: 30px;
+        height: 30px;
+        font-size: 0.78rem;
+    }
+    .footer-v2-links h4,
+    .footer-v2-contact h4,
+    .footer-v2-accept h4 {
+        font-size: 0.7rem;
+        margin-bottom: 10px;
     }
     .footer-v2-links ul li {
-        margin-bottom: 7px;
+        margin-bottom: 6px;
     }
     .footer-v2-links ul li a {
         font-size: 0.71rem;
         white-space: nowrap;
         letter-spacing: -0.01em;
     }
-    .footer-v2-company {
-        grid-column: 1 / -1;
+    .footer-v2-contact ul {
+        margin-bottom: 0;
     }
-    .footer-v2-newsletter {
-        flex-direction: column;
+    .footer-v2-contact ul li {
+        gap: 7px;
+        margin-bottom: 7px;
+        font-size: 0.71rem;
+        line-height: 1.35;
+    }
+    .footer-v2-contact ul li i {
+        font-size: 0.74rem;
+        margin-top: 2px;
+        width: 12px;
+    }
+    .footer-v2-payment {
+        gap: 5px;
+    }
+    .footer-v2-payment .payment-brand-pill {
+        padding: 4px 7px;
+        font-size: 0.65rem;
+        gap: 4px;
+        border-radius: 6px;
     }
     .footer-v2-bottom {
+        padding: 14px 0;
         flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+    }
+    .footer-v2-bottom p,
+    .footer-v2-bottom-links a {
+        font-size: 0.7rem;
+    }
+    .footer-v2-bottom-links {
+        gap: 12px;
+        justify-content: center;
     }
 }
 

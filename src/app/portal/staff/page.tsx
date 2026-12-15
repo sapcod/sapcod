@@ -358,43 +358,6 @@ export default function StaffPortalPage() {
 
       {/* Main Content Area */}
       <main className="portal-main">
-        {/* Header */}
-        <header className="portal-header">
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <h1 className="portal-page-title">
-                {activeDept === 'SUPPORT'
-                  ? 'Support Desk'
-                  : activeDept === 'TEAM_CHAT'
-                    ? 'Team Chat'
-                    : activeDept === 'CLIENT_PROJECTS'
-                      ? 'Client Projects & Milestones'
-                      : activeDept === 'CLIENT_BILLING'
-                        ? 'Client Billing & Invoices'
-                        : `${activeDept.replace(/_/g, ' ')} Workspace`}
-              </h1>
-              <span className="pulse-indicator" style={{ color: '#10b981' }}>
-                <span className="pulse-dot pulse-dot-green"></span>
-                <span>ONLINE</span>
-              </span>
-            </div>
-            <p className="portal-page-subtitle">
-              Staff operations console for task execution, escalation review, and ticket resolution.
-            </p>
-          </div>
-          <div className="portal-user-badge">
-            <div className="portal-avatar" style={{ background: 'linear-gradient(135deg, #0066ff, #2563eb)' }}>
-              {user.fullName.slice(0, 2).toUpperCase()}
-            </div>
-            <div>
-              <div style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--portal-text-main, #fff)' }}>{user.fullName}</div>
-              <div style={{ fontSize: '0.72rem', color: '#38bdf8', textTransform: 'uppercase', fontWeight: 800 }}>
-                {user.escalationLevel || 'SPECIALIST'} • {user.department || activeDept}
-              </div>
-            </div>
-          </div>
-        </header>
-
         {escalationNotice && (
           <div
             style={{
@@ -420,6 +383,46 @@ export default function StaffPortalPage() {
             </button>
           </div>
         )}
+
+        {/* Staff Command Hero Banner */}
+        <div
+          style={{
+            padding: '20px 24px',
+            borderRadius: '16px',
+            background: 'linear-gradient(135deg, #0B5D6B 0%, #0F172A 100%)',
+            color: '#FFFFFF',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '14px',
+            marginBottom: '20px',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#45C4D6', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              STAFF OPERATIONS HUB • {user.department || activeDept} • ONLINE
+            </div>
+            <h1 style={{ margin: '4px 0 6px', fontSize: '1.3rem', fontWeight: 900, color: '#FFFFFF' }}>
+              {activeDept === 'SUPPORT'
+                ? 'Support Desk'
+                : activeDept === 'TEAM_CHAT'
+                  ? 'Team Chat'
+                  : activeDept === 'CLIENT_PROJECTS'
+                    ? 'Client Projects & Milestones'
+                    : activeDept === 'CLIENT_BILLING'
+                      ? 'Client Billing & Invoices'
+                      : `${activeDept.replace(/_/g, ' ')} Workspace`}
+            </h1>
+            <p style={{ margin: 0, fontSize: '0.82rem', color: '#CBD5E1' }}>
+              {deptTasks.length} Active Dept Tasks • {tasks.filter((t) => t.status === 'COMPLETED').length} Completed • {tickets.length} Support Tickets
+            </p>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 14px', borderRadius: '10px', background: 'rgba(255,255,255,0.1)', fontSize: '0.78rem', fontWeight: 700 }}>
+            <span>{user.fullName}</span>
+            <span style={{ color: '#45C4D6' }}>• {user.escalationLevel || 'SPECIALIST'}</span>
+          </div>
+        </div>
 
         {/* Visual Charts & Productivity Metrics */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '16px', marginBottom: '20px' }}>
