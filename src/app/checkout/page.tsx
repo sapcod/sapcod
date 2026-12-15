@@ -24,6 +24,7 @@ function CheckoutInner() {
   const params = useSearchParams();
   const initialSlug = params.get('service') || 'web-saas-development';
   const invoiceRefParam = params.get('invoiceRef') || '';
+  const fromParam = params.get('from') || '';
   const initialCoupon = (params.get('coupon') || '').trim().toUpperCase();
   const rawMonths = Number(params.get('months') || 1);
   const initialMonths = [3, 6, 12].includes(rawMonths) ? rawMonths : 1;
@@ -59,6 +60,37 @@ function CheckoutInner() {
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountAmount: number; description: string } | null>(null);
   const [couponMsg, setCouponMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [showCouponCelebration, setShowCouponCelebration] = useState(false);
+  const [backHref, setBackHref] = useState<string>(() => {
+    if (fromParam.startsWith('/')) return fromParam;
+    if (initialSlug.startsWith('sebi-')) return '/sebi-ra-ia-automation';
+    if (DEFAULT_SERVICE_PRICING[initialSlug]) return `/services/${initialSlug}`;
+    return '/#services';
+  });
+
+  useEffect(() => {
+    if (fromParam.startsWith('/')) {
+      setBackHref(fromParam);
+      return;
+    }
+    try {
+      if (document.referrer) {
+        const refUrl = new URL(document.referrer);
+        if (refUrl.origin === window.location.origin && !refUrl.pathname.startsWith('/checkout')) {
+          setBackHref(`${refUrl.pathname}${refUrl.search}${refUrl.hash}`);
+          return;
+        }
+      }
+    } catch {
+      // ignore invalid referrer
+    }
+    if (selectedSlug.startsWith('sebi-')) {
+      setBackHref('/sebi-ra-ia-automation');
+    } else if (DEFAULT_SERVICE_PRICING[selectedSlug]) {
+      setBackHref(`/services/${selectedSlug}`);
+    } else {
+      setBackHref('/#services');
+    }
+  }, [fromParam, selectedSlug]);
 
   const [paying, setPaying] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -371,8 +403,8 @@ function CheckoutInner() {
 
       <div style={{ maxWidth: '1160px', width: '100%', margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '10px' }}>
-          <Link href="/#services" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#0B5D6B', fontWeight: 700, fontSize: '0.82rem', textDecoration: 'none' }}>
-            <ArrowLeft size={15} /> Back to Services
+          <Link href={backHref} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#0B5D6B', fontWeight: 700, fontSize: '0.82rem', textDecoration: 'none' }}>
+            <ArrowLeft size={15} /> Back to Service
           </Link>
           <img src="/assets/sapcod_logo.png" alt="SapCod Innovation Lab" style={{ height: '28px' }} />
         </div>
