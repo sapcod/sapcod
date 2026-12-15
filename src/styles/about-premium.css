@@ -637,6 +637,19 @@
         grid-template-columns: 1fr;
         gap: 8px;
     }
+    .about-v3-cta {
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+    .btn-about-primary,
+    .btn-about-outline {
+        flex: 1 1 0;
+        justify-content: center;
+        padding: 11px 10px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+        gap: 6px;
+    }
     .about-v3-values {
         grid-template-columns: 1fr;
     }

@@ -1753,22 +1753,26 @@
 @media (max-width: 640px) {
     .fintech-clients-section,
     .fintech-tryit-section {
-        padding: 56px 0;
+        padding: 44px 0;
+    }
+    .fintech-tryit-section .container {
+        padding-left: 10px;
+        padding-right: 10px;
     }
     .fintech-tryit-shell {
-        padding: 14px;
-        gap: 16px;
-        border-radius: 14px;
+        padding: 8px;
+        gap: 10px;
+        border-radius: 12px;
     }
     .tryit-sidebar {
         grid-template-columns: 1fr;
-        gap: 8px;
+        gap: 6px;
     }
     .tryit-tab-btn {
-        padding: 12px;
+        padding: 10px;
     }
     .tryit-panel-card {
-        padding: 12px;
+        padding: 10px;
         overflow: hidden;
     }
     .tryit-panel-top {
@@ -1876,8 +1880,5 @@
     .tryit-user-right {
         width: 100%;
         justify-content: space-between;
-    }
-    .tryit-panel-card {
-        padding: 16px;
     }
 }

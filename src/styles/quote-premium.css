@@ -430,6 +430,9 @@
     flex-direction: column;
     gap: 6px;
     margin-bottom: 16px;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
 }
 
 .quote-v2-form-group label {
@@ -449,6 +452,9 @@
 .quote-v2-form-group input,
 .quote-v2-form-group select,
 .quote-v2-form-group textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     padding: 11px 14px;
     border-radius: 10px;
     border: 1px solid #E2ECEF;
@@ -559,7 +565,14 @@
 /* ===== Responsive ===== */
 @media (max-width: 1024px) {
     .quote-v2-wrapper {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .quote-v2-sidebar,
+    .quote-v2-form-wrap {
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
     }
     .quote-v2-sidebar {
         border-right: none;
@@ -569,16 +582,43 @@
 
 @media (max-width: 640px) {
     .sapcod-quote-v2 {
-        padding: 80px 0;
+        padding: 56px 0;
+    }
+    .sapcod-quote-v2 .container {
+        padding-left: 12px;
+        padding-right: 12px;
     }
     .quote-v2-form-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
     .quote-v2-form-wrap {
-        padding: 24px 20px;
+        padding: 20px 14px;
     }
     .quote-v2-sidebar {
-        padding: 24px 20px;
+        padding: 20px 14px;
+    }
+    .quote-v2-progress {
+        width: 100%;
+        max-width: 100%;
+        justify-content: space-between;
+        padding-bottom: 14px;
+        margin-bottom: 18px;
+        box-sizing: border-box;
+    }
+    .quote-v2-step {
+        gap: 0;
+        flex-shrink: 0;
+    }
+    .quote-v2-step-num {
+        width: 26px;
+        height: 26px;
+        font-size: 0.72rem;
+    }
+    .quote-v2-step-line {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 8px;
+        margin: 0 5px;
     }
     .quote-v2-step-label {
         display: none;

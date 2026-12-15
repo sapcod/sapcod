@@ -492,7 +492,15 @@
 @media (max-width: 640px) {
     .footer-v2-main {
         grid-template-columns: 1fr 1fr;
-        gap: 24px 14px;
+        gap: 20px 10px;
+    }
+    .footer-v2-links ul li {
+        margin-bottom: 7px;
+    }
+    .footer-v2-links ul li a {
+        font-size: 0.71rem;
+        white-space: nowrap;
+        letter-spacing: -0.01em;
     }
     .footer-v2-company {
         grid-column: 1 / -1;
@@ -503,5 +511,11 @@
     .footer-v2-bottom {
         flex-direction: column;
         align-items: flex-start;
+    }
+}
+
+@media (max-width: 380px) {
+    .footer-v2-links ul li a {
+        font-size: 0.66rem;
     }
 }

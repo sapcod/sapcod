@@ -847,15 +847,22 @@
         display: none !important;
     }
     .sapcod-logo-v2 img {
-        height: 32px !important;
+        height: 34px !important;
         width: auto !important;
     }
 }
 
 @media (max-width: 640px) {
+    .navbar-inner {
+        padding: 0 10px !important;
+        gap: 6px !important;
+    }
     .sapcod-logo-v2 img {
-        height: 27px !important;
+        height: 30px !important;
         width: auto !important;
+    }
+    .sapcod-nav-actions-v2 {
+        gap: 5px !important;
     }
 }
 
@@ -1204,16 +1211,48 @@
     background: rgba(69, 196, 214, 0.12);
 }
 
-/* Mobile: Hide desktop-specific action buttons and show inside mobile drawer instead */
-@media (max-width: 568px) {
+/* Mobile: Keep Login, Book Call, and Get Quote visible in a compact single row */
+@media (max-width: 640px) {
     .nav-client-btn {
-        display: none;
-    }
-    .nav-cta-btn-v2 {
-        display: none;
+        display: inline-flex !important;
+        padding: 5px 8px !important;
+        font-size: 0.72rem !important;
+        border-radius: 7px !important;
+        line-height: 1.2 !important;
     }
     .nav-book-btn {
-        display: none !important;
+        display: inline-flex !important;
+        padding: 5px 8px !important;
+        font-size: 0.72rem !important;
+        border-radius: 7px !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+    }
+    .nav-cta-btn-v2 {
+        display: inline-flex !important;
+        padding: 6px 9px !important;
+        font-size: 0.72rem !important;
+        border-radius: 7px !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+    }
+    .nav-hamburger-v2 {
+        width: 32px !important;
+        height: 32px !important;
+        padding: 4px !important;
+        flex-shrink: 0;
+    }
+}
+
+@media (max-width: 380px) {
+    .sapcod-logo-v2 img {
+        height: 26px !important;
+    }
+    .nav-client-btn,
+    .nav-book-btn,
+    .nav-cta-btn-v2 {
+        padding: 4px 6px !important;
+        font-size: 0.68rem !important;
     }
 }
 
