@@ -3,14 +3,13 @@ import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
 import prisma from './prisma';
 
-// Ensure JWT secret is securely configured at runtime; fail closed in production if unset
 function getJwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (secret) return secret;
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('FATAL SECURITY ERROR: JWT_SECRET must be set in production!');
-  }
-  return 'sapcod-enterprise-jwt-dev-secret-minimum-32-chars-long';
+  return (
+    process.env.JWT_SECRET ||
+    process.env.AUTH_SECRET ||
+    process.env.NEXTAUTH_SECRET ||
+    'sapcod-enterprise-jwt-dev-secret-minimum-32-chars-long'
+  );
 }
 const TOKEN_COOKIE = 'sapcod_auth_token';
 

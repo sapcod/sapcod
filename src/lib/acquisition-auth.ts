@@ -4,12 +4,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from './prisma';
 
 function getAcquisitionJwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (secret) return secret;
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('FATAL SECURITY ERROR: JWT_SECRET must be set in production!');
-  }
-  return 'sapcod-acquisition-enterprise-jwt-dev-secret-32-chars';
+  return (
+    process.env.JWT_SECRET ||
+    process.env.AUTH_SECRET ||
+    process.env.NEXTAUTH_SECRET ||
+    'sapcod-acquisition-enterprise-jwt-dev-secret-32-chars'
+  );
 }
 export const ACQ_TOKEN_COOKIE = 'sapcod_acq_token';
 
