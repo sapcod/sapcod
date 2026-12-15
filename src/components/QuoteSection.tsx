@@ -57,8 +57,17 @@ export default function QuoteSection() {
   const [step, setStep] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(false);
   const [successData, setSuccessData] = useState<QuoteSuccessState | null>(null);
+  const [showSuccessPopup, setShowSuccessPopup] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [toastMsg, setToastMsg] = useState<string>('');
+
+  const scrollToQuoteForm = () => {
+    const el = document.getElementById('quote-form');
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.scrollY - 84;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
+  };
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -187,6 +196,7 @@ export default function QuoteSection() {
         return;
       }
       setStep(2);
+      setTimeout(scrollToQuoteForm, 40);
     } else if (step === 2) {
       const err = validateStep2();
       if (err) {
@@ -194,12 +204,16 @@ export default function QuoteSection() {
         return;
       }
       setStep(3);
+      setTimeout(scrollToQuoteForm, 40);
     }
   };
 
   const handleBack = () => {
     setErrorMsg('');
-    if (step > 1) setStep(step - 1);
+    if (step > 1) {
+      setStep(step - 1);
+      setTimeout(scrollToQuoteForm, 40);
+    }
   };
 
   const submitQuotation = async () => {
@@ -250,6 +264,8 @@ export default function QuoteSection() {
           portalUrl: data.portalUrl || '/portal/login',
           automation: data.automation,
         });
+        setShowSuccessPopup(true);
+        setTimeout(scrollToQuoteForm, 40);
         setToastMsg(
           data.automation?.clientEmailSent
             ? `Quote #${data.quoteRef} confirmed! Receipt emailed to ${formData.email}.`
@@ -464,7 +480,7 @@ export default function QuoteSection() {
           </div>
 
           {/* Form Side */}
-          <div className="quote-v2-form-wrap">
+          <div className="quote-v2-form-wrap" id="quote-form">
             {successData ? (
               <div className="quote-v2-success" style={{ display: 'block', textAlign: 'center', padding: '36px 20px' }}>
                 <div
@@ -1192,6 +1208,100 @@ export default function QuoteSection() {
           </div>
         </div>
       </div>
+      {/* Centered Quote Submission Success Popup Modal */}
+      {showSuccessPopup && successData && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1000001,
+            background: 'rgba(15, 23, 42, 0.65)',
+            backdropFilter: 'blur(6px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+          }}
+          onClick={() => setShowSuccessPopup(false)}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '460px',
+              background: '#FFFFFF',
+              color: '#0F172A',
+              borderRadius: '20px',
+              border: '1px solid #C5ECF2',
+              boxShadow: '0 28px 60px -16px rgba(11, 93, 107, 0.38)',
+              padding: '26px 24px',
+              textAlign: 'center',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                width: '56px',
+                height: '56px',
+                borderRadius: '50%',
+                background: '#059669',
+                color: '#FFFFFF',
+                display: 'grid',
+                placeItems: 'center',
+                fontSize: '22px',
+                margin: '0 auto 14px',
+              }}
+            >
+              <i className="fas fa-check"></i>
+            </div>
+            <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#059669', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '6px' }}>
+              Quote Request Confirmed
+            </div>
+            <h3 style={{ margin: '0 0 8px', fontSize: '1.35rem', fontWeight: 800 }}>
+              Thank You, {successData.fullName}!
+            </h3>
+            <p style={{ margin: '0 0 14px', fontSize: '0.88rem', color: '#475569', lineHeight: 1.55 }}>
+              Reference <strong style={{ color: '#0B5D6B' }}>#{successData.quoteRef}</strong> has been logged for{' '}
+              <strong>{successData.serviceCategory}</strong>. Confirmation sent to <strong>{successData.email}</strong>.
+            </p>
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={downloadQuoteReceipt}
+                style={{
+                  padding: '10px 16px',
+                  borderRadius: '10px',
+                  border: '1px solid #CBD5E1',
+                  background: '#F4FAFB',
+                  color: '#0B5D6B',
+                  fontWeight: 700,
+                  fontSize: '0.84rem',
+                  cursor: 'pointer',
+                }}
+              >
+                Download Receipt
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowSuccessPopup(false)}
+                style={{
+                  padding: '10px 20px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  background: '#0B5D6B',
+                  color: '#FFFFFF',
+                  fontWeight: 700,
+                  fontSize: '0.84rem',
+                  cursor: 'pointer',
+                }}
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

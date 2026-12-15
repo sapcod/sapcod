@@ -1725,6 +1725,10 @@
     gap: 12px;
 }
 
+.tryit-mobile-inline-panel {
+    display: none;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 960px) {
     .fintech-tryit-shell {
@@ -1732,11 +1736,17 @@
         padding: 18px;
     }
     .tryit-sidebar {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
     }
-    .tryit-sidebar-label {
-        grid-column: 1 / -1;
+    .tryit-desktop-only {
+        display: none;
+    }
+    .tryit-mobile-inline-panel {
+        display: block;
+        width: 100%;
+        min-width: 0;
     }
 }
 
@@ -1765,8 +1775,19 @@
         font-size: 1.25rem;
     }
     .fintech-client-card {
-        width: 288px;
-        padding: 18px;
+        width: 210px;
+        padding: 14px;
+    }
+    .fintech-client-card.is-logo-only .client-card-logo-box {
+        height: 60px;
+        padding: 8px 12px;
+    }
+    .fintech-client-card.is-logo-only .client-card-brand {
+        font-size: 0.85rem;
+    }
+    .client-card-logo-box {
+        width: 34px;
+        height: 34px;
     }
     .tryit-mg-nodes-3,
     .tryit-mg-erp-grid,

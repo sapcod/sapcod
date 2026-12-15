@@ -351,6 +351,80 @@ export default function TryItSection() {
   const [selectedId, setSelectedId] = useState<CoreServiceId>('web-saas-development');
   const activeService = CORE_SERVICES.find((s) => s.id === selectedId) || CORE_SERVICES[0];
 
+  const renderPanelContent = (svc: CoreServiceTab) => (
+    <>
+      <div key={svc.id} className="tryit-panel-animated">
+        {/* Top Header */}
+        <div className="tryit-panel-top">
+          <div style={{ maxWidth: 520 }}>
+            <span className="tryit-panel-tag">{svc.badge}</span>
+            <h3 className="tryit-panel-title">{svc.title}</h3>
+            <p className="tryit-panel-desc">{svc.summary}</p>
+          </div>
+
+          <div className="tryit-service-meta-pill">
+            <Layers size={14} />
+            <span>{svc.timeline}</span>
+          </div>
+        </div>
+
+        {/* Topic-Specific Practical Motion Graphic Canvas */}
+        <div className="tryit-mg-stage">
+          <div className="tryit-mg-header">
+            <span className="tryit-mg-live-dot" />
+            <span>LIVE MOTION ARCHITECTURE • {svc.motionLabel}</span>
+          </div>
+          <TopicMotionGraphic serviceId={svc.id} />
+        </div>
+
+        {/* Deliverables & Capability Status Rows */}
+        <div className="tryit-users-list">
+          {svc.deliverables.map((item) => (
+            <div key={item.id} className="tryit-user-row">
+              <div className="tryit-user-left">
+                <div className="tryit-avatar">{item.code}</div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="tryit-user-name">{item.title}</div>
+                  <div className="tryit-user-sub">{item.detail}</div>
+                </div>
+              </div>
+
+              <div className="tryit-user-right">
+                <span className="tryit-user-metric">{item.metric}</span>
+                <span
+                  className={
+                    item.pillType === 'active'
+                      ? 'status-pill-active'
+                      : 'status-pill-inactive'
+                  }
+                >
+                  {item.pillText}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Bottom Summary & Dual CTAs */}
+      <div className="tryit-panel-footer">
+        <span className="tryit-panel-footer-meta">
+          Starting Tier: <strong style={{ color: '#0F172A' }}>{svc.startingInr}</strong> •{' '}
+          {svc.timeline}
+        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+          <Link href="#quote-form" className="tryit-panel-cta" style={{ color: '#475569' }}>
+            <span>Get Quote</span>
+          </Link>
+          <Link href={svc.href} className="tryit-panel-cta">
+            <span>Explore Service Details</span>
+            <ArrowRight size={15} />
+          </Link>
+        </div>
+      </div>
+    </>
+  );
+
   return (
     <section className="fintech-tryit-section" id="try-it">
       <div className="fintech-section-container">
@@ -367,112 +441,52 @@ export default function TryItSection() {
 
         {/* 2-Column #F4FAFB Container */}
         <div className="fintech-tryit-shell">
-          {/* Left Sidebar: All 7 Core Services */}
+          {/* Left Sidebar: All 7 Core Services (with inline accordion on mobile) */}
           <div className="tryit-sidebar" role="tablist" aria-label="Core Services">
             <div className="tryit-sidebar-label">Select Core Service</div>
             {CORE_SERVICES.map((svc) => {
               const isSelected = svc.id === activeService.id;
               return (
-                <button
-                  key={svc.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  className={`tryit-tab-btn ${isSelected ? 'active' : ''}`}
-                  onClick={() => setSelectedId(svc.id)}
-                >
-                  <div className="tryit-tab-left">
-                    <div className="tryit-tab-icon">{renderServiceIcon(svc.id)}</div>
-                    <div style={{ minWidth: 0 }}>
-                      <div className="tryit-tab-title">{svc.title}</div>
-                      <div className="tryit-tab-sub">{svc.shortDesc}</div>
+                <React.Fragment key={svc.id}>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    className={`tryit-tab-btn ${isSelected ? 'active' : ''}`}
+                    onClick={() => setSelectedId(svc.id)}
+                  >
+                    <div className="tryit-tab-left">
+                      <div className="tryit-tab-icon">{renderServiceIcon(svc.id)}</div>
+                      <div style={{ minWidth: 0 }}>
+                        <div className="tryit-tab-title">{svc.title}</div>
+                        <div className="tryit-tab-sub">{svc.shortDesc}</div>
+                      </div>
                     </div>
-                  </div>
-                  <ChevronRight
-                    size={16}
-                    style={{
-                      color: isSelected ? '#0B5D6B' : '#94A3B8',
-                      flexShrink: 0,
-                      transition: 'transform 0.2s ease',
-                      transform: isSelected ? 'translateX(2px)' : 'none',
-                    }}
-                  />
-                </button>
+                    <ChevronRight
+                      size={16}
+                      style={{
+                        color: isSelected ? '#0B5D6B' : '#94A3B8',
+                        flexShrink: 0,
+                        transition: 'transform 0.2s ease',
+                        transform: isSelected ? 'rotate(90deg)' : 'none',
+                      }}
+                    />
+                  </button>
+
+                  {/* Mobile Inline Accordion Panel directly below clicked service */}
+                  {isSelected && (
+                    <div className="tryit-mobile-inline-panel">
+                      <div className="tryit-panel-card">{renderPanelContent(svc)}</div>
+                    </div>
+                  )}
+                </React.Fragment>
               );
             })}
           </div>
 
-          {/* Right Panel: White Card Updating Dynamically */}
-          <div className="tryit-panel-card">
-            <div key={activeService.id} className="tryit-panel-animated">
-              {/* Top Header */}
-              <div className="tryit-panel-top">
-                <div style={{ maxWidth: 520 }}>
-                  <span className="tryit-panel-tag">{activeService.badge}</span>
-                  <h3 className="tryit-panel-title">{activeService.title}</h3>
-                  <p className="tryit-panel-desc">{activeService.summary}</p>
-                </div>
-
-                <div className="tryit-service-meta-pill">
-                  <Layers size={14} />
-                  <span>{activeService.timeline}</span>
-                </div>
-              </div>
-
-              {/* Topic-Specific Practical Motion Graphic Canvas */}
-              <div className="tryit-mg-stage">
-                <div className="tryit-mg-header">
-                  <span className="tryit-mg-live-dot" />
-                  <span>LIVE MOTION ARCHITECTURE • {activeService.motionLabel}</span>
-                </div>
-                <TopicMotionGraphic serviceId={activeService.id} />
-              </div>
-
-              {/* Deliverables & Capability Status Rows */}
-              <div className="tryit-users-list">
-                {activeService.deliverables.map((item) => (
-                  <div key={item.id} className="tryit-user-row">
-                    <div className="tryit-user-left">
-                      <div className="tryit-avatar">{item.code}</div>
-                      <div style={{ minWidth: 0 }}>
-                        <div className="tryit-user-name">{item.title}</div>
-                        <div className="tryit-user-sub">{item.detail}</div>
-                      </div>
-                    </div>
-
-                    <div className="tryit-user-right">
-                      <span className="tryit-user-metric">{item.metric}</span>
-                      <span
-                        className={
-                          item.pillType === 'active'
-                            ? 'status-pill-active'
-                            : 'status-pill-inactive'
-                        }
-                      >
-                        {item.pillText}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Bottom Summary & Dual CTAs */}
-            <div className="tryit-panel-footer">
-              <span className="tryit-panel-footer-meta">
-                Starting Tier: <strong style={{ color: '#0F172A' }}>{activeService.startingInr}</strong> •{' '}
-                {activeService.timeline}
-              </span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-                <Link href="#quote" className="tryit-panel-cta" style={{ color: '#475569' }}>
-                  <span>Get Quote</span>
-                </Link>
-                <Link href={activeService.href} className="tryit-panel-cta">
-                  <span>Explore Service Details</span>
-                  <ArrowRight size={15} />
-                </Link>
-              </div>
-            </div>
+          {/* Right Panel (Desktop): White Card Updating Dynamically */}
+          <div className="tryit-panel-card tryit-desktop-only">
+            {renderPanelContent(activeService)}
           </div>
         </div>
       </div>

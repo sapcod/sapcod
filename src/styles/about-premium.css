@@ -603,9 +603,15 @@
         width: 100%;
         max-width: 520px;
         margin: 0 auto;
+        padding: 12px 22px;
         display: flex;
         justify-content: center;
         box-sizing: border-box;
+    }
+    .about-v3-founder-card {
+        max-width: 300px !important;
+        min-height: 430px !important;
+        margin: 0 auto !important;
     }
     .about-v3-mv-row {
         grid-template-columns: 1fr;
