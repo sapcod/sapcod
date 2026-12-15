@@ -109,22 +109,22 @@ export default function Hero({ onOpenQuote }: HeroProps) {
         if (charIdx < current.length) {
           charIdx++;
           setTypedText(current.slice(0, charIdx));
-          timeoutId = setTimeout(tick, 75);
+          timeoutId = setTimeout(tick, 135);
         } else {
           timeoutId = setTimeout(() => {
             isDeleting = true;
             tick();
-          }, 1800);
+          }, 2600);
         }
       } else {
         if (charIdx > 0) {
           charIdx--;
           setTypedText(current.slice(0, charIdx));
-          timeoutId = setTimeout(tick, 42);
+          timeoutId = setTimeout(tick, 80);
         } else {
           isDeleting = false;
           wordIdx = (wordIdx + 1) % words.length;
-          timeoutId = setTimeout(tick, 220);
+          timeoutId = setTimeout(tick, 400);
         }
       }
     };
@@ -132,7 +132,7 @@ export default function Hero({ onOpenQuote }: HeroProps) {
     timeoutId = setTimeout(() => {
       isDeleting = true;
       tick();
-    }, 1800);
+    }, 2600);
 
     return () => clearTimeout(timeoutId);
   }, []);
@@ -315,12 +315,19 @@ export default function Hero({ onOpenQuote }: HeroProps) {
                   animation: heroCursorBlink 0.9s steps(1) infinite;
                 }
               `}</style>
-              Intelligent{' '}
-              <span className="highlight-teal">
+              <span style={{ display: 'block' }}>Intelligent</span>
+              <span
+                className="highlight-teal"
+                style={{
+                  display: 'block',
+                  whiteSpace: 'nowrap',
+                  minHeight: '1.2em',
+                }}
+              >
                 {typedText}
                 <span className="hero-typing-cursor" aria-hidden="true" />
-              </span>{' '}
-              &amp; Research Automation
+              </span>
+              <span style={{ display: 'block' }}>&amp; Research Automation</span>
             </h1>
 
             <p className="hero-tech-desc">
