@@ -348,7 +348,7 @@ function renderServiceIcon(id: CoreServiceId) {
 }
 
 export default function TryItSection() {
-  const [selectedId, setSelectedId] = useState<CoreServiceId>('web-saas-development');
+  const [selectedId, setSelectedId] = useState<CoreServiceId | null>('web-saas-development');
   const activeService = CORE_SERVICES.find((s) => s.id === selectedId) || CORE_SERVICES[0];
 
   const renderPanelContent = (svc: CoreServiceTab) => (
@@ -445,7 +445,7 @@ export default function TryItSection() {
           <div className="tryit-sidebar" role="tablist" aria-label="Core Services">
             <div className="tryit-sidebar-label">Select Core Service</div>
             {CORE_SERVICES.map((svc) => {
-              const isSelected = svc.id === activeService.id;
+              const isSelected = svc.id === selectedId;
               return (
                 <React.Fragment key={svc.id}>
                   <button
@@ -453,7 +453,7 @@ export default function TryItSection() {
                     role="tab"
                     aria-selected={isSelected}
                     className={`tryit-tab-btn ${isSelected ? 'active' : ''}`}
-                    onClick={() => setSelectedId(svc.id)}
+                    onClick={() => setSelectedId((prev) => (prev === svc.id ? null : svc.id))}
                   >
                     <div className="tryit-tab-left">
                       <div className="tryit-tab-icon">{renderServiceIcon(svc.id)}</div>

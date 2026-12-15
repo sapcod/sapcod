@@ -196,16 +196,23 @@ export default function QuoteSection() {
         return;
       }
       setStep(2);
-      setTimeout(scrollToQuoteForm, 40);
     } else if (step === 2) {
+      setStep(3);
+    } else if (step === 3) {
       const err = validateStep2();
       if (err) {
         setErrorMsg(err);
         return;
       }
-      setStep(3);
-      setTimeout(scrollToQuoteForm, 40);
+      setStep(4);
+    } else if (step === 4) {
+      if (!formData.budgetRange.trim()) {
+        setErrorMsg('Please select an estimated investment tier (or Flexible / Custom Scope) to continue.');
+        return;
+      }
+      setStep(5);
     }
+    setTimeout(scrollToQuoteForm, 40);
   };
 
   const handleBack = () => {
@@ -217,7 +224,7 @@ export default function QuoteSection() {
   };
 
   const submitQuotation = async () => {
-    if (step !== 3 || loading) return;
+    if (step !== 5 || loading) return;
 
     const err1 = validateStep1();
     if (err1) {
@@ -228,11 +235,12 @@ export default function QuoteSection() {
     const err2 = validateStep2();
     if (err2) {
       setErrorMsg(err2);
-      setStep(2);
+      setStep(3);
       return;
     }
     if (!formData.budgetRange.trim()) {
       setErrorMsg('Please select an estimated investment tier (or Flexible / Custom Scope) before submitting.');
+      setStep(4);
       return;
     }
 
@@ -284,7 +292,7 @@ export default function QuoteSection() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (step < 3) {
+    if (step < 5) {
       handleNext();
       return;
     }
@@ -691,22 +699,23 @@ export default function QuoteSection() {
               </div>
             ) : (
               <>
-                {/* Progress Steps */}
-                <div className="quote-v2-progress">
-                  <div className={`quote-v2-step ${step >= 1 ? 'active' : ''}`}>
-                    <span className="quote-v2-step-num">1</span>
-                    <span className="quote-v2-step-label">Organization</span>
-                  </div>
-                  <div className="quote-v2-step-line"></div>
-                  <div className={`quote-v2-step ${step >= 2 ? 'active' : ''}`}>
-                    <span className="quote-v2-step-num">2</span>
-                    <span className="quote-v2-step-label">Specifications</span>
-                  </div>
-                  <div className="quote-v2-step-line"></div>
-                  <div className={`quote-v2-step ${step >= 3 ? 'active' : ''}`}>
-                    <span className="quote-v2-step-num">3</span>
-                    <span className="quote-v2-step-label">Scope &amp; Budget</span>
-                  </div>
+                {/* Minimal 5-Step Progress Indicator */}
+                <div className="quote-v2-progress" style={{ marginBottom: '18px' }}>
+                  {[
+                    { num: 1, label: 'Contact' },
+                    { num: 2, label: 'Company' },
+                    { num: 3, label: 'Scope' },
+                    { num: 4, label: 'Budget' },
+                    { num: 5, label: 'Confirm' },
+                  ].map((s, idx) => (
+                    <React.Fragment key={s.num}>
+                      <div className={`quote-v2-step ${step >= s.num ? 'active' : ''}`}>
+                        <span className="quote-v2-step-num">{s.num}</span>
+                        <span className="quote-v2-step-label">{s.label}</span>
+                      </div>
+                      {idx < 4 && <div className="quote-v2-step-line"></div>}
+                    </React.Fragment>
+                  ))}
                 </div>
 
                 {/* Error Banner */}
@@ -733,39 +742,88 @@ export default function QuoteSection() {
                 {/* Form Steps */}
                 <form onSubmit={handleSubmit}>
                   <div className="quote-v2-steps-container">
-                    {/* Step 1: Organization & Contact Info */}
+                    {/* Step 1: Contact Details (Minimal 3 fields) */}
                     {step === 1 && (
                       <div className="quote-v2-form-step active" data-step="1">
-                        <h4>
-                          <i className="fas fa-building" style={{ marginRight: '8px', color: '#0B5D6B' }}></i>
-                          Organization &amp; Contact Details
-                        </h4>
-                        <p className="step-desc">
-                          We use this information to personalize your scope, NDA records, and portal provisioning.
+                        <h4>Contact Details</h4>
+                        <p className="step-desc" style={{ marginBottom: '14px' }}>
+                          Enter your contact info for your quote receipt and portal access.
+                        </p>
+
+                        <div className="quote-v2-form-group">
+                          <label>
+                            Full Name <span className="required-star">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            name="fullName"
+                            placeholder="e.g. Alexander Wright"
+                            value={formData.fullName}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className={touched.fullName ? (fieldErrors.fullName ? 'input-invalid' : 'input-valid') : ''}
+                            required
+                          />
+                          {touched.fullName && fieldErrors.fullName && (
+                            <span style={{ fontSize: '0.74rem', color: '#ef4444', marginTop: '4px', display: 'block' }}>
+                              {fieldErrors.fullName}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="quote-v2-form-group">
+                          <label>
+                            Official Corporate Email <span className="required-star">*</span>
+                          </label>
+                          <input
+                            type="email"
+                            name="email"
+                            placeholder="e.g. alexander@company.com"
+                            value={formData.email}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className={touched.email ? (fieldErrors.email ? 'input-invalid' : 'input-valid') : ''}
+                            required
+                          />
+                          {touched.email && fieldErrors.email && (
+                            <span style={{ fontSize: '0.74rem', color: '#ef4444', marginTop: '4px', display: 'block' }}>
+                              {fieldErrors.email}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="quote-v2-form-group">
+                          <label>
+                            Direct Phone / WhatsApp <span className="required-star">*</span>
+                          </label>
+                          <input
+                            type="tel"
+                            name="phone"
+                            placeholder="e.g. +91 98765 43210"
+                            value={formData.phone}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className={touched.phone ? (fieldErrors.phone ? 'input-invalid' : 'input-valid') : ''}
+                            required
+                          />
+                          {touched.phone && fieldErrors.phone && (
+                            <span style={{ fontSize: '0.74rem', color: '#ef4444', marginTop: '4px', display: 'block' }}>
+                              {fieldErrors.phone}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Step 2: Organization Details */}
+                    {step === 2 && (
+                      <div className="quote-v2-form-step active" data-step="2">
+                        <h4>Organization Profile</h4>
+                        <p className="step-desc" style={{ marginBottom: '14px' }}>
+                          Optional company context to help tailor your architecture.
                         </p>
 
                         <div className="quote-v2-form-row">
-                          <div className="quote-v2-form-group">
-                            <label>
-                              Full Name <span className="required-star">*</span>
-                            </label>
-                            <input
-                              type="text"
-                              name="fullName"
-                              placeholder="e.g. Alexander Wright"
-                              value={formData.fullName}
-                              onChange={handleChange}
-                              onBlur={handleBlur}
-                              className={touched.fullName ? (fieldErrors.fullName ? 'input-invalid' : 'input-valid') : ''}
-                              required
-                            />
-                            {touched.fullName && fieldErrors.fullName && (
-                              <span style={{ fontSize: '0.74rem', color: '#ef4444', marginTop: '4px', display: 'block' }}>
-                                {fieldErrors.fullName}
-                              </span>
-                            )}
-                          </div>
-
                           <div className="quote-v2-form-group">
                             <label>Company / Organization Name</label>
                             <input
@@ -776,128 +834,68 @@ export default function QuoteSection() {
                               onChange={handleChange}
                             />
                           </div>
-                        </div>
-
-                        <div className="quote-v2-form-row">
-                          <div className="quote-v2-form-group">
-                            <label>
-                              Official Corporate Email <span className="required-star">*</span>
-                            </label>
-                            <input
-                              type="email"
-                              name="email"
-                              placeholder="e.g. alexander@company.com"
-                              value={formData.email}
-                              onChange={handleChange}
-                              onBlur={handleBlur}
-                              className={touched.email ? (fieldErrors.email ? 'input-invalid' : 'input-valid') : ''}
-                              required
-                            />
-                            {touched.email && fieldErrors.email && (
-                              <span style={{ fontSize: '0.74rem', color: '#ef4444', marginTop: '4px', display: 'block' }}>
-                                {fieldErrors.email}
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="quote-v2-form-group">
-                            <label>
-                              Direct Phone / WhatsApp <span className="required-star">*</span>
-                            </label>
-                            <input
-                              type="tel"
-                              name="phone"
-                              placeholder="e.g. +1 (555) 019-2834"
-                              value={formData.phone}
-                              onChange={handleChange}
-                              onBlur={handleBlur}
-                              className={touched.phone ? (fieldErrors.phone ? 'input-invalid' : 'input-valid') : ''}
-                              required
-                            />
-                            {touched.phone && fieldErrors.phone && (
-                              <span style={{ fontSize: '0.74rem', color: '#ef4444', marginTop: '4px', display: 'block' }}>
-                                {fieldErrors.phone}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="quote-v2-form-row">
                           <div className="quote-v2-form-group">
                             <label>Designation / Role</label>
                             <input
                               type="text"
                               name="designation"
-                              placeholder="e.g. CTO / Product Manager / Founder"
+                              placeholder="e.g. Founder / CTO"
                               value={formData.designation}
                               onChange={handleChange}
                             />
                           </div>
+                        </div>
 
+                        <div className="quote-v2-form-row">
                           <div className="quote-v2-form-group">
                             <label>Company Size</label>
-                            <select
-                              name="companySize"
-                              value={formData.companySize}
-                              onChange={handleChange}
-                            >
+                            <select name="companySize" value={formData.companySize} onChange={handleChange}>
                               <option value="1-10">1-10 Employees (Startup)</option>
                               <option value="11-50">11-50 Employees (Growth Tier)</option>
                               <option value="51-200">51-200 Employees (Scale-up)</option>
                               <option value="200+">200+ Employees (Enterprise)</option>
                             </select>
                           </div>
-                        </div>
-
-                        <div className="quote-v2-form-row">
                           <div className="quote-v2-form-group">
                             <label>Industry</label>
                             <input
                               type="text"
                               name="industry"
-                              placeholder="e.g. FinTech, Healthcare, Logistics, SaaS"
+                              placeholder="e.g. FinTech, SaaS, Retail"
                               value={formData.industry}
                               onChange={handleChange}
                             />
                           </div>
+                        </div>
 
-                          <div className="quote-v2-form-group">
-                            <label>Country / Base Location</label>
-                            <input
-                              type="text"
-                              name="country"
-                              placeholder="e.g. United States, India, UAE, UK"
-                              value={formData.country}
-                              onChange={handleChange}
-                            />
-                          </div>
+                        <div className="quote-v2-form-group">
+                          <label>Country / Base Location</label>
+                          <input
+                            type="text"
+                            name="country"
+                            placeholder="e.g. India, United States, UAE"
+                            value={formData.country}
+                            onChange={handleChange}
+                          />
                         </div>
                       </div>
                     )}
 
-                    {/* Step 2: Technical Specifications */}
-                    {step === 2 && (
-                      <div className="quote-v2-form-step active" data-step="2">
-                        <h4>
-                          <i className="fas fa-clipboard-list" style={{ marginRight: '8px', color: '#0B5D6B' }}></i>
-                          Technical Specifications
-                        </h4>
-                        <p className="step-desc">
-                          Help us understand your technical vision, architectural constraints, and target outcomes.
+                    {/* Step 3: Service & Project Scope */}
+                    {step === 3 && (
+                      <div className="quote-v2-form-step active" data-step="3">
+                        <h4>Service &amp; Project Scope</h4>
+                        <p className="step-desc" style={{ marginBottom: '14px' }}>
+                          Choose your service and briefly describe what you want to build.
                         </p>
 
                         <div className="quote-v2-form-group">
                           <label>
                             Service Category <span className="required-star">*</span>
                           </label>
-                          <select
-                            name="serviceCategory"
-                            value={formData.serviceCategory}
-                            onChange={handleChange}
-                            required
-                          >
+                          <select name="serviceCategory" value={formData.serviceCategory} onChange={handleChange} required>
                             <option value="SEBI RA / IA Business on Autopilot">
-                              SEBI RA / IA Business on Autopilot (KYC, eSign, Signals &amp; Reg 25(3) Audit)
+                              SEBI RA / IA Business on Autopilot (KYC, eSign, Signals &amp; Audit)
                             </option>
                             <option value="Next-Gen Web & SaaS Development">
                               Next-Gen Web &amp; SaaS Development (Next.js 15, PWAs, MVPs)
@@ -922,12 +920,12 @@ export default function QuoteSection() {
 
                         <div className="quote-v2-form-group">
                           <label>
-                            Detailed Scope &amp; Tech Requirements <span className="required-star">*</span>
+                            Detailed Scope &amp; Requirements <span className="required-star">*</span>
                           </label>
                           <textarea
                             name="projectDetails"
-                            rows={5}
-                            placeholder="Describe your technical requirements: target users, volume, integrations (brokers, ERPs, APIs), tech stack preferences, or existing codebase..."
+                            rows={4}
+                            placeholder="Describe your requirements, target users, or integrations..."
                             value={formData.projectDetails}
                             onChange={handleChange}
                             onBlur={handleBlur}
@@ -940,29 +938,15 @@ export default function QuoteSection() {
                             </span>
                           )}
                         </div>
-
-                        <div className="quote-v2-form-group">
-                          <label>How did you discover SapCod Innovation Lab?</label>
-                          <input
-                            type="text"
-                            name="referralSource"
-                            placeholder="Google Search, Referral, LinkedIn, GitHub, AI Recommendation..."
-                            value={formData.referralSource}
-                            onChange={handleChange}
-                          />
-                        </div>
                       </div>
                     )}
 
-                    {/* Step 3: Interactive Budget & Scope Calculator */}
-                    {step === 3 && (
-                      <div className="quote-v2-form-step active" data-step="3">
-                        <h4>
-                          <i className="fas fa-layer-group" style={{ marginRight: '8px', color: '#0B5D6B' }}></i>
-                          Interactive Budget &amp; Delivery Timeline
-                        </h4>
-                        <p className="step-desc">
-                          Select your desired investment tier to preview automatic milestone structures and sprint timelines.
+                    {/* Step 4: Budget & Timeline */}
+                    {step === 4 && (
+                      <div className="quote-v2-form-step active" data-step="4">
+                        <h4>Investment &amp; Timeline</h4>
+                        <p className="step-desc" style={{ marginBottom: '12px' }}>
+                          Select a baseline tier (100% flexible to your final scope).
                         </p>
 
                         {/* Reassuring Flexibility & Urgent Delivery Note */}
@@ -1148,6 +1132,45 @@ export default function QuoteSection() {
                         </div>
                       </div>
                     )}
+
+                    {/* Step 5: Final Review & Submit */}
+                    {step === 5 && (
+                      <div className="quote-v2-form-step active" data-step="5">
+                        <h4>Review &amp; Submit Quote</h4>
+                        <p className="step-desc" style={{ marginBottom: '12px' }}>
+                          Verify your summary below and submit for a 24-hour Solutions Architect response.
+                        </p>
+
+                        <div
+                          style={{
+                            padding: '14px',
+                            borderRadius: '12px',
+                            background: '#F4FAFB',
+                            border: '1px solid #D5E9EE',
+                            display: 'grid',
+                            gap: '8px',
+                            fontSize: '0.84rem',
+                            marginBottom: '14px',
+                          }}
+                        >
+                          <div><strong>Client:</strong> {formData.fullName} ({formData.email})</div>
+                          <div><strong>Phone:</strong> {formData.phone} {formData.companyName ? `• ${formData.companyName}` : ''}</div>
+                          <div><strong>Service:</strong> {formData.serviceCategory}</div>
+                          <div><strong>Investment Tier:</strong> {formData.budgetRange} ({formData.currency}) • {formData.timeline}</div>
+                        </div>
+
+                        <div className="quote-v2-form-group">
+                          <label>How did you discover SapCod Innovation Lab?</label>
+                          <input
+                            type="text"
+                            name="referralSource"
+                            placeholder="Google, LinkedIn, Referral, AI Search..."
+                            value={formData.referralSource}
+                            onChange={handleChange}
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Navigation Buttons */}
@@ -1164,7 +1187,7 @@ export default function QuoteSection() {
                       </button>
                     )}
 
-                    {step < 3 ? (
+                    {step < 5 ? (
                       <button
                         key="quote-btn-next"
                         type="button"

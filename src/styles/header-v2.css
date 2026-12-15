@@ -846,6 +846,17 @@
     .theme-switch-v2 {
         display: none !important;
     }
+    .sapcod-logo-v2 img {
+        height: 32px !important;
+        width: auto !important;
+    }
+}
+
+@media (max-width: 640px) {
+    .sapcod-logo-v2 img {
+        height: 27px !important;
+        width: auto !important;
+    }
 }
 
 [data-theme="dark"] .sapcod-mobile-drawer {

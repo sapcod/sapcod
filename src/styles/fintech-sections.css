@@ -1768,11 +1768,64 @@
         padding: 12px;
     }
     .tryit-panel-card {
-        padding: 16px;
+        padding: 12px;
         overflow: hidden;
     }
+    .tryit-panel-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+    }
     .tryit-panel-title {
-        font-size: 1.25rem;
+        font-size: 1.12rem;
+    }
+    .tryit-panel-desc {
+        font-size: 0.82rem;
+        line-height: 1.45;
+    }
+    .tryit-mg-stage {
+        padding: 10px;
+        overflow: hidden;
+        margin-bottom: 12px;
+    }
+    .tryit-mg-stage * {
+        min-width: 0;
+        max-width: 100%;
+    }
+    .tryit-mg-header {
+        font-size: 0.65rem;
+        white-space: normal;
+        line-height: 1.35;
+    }
+    .tryit-user-row {
+        padding: 10px;
+        gap: 8px;
+    }
+    .tryit-user-left {
+        width: 100%;
+        min-width: 0;
+    }
+    .tryit-user-name {
+        font-size: 0.86rem;
+        white-space: normal;
+        word-break: break-word;
+    }
+    .tryit-user-sub {
+        font-size: 0.74rem;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+        line-height: 1.38;
+        word-break: break-word;
+    }
+    .tryit-panel-footer {
+        padding-top: 10px;
+        gap: 8px;
+    }
+    .tryit-panel-footer-meta {
+        font-size: 0.78rem;
     }
     .fintech-marquee-track {
         gap: 10px;
