@@ -382,6 +382,7 @@
     position: relative;
     padding: 96px 0;
     background-color: #FFFFFF;
+    overflow-x: hidden;
 }
 
 [data-theme="dark"] .fintech-tryit-section {
@@ -401,9 +402,15 @@
     border-radius: 18px;
     padding: 24px;
     display: grid;
-    grid-template-columns: 320px 1fr;
+    grid-template-columns: 320px minmax(0, 1fr);
     gap: 24px;
     align-items: stretch;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.fintech-tryit-shell > * {
+    min-width: 0;
 }
 
 [data-theme="dark"] .fintech-tryit-shell {
@@ -1736,7 +1743,26 @@
 @media (max-width: 640px) {
     .fintech-clients-section,
     .fintech-tryit-section {
-        padding: 64px 0;
+        padding: 56px 0;
+    }
+    .fintech-tryit-shell {
+        padding: 14px;
+        gap: 16px;
+        border-radius: 14px;
+    }
+    .tryit-sidebar {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    .tryit-tab-btn {
+        padding: 12px;
+    }
+    .tryit-panel-card {
+        padding: 16px;
+        overflow: hidden;
+    }
+    .tryit-panel-title {
+        font-size: 1.25rem;
     }
     .fintech-client-card {
         width: 288px;

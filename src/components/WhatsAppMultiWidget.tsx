@@ -27,15 +27,47 @@ export default function WhatsAppMultiWidget() {
   }
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        right: '22px',
-        bottom: '22px',
-        zIndex: 950,
-        fontFamily: 'var(--font-sans, Inter, sans-serif)',
-      }}
-    >
+    <div className="wa-floating-wrap">
+      <style>{`
+        .wa-floating-wrap {
+          position: fixed;
+          right: 22px;
+          bottom: 22px;
+          z-index: 950;
+          font-family: var(--font-sans, Inter, sans-serif);
+        }
+        .wa-trigger-btn {
+          height: 54px;
+          padding: 0 18px;
+          border-radius: 999px;
+          border: none;
+          background: #059669;
+          color: #FFFFFF;
+          font-weight: 700;
+          font-size: 0.9rem;
+          display: inline-flex;
+          align-items: center;
+          gap: 9px;
+          cursor: pointer;
+          box-shadow: 0 12px 28px -6px rgba(5, 150, 105, 0.45);
+        }
+        @media (max-width: 640px) {
+          .wa-floating-wrap {
+            right: 12px;
+            bottom: 12px;
+          }
+          .wa-trigger-btn {
+            height: 40px;
+            padding: 0 12px;
+            font-size: 0.76rem;
+            gap: 6px;
+          }
+          .wa-trigger-btn svg {
+            width: 16px;
+            height: 16px;
+          }
+        }
+      `}</style>
       {open && (
         <div
           style={{
@@ -192,21 +224,7 @@ export default function WhatsAppMultiWidget() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label="Open WhatsApp Chat"
-        style={{
-          height: '54px',
-          padding: '0 18px',
-          borderRadius: '999px',
-          border: 'none',
-          background: '#059669',
-          color: '#FFFFFF',
-          fontWeight: 700,
-          fontSize: '0.9rem',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '9px',
-          cursor: 'pointer',
-          boxShadow: '0 12px 28px -6px rgba(5, 150, 105, 0.45)',
-        }}
+        className="wa-trigger-btn"
       >
         <MessageCircle size={22} />
         <span>WhatsApp</span>

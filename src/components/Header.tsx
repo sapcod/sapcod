@@ -586,23 +586,6 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
         <div className="mobile-drawer-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <img src="/assets/sapcod_logo.png" alt="SapCod" style={{ height: '32px', width: 'auto' }} />
-            <span
-              style={{
-                fontSize: '0.68rem',
-                fontWeight: 700,
-                color: '#059669',
-                background: '#ECFDF5',
-                padding: '3px 8px',
-                borderRadius: '12px',
-                border: '1px solid #A7F3D0',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-              }}
-            >
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#059669' }}></span>
-              Architects Online
-            </span>
           </div>
           <button
             type="button"
