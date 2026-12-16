@@ -6,6 +6,7 @@ import {
   calculateReadTime,
   DEFAULT_BLOG_AUTHOR,
   ensureDefaultBlogsSeeded,
+  getDefaultBlogSeedPosts,
   parseTags,
   serializeTags,
   slugifyTitle,
@@ -13,9 +14,6 @@ import {
 
 export async function GET(req: NextRequest) {
   try {
-    await ensureCoreDatabaseReady();
-    await ensureDefaultBlogsSeeded();
-
     const { searchParams } = new URL(req.url);
     const includeAll = searchParams.get('all') === 'true';
     const category = searchParams.get('category')?.trim();
@@ -25,24 +23,40 @@ export async function GET(req: NextRequest) {
 
     let isAdmin = false;
     if (includeAll) {
-      const user = await getCurrentUser();
+      const user = await getCurrentUser().catch(() => null);
       isAdmin = Boolean(user && ['SUPER_ADMIN', 'MANAGER', 'STAFF'].includes(user.role));
     }
 
-    const whereClause: Record<string, any> = {};
-    if (!isAdmin) {
-      whereClause.status = 'PUBLISHED';
-    }
-    if (category && category !== 'All') {
-      whereClause.category = category;
+    let allPosts: ReturnType<typeof getDefaultBlogSeedPosts> = [];
+    try {
+      await ensureCoreDatabaseReady();
+      await ensureDefaultBlogsSeeded();
+
+      const whereClause: Record<string, any> = {};
+      if (!isAdmin) {
+        whereClause.status = 'PUBLISHED';
+      }
+      if (category && category !== 'All') {
+        whereClause.category = category;
+      }
+
+      allPosts = await withDbRetry(() =>
+        prisma.blogPost.findMany({
+          where: whereClause,
+          orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+        })
+      );
+    } catch (dbErr) {
+      console.warn('GET /api/blogs DB fallback:', dbErr);
     }
 
-    const allPosts = await withDbRetry(() =>
-      prisma.blogPost.findMany({
-        where: whereClause,
-        orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
-      })
-    );
+    if (allPosts.length === 0) {
+      allPosts = getDefaultBlogSeedPosts().filter((p) => {
+        if (!isAdmin && p.status !== 'PUBLISHED') return false;
+        if (category && category !== 'All' && p.category !== category) return false;
+        return true;
+      });
+    }
 
     const filtered = allPosts.filter((post) => {
       if (!q) return true;

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import prisma from '@/lib/prisma';
 import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
-import { ensureDefaultBlogsSeeded, parseTags } from '@/lib/blog-utils';
+import { ensureDefaultBlogsSeeded, getDefaultBlogSeedPosts, parseTags } from '@/lib/blog-utils';
 import { readBlogCategories } from '@/lib/blog-categories-store';
 import BlogHubClient from './BlogHubClient';
 
@@ -29,13 +29,22 @@ export const metadata: Metadata = {
 };
 
 export default async function BlogHubPage() {
-  await ensureCoreDatabaseReady();
-  await ensureDefaultBlogsSeeded();
+  let postsRaw: ReturnType<typeof getDefaultBlogSeedPosts> = [];
+  try {
+    await ensureCoreDatabaseReady();
+    await ensureDefaultBlogsSeeded();
 
-  const postsRaw = await prisma.blogPost.findMany({
-    where: { status: 'PUBLISHED' },
-    orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
-  });
+    postsRaw = await prisma.blogPost.findMany({
+      where: { status: 'PUBLISHED' },
+      orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+    });
+  } catch (err) {
+    console.warn('BlogHubPage DB fallback:', err);
+  }
+
+  if (postsRaw.length === 0) {
+    postsRaw = getDefaultBlogSeedPosts();
+  }
 
   const posts = postsRaw.map((p) => ({
     id: p.id,

@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma';
 import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 import {
   ensureDefaultBlogsSeeded,
+  getDefaultBlogSeedPosts,
   extractTocAndInjectAnchors,
   parseTags,
 } from '@/lib/blog-utils';
@@ -17,11 +18,18 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  await ensureCoreDatabaseReady();
-  await ensureDefaultBlogsSeeded();
-
   const { slug } = await params;
-  const post = await prisma.blogPost.findUnique({ where: { slug } });
+  let post: ReturnType<typeof getDefaultBlogSeedPosts>[number] | null = null;
+  try {
+    await ensureCoreDatabaseReady();
+    await ensureDefaultBlogsSeeded();
+    post = await prisma.blogPost.findUnique({ where: { slug } });
+  } catch (err) {
+    console.warn('Blog generateMetadata DB fallback:', err);
+  }
+  if (!post) {
+    post = getDefaultBlogSeedPosts().find((p) => p.slug === slug) ?? null;
+  }
   if (!post || post.status !== 'PUBLISHED') {
     return {
       title: 'Article Not Found | SapCod Blog',
@@ -66,26 +74,47 @@ export default async function SingleBlogPostPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  await ensureCoreDatabaseReady();
-  await ensureDefaultBlogsSeeded();
-
   const { slug } = await params;
-  const post = await prisma.blogPost.findUnique({ where: { slug } });
+  let post: ReturnType<typeof getDefaultBlogSeedPosts>[number] | null = null;
+  let dbAvailable = true;
+  try {
+    await ensureCoreDatabaseReady();
+    await ensureDefaultBlogsSeeded();
+    post = await prisma.blogPost.findUnique({ where: { slug } });
+  } catch (err) {
+    dbAvailable = false;
+    console.warn('SingleBlogPostPage DB fallback:', err);
+  }
+  if (!post) {
+    post = getDefaultBlogSeedPosts().find((p) => p.slug === slug) ?? null;
+  }
   if (!post || post.status !== 'PUBLISHED') {
     notFound();
   }
 
-  prisma.blogPost
-    .update({ where: { id: post.id }, data: { views: { increment: 1 } } })
-    .catch(() => {});
+  if (dbAvailable && !post.id.startsWith('default-blog-')) {
+    prisma.blogPost
+      .update({ where: { id: post.id }, data: { views: { increment: 1 } } })
+      .catch(() => {});
+  }
 
   const { processedHtml, toc } = extractTocAndInjectAnchors(post.content);
 
-  const relatedRaw = await prisma.blogPost.findMany({
-    where: { status: 'PUBLISHED', id: { not: post.id } },
-    orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
-    take: 10,
-  });
+  let relatedRaw: ReturnType<typeof getDefaultBlogSeedPosts> = [];
+  if (dbAvailable) {
+    try {
+      relatedRaw = await prisma.blogPost.findMany({
+        where: { status: 'PUBLISHED', id: { not: post.id } },
+        orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+        take: 10,
+      });
+    } catch (err) {
+      console.warn('SingleBlogPostPage relatedRaw fallback:', err);
+    }
+  }
+  if (relatedRaw.length === 0) {
+    relatedRaw = getDefaultBlogSeedPosts().filter((p) => p.slug !== post.slug);
+  }
 
   const postTags = parseTags(post.tags);
   const postTagsLower = postTags.map((t) => t.toLowerCase());
