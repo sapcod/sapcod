@@ -55,6 +55,7 @@ export default function CookieConsentBanner() {
     <div
       role="dialog"
       aria-label="Cookie Consent Preferences"
+      className="sapcod-cookie-wrap"
       style={{
         position: 'fixed',
         bottom: '18px',
@@ -66,24 +67,89 @@ export default function CookieConsentBanner() {
         pointerEvents: 'none',
       }}
     >
-      <div
-        style={{
-          pointerEvents: 'auto',
-          width: '100%',
-          maxWidth: '720px',
-          background: 'rgba(255, 255, 255, 0.97)',
-          backdropFilter: 'blur(14px)',
-          border: '1.5px solid #C5ECF2',
-          borderRadius: '18px',
-          padding: '16px 20px',
-          boxShadow: '0 24px 56px -16px rgba(11, 93, 107, 0.28)',
-          color: '#0F172A',
-          fontFamily: 'var(--font-sans, Inter, sans-serif)',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+      <style>{`
+        .sapcod-cookie-card {
+          pointer-events: auto;
+          width: 100%;
+          max-width: 720px;
+          background: rgba(255, 255, 255, 0.97);
+          backdrop-filter: blur(14px);
+          -webkit-backdrop-filter: blur(14px);
+          border: 1.5px solid #C5ECF2;
+          border-radius: 18px;
+          padding: 16px 20px;
+          box-shadow: 0 24px 56px -16px rgba(11, 93, 107, 0.28);
+          color: #0F172A;
+          font-family: var(--font-sans, Inter, sans-serif);
+          box-sizing: border-box;
+        }
+        .sapcod-cookie-actions {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-top: 12px;
+        }
+        .sapcod-cookie-btns {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        @media (max-width: 640px) {
+          .sapcod-cookie-wrap {
+            bottom: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+          }
+          .sapcod-cookie-card {
+            border-radius: 16px 16px 0 0;
+            border-bottom: none;
+            border-left: none;
+            border-right: none;
+            padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+            box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.16);
+          }
+          .sapcod-cookie-icon {
+            display: none !important;
+          }
+          .sapcod-cookie-badge {
+            display: none !important;
+          }
+          .sapcod-cookie-desc {
+            font-size: 0.72rem !important;
+            line-height: 1.38 !important;
+          }
+          .sapcod-cookie-actions {
+            margin-top: 10px;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            gap: 6px;
+          }
+          .sapcod-cookie-prefs-btn {
+            padding: 7px 9px !important;
+            font-size: 0.7rem !important;
+            white-space: nowrap;
+          }
+          .sapcod-cookie-btns {
+            flex: 1;
+            flex-wrap: nowrap;
+            gap: 6px;
+          }
+          .sapcod-cookie-btns button {
+            flex: 1;
+            padding: 7px 8px !important;
+            font-size: 0.72rem !important;
+            justify-content: center;
+            white-space: nowrap;
+          }
+        }
+      `}</style>
+      <div className="sapcod-cookie-card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
             <div
+              className="sapcod-cookie-icon"
               style={{
                 width: '36px',
                 height: '36px',
@@ -99,16 +165,16 @@ export default function CookieConsentBanner() {
               <Cookie size={18} />
             </div>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
-                <strong style={{ fontSize: '0.94rem', color: '#0F172A' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '3px' }}>
+                <strong style={{ fontSize: '0.88rem', color: '#0F172A' }}>
                   Your Privacy &amp; Cookie Preferences
                 </strong>
-                <span style={{ fontSize: '0.66rem', fontWeight: 800, padding: '2px 7px', borderRadius: '999px', background: '#ECFDF5', color: '#059669' }}>
+                <span className="sapcod-cookie-badge" style={{ fontSize: '0.66rem', fontWeight: 800, padding: '2px 7px', borderRadius: '999px', background: '#ECFDF5', color: '#059669' }}>
                   GDPR • CCPA • DPDP
                 </span>
               </div>
-              <p style={{ margin: 0, fontSize: '0.78rem', color: '#475569', lineHeight: 1.5 }}>
-                SapCod uses essential cookies for portal security, checkout, and session auth, plus optional analytics &amp; partner attribution cookies. Read our{' '}
+              <p className="sapcod-cookie-desc" style={{ margin: 0, fontSize: '0.78rem', color: '#475569', lineHeight: 1.5 }}>
+                SapCod uses essential cookies for portal security &amp; checkout, plus optional analytics. Read our{' '}
                 <Link href="/cookie-policy" style={{ color: '#0B5D6B', fontWeight: 700, textDecoration: 'underline' }}>
                   Cookie Policy
                 </Link>{' '}
@@ -165,9 +231,10 @@ export default function CookieConsentBanner() {
           </div>
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginTop: '12px' }}>
+        <div className="sapcod-cookie-actions">
           <button
             type="button"
+            className="sapcod-cookie-prefs-btn"
             onClick={() => setShowPrefs((v) => !v)}
             style={{
               display: 'inline-flex',
@@ -184,10 +251,10 @@ export default function CookieConsentBanner() {
             }}
           >
             <Settings2 size={13} />
-            {showPrefs ? 'Hide Preferences' : 'Manage Preferences'}
+            {showPrefs ? 'Hide' : 'Preferences'}
           </button>
 
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="sapcod-cookie-btns">
             <button
               type="button"
               onClick={() => saveConsent({ analytics: false, marketing: false })}
@@ -202,7 +269,7 @@ export default function CookieConsentBanner() {
                 cursor: 'pointer',
               }}
             >
-              Reject Non-Essential
+              Reject
             </button>
             {showPrefs ? (
               <button

@@ -432,29 +432,29 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
 
         <div className="sapcod-apt-body">
 
-        {/* Success View */}
+        {/* Success View — Compact Single-Screen Fit on Mobile & Desktop */}
         {successMsg ? (
           <div
             style={{
               textAlign: 'center',
-              padding: '36px 24px',
+              padding: '20px 14px',
               background: isDark ? 'rgba(16, 185, 129, 0.08)' : 'rgba(16, 185, 129, 0.05)',
               border: `1px solid ${isDark ? 'rgba(16, 185, 129, 0.35)' : 'rgba(16, 185, 129, 0.3)'}`,
-              borderRadius: '20px',
+              borderRadius: '16px',
             }}
           >
             <div
               style={{
-                width: '68px',
-                height: '68px',
+                width: '48px',
+                height: '48px',
                 borderRadius: '50%',
                 background: colors.accentGreen,
                 color: '#fff',
                 display: 'grid',
                 placeItems: 'center',
-                margin: '0 auto 18px',
-                fontSize: '30px',
-                boxShadow: '0 10px 25px rgba(16, 185, 129, 0.4)',
+                margin: '0 auto 10px',
+                fontSize: '22px',
+                boxShadow: '0 8px 20px rgba(16, 185, 129, 0.35)',
               }}
             >
               <i className="fas fa-check"></i>
@@ -463,15 +463,15 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
             <h3
               style={{
                 color: colors.textPrimary,
-                fontSize: '1.45rem',
+                fontSize: '1.22rem',
                 fontWeight: 800,
-                margin: '0 0 6px',
+                margin: '0 0 4px',
               }}
             >
               Session Confirmed &amp; Reserved!
             </h3>
 
-            <p style={{ color: colors.textSecondary, fontSize: '0.92rem', margin: '0 0 18px' }}>
+            <p style={{ color: colors.textSecondary, fontSize: '0.82rem', margin: '0 0 12px' }}>
               Your reservation has been locked in our engineering calendar.
             </p>
 
@@ -480,16 +480,18 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '10px',
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+                gap: '8px',
                 background: isDark ? '#0b1323' : '#f1f5f9',
                 border: `1px solid ${colors.modalBorder}`,
-                padding: '8px 18px',
-                borderRadius: '12px',
-                marginBottom: '20px',
+                padding: '6px 12px',
+                borderRadius: '10px',
+                marginBottom: '12px',
               }}
             >
-              <span style={{ fontSize: '0.82rem', color: colors.textMuted }}>Booking Reference:</span>
-              <strong style={{ color: colors.primary, fontFamily: 'monospace', fontSize: '1rem', letterSpacing: '0.5px' }}>
+              <span style={{ fontSize: '0.76rem', color: colors.textMuted }}>Ref:</span>
+              <strong style={{ color: '#45C4D6', fontFamily: 'monospace', fontSize: '0.9rem', letterSpacing: '0.5px' }}>
                 {successMsg.ref}
               </strong>
               <button
@@ -500,8 +502,8 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
                   border: 'none',
                   color: copiedRef ? colors.accentGreen : colors.textMuted,
                   cursor: 'pointer',
-                  fontSize: '0.85rem',
-                  padding: '4px',
+                  fontSize: '0.76rem',
+                  padding: '2px 4px',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '4px',
@@ -510,7 +512,7 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
                 title="Copy reference code"
               >
                 <i className={copiedRef ? 'fas fa-check' : 'fas fa-copy'}></i>
-                <span style={{ fontSize: '0.72rem' }}>{copiedRef ? 'Copied' : 'Copy'}</span>
+                <span>{copiedRef ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
 
@@ -519,44 +521,41 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
               style={{
                 background: isDark ? '#0b1323' : '#f8fafc',
                 border: `1px solid ${colors.cardBorder}`,
-                borderRadius: '14px',
-                padding: '16px 20px',
-                maxWidth: '560px',
-                margin: '0 auto 22px',
+                borderRadius: '12px',
+                padding: '12px 14px',
+                maxWidth: '520px',
+                margin: '0 auto 14px',
                 textAlign: 'left',
               }}
             >
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', fontSize: '0.86rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.8rem' }}>
                 <div>
-                  <span style={{ display: 'block', color: colors.textMuted, fontSize: '0.74rem', fontWeight: 600 }}>
-                    SCHEDULED TIME ({timezone})
+                  <span style={{ display: 'block', color: colors.textMuted, fontSize: '0.68rem', fontWeight: 700 }}>
+                    SCHEDULED TIME
                   </span>
-                  <span style={{ fontWeight: 700, color: colors.textPrimary }}>
+                  <span style={{ fontWeight: 700, color: colors.textPrimary, fontSize: '0.78rem', lineHeight: 1.35, display: 'block' }}>
                     {successMsg.date} • {successMsg.timeDisplay}
                   </span>
                 </div>
                 <div>
-                  <span style={{ display: 'block', color: colors.textMuted, fontSize: '0.74rem', fontWeight: 600 }}>
+                  <span style={{ display: 'block', color: colors.textMuted, fontSize: '0.68rem', fontWeight: 700 }}>
                     SERVICE FOCUS
                   </span>
-                  <span style={{ fontWeight: 700, color: colors.primary }}>
+                  <span style={{ fontWeight: 700, color: '#45C4D6', fontSize: '0.78rem', lineHeight: 1.35, display: 'block' }}>
                     {successMsg.serviceName}
                   </span>
                 </div>
               </div>
 
-              <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: `1px solid ${colors.cardBorder}` }}>
-                <span style={{ display: 'block', color: colors.textMuted, fontSize: '0.74rem', fontWeight: 600 }}>
-                  INVITATION DISPATCH
-                </span>
-                <span style={{ color: colors.textSecondary, fontSize: '0.82rem' }}>
-                  Google Meet link and calendar invitation dispatched to <strong>{successMsg.clientEmail}</strong>.
+              <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: `1px solid ${colors.cardBorder}` }}>
+                <span style={{ color: colors.textSecondary, fontSize: '0.76rem', lineHeight: 1.4, display: 'block' }}>
+                  Meet link &amp; invite sent to <strong>{successMsg.clientEmail}</strong>
                 </span>
               </div>
             </div>
 
             {/* CTA Buttons */}
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
               <a
                 href={getGoogleCalendarUrl()}
                 target="_blank"
@@ -565,14 +564,14 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
                   background: colors.primary,
                   color: '#fff',
                   textDecoration: 'none',
-                  padding: '11px 22px',
+                  padding: '10px 16px',
                   borderRadius: '10px',
                   fontWeight: 700,
-                  fontSize: '0.88rem',
+                  fontSize: '0.82rem',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '8px',
-                  boxShadow: '0 6px 20px rgba(0, 102, 255, 0.35)',
+                  gap: '7px',
+                  boxShadow: '0 6px 16px rgba(11, 93, 107, 0.28)',
                 }}
               >
                 <i className="fab fa-google"></i> Add to Google Calendar
@@ -582,13 +581,13 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
                 type="button"
                 onClick={resetAndClose}
                 style={{
-                  background: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+                  background: isDark ? 'rgba(255, 255, 255, 0.1)' : '#e2e8f0',
                   color: colors.textPrimary,
                   border: `1px solid ${colors.cardBorder}`,
-                  padding: '11px 24px',
+                  padding: '10px 20px',
                   borderRadius: '10px',
-                  fontWeight: 600,
-                  fontSize: '0.88rem',
+                  fontWeight: 700,
+                  fontSize: '0.82rem',
                   cursor: 'pointer',
                 }}
               >
