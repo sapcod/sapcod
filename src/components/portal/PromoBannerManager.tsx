@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle2, Sparkles, Tag, Upload, Zap } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
+import { optimizeImageFileToWebp } from '@/lib/image-optimizer';
 
 interface PromoTemplate {
   key: string;
@@ -170,19 +171,14 @@ export default function PromoBannerManager() {
     loadPopups();
   }, []);
 
-  const handleImageUpload = (file?: File) => {
+  const handleImageUpload = async (file?: File) => {
     if (!file) return;
-    if (file.size > 500 * 1024) {
-      setNotice('Please upload an image under 500KB (Recommended: 1200 x 628 px).');
-      return;
+    const optimized = await optimizeImageFileToWebp(file, { maxWidth: 1400, quality: 0.84 });
+    if (optimized) {
+      setForm((f) => ({ ...f, bannerImage: optimized }));
+      setNotice('Image automatically compressed to lightweight WebP!');
+      setTimeout(() => setNotice(''), 3500);
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setForm((f) => ({ ...f, bannerImage: reader.result as string }));
-      }
-    };
-    reader.readAsDataURL(file);
   };
 
   const handleSave = async (e: React.FormEvent) => {

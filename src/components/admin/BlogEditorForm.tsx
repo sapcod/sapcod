@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Eye, Globe, Save, Sparkles, X } from 'lucide-react';
 import BlogRichEditor from './BlogRichEditor';
 import { BLOG_CATEGORIES, calculateReadTime, DEFAULT_BLOG_AUTHOR, slugifyTitle } from '@/lib/blog-utils';
+import { optimizeImageFileToWebp } from '@/lib/image-optimizer';
 
 export interface BlogFormInitial {
   id?: string;
@@ -31,7 +32,15 @@ export interface BlogFormInitial {
   noIndex?: boolean;
 }
 
-export default function BlogEditorForm({ initial }: { initial?: BlogFormInitial }) {
+export default function BlogEditorForm({
+  initial,
+  onBack,
+  onSaved,
+}: {
+  initial?: BlogFormInitial;
+  onBack?: () => void;
+  onSaved?: (post: any) => void;
+}) {
   const router = useRouter();
   const isEdit = Boolean(initial?.id);
 
@@ -46,7 +55,34 @@ export default function BlogEditorForm({ initial }: { initial?: BlogFormInitial 
       '<h2>Introduction</h2><p>Write your high-converting technical insights here...</p><h2>Key Architecture &amp; Takeaways</h2><ul><li>Point 1</li><li>Point 2</li></ul>'
   );
   const [category, setCategory] = useState(initial?.category || BLOG_CATEGORIES[0]);
+  const [categories, setCategories] = useState<string[]>([...BLOG_CATEGORIES]);
+  const [newCategoryInput, setNewCategoryInput] = useState('');
   const [tags, setTags] = useState<string[]>(initial?.tags || ['SapCod', 'Engineering']);
+
+  useEffect(() => {
+    fetch('/api/blogs/categories')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.categories?.length) setCategories(d.categories);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleAddCategory = async () => {
+    const clean = newCategoryInput.trim();
+    if (!clean) return;
+    const res = await fetch('/api/blogs/categories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: clean }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (res.ok && d?.categories) {
+      setCategories(d.categories);
+      setCategory(clean);
+      setNewCategoryInput('');
+    }
+  };
   const [tagInput, setTagInput] = useState('');
   const [status, setStatus] = useState<'DRAFT' | 'PUBLISHED'>(
     initial?.status === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT'
@@ -89,14 +125,11 @@ export default function BlogEditorForm({ initial }: { initial?: BlogFormInitial 
     setTagInput('');
   };
 
-  const handleBannerUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') setBannerImage(reader.result);
-    };
-    reader.readAsDataURL(file);
+    const optimized = await optimizeImageFileToWebp(file);
+    if (optimized) setBannerImage(optimized);
   };
 
   const submitPost = async (targetStatus?: 'DRAFT' | 'PUBLISHED') => {
@@ -147,7 +180,9 @@ export default function BlogEditorForm({ initial }: { initial?: BlogFormInitial 
 
       setStatus(finalStatus);
       setNotice(finalStatus === 'PUBLISHED' ? 'Post published live!' : 'Draft saved!');
-      if (!isEdit && data.post?.id) {
+      if (onSaved) {
+        onSaved(data.post);
+      } else if (!isEdit && data.post?.id) {
         router.push(`/admin/blogs/edit/${data.post.id}`);
       } else {
         router.refresh();
@@ -184,23 +219,45 @@ export default function BlogEditorForm({ initial }: { initial?: BlogFormInitial 
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          <Link
-            href="/admin/blogs"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '7px 12px',
-              borderRadius: '8px',
-              background: 'rgba(255,255,255,0.14)',
-              color: '#FFFFFF',
-              textDecoration: 'none',
-              fontSize: '0.8rem',
-              fontWeight: 700,
-            }}
-          >
-            <ArrowLeft size={14} /> All Blogs
-          </Link>
+          {onBack ? (
+            <button
+              type="button"
+              onClick={onBack}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 12px',
+                borderRadius: '8px',
+                border: 'none',
+                background: 'rgba(255,255,255,0.14)',
+                color: '#FFFFFF',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              <ArrowLeft size={14} /> All Blogs
+            </button>
+          ) : (
+            <Link
+              href="/admin/blogs"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 12px',
+                borderRadius: '8px',
+                background: 'rgba(255,255,255,0.14)',
+                color: '#FFFFFF',
+                textDecoration: 'none',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+              }}
+            >
+              <ArrowLeft size={14} /> All Blogs
+            </Link>
+          )}
           <div>
             <h1 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800 }}>
               {isEdit ? 'Edit Blog Article' : 'Create New SEO Blog Article'}
@@ -333,11 +390,13 @@ export default function BlogEditorForm({ initial }: { initial?: BlogFormInitial 
             <h3 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800 }}>Banner &amp; Taxonomy</h3>
 
             {bannerImage && (
-              <img
-                src={bannerImage}
-                alt={bannerAlt || 'Banner preview'}
-                style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: '10px', border: '1px solid #E2ECEF' }}
-              />
+              <div style={{ width: '100%', aspectRatio: '16 / 9', background: '#071015', borderRadius: '10px', border: '1px solid #E2ECEF', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <img
+                  src={bannerImage}
+                  alt={bannerAlt || 'Banner preview'}
+                  style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
+                />
+              </div>
             )}
 
             <div>
@@ -374,14 +433,30 @@ export default function BlogEditorForm({ initial }: { initial?: BlogFormInitial 
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.84rem', fontWeight: 600 }}
+                style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.84rem', fontWeight: 600, marginBottom: '6px' }}
               >
-                {BLOG_CATEGORIES.map((c) => (
+                {categories.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
                 ))}
               </select>
+              <div style={{ display: 'flex', gap: '6px' }}>
+                <input
+                  type="text"
+                  value={newCategoryInput}
+                  onChange={(e) => setNewCategoryInput(e.target.value)}
+                  placeholder="New category name..."
+                  style={{ flex: 1, padding: '6px 9px', borderRadius: '7px', border: '1px solid #CBD5E1', fontSize: '0.78rem' }}
+                />
+                <button
+                  type="button"
+                  onClick={handleAddCategory}
+                  style={{ padding: '6px 11px', borderRadius: '7px', border: 'none', background: '#0B5D6B', color: '#FFFFFF', fontWeight: 700, fontSize: '0.74rem', cursor: 'pointer' }}
+                >
+                  + Category
+                </button>
+              </div>
             </div>
 
             <div>

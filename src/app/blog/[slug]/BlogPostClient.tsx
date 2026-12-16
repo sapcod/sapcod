@@ -259,7 +259,7 @@ export default function BlogPostClient({
                 </div>
               </div>
 
-              {/* Full-Width Rounded Banner Image */}
+              {/* Full-Width Rounded Banner Image (Full Uncropped View) */}
               {post.bannerImage && (
                 <div
                   style={{
@@ -267,13 +267,16 @@ export default function BlogPostClient({
                     overflow: 'hidden',
                     border: '1px solid var(--surface-border, #E2ECEF)',
                     marginBottom: '28px',
-                    maxHeight: '420px',
+                    background: '#071015',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
                   <img
                     src={post.bannerImage}
                     alt={post.bannerAlt || post.title}
-                    style={{ width: '100%', height: '100%', maxHeight: '420px', objectFit: 'cover', display: 'block' }}
+                    style={{ width: '100%', height: 'auto', maxHeight: '520px', objectFit: 'contain', display: 'block' }}
                   />
                 </div>
               )}
@@ -424,12 +427,12 @@ export default function BlogPostClient({
                   <div className="blog-grid-3">
                     {relatedPosts.map((rp) => (
                       <Link key={rp.id} href={`/blog/${rp.slug}`} className="blog-card">
-                        <div style={{ height: '140px', background: '#093540', overflow: 'hidden' }}>
+                        <div style={{ aspectRatio: '16 / 9', width: '100%', background: '#071015', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
                           <img
                             src={rp.bannerImage || '/assets/sapcod-founder-banner.jpg'}
                             alt={rp.bannerAlt || rp.title}
                             loading="lazy"
-                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                            style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
                           />
                         </div>
                         <div style={{ padding: '14px 16px', display: 'grid', gap: '8px' }}>

@@ -25,11 +25,18 @@ export interface BlogListItem {
 
 const POSTS_PER_PAGE = 6;
 
-export default function BlogHubClient({ initialPosts }: { initialPosts: BlogListItem[] }) {
+export default function BlogHubClient({
+  initialPosts,
+  categories,
+}: {
+  initialPosts: BlogListItem[];
+  categories?: string[];
+}) {
   const [appointmentOpen, setAppointmentOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
   const [page, setPage] = useState(1);
+  const categoryList = categories && categories.length > 0 ? categories : [...BLOG_CATEGORIES];
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -118,7 +125,7 @@ export default function BlogHubClient({ initialPosts }: { initialPosts: BlogList
 
             {/* Category Filter Pills */}
             <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '8px' }}>
-              {['All', ...BLOG_CATEGORIES].map((cat) => {
+              {['All', ...categoryList].map((cat) => {
                 const active = activeCategory === cat;
                 return (
                   <button
@@ -152,11 +159,11 @@ export default function BlogHubClient({ initialPosts }: { initialPosts: BlogList
           <div className="blog-hub-container" style={{ display: 'flex', flexDirection: 'column', gap: '34px' }}>
             {featured && (
               <Link href={`/blog/${featured.slug}`} className="blog-featured-card">
-                <div style={{ minHeight: '280px', background: '#093540' }}>
+                <div style={{ background: '#071015', display: 'flex', alignItems: 'center', justifyContent: 'center', aspectRatio: '16 / 9', width: '100%' }}>
                   <img
                     src={featured.bannerImage || '/assets/sapcod-founder-banner.jpg'}
                     alt={featured.bannerAlt || featured.title}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
                   />
                 </div>
                 <div style={{ padding: '28px 30px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '12px' }}>
@@ -195,12 +202,12 @@ export default function BlogHubClient({ initialPosts }: { initialPosts: BlogList
               <div className="blog-grid-3">
                 {paginatedPosts.map((post) => (
                   <Link key={post.id} href={`/blog/${post.slug}`} className="blog-card">
-                    <div style={{ height: '190px', background: '#093540', overflow: 'hidden' }}>
+                    <div style={{ aspectRatio: '16 / 9', width: '100%', background: '#071015', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
                       <img
                         src={post.bannerImage || '/assets/sapcod-founder-banner.jpg'}
                         alt={post.bannerAlt || post.title}
                         loading="lazy"
-                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                        style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
                       />
                     </div>
                     <div style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '10px', flex: 1 }}>

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff, Pencil, Plus, RefreshCw, Save, Trash2, Upload, X } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
+import { optimizeImageFileToWebp } from '@/lib/image-optimizer';
 import type { PressLogoItem } from '@/lib/press-logos-data';
 import { PressWordmark } from '@/components/FooterLogosStrip';
 
@@ -53,18 +54,11 @@ export default function PressLogosManager() {
     }
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 450_000) {
-      flash('err', 'Please upload an image under 450 KB.');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') setLogoUrl(reader.result);
-    };
-    reader.readAsDataURL(file);
+    const optimized = await optimizeImageFileToWebp(file, { maxWidth: 800, quality: 0.86 });
+    if (optimized) setLogoUrl(optimized);
   };
 
   const handleAdd = async (e: React.FormEvent) => {

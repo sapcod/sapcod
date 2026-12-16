@@ -14,6 +14,7 @@ import {
   Quote,
   Table2,
 } from 'lucide-react';
+import { optimizeImageFileToWebp } from '@/lib/image-optimizer';
 
 interface BlogRichEditorProps {
   value: string;
@@ -89,16 +90,11 @@ export default function BlogRichEditor({ value, onChange }: BlogRichEditorProps)
     setImgDialog(false);
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setImgUrl(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
+    const optimized = await optimizeImageFileToWebp(file);
+    if (optimized) setImgUrl(optimized);
   };
 
   const btnStyle: React.CSSProperties = {

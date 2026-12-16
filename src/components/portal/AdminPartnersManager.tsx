@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Activity, CheckCircle2, Code2, DollarSign, Plus, RefreshCw, Trash2, Upload, Users } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
+import { optimizeImageFileToWebp } from '@/lib/image-optimizer';
 
 export default function AdminPartnersManager() {
   const [subTab, setSubTab] = useState<'partners' | 'events' | 'materials' | 'payouts'>('partners');
@@ -67,19 +68,12 @@ export default function AdminPartnersManager() {
     }
   };
 
-  const handleMaterialImage = (file?: File) => {
+  const handleMaterialImage = async (file?: File) => {
     if (!file) return;
-    if (file.size > 600 * 1024) {
-      setNotice('Banner image must be under 600KB.');
-      return;
+    const optimized = await optimizeImageFileToWebp(file, { maxWidth: 1400, quality: 0.84 });
+    if (optimized) {
+      setMatForm((f) => ({ ...f, imageUrl: optimized }));
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setMatForm((f) => ({ ...f, imageUrl: reader.result as string }));
-      }
-    };
-    reader.readAsDataURL(file);
   };
 
   const saveMaterial = async (e: React.FormEvent) => {

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { ClientLogoItem } from '@/lib/clients-data';
 import ClientBrandLogo from '@/components/ClientBrandLogo';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
+import { optimizeImageFileToWebp } from '@/lib/image-optimizer';
 
 export default function ClientLogosManager() {
   const [clients, setClients] = useState<ClientLogoItem[]>([]);
@@ -42,22 +43,13 @@ export default function ClientLogosManager() {
     setTimeout(() => setStatusMsg(null), 4000);
   };
 
-  const handleFileUpload = (
+  const handleFileUpload = async (
     file: File | undefined,
     onResult: (dataUrl: string) => void
   ) => {
     if (!file) return;
-    if (file.size > 450 * 1024) {
-      notify('err', 'Please choose a logo image under 450KB.');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        onResult(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
+    const optimized = await optimizeImageFileToWebp(file, { maxWidth: 800, quality: 0.86 });
+    if (optimized) onResult(optimized);
   };
 
   const handleAddClient = async (e: React.FormEvent) => {

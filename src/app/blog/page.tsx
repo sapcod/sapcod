@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import prisma from '@/lib/prisma';
 import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 import { ensureDefaultBlogsSeeded, parseTags } from '@/lib/blog-utils';
+import { readBlogCategories } from '@/lib/blog-categories-store';
 import BlogHubClient from './BlogHubClient';
 
 export const dynamic = 'force-dynamic';
@@ -51,5 +52,6 @@ export default async function BlogHubPage() {
     authorName: p.authorName,
   }));
 
-  return <BlogHubClient initialPosts={posts} />;
+  const categories = readBlogCategories();
+  return <BlogHubClient initialPosts={posts} categories={categories} />;
 }

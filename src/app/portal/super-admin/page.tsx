@@ -27,6 +27,7 @@ import { fetchJsonSafe } from '@/lib/fetch-safe';
 import { DEFAULT_SERVICE_PRICING, ServicePriceItem } from '@/lib/pricing-data';
 import { PortalBarChart, PortalPieChart } from '@/components/portal/PortalCharts';
 import AdminCrmWorkspace from '@/components/portal/AdminCrmWorkspace';
+import AdminBlogsManager from '@/components/portal/AdminBlogsManager';
 import BookedMeetingsManager, { TeamMemberLite } from '@/components/portal/BookedMeetingsManager';
 import ContactInquiriesManager from '@/components/portal/ContactInquiriesManager';
 import ManualInvoiceBuilder from '@/components/portal/ManualInvoiceBuilder';
@@ -59,6 +60,7 @@ type AdminTab =
   | 'partners'
   | 'integrations'
   | 'newsletter'
+  | 'blogs'
   | 'pricing';
 
 export default function SuperAdminPortalPage() {
@@ -91,10 +93,35 @@ export default function SuperAdminPortalPage() {
     deliveryTimeline: '',
   });
   const [notice, setNotice] = useState('');
+  const [optimizingImages, setOptimizingImages] = useState(false);
 
   const flash = (msg: string) => {
     setNotice(msg);
     setTimeout(() => setNotice(''), 4000);
+  };
+
+  const handleCompressExistingImages = async () => {
+    setOptimizingImages(true);
+    try {
+      const res = await fetchJsonSafe<{ success?: boolean; convertedCount?: number; skippedCount?: number; savedKb?: number; error?: string }>(
+        '/api/admin/optimize-images',
+        { method: 'POST' }
+      );
+      if (res.ok && res.data?.success) {
+        const c = res.data.convertedCount || 0;
+        const s = res.data.skippedCount || 0;
+        const kb = res.data.savedKb || 0;
+        flash(
+          c > 0
+            ? `Converted ${c} image(s) to lightweight WebP (saved ${kb} KB). ${s} already-optimized skipped.`
+            : `All ${s} images are already compressed — 0 re-conversions needed.`
+        );
+      } else {
+        flash(res.data?.error || 'Image optimization failed.');
+      }
+    } finally {
+      setOptimizingImages(false);
+    }
   };
 
   const loadAllData = async () => {
@@ -230,6 +257,7 @@ export default function SuperAdminPortalPage() {
     { id: 'newsletter', label: 'Stay Ahead Subscribers', icon: <Megaphone size={16} /> },
     { id: 'team', label: 'Team', icon: <Users size={16} /> },
     { id: 'pricing', label: 'Service Pricing', icon: <Tags size={16} /> },
+    { id: 'blogs', label: 'Blog Manager', icon: <FileText size={16} /> },
     { id: 'logos', label: 'Client Logos', icon: <Building2 size={16} /> },
     { id: 'press-logos', label: 'Footer Logos (ON/OFF)', icon: <Building2 size={16} /> },
     { id: 'integrations', label: 'Integrations', icon: <Plug size={16} /> },
@@ -314,30 +342,6 @@ export default function SuperAdminPortalPage() {
                 </button>
               );
             })}
-            <Link
-              href="/admin/blogs"
-              title="Blog Manager"
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
-                gap: '9px',
-                padding: sidebarCollapsed ? '9px 0' : '8px 10px',
-                borderRadius: '9px',
-                border: '1px solid transparent',
-                color: 'var(--portal-text-muted)',
-                fontWeight: 600,
-                fontSize: '0.78rem',
-                textDecoration: 'none',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                boxSizing: 'border-box',
-              }}
-            >
-              <span style={{ flexShrink: 0, display: 'inline-flex' }}><FileText size={16} /></span>
-              {!sidebarCollapsed && <span>Blog Manager</span>}
-            </Link>
           </nav>
         </div>
 
@@ -598,27 +602,57 @@ export default function SuperAdminPortalPage() {
                     { label: 'Email Alerts', value: 'Active', subtext: 'Quote & invoice receipts', accent: '#0369A1' },
                   ],
                 },
+                blogs: {
+                  badge: 'EDITORIAL • BLOG & SEO ENGINE',
+                  title: 'Blog Manager & Category Studio',
+                  description: 'Manage all blog posts, view full banners, add custom categories, and publish SEO-optimized articles.',
+                  tips: ['Add custom categories anytime', 'Full uncropped banner previews', 'Auto WebP image compression'],
+                  stats: [
+                    { label: 'Public Hub', value: '/blog', subtext: 'Live editorial index', accent: '#0B5D6B' },
+                    { label: 'SEO Schema', value: 'BlogPosting', subtext: 'Auto JSON-LD & Sitemap', accent: '#059669' },
+                    { label: 'Editor', value: 'Rich + SERP', subtext: 'Live Google preview', accent: '#0369A1' },
+                  ],
+                },
               };
               const meta = tabMetaMap[activeTab];
               return (
                 <PortalPageHeader
                   {...meta}
                   actions={
-                    <Link
-                      href="/"
-                      style={{
-                        padding: '8px 14px',
-                        borderRadius: '9px',
-                        border: '1px solid rgba(255,255,255,0.28)',
-                        background: 'transparent',
-                        color: '#FFFFFF',
-                        fontWeight: 700,
-                        fontSize: '0.78rem',
-                        textDecoration: 'none',
-                      }}
-                    >
-                      View Live Website ↗
-                    </Link>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        disabled={optimizingImages}
+                        onClick={handleCompressExistingImages}
+                        style={{
+                          padding: '8px 14px',
+                          borderRadius: '9px',
+                          border: '1px solid rgba(69, 196, 214, 0.45)',
+                          background: 'rgba(69, 196, 214, 0.16)',
+                          color: '#FFFFFF',
+                          fontWeight: 700,
+                          fontSize: '0.78rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {optimizingImages ? 'Compressing Images...' : 'Compress Existing Images (WebP)'}
+                      </button>
+                      <Link
+                        href="/"
+                        style={{
+                          padding: '8px 14px',
+                          borderRadius: '9px',
+                          border: '1px solid rgba(255,255,255,0.28)',
+                          background: 'transparent',
+                          color: '#FFFFFF',
+                          fontWeight: 700,
+                          fontSize: '0.78rem',
+                          textDecoration: 'none',
+                        }}
+                      >
+                        View Live Website ↗
+                      </Link>
+                    </div>
                   }
                 />
               );
@@ -781,6 +815,8 @@ export default function SuperAdminPortalPage() {
 
             {/* 8. PROMOTIONAL BANNER */}
             {activeTab === 'promo-banner' && <PromoBannerManager />}
+
+            {activeTab === 'blogs' && <AdminBlogsManager />}
 
             {/* 9. COUPONS */}
             {activeTab === 'coupons' && <CouponsManager />}

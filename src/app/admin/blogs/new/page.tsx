@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 import BlogEditorForm from '@/components/admin/BlogEditorForm';
 
 export default function NewBlogPostPage() {
@@ -30,8 +32,12 @@ export default function NewBlogPostPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--canvas-primary, #F4FAFB)' }}>
-      <BlogEditorForm />
-    </div>
+    <>
+      <Header />
+      <main style={{ minHeight: '100vh', background: 'var(--canvas-primary, #F4FAFB)', paddingTop: '76px' }}>
+        <BlogEditorForm />
+      </main>
+      <Footer />
+    </>
   );
 }
