@@ -1194,6 +1194,49 @@ model PartnerPayout {
   @@index([status])
 }
 
+// ==========================================
+// 16. EDITORIAL BLOG & SEO CONTENT ENGINE
+// ==========================================
+
+model BlogPost {
+  id              String    @id @default(uuid())
+  title           String
+  slug            String    @unique
+  excerpt         String
+  bannerImage     String?
+  bannerAlt       String?
+  content         String
+  category        String    @default("AI & Agents")
+  tags            String    @default("[]") // JSON string array of tags
+  readTime        Int       @default(5)
+  status          String    @default("DRAFT") // "DRAFT" | "PUBLISHED"
+  views           Int       @default(0)
+  publishedAt     DateTime?
+
+  // Author Info
+  authorName      String    @default("Sanjeev Kumar")
+  authorRole      String    @default("Founder & Principal Architect, SapCod")
+  authorBio       String?
+  authorImage     String?
+  authorLinkedIn  String?
+
+  // SEO & Social Fields
+  metaTitle       String?
+  metaDescription String?
+  keywords        String?
+  canonicalUrl    String?
+  ogImage         String?
+  noIndex         Boolean   @default(false)
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([status])
+  @@index([category])
+  @@index([publishedAt])
+}
+
+
 
 
 

@@ -1,0 +1,55 @@
+import type { Metadata } from 'next';
+import prisma from '@/lib/prisma';
+import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
+import { ensureDefaultBlogsSeeded, parseTags } from '@/lib/blog-utils';
+import BlogHubClient from './BlogHubClient';
+
+export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'SapCod Engineering & Growth Insights | AI, SEBI RA, Algo Trading & SaaS Blog',
+  description:
+    'Read deep-dive engineering guides on 0%-commission SEBI RA/IA automation, sub-80ms algo trading systems, self-hosted n8n workflows, and AI growth marketing.',
+  alternates: {
+    canonical: 'https://sapcod.com/blog',
+  },
+  openGraph: {
+    title: 'SapCod Engineering & Growth Insights',
+    description:
+      'Actionable playbooks on SEBI RA/IA compliance automation, algo trading, AI agents, and SaaS architecture.',
+    url: 'https://sapcod.com/blog',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'SapCod Engineering & Growth Insights',
+    description: 'Actionable engineering & FinTech automation guides by SapCod Innovation Lab.',
+  },
+};
+
+export default async function BlogHubPage() {
+  await ensureCoreDatabaseReady();
+  await ensureDefaultBlogsSeeded();
+
+  const postsRaw = await prisma.blogPost.findMany({
+    where: { status: 'PUBLISHED' },
+    orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+  });
+
+  const posts = postsRaw.map((p) => ({
+    id: p.id,
+    title: p.title,
+    slug: p.slug,
+    excerpt: p.excerpt,
+    bannerImage: p.bannerImage,
+    bannerAlt: p.bannerAlt,
+    category: p.category,
+    tags: parseTags(p.tags),
+    readTime: p.readTime,
+    publishedAt: p.publishedAt ? p.publishedAt.toISOString() : null,
+    createdAt: p.createdAt.toISOString(),
+    authorName: p.authorName,
+  }));
+
+  return <BlogHubClient initialPosts={posts} />;
+}

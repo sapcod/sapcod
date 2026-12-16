@@ -442,6 +442,20 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
               </li>
 
               <li className="sapcod-nav-item-v2">
+                <Link
+                  href="/blog"
+                  className="sapcod-nav-link-v2"
+                  onClick={closeMenus}
+                  style={{
+                    color: pathname?.startsWith('/blog') ? '#0B5D6B' : undefined,
+                    background: pathname?.startsWith('/blog') ? '#E6F7FA' : undefined,
+                  }}
+                >
+                  Blog
+                </Link>
+              </li>
+
+              <li className="sapcod-nav-item-v2">
                 <Link href="/#faq" className="sapcod-nav-link-v2" onClick={(e) => handleAnchorNav(e, 'faq')}>
                   FAQ
                 </Link>
@@ -765,6 +779,13 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
             <Link href="/sebi-ra-ia-automation" className="mobile-nav-link" onClick={closeMenus}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <i className="fas fa-shield-halved" style={{ color: '#059669' }}></i> SEBI RA/IA Software
+              </span>
+              <i className="fas fa-chevron-right" style={{ fontSize: '0.72rem', opacity: 0.4 }}></i>
+            </Link>
+
+            <Link href="/blog" className="mobile-nav-link" onClick={closeMenus}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <i className="fas fa-newspaper" style={{ color: '#0B5D6B' }}></i> Blog
               </span>
               <i className="fas fa-chevron-right" style={{ fontSize: '0.72rem', opacity: 0.4 }}></i>
             </Link>

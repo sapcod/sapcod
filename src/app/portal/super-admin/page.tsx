@@ -314,6 +314,30 @@ export default function SuperAdminPortalPage() {
                 </button>
               );
             })}
+            <Link
+              href="/admin/blogs"
+              title="Blog Manager"
+              style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
+                gap: '9px',
+                padding: sidebarCollapsed ? '9px 0' : '8px 10px',
+                borderRadius: '9px',
+                border: '1px solid transparent',
+                color: 'var(--portal-text-muted)',
+                fontWeight: 600,
+                fontSize: '0.78rem',
+                textDecoration: 'none',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                boxSizing: 'border-box',
+              }}
+            >
+              <span style={{ flexShrink: 0, display: 'inline-flex' }}><FileText size={16} /></span>
+              {!sidebarCollapsed && <span>Blog Manager</span>}
+            </Link>
           </nav>
         </div>
 

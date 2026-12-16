@@ -987,6 +987,39 @@ export async function ensureCoreDatabaseReady(force = false): Promise<boolean> {
         'Create Invoice'
       );
 
+      // 16. BlogPost
+      await safeExecute(
+        `CREATE TABLE IF NOT EXISTS "BlogPost" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "title" TEXT NOT NULL,
+          "slug" TEXT NOT NULL,
+          "excerpt" TEXT NOT NULL,
+          "bannerImage" TEXT,
+          "bannerAlt" TEXT,
+          "content" TEXT NOT NULL,
+          "category" TEXT NOT NULL DEFAULT 'AI & Agents',
+          "tags" TEXT NOT NULL DEFAULT '[]',
+          "readTime" INTEGER NOT NULL DEFAULT 5,
+          "status" TEXT NOT NULL DEFAULT 'DRAFT',
+          "views" INTEGER NOT NULL DEFAULT 0,
+          "publishedAt" DATETIME,
+          "authorName" TEXT NOT NULL DEFAULT 'Sanjeev Kumar',
+          "authorRole" TEXT NOT NULL DEFAULT 'Founder & Principal Architect, SapCod',
+          "authorBio" TEXT,
+          "authorImage" TEXT,
+          "authorLinkedIn" TEXT,
+          "metaTitle" TEXT,
+          "metaDescription" TEXT,
+          "keywords" TEXT,
+          "canonicalUrl" TEXT,
+          "ogImage" TEXT,
+          "noIndex" BOOLEAN NOT NULL DEFAULT false,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );`,
+        'Create BlogPost'
+      );
+
       // Repair any drifted legacy columns on pre-existing DBs
       await repairLegacyBaselineDrift();
 
@@ -1025,6 +1058,10 @@ export async function ensureCoreDatabaseReady(force = false): Promise<boolean> {
         `CREATE INDEX IF NOT EXISTS "CustomerLead_createdAt_idx" ON "CustomerLead"("createdAt");`,
         `CREATE UNIQUE INDEX IF NOT EXISTS "CustomerMemory_customerLeadId_key_key" ON "CustomerMemory"("customerLeadId", "key");`,
         `CREATE INDEX IF NOT EXISTS "CustomerMemory_customerLeadId_idx" ON "CustomerMemory"("customerLeadId");`,
+        `CREATE UNIQUE INDEX IF NOT EXISTS "BlogPost_slug_key" ON "BlogPost"("slug");`,
+        `CREATE INDEX IF NOT EXISTS "BlogPost_status_idx" ON "BlogPost"("status");`,
+        `CREATE INDEX IF NOT EXISTS "BlogPost_category_idx" ON "BlogPost"("category");`,
+        `CREATE INDEX IF NOT EXISTS "BlogPost_publishedAt_idx" ON "BlogPost"("publishedAt");`,
       ];
       for (const sql of indexSqls) {
         await safeExecute(sql, 'Index setup');

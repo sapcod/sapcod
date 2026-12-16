@@ -173,6 +173,9 @@ export default function Footer() {
                 <Link href="/sebi-ra-ia-automation">SEBI RA/IA Software</Link>
               </li>
               <li>
+                <Link href="/blog">Blog &amp; Insights</Link>
+              </li>
+              <li>
                 <Link href="/#faq">FAQs</Link>
               </li>
               <li>

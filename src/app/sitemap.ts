@@ -1,7 +1,9 @@
 import { MetadataRoute } from 'next';
+import prisma from '@/lib/prisma';
+import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 import { SERVICES_CATALOG, SUPPORTED_LOCATIONS } from '@/lib/seo-data';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://sapcod.com';
   const lastModified = new Date();
 
@@ -12,6 +14,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: 'weekly',
       priority: 1.0,
+    },
+    {
+      url: `${baseUrl}/blog`,
+      lastModified,
+      changeFrequency: 'daily',
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/services`,
+      lastModified,
+      changeFrequency: 'weekly',
+      priority: 0.9,
     },
     {
       url: `${baseUrl}/sebi-ra-ia-automation`,
@@ -90,5 +104,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  return [...staticPages, ...servicePages, ...locationPages];
+  // 4. Published Blog Posts
+  let blogPages: MetadataRoute.Sitemap = [];
+  try {
+    await ensureCoreDatabaseReady();
+    const publishedPosts = await prisma.blogPost.findMany({
+      where: { status: 'PUBLISHED', noIndex: false },
+      select: { slug: true, updatedAt: true },
+    });
+    blogPages = publishedPosts.map((post) => ({
+      url: `${baseUrl}/blog/${post.slug}`,
+      lastModified: post.updatedAt,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    }));
+  } catch {
+    blogPages = [];
+  }
+
+  return [...staticPages, ...servicePages, ...locationPages, ...blogPages];
 }
