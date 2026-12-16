@@ -413,7 +413,7 @@ export default function TryItSection() {
           {svc.timeline}
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-          <Link href="#quote-form" className="tryit-panel-cta" style={{ color: '#475569' }}>
+          <Link href="/#quote-form" className="tryit-panel-cta" style={{ color: '#475569' }}>
             <span>Get Quote</span>
           </Link>
           <Link href={svc.href} className="tryit-panel-cta">

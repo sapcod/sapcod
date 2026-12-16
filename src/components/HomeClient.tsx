@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import ClientShowcaseSection from '@/components/ClientShowcaseSection';
-import TryItSection from '@/components/TryItSection';
 import About from '@/components/About';
 import ServicesSection from '@/components/ServicesSection';
 import Faq from '@/components/Faq';
@@ -61,8 +60,6 @@ export default function HomeClient() {
         />
 
         <ClientShowcaseSection />
-
-        <TryItSection />
 
         <About
           onOpenAppointment={handleOpenAppointment}
