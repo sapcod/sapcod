@@ -6,6 +6,9 @@
 
 .sapcod-footer-v2 {
     position: relative;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     background: linear-gradient(180deg, #F8FCFD 0%, #FFFFFF 28%);
     color: #475569;
     overflow: hidden;
@@ -32,7 +35,9 @@
 .sapcod-footer-v2 .footer-container {
     position: relative;
     z-index: 1;
+    width: 100%;
     max-width: 1340px;
+    box-sizing: border-box;
     margin: 0 auto;
     padding: 0 24px;
 }
@@ -497,22 +502,31 @@
 /* ===== Responsive ===== */
 @media (max-width: 1024px) {
     .footer-v2-cta {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 24px;
     }
     .footer-v2-main {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 36px;
     }
 }
 
 @media (max-width: 640px) {
     .sapcod-footer-v2 .footer-container {
-        padding: 0 14px;
+        padding: 0 16px;
     }
     .footer-v2-cta {
         padding: 26px 0 20px;
         gap: 12px;
+    }
+    .footer-v2-cta-left,
+    .footer-v2-newsletter,
+    .footer-v2-company,
+    .footer-v2-links,
+    .footer-v2-contact,
+    .footer-v2-accept {
+        min-width: 0;
+        max-width: 100%;
     }
     .footer-v2-cta-left h3 {
         font-size: 1.18rem;
@@ -534,10 +548,11 @@
     .footer-v2-newsletter button {
         padding: 9px 13px;
         font-size: 0.78rem;
+        flex-shrink: 0;
     }
     .footer-v2-main {
-        grid-template-columns: 1fr 1fr;
-        gap: 18px 10px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 20px 14px;
         padding: 22px 0 20px;
     }
     .footer-v2-company {
@@ -547,6 +562,7 @@
         font-size: 0.78rem;
         line-height: 1.5;
         margin-bottom: 12px;
+        overflow-wrap: break-word;
     }
     .footer-v2-certs {
         gap: 6px;
@@ -571,35 +587,50 @@
         margin-bottom: 6px;
     }
     .footer-v2-links ul li a {
-        font-size: 0.71rem;
-        white-space: nowrap;
+        font-size: 0.72rem;
+        white-space: normal;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        line-height: 1.35;
+        display: inline-block;
         letter-spacing: -0.01em;
     }
     .footer-v2-contact ul {
         margin-bottom: 0;
     }
     .footer-v2-contact ul li {
-        gap: 7px;
-        margin-bottom: 7px;
+        gap: 6px;
+        margin-bottom: 8px;
         font-size: 0.71rem;
         line-height: 1.35;
+        min-width: 0;
+        align-items: flex-start;
+    }
+    .footer-v2-contact ul li a,
+    .footer-v2-contact ul li span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
     .footer-v2-contact ul li i {
         font-size: 0.74rem;
         margin-top: 2px;
         width: 12px;
+        flex-shrink: 0;
     }
     .footer-v2-payment {
         gap: 5px;
+        flex-wrap: wrap;
     }
     .footer-v2-payment .payment-brand-pill {
-        padding: 4px 7px;
-        font-size: 0.65rem;
+        padding: 4px 6px;
+        font-size: 0.64rem;
         gap: 4px;
         border-radius: 6px;
+        max-width: 100%;
     }
     .footer-v2-bottom {
-        padding: 14px 0;
+        padding: 14px 0 76px;
         flex-direction: column;
         align-items: center;
         text-align: center;
@@ -610,13 +641,15 @@
         font-size: 0.7rem;
     }
     .footer-v2-bottom-links {
-        gap: 12px;
+        gap: 8px 14px;
         justify-content: center;
+        flex-wrap: wrap;
     }
 }
 
 @media (max-width: 380px) {
-    .footer-v2-links ul li a {
-        font-size: 0.66rem;
+    .footer-v2-links ul li a,
+    .footer-v2-contact ul li {
+        font-size: 0.68rem;
     }
 }
