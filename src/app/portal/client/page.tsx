@@ -1033,6 +1033,30 @@ export default function ClientPortalPage() {
                     Update Password
                   </button>
                 </form>
+
+                <div className="portal-card" style={{ padding: '22px', borderRadius: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <CheckCircle2 size={18} style={{ color: '#059669' }} />
+                    <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>Instant Alerts &amp; Confirmations</h3>
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--portal-text-muted)', lineHeight: 1.55 }}>
+                    Every quote, strategy call booking, milestone update, and invoice receipt is automatically sent to your email from <strong>sapcod.com@gmail.com</strong> and synced live in your Client Portal.
+                  </p>
+                  <div style={{ display: 'grid', gap: '8px', fontSize: '0.8rem' }}>
+                    <div style={{ padding: '10px 12px', borderRadius: '10px', background: 'var(--portal-bg, #F8FAFC)', border: '1px solid var(--portal-border, #E2ECEF)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span>Official Sender Email</span>
+                      <strong style={{ color: '#0B5D6B' }}>sapcod.com@gmail.com</strong>
+                    </div>
+                    <div style={{ padding: '10px 12px', borderRadius: '10px', background: 'var(--portal-bg, #F8FAFC)', border: '1px solid var(--portal-border, #E2ECEF)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span>Client Email Alerts</span>
+                      <span style={{ padding: '2px 8px', borderRadius: '999px', background: '#ECFDF5', color: '#059669', fontWeight: 800, fontSize: '0.72rem' }}>Active</span>
+                    </div>
+                    <div style={{ padding: '10px 12px', borderRadius: '10px', background: 'var(--portal-bg, #F8FAFC)', border: '1px solid var(--portal-border, #E2ECEF)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span>Admin Telegram &amp; Email Sync</span>
+                      <span style={{ padding: '2px 8px', borderRadius: '999px', background: '#E6F7FA', color: '#0B5D6B', fontWeight: 800, fontSize: '0.72rem' }}>Instant</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
           </>

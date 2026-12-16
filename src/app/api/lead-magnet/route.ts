@@ -3,6 +3,7 @@ import prisma from '@/lib/prisma';
 import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 import { CONVERSION_CONFIG } from '@/config/conversion';
 import { sanitizeEmail, sanitizePhone, sanitizeText } from '@/lib/sanitize';
+import { sendAdminLeadAlert, sendBrandedEmail } from '@/lib/email';
 
 export async function POST(req: NextRequest) {
   try {
@@ -68,6 +69,28 @@ export async function POST(req: NextRequest) {
         }),
       }).catch((err) => console.warn('Lead magnet webhook warning:', err));
     }
+
+    // Notify customer + Admin (sapcod.com@gmail.com + Telegram)
+    await Promise.allSettled([
+      sendBrandedEmail({
+        to: email,
+        subject: `Your Free Blueprint: ${matchedMagnet?.headline || 'SapCod Resource'}`,
+        html: `
+          <h2>Your SapCod Blueprint Is Ready</h2>
+          <p>Hi <strong>${name}</strong>,</p>
+          <p>Thank you for requesting <strong>${matchedMagnet?.headline || leadMagnetId}</strong>.</p>
+          <p>You can download your PDF anytime or reply directly to this email if you'd like our engineering team to implement this for you.</p>
+        `,
+        badge: 'Blueprint Unlocked',
+      }),
+      sendAdminLeadAlert({
+        type: 'New Lead Magnet Download',
+        senderName: name,
+        senderEmail: email,
+        senderPhone: whatsapp,
+        details: `Resource: ${matchedMagnet?.headline || leadMagnetId}\nPage URL: ${pageUrl}\nSubmitted: ${submittedAt}`,
+      }),
+    ]);
 
     return NextResponse.json({
       success: true,

@@ -4,6 +4,8 @@
  * Operating Mode: Human-in-the-Loop (Gmail Draft Mode + Instant Telegram Alerts)
  */
 
+import { sendInstantTelegramAlert } from './telegram';
+
 export interface LeadPayload {
   quoteRef?: string;
   fullName: string;
@@ -264,53 +266,8 @@ const recentTelegramAlerts = new Map<string, number>();
  * Safe credential validation, timeout protection, duplicate prevention & rate limit handling.
  */
 export async function sendTelegramLeadAlert(text: string): Promise<boolean> {
-  const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
-  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
-
-  // Validate format of botToken (Telegram bot tokens follow format: digits:alphanumeric)
-  const isValidTokenFormat = Boolean(botToken && /^\d+:[A-Za-z0-9_-]{20,}$/.test(botToken));
-  const hasValidChatId = Boolean(chatId && chatId.length > 0 && !chatId.includes('YOUR_'));
-
-  if (!isValidTokenFormat || !hasValidChatId) {
-    console.log('ℹ️ [SIMULATED - TELEGRAM_BOT_TOKEN UNCONFIGURED] Founder alert preview:\n', text);
-    return false;
-  }
-
-  // Deduplication check: prevent identical alerts within 10 minutes
-  const alertHash = `${chatId}_${text.trim().slice(0, 100)}`;
-  const now = Date.now();
-  const lastSent = recentTelegramAlerts.get(alertHash);
-  if (lastSent && now - lastSent < 10 * 60 * 1000) {
-    console.log('ℹ️ [Telegram Alert Skipped] Duplicate alert suppressed within 10-minute cooldown window.');
-    return true;
-  }
-
-  try {
-    const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: text,
-        parse_mode: 'HTML',
-      }),
-      signal: AbortSignal.timeout(6000), // 6-second bounded timeout
-    });
-
-    if (!response.ok) {
-      const err = await response.text();
-      console.error(`[Telegram API Error ${response.status}]:`, err.slice(0, 200));
-      return false;
-    }
-
-    recentTelegramAlerts.set(alertHash, now);
-    console.log('📱 [Telegram Alert Sent] Founder notified instantly on mobile.');
-    return true;
-  } catch (err: any) {
-    console.error('[Telegram Dispatch Failed]:', err.message);
-    return false;
-  }
+  const res = await sendInstantTelegramAlert(text);
+  return res.sent;
 }
 
 /**

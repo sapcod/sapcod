@@ -1,6 +1,6 @@
 {
   "razorpay": {
-    "enabled": true,
+    "enabled": false,
     "mode": "test",
     "keyId": "",
     "keySecret": ""

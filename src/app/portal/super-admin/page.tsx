@@ -31,7 +31,6 @@ import BookedMeetingsManager, { TeamMemberLite } from '@/components/portal/Booke
 import ContactInquiriesManager from '@/components/portal/ContactInquiriesManager';
 import ManualInvoiceBuilder from '@/components/portal/ManualInvoiceBuilder';
 import LiveSupportDesk from '@/components/portal/LiveSupportDesk';
-import WhatsAppManager from '@/components/portal/WhatsAppManager';
 import ClientLogosManager from '@/components/portal/ClientLogosManager';
 import PromoBannerManager from '@/components/portal/PromoBannerManager';
 import TeamBuilderManager from '@/components/portal/TeamBuilderManager';
@@ -52,7 +51,6 @@ type AdminTab =
   | 'transactions'
   | 'meetings'
   | 'support'
-  | 'whatsapp'
   | 'promo-banner'
   | 'coupons'
   | 'logos'
@@ -231,7 +229,6 @@ export default function SuperAdminPortalPage() {
     { id: 'coupons', label: 'Coupons', icon: <Tag size={16} /> },
     { id: 'newsletter', label: 'Stay Ahead Subscribers', icon: <Megaphone size={16} /> },
     { id: 'team', label: 'Team', icon: <Users size={16} /> },
-    { id: 'whatsapp', label: 'WhatsApp Numbers', icon: <MessageCircle size={16} /> },
     { id: 'pricing', label: 'Service Pricing', icon: <Tags size={16} /> },
     { id: 'logos', label: 'Client Logos', icon: <Building2 size={16} /> },
     { id: 'press-logos', label: 'Footer Logos (ON/OFF)', icon: <Building2 size={16} /> },
@@ -532,18 +529,6 @@ export default function SuperAdminPortalPage() {
                     { label: 'Inquiries', value: inquiries.length, subtext: 'Sales queue', accent: '#0369A1' },
                   ],
                 },
-                whatsapp: {
-                  badge: 'COMMUNICATION • WHATSAPP ROUTING',
-                  title: 'Official WhatsApp Numbers & Department Routing',
-                  description: 'Configure your official WhatsApp numbers displayed on the website floating widget and service CTAs.',
-                  tips: ['Instant floating button sync', 'Department-specific numbers', 'Mobile & desktop optimized'],
-                  stats: [
-                    { label: 'Website Inquiries', value: inquiries.length, subtext: 'Form submissions', accent: '#0B5D6B' },
-                    { label: 'Booked Calls', value: appointments.length, subtext: 'Scheduled leads', accent: '#059669' },
-                    { label: 'Quote Requests', value: quotes.length, subtext: 'Active scope briefs', accent: '#0369A1' },
-                    { label: 'Widget Status', value: 'LIVE', subtext: 'Active on all pages', accent: '#059669' },
-                  ],
-                },
                 pricing: {
                   badge: 'CATALOG • SERVICE RATES',
                   title: 'Service Pricing & Checkout Rate Card',
@@ -734,9 +719,6 @@ export default function SuperAdminPortalPage() {
 
             {/* 5. LIVE SUPPORT CHAT */}
             {activeTab === 'support' && <LiveSupportDesk mode="team" />}
-
-            {/* 6. MULTI-WHATSAPP MANAGER */}
-            {activeTab === 'whatsapp' && <WhatsAppManager />}
 
             {/* 7. TRANSACTIONS HISTORY */}
             {activeTab === 'transactions' && (

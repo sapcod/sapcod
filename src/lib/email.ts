@@ -1,6 +1,8 @@
 import nodemailer from 'nodemailer';
 import path from 'path';
 import fs from 'fs';
+import { readIntegrations } from './integrations-store';
+import { escapeTelegramHtml, sendInstantTelegramAlert } from './telegram';
 
 // Branded Transactional Email System for SapCod Innovation Lab
 
@@ -24,33 +26,39 @@ export interface EmailOptions {
   customAttachments?: EmailAttachment[];
 }
 
-function getEmailTransporter() {
-  const host = process.env.SMTP_HOST || 'smtp.gmail.com';
-  const port = parseInt(process.env.SMTP_PORT || '465', 10);
+async function getEmailTransporter() {
+  const savedCfg = await readIntegrations().catch(() => null);
+  const savedEmail = savedCfg?.email;
+
+  const host = process.env.SMTP_HOST || savedEmail?.smtpHost || 'smtp.gmail.com';
+  const port = parseInt(process.env.SMTP_PORT || savedEmail?.smtpPort || '465', 10);
   const secure = process.env.SMTP_SECURE !== 'false' && port === 465;
-  const user = process.env.SMTP_USER || OFFICIAL_ADMIN_EMAIL;
-  const pass = process.env.SMTP_PASS || process.env.SMTP_PASSWORD || '';
+  const user = process.env.SMTP_USER || savedEmail?.smtpUser || OFFICIAL_ADMIN_EMAIL;
+  const pass = process.env.SMTP_PASS || process.env.SMTP_PASSWORD || savedEmail?.smtpPass || '';
 
   if (!pass) {
-    return null;
+    return { transporter: null, fromEmail: user };
   }
 
-  return nodemailer.createTransport({
-    host,
-    port,
-    secure,
-    connectionTimeout: 8000,
-    greetingTimeout: 8000,
-    socketTimeout: 10000,
-    auth: {
-      user,
-      pass,
-    },
-    tls: {
-      rejectUnauthorized: true,
-      minVersion: 'TLSv1.2',
-    },
-  });
+  return {
+    fromEmail: user,
+    transporter: nodemailer.createTransport({
+      host,
+      port,
+      secure,
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 10000,
+      auth: {
+        user,
+        pass,
+      },
+      tls: {
+        rejectUnauthorized: true,
+        minVersion: 'TLSv1.2',
+      },
+    }),
+  };
 }
 
 function htmlToPlainText(html: string, fallbackSubject: string): string {
@@ -168,18 +176,20 @@ export async function sendBrandedEmail({
     </html>
   `;
 
-  const transporter = getEmailTransporter();
+  const { transporter, fromEmail: resolvedFromEmail } = await getEmailTransporter();
+  const activeFromEmail = resolvedFromEmail || OFFICIAL_ADMIN_EMAIL;
+  const activeFromHeader = `"${legalCompanyName}" <${activeFromEmail}>`;
 
   if (!transporter) {
     console.log(
       `ℹ️ [Email Preview] SMTP_PASS not set. Logged email -> To: ${to} | Subject: "${subject}" | Admin: ${OFFICIAL_ADMIN_EMAIL}`
     );
-    return { success: true, simulated: true, to, from: fromEmail, subject };
+    return { success: true, simulated: true, to, from: activeFromEmail, subject };
   }
 
   try {
     const info = await transporter.sendMail({
-      from: fromHeader,
+      from: activeFromHeader,
       to,
       subject,
       html: rawHtml ? html : brandedTemplate,
@@ -189,10 +199,10 @@ export async function sendBrandedEmail({
     });
 
     console.log(`✅ [Email Sent] MessageId: ${info.messageId} | To: ${to} | Subject: "${subject}"`);
-    return { success: true, messageId: info.messageId, to, from: fromEmail, subject };
+    return { success: true, messageId: info.messageId, to, from: activeFromEmail, subject };
   } catch (error) {
     console.error('❌ [Email Send Failed]:', error);
-    return { success: false, error: (error as Error).message, to, from: fromEmail, subject };
+    return { success: false, error: (error as Error).message, to, from: activeFromEmail, subject };
   }
 }
 
@@ -257,13 +267,30 @@ export async function sendAdminLeadAlert({
     </div>
   `;
 
-  return sendBrandedEmail({
-    to: OFFICIAL_ADMIN_EMAIL,
-    subject: `[SapCod Admin] ${type} — ${senderName}`,
-    html,
-    replyTo: senderEmail,
-    badge: 'Admin Confirmation',
-  });
+  const telegramMsg = [
+    `🔔 <b>${escapeTelegramHtml(type)}</b>`,
+    `👤 <b>Client:</b> ${escapeTelegramHtml(senderName)}`,
+    `📧 <b>Email:</b> ${escapeTelegramHtml(senderEmail)}`,
+    senderPhone ? `📱 <b>Phone/WA:</b> ${escapeTelegramHtml(senderPhone)}` : null,
+    `🕒 <b>Time (IST):</b> ${escapeTelegramHtml(receivedAt)}`,
+    '',
+    `📋 <b>Details:</b>\n${escapeTelegramHtml(details).slice(0, 1200)}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const [emailResult] = await Promise.all([
+    sendBrandedEmail({
+      to: OFFICIAL_ADMIN_EMAIL,
+      subject: `[SapCod Admin] ${type} — ${senderName}`,
+      html,
+      replyTo: senderEmail,
+      badge: 'Admin Confirmation',
+    }),
+    sendInstantTelegramAlert(telegramMsg).catch(() => ({ sent: false })),
+  ]);
+
+  return emailResult;
 }
 
 export async function sendQuoteAndAccountEmail({

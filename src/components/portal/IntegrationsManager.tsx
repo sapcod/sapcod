@@ -1,13 +1,16 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { BellRing, MailCheck, Send } from 'lucide-react';
 import { IntegrationsConfig, getDefaultIntegrations } from '@/lib/integrations-data';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 
 export default function IntegrationsManager() {
   const [cfg, setCfg] = useState<IntegrationsConfig>(getDefaultIntegrations);
   const [saving, setSaving] = useState(false);
+  const [testingType, setTestingType] = useState<'telegram' | 'email' | null>(null);
   const [notice, setNotice] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
     fetchJsonSafe<{ config?: IntegrationsConfig }>('/api/integrations').then((res) => {
@@ -15,18 +18,50 @@ export default function IntegrationsManager() {
     });
   }, []);
 
+  const showNotice = (msg: string) => {
+    setErrorMsg('');
+    setNotice(msg);
+    setTimeout(() => setNotice(''), 5000);
+  };
+
+  const showError = (msg: string) => {
+    setNotice('');
+    setErrorMsg(msg);
+    setTimeout(() => setErrorMsg(''), 5000);
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    const res = await fetchJsonSafe<{ success?: boolean; config?: IntegrationsConfig }>('/api/integrations', {
+    const res = await fetchJsonSafe<{ success?: boolean; config?: IntegrationsConfig; error?: string }>('/api/integrations', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(cfg),
     });
     setSaving(false);
     if (res.ok && res.data?.success) {
-      setNotice('All integration keys & tokens saved!');
-      setTimeout(() => setNotice(''), 4000);
+      showNotice('All integration keys, SMTP & Telegram alert settings saved!');
+    } else {
+      showError(res.data?.error || 'Could not save integration settings.');
+    }
+  };
+
+  const handleTest = async (type: 'telegram' | 'email') => {
+    setTestingType(type);
+    const res = await fetchJsonSafe<{ success?: boolean; message?: string; error?: string }>('/api/integrations/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(
+        type === 'telegram'
+          ? { type: 'telegram', botToken: cfg.telegram.botToken, chatId: cfg.telegram.chatId }
+          : { type: 'email' }
+      ),
+    });
+    setTestingType(null);
+    if (res.ok && res.data?.success) {
+      showNotice(res.data.message || 'Test notification dispatched!');
+    } else {
+      showError(res.data?.error || 'Test failed. Please verify your credentials.');
     }
   };
 
@@ -37,8 +72,13 @@ export default function IntegrationsManager() {
           {notice}
         </div>
       )}
+      {errorMsg && (
+        <div style={{ padding: '10px 14px', borderRadius: '10px', background: '#FFF1F2', color: '#E11D48', fontWeight: 700, fontSize: '0.85rem' }}>
+          {errorMsg}
+        </div>
+      )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '16px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
         {/* Razorpay */}
         <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -71,20 +111,53 @@ export default function IntegrationsManager() {
           <input type="password" value={cfg.cashfree.secretKey} onChange={(e) => setCfg({ ...cfg, cashfree: { ...cfg.cashfree, secretKey: e.target.value } })} placeholder="Cashfree Secret Key" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
         </div>
 
-        {/* Email SMTP */}
+        {/* Email SMTP (sapcod.com@gmail.com) */}
         <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <strong style={{ fontSize: '1rem' }}>Email / SMTP Settings</strong>
-          <input type="text" value={cfg.email.smtpHost} onChange={(e) => setCfg({ ...cfg, email: { ...cfg.email, smtpHost: e.target.value } })} placeholder="SMTP Host (e.g. smtp.gmail.com)" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
-          <input type="text" value={cfg.email.smtpUser} onChange={(e) => setCfg({ ...cfg, email: { ...cfg.email, smtpUser: e.target.value } })} placeholder="SMTP Email (sapcod.com@gmail.com)" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
-          <input type="password" value={cfg.email.smtpPass} onChange={(e) => setCfg({ ...cfg, email: { ...cfg.email, smtpPass: e.target.value } })} placeholder="App Password / SMTP Secret" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <strong style={{ fontSize: '1rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <MailCheck size={16} color="#0B5D6B" /> Email / SMTP (sapcod.com@gmail.com)
+            </strong>
+          </div>
+          <p style={{ margin: 0, fontSize: '0.74rem', color: 'var(--portal-text-muted)' }}>
+            All client confirmations &amp; admin alerts are dispatched from <strong>sapcod.com@gmail.com</strong>. Enter your Gmail App Password below.
+          </p>
+          <input type="text" value={cfg.email.smtpHost} onChange={(e) => setCfg({ ...cfg, email: { ...cfg.email, smtpHost: e.target.value } })} placeholder="SMTP Host (smtp.gmail.com)" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
+          <input type="text" value={cfg.email.smtpUser || 'sapcod.com@gmail.com'} onChange={(e) => setCfg({ ...cfg, email: { ...cfg.email, smtpUser: e.target.value } })} placeholder="SMTP Email (sapcod.com@gmail.com)" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
+          <input type="password" value={cfg.email.smtpPass} onChange={(e) => setCfg({ ...cfg, email: { ...cfg.email, smtpPass: e.target.value } })} placeholder="Gmail 16-char App Password" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
+          <button
+            type="button"
+            disabled={testingType === 'email'}
+            onClick={() => handleTest('email')}
+            style={{ alignSelf: 'flex-start', padding: '7px 12px', borderRadius: '8px', border: '1px solid #0B5D6B', background: '#E6F7FA', color: '#0B5D6B', fontWeight: 700, fontSize: '0.76rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+          >
+            <Send size={13} /> {testingType === 'email' ? 'Sending Test...' : 'Send Test Email'}
+          </button>
         </div>
 
-        {/* Google Meet & Telegram */}
+        {/* Google Meet & Telegram Instant Notifications */}
         <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <strong style={{ fontSize: '1rem' }}>Google Meet &amp; Telegram Alerts</strong>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <strong style={{ fontSize: '1rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <BellRing size={16} color="#0B5D6B" /> Telegram Instant Lead Alerts
+            </strong>
+            <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>
+              <input type="checkbox" checked={cfg.telegram.enabled} onChange={(e) => setCfg({ ...cfg, telegram: { ...cfg.telegram, enabled: e.target.checked } })} /> Enabled
+            </label>
+          </div>
+          <p style={{ margin: 0, fontSize: '0.74rem', color: 'var(--portal-text-muted)' }}>
+            Get instant Telegram alerts for every new Inquiry, Appointment, Quote, Payment &amp; Download. Create a bot via <strong>@BotFather</strong> &amp; get Chat ID via <strong>@userinfobot</strong>.
+          </p>
+          <input type="password" value={cfg.telegram.botToken} onChange={(e) => setCfg({ ...cfg, telegram: { ...cfg.telegram, botToken: e.target.value } })} placeholder="Telegram Bot Token (123456:ABC...)" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
+          <input type="text" value={cfg.telegram.chatId} onChange={(e) => setCfg({ ...cfg, telegram: { ...cfg.telegram, chatId: e.target.value } })} placeholder="Telegram Chat ID (e.g. 987654321)" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
           <input type="text" value={cfg.googleMeet.calendarLink} onChange={(e) => setCfg({ ...cfg, googleMeet: { ...cfg.googleMeet, calendarLink: e.target.value } })} placeholder="Google Calendar / Meet Link" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
-          <input type="password" value={cfg.telegram.botToken} onChange={(e) => setCfg({ ...cfg, telegram: { ...cfg.telegram, botToken: e.target.value } })} placeholder="Telegram Bot Token" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
-          <input type="text" value={cfg.telegram.chatId} onChange={(e) => setCfg({ ...cfg, telegram: { ...cfg.telegram, chatId: e.target.value } })} placeholder="Telegram Chat ID" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
+          <button
+            type="button"
+            disabled={testingType === 'telegram'}
+            onClick={() => handleTest('telegram')}
+            style={{ alignSelf: 'flex-start', padding: '7px 12px', borderRadius: '8px', border: '1px solid #0B5D6B', background: '#E6F7FA', color: '#0B5D6B', fontWeight: 700, fontSize: '0.76rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+          >
+            <Send size={13} /> {testingType === 'telegram' ? 'Sending Alert...' : 'Send Test Telegram Alert'}
+          </button>
         </div>
       </div>
 

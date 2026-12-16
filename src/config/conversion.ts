@@ -11,7 +11,7 @@ export interface LeadMagnetConfig {
 }
 
 export const CONVERSION_CONFIG = {
-  whatsappNumber: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919876543210').replace(/\D/g, ''),
+  whatsappNumber: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '917838020709').replace(/\D/g, ''),
   hasExternalBookingUrl: Boolean(process.env.NEXT_PUBLIC_BOOKING_URL),
   bookingUrl:
     process.env.NEXT_PUBLIC_BOOKING_URL ||
