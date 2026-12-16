@@ -53,7 +53,8 @@ export function getDefaultIntegrations(): IntegrationsConfig {
     },
     googleMeet: {
       enabled: true,
-      calendarLink: '',
+      calendarLink:
+        'https://calendar.google.com/calendar/render?action=TEMPLATE&text=SapCod+15-Min+Strategy+Call&add=sapcod.com@gmail.com',
       apiKey: '',
     },
     telegram: {

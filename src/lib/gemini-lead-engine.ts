@@ -101,7 +101,9 @@ Return a single JSON object with the following schema:
  */
 export async function analyzeLeadWithGemini(payload: LeadPayload): Promise<LeadAnalysisOutput> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const calendarLink = process.env.CALENDAR_LINK || 'https://calendly.com/sapcod';
+  const calendarLink =
+    process.env.CALENDAR_LINK ||
+    'https://calendar.google.com/calendar/render?action=TEMPLATE&text=SapCod+15-Min+Strategy+Call&add=sapcod.com@gmail.com';
   const modelName = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
 
   const userPrompt = `

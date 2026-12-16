@@ -25,7 +25,12 @@ export async function POST(req: NextRequest) {
 
       if (!result.sent) {
         return NextResponse.json(
-          { success: false, error: result.reason || 'Telegram test failed.' },
+          {
+            success: false,
+            error: result.reason || 'Telegram test failed.',
+            botUrl: result.botUrl,
+            botUsername: result.botUsername,
+          },
           { status: 400 }
         );
       }

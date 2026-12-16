@@ -20,12 +20,12 @@
   },
   "googleMeet": {
     "enabled": true,
-    "calendarLink": "https://calendly.com/sapcod",
+    "calendarLink": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=SapCod+15-Min+Strategy+Call&add=sapcod.com@gmail.com",
     "apiKey": ""
   },
   "telegram": {
-    "enabled": false,
-    "botToken": "",
-    "chatId": ""
+    "enabled": true,
+    "botToken": "9046298799:AAGyod-UMAjxdhufJXqlwu3rIKLe_omrfwE",
+    "chatId": "8915000632"
   }
 }

@@ -9,6 +9,19 @@ export function escapeTelegramHtml(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
+async function fetchBotUsername(botToken: string): Promise<string | null> {
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/getMe`, {
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data?.result?.username || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function sendInstantTelegramAlert(
   htmlText: string,
   options?: {
@@ -16,7 +29,7 @@ export async function sendInstantTelegramAlert(
     overrideBotToken?: string;
     overrideChatId?: string;
   }
-): Promise<{ sent: boolean; reason?: string }> {
+): Promise<{ sent: boolean; reason?: string; botUrl?: string; botUsername?: string }> {
   const cfg = await readIntegrations().catch(() => null);
   const tgCfg = cfg?.telegram;
 
@@ -68,6 +81,18 @@ export async function sendInstantTelegramAlert(
     if (!response.ok) {
       const errBody = await response.text().catch(() => '');
       console.error(`[Telegram API Error ${response.status}]:`, errBody.slice(0, 200));
+      if (errBody.includes('chat not found') || errBody.includes('bot was blocked')) {
+        const username = await fetchBotUsername(botToken);
+        const botUrl = username ? `https://t.me/${username}` : undefined;
+        return {
+          sent: false,
+          botUsername: username || undefined,
+          botUrl,
+          reason: username
+            ? `Aapne abhi tak apne bot @${username} ko Telegram par START nahi kiya hai. Pehle bot open karke "Start" (/start) dabaein, phir dubara Test karein.`
+            : 'Chat not found: Please open your bot in Telegram and click Start (/start) first.',
+        };
+      }
       return { sent: false, reason: `Telegram API HTTP ${response.status}: ${errBody.slice(0, 120)}` };
     }
 

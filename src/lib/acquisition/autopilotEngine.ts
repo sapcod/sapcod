@@ -641,7 +641,7 @@ We believe enterprise-grade technology should be accessible, transparent, and im
 Would you be open to a brief 10-minute discovery call next Tuesday or Wednesday to explore how we can support ${companyName}'s quarterly objectives?
 
 You can also review our solutions at: https://sapcod.com
-Or book directly on our calendar: https://calendly.com/sapcod
+Or book directly on Google Calendar: https://calendar.google.com/calendar/render?action=TEMPLATE&text=SapCod+15-Min+Strategy+Call&add=sapcod.com@gmail.com
 
 Best regards,
 
@@ -701,7 +701,7 @@ SapCod Innovation Lab
       </p>
 
       <div style="text-align: center; margin: 22px 0;">
-        <a href="https://calendly.com/sapcod" style="display: inline-block; background: #0284c7; color: #ffffff; padding: 10px 22px; font-size: 14px; font-weight: 700; text-decoration: none; border-radius: 8px; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);">
+        <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=SapCod+15-Min+Strategy+Call&add=sapcod.com@gmail.com" style="display: inline-block; background: #0284c7; color: #ffffff; padding: 10px 22px; font-size: 14px; font-weight: 700; text-decoration: none; border-radius: 8px; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);">
           📅 Schedule 10-Min Discovery Call
         </a>
       </div>

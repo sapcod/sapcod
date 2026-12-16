@@ -15,9 +15,10 @@ export const CONVERSION_CONFIG = {
   hasExternalBookingUrl: Boolean(process.env.NEXT_PUBLIC_BOOKING_URL),
   bookingUrl:
     process.env.NEXT_PUBLIC_BOOKING_URL ||
-    'https://cal.com/sapcod/15min?embed=true&theme=auto',
+    'https://calendar.google.com/calendar/render?action=TEMPLATE&text=SapCod+15-Min+Strategy+Call&add=sapcod.com@gmail.com',
   bookingNewTabUrl:
-    process.env.NEXT_PUBLIC_BOOKING_PUBLIC_URL || 'https://cal.com/sapcod/15min',
+    process.env.NEXT_PUBLIC_BOOKING_PUBLIC_URL ||
+    'https://calendar.google.com/calendar/render?action=TEMPLATE&text=SapCod+15-Min+Strategy+Call&add=sapcod.com@gmail.com',
   leadWebhookUrl: process.env.LEAD_MAGNET_WEBHOOK_URL || '',
   whatsappMessages: {
     '/sebi-ra-ia-automation':
