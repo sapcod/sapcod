@@ -21,7 +21,8 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import FloatingToc from '@/components/blog/FloatingToc';
+import InlineToc from '@/components/blog/InlineToc';
+import PostReadingBar from '@/components/blog/PostReadingBar';
 import { useBookingModal } from '@/components/BookingModal';
 import { CONVERSION_CONFIG } from '@/config/conversion';
 import type { TocHeading } from '@/lib/blog-utils';
@@ -142,8 +143,12 @@ export default function BlogPostClient({
 
   return (
     <>
-      {/* Reading Progress Bar */}
-      <div className="blog-reading-progress" style={{ width: `${progress}%` }} />
+      <PostReadingBar
+        title={post.title}
+        readTime={post.readTime}
+        headings={toc}
+        progress={progress}
+      />
 
       <Header
         onOpenAppointment={openBookingModal}
@@ -152,138 +157,85 @@ export default function BlogPostClient({
         }}
       />
 
-      <main style={{ paddingTop: '94px', paddingBottom: '72px' }}>
+      <main className="blog-detail-main">
         <div className="blog-post-container">
           <div className="blog-post-layout">
             {/* LEFT COLUMN: Complete Blog Post & Engagement */}
             <article style={{ minWidth: 0 }}>
-              {/* Breadcrumbs */}
-              <nav
-                aria-label="Breadcrumb"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontSize: '0.78rem',
-                  fontWeight: 600,
-                  color: 'var(--text-muted, #64748B)',
-                  marginBottom: '14px',
-                  flexWrap: 'wrap',
-                }}
-              >
-                <Link href="/" style={{ color: '#0B5D6B', textDecoration: 'none' }}>
-                  Home
-                </Link>
-                <ChevronRight size={13} />
-                <Link href="/blog" style={{ color: '#0B5D6B', textDecoration: 'none' }}>
-                  Blog
-                </Link>
-                <ChevronRight size={13} />
-                <span style={{ color: 'var(--text-main, #0F172A)', fontWeight: 700 }}>{post.category}</span>
-              </nav>
+              {/* Modern Editorial Hero Card */}
+              <header className="blog-detail-hero-card">
+                {/* Breadcrumbs & Meta Top Row */}
+                <div className="blog-detail-top-row">
+                  <nav aria-label="Breadcrumb" className="blog-detail-breadcrumbs">
+                    <Link href="/">Home</Link>
+                    <ChevronRight size={13} />
+                    <Link href="/blog">Blog</Link>
+                    <ChevronRight size={13} />
+                    <span>{post.category}</span>
+                  </nav>
 
-              {/* Category Badge */}
-              <span
-                style={{
-                  display: 'inline-block',
-                  padding: '4px 12px',
-                  borderRadius: '999px',
-                  background: '#E6F7FA',
-                  border: '1px solid #C5ECF2',
-                  color: '#0B5D6B',
-                  fontSize: '0.72rem',
-                  fontWeight: 800,
-                  letterSpacing: '0.05em',
-                  textTransform: 'uppercase',
-                  marginBottom: '12px',
-                }}
-              >
-                {post.category}
-              </span>
+                  <span className="blog-detail-read-pill">
+                    <Clock size={13} /> {post.readTime} min read
+                  </span>
+                </div>
 
-              {/* H1 Title */}
-              <h1
-                style={{
-                  fontSize: 'clamp(1.85rem, 3.4vw, 2.7rem)',
-                  fontWeight: 900,
-                  lineHeight: 1.18,
-                  letterSpacing: '-0.03em',
-                  margin: '0 0 16px',
-                }}
-              >
-                {post.title}
-              </h1>
+                {/* Category Badge */}
+                <div style={{ marginBottom: '12px' }}>
+                  <span className="blog-detail-category-pill">{post.category}</span>
+                </div>
 
-              {/* Author Mini-Bar */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '12px',
-                  paddingBottom: '18px',
-                  marginBottom: '22px',
-                  borderBottom: '1px solid var(--surface-border, #E2ECEF)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <img
-                    src={post.authorImage || '/assets/founder-sanjeev.jpg'}
-                    alt={post.authorName}
-                    style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #C5ECF2' }}
-                  />
-                  <div>
-                    <div style={{ fontSize: '0.88rem', fontWeight: 800 }}>{post.authorName}</div>
-                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted, #64748B)' }}>
-                      Published {pubDate}
+                {/* H1 Title */}
+                <h1 className="blog-detail-h1">{post.title}</h1>
+
+                {/* Executive Summary / Excerpt */}
+                {post.excerpt && (
+                  <p className="blog-detail-excerpt">{post.excerpt}</p>
+                )}
+
+                {/* Author Mini-Bar */}
+                <div className="blog-detail-author-bar">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '11px' }}>
+                    <img
+                      src={post.authorImage || '/assets/founder-sanjeev.jpg'}
+                      alt={post.authorName}
+                      className="blog-detail-author-avatar"
+                    />
+                    <div>
+                      <div className="blog-detail-author-name">{post.authorName}</div>
+                      <div className="blog-detail-author-meta">
+                        {post.authorRole} • Published {pubDate}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '5px 12px',
-                    borderRadius: '999px',
-                    background: 'var(--surface-muted, #F4FAFB)',
-                    border: '1px solid var(--surface-border, #E2ECEF)',
-                    fontSize: '0.78rem',
-                    fontWeight: 700,
-                    color: '#0B5D6B',
-                  }}
-                >
-                  <Clock size={14} /> {post.readTime} min read
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    className="blog-detail-quick-share"
+                  >
+                    {copied ? <Check size={13} /> : <Share2 size={13} />}
+                    {copied ? 'Link Copied' : 'Share'}
+                  </button>
                 </div>
-              </div>
+              </header>
 
               {/* Full-Width Rounded Banner Image (Full Uncropped View) */}
               {post.bannerImage && (
-                <div
-                  style={{
-                    borderRadius: '18px',
-                    overflow: 'hidden',
-                    border: '1px solid var(--surface-border, #E2ECEF)',
-                    marginBottom: '28px',
-                    background: '#071015',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
+                <div className="blog-detail-banner-frame">
                   <img
                     src={post.bannerImage}
                     alt={post.bannerAlt || post.title}
-                    style={{ width: '100%', height: 'auto', maxHeight: '520px', objectFit: 'contain', display: 'block' }}
+                    className="blog-detail-banner-img"
                   />
                 </div>
               )}
 
+              {/* Dynamic In-Post Table of Contents */}
+              <InlineToc headings={toc} progress={progress} />
+
               {/* Post Body */}
               <div
-                className="blog-prose"
+                className="blog-prose blog-detail-prose"
                 dangerouslySetInnerHTML={{ __html: processedHtml }}
               />
 
@@ -609,7 +561,6 @@ export default function BlogPostClient({
         </div>
       </main>
 
-      <FloatingToc headings={toc} />
       <Footer />
     </>
   );
