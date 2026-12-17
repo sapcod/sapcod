@@ -43,10 +43,12 @@ import NewsletterCampaignManager from '@/components/portal/NewsletterCampaignMan
 import AdminPartnersManager from '@/components/portal/AdminPartnersManager';
 import AdminProjectPhasesAmcManager from '@/components/portal/AdminProjectPhasesAmcManager';
 import AdminInvoiceVerificationWorkspace from '@/components/portal/AdminInvoiceVerificationWorkspace';
+import WebsiteCmsManager from '@/components/portal/WebsiteCmsManager';
 import PortalPageHeader from '@/components/portal/PortalPageHeader';
 
 type AdminTab =
   | 'dashboard'
+  | 'website-seo'
   | 'projects-amc'
   | 'clients'
   | 'inquiries'
@@ -70,6 +72,7 @@ export default function SuperAdminPortalPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarQuery, setSidebarQuery] = useState('');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [user, setUser] = useState<{ id: string; fullName: string; email: string; role: string } | null>(null);
   const [loading, setLoading] = useState(true);
@@ -245,27 +248,32 @@ export default function SuperAdminPortalPage() {
   const openTickets = tickets.filter((t) => t.status !== 'RESOLVED' && t.status !== 'CLOSED').length;
   const activeMeetings = appointments.filter((a) => a.status === 'BOOKED').length;
 
-  const navItems: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
-    { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={16} /> },
-    { id: 'projects-amc', label: '8-Phase Projects & AMC', icon: <Briefcase size={16} /> },
-    { id: 'crm-work', label: 'CRM & Projects', icon: <Briefcase size={16} /> },
-    { id: 'clients', label: 'Clients 360°', icon: <Users size={16} /> },
-    { id: 'inquiries', label: `Contact Inquiries (${inquiries.length})`, icon: <MessageSquare size={16} /> },
-    { id: 'invoices', label: 'Invoices', icon: <FileText size={16} /> },
-    { id: 'transactions', label: 'Transactions', icon: <CreditCard size={16} /> },
-    { id: 'meetings', label: 'Booked Meetings', icon: <CalendarCheck size={16} /> },
-    { id: 'support', label: 'Live Support Chat', icon: <MessageSquare size={16} /> },
-    { id: 'partners', label: 'Partners & Affiliates', icon: <Users size={16} /> },
-    { id: 'promo-banner', label: 'Promo Banner', icon: <Megaphone size={16} /> },
-    { id: 'coupons', label: 'Coupons', icon: <Tag size={16} /> },
-    { id: 'newsletter', label: 'Stay Ahead Subscribers', icon: <Megaphone size={16} /> },
-    { id: 'team', label: 'Team', icon: <Users size={16} /> },
-    { id: 'pricing', label: 'Service Pricing', icon: <Tags size={16} /> },
-    { id: 'blogs', label: 'Blog Manager', icon: <FileText size={16} /> },
-    { id: 'logos', label: 'Client Logos', icon: <Building2 size={16} /> },
-    { id: 'press-logos', label: 'Footer Logos (ON/OFF)', icon: <Building2 size={16} /> },
-    { id: 'integrations', label: 'Integrations', icon: <Plug size={16} /> },
+  const navItems: Array<{ id: AdminTab; label: string; group: string; icon: React.ReactNode }> = [
+    { id: 'dashboard', label: 'Dashboard', group: 'Core & Delivery', icon: <LayoutDashboard size={16} /> },
+    { id: 'website-seo', label: 'Website & SEO Control', group: 'Website & Growth', icon: <Building2 size={16} /> },
+    { id: 'projects-amc', label: '8-Phase Projects & AMC', group: 'Core & Delivery', icon: <Briefcase size={16} /> },
+    { id: 'crm-work', label: 'CRM & Projects', group: 'Core & Delivery', icon: <Briefcase size={16} /> },
+    { id: 'clients', label: 'Clients 360°', group: 'Core & Delivery', icon: <Users size={16} /> },
+    { id: 'inquiries', label: `Contact Inquiries (${inquiries.length})`, group: 'Sales & Billing', icon: <MessageSquare size={16} /> },
+    { id: 'invoices', label: 'Invoices & Verification', group: 'Sales & Billing', icon: <FileText size={16} /> },
+    { id: 'transactions', label: 'Transactions', group: 'Sales & Billing', icon: <CreditCard size={16} /> },
+    { id: 'meetings', label: 'Booked Meetings', group: 'Sales & Billing', icon: <CalendarCheck size={16} /> },
+    { id: 'support', label: 'Live Support Chat', group: 'Core & Delivery', icon: <MessageSquare size={16} /> },
+    { id: 'partners', label: 'Partners & Affiliates', group: 'Website & Growth', icon: <Users size={16} /> },
+    { id: 'promo-banner', label: 'Promo Banner', group: 'Website & Growth', icon: <Megaphone size={16} /> },
+    { id: 'coupons', label: 'Coupons', group: 'Sales & Billing', icon: <Tag size={16} /> },
+    { id: 'newsletter', label: 'Stay Ahead Subscribers', group: 'Website & Growth', icon: <Megaphone size={16} /> },
+    { id: 'pricing', label: 'Service Pricing', group: 'Website & Growth', icon: <Tags size={16} /> },
+    { id: 'blogs', label: 'Blog Manager', group: 'Website & Growth', icon: <FileText size={16} /> },
+    { id: 'logos', label: 'Client Logos', group: 'Website & Growth', icon: <Building2 size={16} /> },
+    { id: 'press-logos', label: 'Footer Logos (ON/OFF)', group: 'Website & Growth', icon: <Building2 size={16} /> },
+    { id: 'team', label: 'Team & Roles', group: 'System', icon: <Users size={16} /> },
+    { id: 'integrations', label: 'Integrations', group: 'System', icon: <Plug size={16} /> },
   ];
+
+  const filteredNavItems = navItems.filter((item) =>
+    !sidebarQuery.trim() || item.label.toLowerCase().includes(sidebarQuery.trim().toLowerCase())
+  );
 
   return (
     <div className="portal-root" style={{ minHeight: '100vh', display: 'flex', alignItems: 'stretch', background: 'var(--portal-bg)' }}>
@@ -313,8 +321,28 @@ export default function SuperAdminPortalPage() {
             </button>
           </div>
 
+          {!sidebarCollapsed && (
+            <input
+              type="search"
+              value={sidebarQuery}
+              onChange={(e) => setSidebarQuery(e.target.value)}
+              placeholder="Quick find module..."
+              style={{
+                width: '100%',
+                padding: '7px 10px',
+                borderRadius: '8px',
+                border: '1px solid var(--portal-border)',
+                background: 'var(--portal-bg)',
+                color: 'var(--portal-text-main)',
+                fontSize: '0.74rem',
+                marginBottom: '10px',
+                boxSizing: 'border-box',
+              }}
+            />
+          )}
+
           <nav style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-            {navItems.map((item) => {
+            {filteredNavItems.map((item) => {
               const active = activeTab === item.id;
               return (
                 <button
@@ -628,6 +656,17 @@ export default function SuperAdminPortalPage() {
                     { label: 'AMC Models', value: '3 Models', subtext: 'Tiered • % • Hourly', accent: '#0369A1' },
                   ],
                 },
+                'website-seo': {
+                  badge: 'WEBSITE CMS • SEO COMMAND CENTER',
+                  title: 'Website Content, Visibility & Per-Page SEO',
+                  description: 'Control global brand details, announcement bar, section visibility toggles, live Google SERP meta tags, and /raia demo health.',
+                  tips: ['Per-page SEO & SERP preview', 'Section visibility toggles', 'Live /raia health check'],
+                  stats: [
+                    { label: 'SEO Pages', value: '9+ Pages', subtext: 'Meta & Schema ready', accent: '#0B5D6B' },
+                    { label: 'Live Demo', value: '/raia', subtext: 'Integrated multi-portal', accent: '#059669' },
+                    { label: 'Indexing', value: 'Sitemap + GEO', subtext: 'Google & AI Search', accent: '#0369A1' },
+                  ],
+                },
               };
               const meta = tabMetaMap[activeTab];
               return (
@@ -859,6 +898,9 @@ export default function SuperAdminPortalPage() {
 
             {/* 11. INTEGRATIONS */}
             {activeTab === 'integrations' && <IntegrationsManager />}
+
+            {/* 11A. WEBSITE & SEO CMS */}
+            {activeTab === 'website-seo' && <WebsiteCmsManager />}
 
             {/* 11b. STAY AHEAD NEWSLETTER SUBSCRIBERS + EMAIL CAMPAIGN STUDIO */}
             {activeTab === 'newsletter' && (
