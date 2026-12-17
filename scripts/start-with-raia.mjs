@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { execSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -23,12 +23,17 @@ function shutdown(signal) {
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 
-if (fs.existsSync(path.join(raiaDir, '.next'))) {
-  const raiaDbUrl =
-    process.env.RAIA_DATABASE_URL && process.env.RAIA_DATABASE_URL.startsWith('file:')
-      ? process.env.RAIA_DATABASE_URL
-      : 'file:./dev.db';
+const raiaDbUrl =
+  process.env.RAIA_DATABASE_URL && process.env.RAIA_DATABASE_URL.startsWith('file:')
+    ? process.env.RAIA_DATABASE_URL
+    : 'file:./dev.db';
 
+const mainDbUrl =
+  process.env.DATABASE_URL && process.env.DATABASE_URL.startsWith('file:')
+    ? process.env.DATABASE_URL
+    : 'file:./dev.db';
+
+if (fs.existsSync(path.join(raiaDir, '.next'))) {
   const raiaEnv = {
     ...process.env,
     DATABASE_URL: raiaDbUrl,
@@ -36,11 +41,30 @@ if (fs.existsSync(path.join(raiaDir, '.next'))) {
     HOSTNAME: '127.0.0.1',
     SAPCOD_BRIDGE_ORIGIN: `http://127.0.0.1:${mainPort}`,
   };
-  const raiaProc = spawn('npm', ['run', 'start', '--', '-p', raiaPort, '-H', '127.0.0.1'], {
-    cwd: raiaDir,
-    env: raiaEnv,
-    stdio: 'inherit',
-  });
+
+  try {
+    execSync('node scripts/hostinger-bootstrap.mjs --phase=start', {
+      cwd: raiaDir,
+      env: raiaEnv,
+      stdio: 'inherit',
+    });
+  } catch (err) {
+    console.warn('⚠️ apps/raia bootstrap warning:', err instanceof Error ? err.message : err);
+  }
+
+  const raiaNextBin = path.join(raiaDir, 'node_modules', 'next', 'dist', 'bin', 'next');
+  const raiaProc = fs.existsSync(raiaNextBin)
+    ? spawn(process.execPath, [raiaNextBin, 'start', '-p', raiaPort, '-H', '127.0.0.1'], {
+        cwd: raiaDir,
+        env: raiaEnv,
+        stdio: 'inherit',
+      })
+    : spawn('npx', ['next', 'start', '-p', raiaPort, '-H', '127.0.0.1'], {
+        cwd: raiaDir,
+        env: raiaEnv,
+        stdio: 'inherit',
+      });
+
   raiaProc.on('exit', (code) => {
     console.warn(`⚠️ apps/raia exited with code ${code}`);
   });
@@ -49,20 +73,24 @@ if (fs.existsSync(path.join(raiaDir, '.next'))) {
   console.warn('⚠️ apps/raia/.next not found; skipping RAIA child process.');
 }
 
-const mainDbUrl =
-  process.env.DATABASE_URL && process.env.DATABASE_URL.startsWith('file:')
-    ? process.env.DATABASE_URL
-    : 'file:./dev.db';
+const mainNextBin = path.join(rootDir, 'node_modules', 'next', 'dist', 'bin', 'next');
+const mainEnv = {
+  ...process.env,
+  DATABASE_URL: mainDbUrl,
+  RAIA_DEMO_ORIGIN: process.env.RAIA_DEMO_ORIGIN || `http://127.0.0.1:${raiaPort}`,
+};
 
-const mainProc = spawn('npx', ['next', 'start', '-p', mainPort], {
-  cwd: rootDir,
-  env: {
-    ...process.env,
-    DATABASE_URL: mainDbUrl,
-    RAIA_DEMO_ORIGIN: process.env.RAIA_DEMO_ORIGIN || `http://127.0.0.1:${raiaPort}`,
-  },
-  stdio: 'inherit',
-});
+const mainProc = fs.existsSync(mainNextBin)
+  ? spawn(process.execPath, [mainNextBin, 'start', '-p', mainPort], {
+      cwd: rootDir,
+      env: mainEnv,
+      stdio: 'inherit',
+    })
+  : spawn('npx', ['next', 'start', '-p', mainPort], {
+      cwd: rootDir,
+      env: mainEnv,
+      stdio: 'inherit',
+    });
 
 mainProc.on('exit', (code) => {
   shutdown('SIGTERM');
