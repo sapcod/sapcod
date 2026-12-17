@@ -1,8 +1,10 @@
 import { PrismaClient } from '@prisma/client';
 
-if (!process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = 'file:./dev.db';
-}
+const resolvedDbUrl =
+  process.env.DATABASE_URL && process.env.DATABASE_URL.startsWith('file:')
+    ? process.env.DATABASE_URL
+    : 'file:./dev.db';
+process.env.DATABASE_URL = resolvedDbUrl;
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -13,7 +15,7 @@ export const prisma =
   new PrismaClient({
     datasources: {
       db: {
-        url: process.env.DATABASE_URL || 'file:./dev.db',
+        url: resolvedDbUrl,
       },
     },
     log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],

@@ -5,6 +5,9 @@ import path from "node:path";
 import bcrypt from "bcryptjs";
 
 const ROOT_DIR = process.cwd();
+if (!process.env.DATABASE_URL || !process.env.DATABASE_URL.startsWith("file:")) {
+  process.env.DATABASE_URL = "file:./dev.db";
+}
 const ENV_PATH = path.join(ROOT_DIR, ".env");
 const DEFAULT_APP_URL = "https://demo.sapcod.com";
 
