@@ -1,0 +1,1658 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 1. users - Portal/Customer identity records
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  mobile       String    @unique
+  fullName     String
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  clients      Client[]
+
+  @@map("users")
+}
+
+// 2. admin_users - Role & Level-based Admin & CRM Staff users
+model AdminUser {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  fullName       String
+  phone          String?
+  passwordHash   String
+  role           String    @default("ADMIN") // SUPER_ADMIN | ADMIN | COMPLIANCE_OFFICER | STAFF | VIEWER
+  staffLevel     Int       @default(3) // 1=L1 Telecaller/Exec | 2=L2 Senior Advisor | 3=L3 Team Lead | 4=L4 Principal/SuperAdmin
+  department     String    @default("ADVISORY") // SALES | ADVISORY | COMPLIANCE | MANAGEMENT
+  nismCertNumber String?
+  nismValidTill  DateTime?
+  nismStatus     String    @default("NOT_SET") // VALID | EXPIRING_SOON | EXPIRED | NOT_SET
+  hierarchyRole        String    @default("TEAM_MEMBER") // RESEARCH_ANALYST | MANAGER | TEAM_LEADER | TEAM_MEMBER
+  teamLeaderId         String?
+  employeeCode         String?
+  designation          String?
+  joiningDate          DateTime?
+  monthlySalary        Float     @default(0)
+  commissionPercent    Float     @default(0)
+  commissionTarget     Float     @default(0)
+  commissionConditions String?
+  employmentType       String    @default("FULL_TIME") // FULL_TIME | PART_TIME | CONTRACT | PROBATION
+  bankAccountDetails   String?
+  emergencyContact     String?
+  hrNotes              String?
+  profileImageKey      String?
+  isActive             Boolean   @default(true)
+  lastLoginAt    DateTime?
+  chatOnline     Boolean   @default(false)
+  lastChatSeenAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  teamLeader            AdminUser?                 @relation("TeamHierarchy", fields: [teamLeaderId], references: [id], onDelete: SetNull)
+  teamMembers           AdminUser[]                @relation("TeamHierarchy")
+  reviewedRegistrations ClientRegistration[]
+  approvedSubscriptions Subscription[]
+  recordedPayments      Payment[]
+  createdTokens         OnboardingToken[]
+  raSignedAgreements    Agreement[]
+  updatedSettings       SystemSetting[]
+  assignedLeads         CrmLead[]                  @relation("AssignedLeads")
+  leadActivities        CrmLeadActivity[]
+  recordedExpenses      CompanyExpense[]
+  coordinatedAds        AdCampaign[]               @relation("CoordinatedAds")
+  leaves                StaffLeave[]               @relation("LeaveStaff")
+  appliedLeaves         StaffLeave[]               @relation("LeaveApplicant")
+  approvedLeaves        StaffLeave[]               @relation("LeaveApprover")
+  receivedAlerts        StaffNotification[]        @relation("AlertRecipient")
+  sentAlerts            StaffNotification[]        @relation("AlertSender")
+  activatedTrials       ClientTrial[]              @relation("TrialActivator")
+  teamTrials            ClientTrial[]              @relation("TrialTeamLeader")
+  authoredRationales    TradeRationaleAttachment[]
+  payrollEntries        StaffPayrollEntry[]        @relation("PayrollStaff")
+  createdChatGroups     StaffChatGroup[]           @relation("ChatGroupCreator")
+  chatMemberships       StaffChatMember[]          @relation("ChatMemberStaff")
+  sentChatMessages      StaffChatMessage[]         @relation("ChatMessageSender")
+
+  @@index([teamLeaderId])
+  @@map("admin_users")
+}
+
+// 3. clients - Central onboarding & lifecycle entity
+model Client {
+  id                    String    @id @default(cuid())
+  registrationId        String    @unique // Dynamic YC-YYYY-NNNNNN
+  userId                String?
+  fullName              String
+  mobile                String
+  email                 String
+  address               String?
+  clientCategory        String    @default("Individual") // Individual | HUF | Non-individual | Accredited Investor | Institutional | QIB
+  registrationSource    String    @default("SELF_WEBSITE") // SELF_WEBSITE | ADMIN_PANEL
+  profileImageKey       String?   // Uploaded avatar file key in storage
+  pauseLimitOverrideJson String?  // Optional per-client pause rules JSON
+
+  // Workflow State Machine
+  status                String    @default("NEW_REGISTRATION")
+  blockedReason         String?
+  rejectedReason        String?
+  isDraft               Boolean   @default(false)
+
+  // Encrypted Sensitive Fields (AES-256-GCM)
+  panEncrypted          String?
+  panHash               String?   // SHA-256 HMAC hash for duplicate check without plaintext
+  panMasked             String?   // e.g., ABCDE****F
+  dobEncrypted          String?   // YYYY-MM-DD encrypted
+
+  // Milestone Flags & Timestamps
+  contactVerifiedAt     DateTime?
+  packageConfirmedAt    DateTime?
+  panVerified           Boolean   @default(false)
+  panVerifiedAt         DateTime?
+  kycCompleted          Boolean   @default(false)
+  kycCompletedAt        DateTime?
+  agreementSigned       Boolean   @default(false)
+  agreementSignedAt     DateTime?
+  activatedAt           DateTime?
+
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  deletedAt             DateTime?
+
+  user                  User?                    @relation(fields: [userId], references: [id])
+  registrations         ClientRegistration[]
+  subscriptions         Subscription[]
+  payments              Payment[]
+  onboardingTokens      OnboardingToken[]
+  verifications         ClientVerification[]
+  panDocuments          PanDocument[]
+  panVerificationLogs   PanVerificationLog[]
+  kycRecords            KycRecord[]
+  kycProviderLogs       KycProviderLog[]
+  agreements            Agreement[]
+  notifications         Notification[]
+  auditLogs             AuditLog[]
+  crmLeads              CrmLead[]
+  trials                ClientTrial[]
+  invoices              ClientInvoice[]
+  tradeJournalEntries   ClientTradeJournal[]
+  supportThreads        ClientSupportThread[]
+  affiliatePartner      AffiliatePartner?
+  affiliateCommissions  AffiliateCommission[]
+  pushRecipients        PushNotificationRecipient[]
+  paymentTxLogs         PaymentTransactionLog[]
+
+  @@index([mobile])
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+  @@index([panHash])
+  @@map("clients")
+}
+
+// 4. client_registrations - Initial registration details & admin review
+model ClientRegistration {
+  id                String    @id @default(cuid())
+  clientId          String
+  selectedPackageId String?
+  packageNameInput  String
+  preferredDuration String
+  addressInput      String?
+  source            String    @default("SELF_WEBSITE")
+  reviewDecision    String    @default("PENDING") // PENDING | APPROVED | REJECTED | SUSPENDED
+  reviewNotes       String?
+  reviewedByAdminId String?
+  reviewedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  client            Client     @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  package           Package?   @relation(fields: [selectedPackageId], references: [id])
+  reviewedByAdmin   AdminUser? @relation(fields: [reviewedByAdminId], references: [id])
+
+  @@index([clientId])
+  @@index([reviewDecision])
+  @@map("client_registrations")
+}
+
+// 5. packages - Research Advisory Packages & Segments
+model Package {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  name            String
+  segment         String
+  durationLabel   String
+  durationDays    Int
+  baseFee         Float
+  gstRate         Float     @default(18.0)
+  description     String?
+  imageStorageKey String?
+  imageUrl        String?
+  badgeText       String?
+  highlightsJson  String?
+  pricingTiersJson String?
+  sortOrder       Int       @default(0)
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  registrations ClientRegistration[]
+  subscriptions Subscription[]
+
+  @@map("packages")
+}
+
+// 6. subscriptions - Admin-approved subscription & fee schedule
+model Subscription {
+  id                     String    @id @default(cuid())
+  clientId               String
+  packageId              String?
+  packageName            String
+  segment                String
+  durationLabel          String
+  selectedPackageIdsJson String?   // JSON array of all selected Package IDs for multi-service plans
+  commencementDate       DateTime?
+  endDate                DateTime?
+  agreedFee              Float     @default(0)
+  gstAmount              Float     @default(0)
+  totalPayable           Float     @default(0)
+  deliveryChannel        String    @default("ALL (Telegram, WhatsApp, SMS & Email)")
+  deliveryContact        String?
+  isDraft                Boolean   @default(false)
+  approvedByAdminId      String?
+  approvedAt             DateTime?
+  expiryReminderSentAt   DateTime?
+  expiryReminderCount    Int       @default(0)
+  isPaused               Boolean   @default(false)
+  pausedAt               DateTime?
+  pausedRemainingDays    Int?      // Remaining days preserved at pause time
+  pauseReason            String?
+  pausedCount            Int       @default(0)
+  totalPausedDays             Int       @default(0)
+  pauseHistoryJson            String?   // JSON array of PAUSED / RESUMED lifecycle entries
+  extendedCount               Int       @default(0)
+  lastExtendedAt              DateTime?
+  serviceActiveEmailSentAt    DateTime?
+  serviceExpiredEmailSentAt   DateTime?
+  preActivationReminderSentAt DateTime?
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
+
+  client            Client     @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  package           Package?   @relation(fields: [packageId], references: [id])
+  approvedByAdmin   AdminUser? @relation(fields: [approvedByAdminId], references: [id])
+  payments          Payment[]
+
+  @@index([clientId])
+  @@map("subscriptions")
+}
+
+// 7. payments - Payment tracking, Cashfree PG reconciliation & Refunds
+model Payment {
+  id                   String    @id @default(cuid())
+  clientId             String
+  subscriptionId       String?
+  amountPaid           Float     @default(0)
+  remainingAmount      Float     @default(0)
+  paymentStatus        String    @default("PENDING") // PENDING | PARTIAL | PAID | FAILED | REFUNDED
+  paymentDate          DateTime?
+  paymentMode           String?   // Cashfree PG | UPI | Bank Transfer | NEFT | RTGS | IMPS | Cheque | CeFCoM
+  paymentSourceCategory String?   // COMPANY | OTHERS
+  paymentSourceName     String?   // Axis | ICICI | Cashfree | PineLabs | Kisan | Pinki | Asif | Sharwan | Vijay
+  transactionReference  String?
+  gatewayProvider       String?   // CASHFREE | PINELABS | BANK_WIRE | MANUAL | RAZORPAY
+  gatewayOrderId        String?   @unique
+  gatewaySessionId      String?
+  paymentLinkId         String?
+  paymentLinkUrl        String?
+  paymentLinkStatus     String?   // ACTIVE | WIRE_AWAITING | WIRE_SUBMITTED | PAID | FAILED | POST_SUCCESS_FAILED | EXPIRED | CANCELLED
+  wireUtrNumber         String?
+  wireDetailsJson       String?
+  failureCode           String?
+  failureReason         String?
+  postSuccessFailed     Boolean   @default(false)
+  autoSentAt            DateTime?
+  gatewayFee            Float     @default(0)
+  refundedAmount        Float     @default(0)
+  refundReason          String?
+  refundedAt            DateTime?
+  mitcConsentedAt       DateTime?
+  isCashMode            Boolean   @default(false)
+  notes                 String?
+  recordedByAdminId     String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  client               Client                  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  subscription         Subscription?           @relation(fields: [subscriptionId], references: [id])
+  recordedByAdmin      AdminUser?              @relation(fields: [recordedByAdminId], references: [id])
+  invoices             ClientInvoice[]
+  txLogs               PaymentTransactionLog[]
+
+  @@index([clientId])
+  @@index([paymentStatus])
+  @@index([paymentDate])
+  @@map("payments")
+}
+
+// 7b. payment_transaction_logs - Complete immutable audit & failure log per payment attempt (incl. post-success failures)
+model PaymentTransactionLog {
+  id                String   @id @default(cuid())
+  clientId          String
+  paymentId         String?
+  eventType         String   // LINK_CREATED | LINK_UPDATED | LINK_SENT_AUTO | LINK_SENT_MANUAL | WIRE_INSTRUCTIONS_SENT | WIRE_UTR_SUBMITTED | GATEWAY_WEBHOOK | PAYMENT_SUCCESS | PAYMENT_FAILED | POST_SUCCESS_FAILURE | PAYMENT_REVERSED | REFUNDED
+  gateway           String   // CASHFREE | PINELABS | BANK_WIRE | MANUAL
+  status            String   // PENDING | ACTIVE | WIRE_AWAITING | WIRE_SUBMITTED | SUCCESS | PAID | FAILED | POST_SUCCESS_FAILED | REVERSED | CANCELLED
+  amount            Float    @default(0)
+  orderId           String?
+  gatewayRef        String?
+  paymentUrl        String?
+  failureCode       String?
+  failureReason     String?
+  wasPreviouslyPaid Boolean  @default(false)
+  actorType         String   // ADMIN | CLIENT | WEBHOOK | SYSTEM
+  actorLabel        String?
+  metaJson          String?
+  createdAt         DateTime @default(now())
+
+  client            Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  payment           Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@index([clientId, createdAt])
+  @@index([paymentId])
+  @@index([orderId])
+  @@map("payment_transaction_logs")
+}
+
+// 8. onboarding_tokens - Cryptographically secure expiring onboarding links
+model OnboardingToken {
+  id               String    @id @default(cuid())
+  clientId         String
+  tokenHash        String    @unique // SHA-256 hash of raw token
+  encryptedToken   String?   // AES-256-GCM encrypted copy so active link can sync directly to Admin, Staff & Client Panel
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  revokeReason     String?
+  usedCount        Int       @default(0)
+  lastUsedAt       DateTime?
+  resendCount      Int       @default(0)
+  lastResentAt     DateTime?
+  createdByAdminId String?
+  createdAt        DateTime  @default(now())
+
+  client           Client               @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  createdByAdmin   AdminUser?           @relation(fields: [createdByAdminId], references: [id])
+  verifications    ClientVerification[]
+
+  @@index([clientId])
+  @@index([expiresAt])
+  @@map("onboarding_tokens")
+}
+
+// 9. client_verifications - Mobile/Email verification, OTP & rate-limit lockout
+model ClientVerification {
+  id                String    @id @default(cuid())
+  clientId          String
+  tokenId           String
+  mobileMatched     Boolean   @default(false)
+  emailMatched      Boolean   @default(false)
+  otpRequired       Boolean   @default(false)
+  mobileOtpHash     String?
+  emailOtpHash      String?
+  otpExpiresAt      DateTime?
+  mobileOtpVerified Boolean   @default(false)
+  emailOtpVerified  Boolean   @default(false)
+  failedAttempts    Int       @default(0)
+  lockedUntil       DateTime?
+  sessionTokenHash  String?   @unique
+  verifiedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  client            Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  token             OnboardingToken @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([tokenId])
+  @@map("client_verifications")
+}
+
+// 10. pan_documents - Private PAN uploads & OCR extraction records
+model PanDocument {
+  id                   String   @id @default(cuid())
+  clientId             String
+  storageKey           String   // Private storage relative path
+  originalFileName     String
+  mimeType             String
+  sizeBytes            Int
+  sha256               String
+  scanStatus           String   @default("CLEAN") // PENDING | CLEAN | INFECTED | SKIPPED
+  ocrStatus            String   @default("PENDING") // PENDING | SUCCEEDED | PARTIAL | FAILED
+  ocrProvider          String?
+  ocrConfidence        Float?
+  extractedPanMasked   String?
+  extractedName        String?
+  extractedDob         String?
+  confirmedPanMasked   String?
+  confirmedName        String?
+  confirmedDob         String?
+  manualCorrectionFlag Boolean  @default(false)
+  flaggedForReview     Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  client               Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@map("pan_documents")
+}
+
+// 11. pan_verification_logs - Authorized PAN verification provider audit trail
+model PanVerificationLog {
+  id               String   @id @default(cuid())
+  clientId         String
+  provider         String
+  mode             String   // LIVE | SANDBOX
+  providerRef      String?
+  idempotencyKey   String   @unique
+  status           String   // VERIFIED | MISMATCH | INVALID | FAILED | TEST_VERIFIED | NOT_CONFIGURED
+  panMatch         Boolean  @default(false)
+  dobMatch         Boolean  @default(false)
+  nameMatchScore   Float?
+  failureReason    String?
+  responseMetaJson String?
+  createdAt        DateTime @default(now())
+
+  client           Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@map("pan_verification_logs")
+}
+
+// 12. kyc_records - CVL KRA & New KYC workflow state
+model KycRecord {
+  id                      String    @id @default(cuid())
+  clientId                String
+  panVerificationStatus   String    @default("PENDING")
+  kraProvider             String?
+  kraStatus               String?
+  kraReference            String?
+  kraCheckedAt            DateTime?
+  isExistingKycAcceptable Boolean   @default(false)
+  newKycRequired          Boolean   @default(false)
+  newKycMethod            String?   // DIGILOCKER | DIGIO_KYC | PROVIDER_API | MANUAL_REVIEW
+  newKycStatus            String    @default("NOT_STARTED") // NOT_STARTED | IN_PROGRESS | PENDING_MANUAL_VERIFICATION | COMPLETED | FAILED
+  newKycReference         String?
+  digioRequestId          String?
+  digioDocumentId         String?
+  clientIp                String?
+  consentTimestamp        DateTime?
+  auditTrailUrl           String?
+  retentionUntil          DateTime?
+  currentStep             String?
+  completedStepsJson      String?
+  failureReason           String?
+  completedAt             DateTime?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  client                  Client           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  providerLogs            KycProviderLog[]
+
+  @@index([clientId])
+  @@index([newKycStatus])
+  @@map("kyc_records")
+}
+
+// 13. kyc_provider_logs - Every CVL KRA / New KYC API call & webhook
+model KycProviderLog {
+  id              String    @id @default(cuid())
+  kycRecordId     String
+  clientId        String
+  provider        String
+  mode            String    // LIVE | SANDBOX
+  action          String
+  providerRef     String?
+  idempotencyKey  String    @unique
+  status          String
+  rawStatusCode   String?
+  failureReason   String?
+  payloadMetaJson String?
+  createdAt       DateTime  @default(now())
+
+  kycRecord       KycRecord @relation(fields: [kycRecordId], references: [id], onDelete: Cascade)
+  client          Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([kycRecordId])
+  @@index([clientId])
+  @@map("kyc_provider_logs")
+}
+
+// 14. agreement_templates - Master PDF template versions
+model AgreementTemplate {
+  id             String   @id @default(cuid())
+  name           String
+  version        String   @unique
+  storageKey     String
+  sha256Checksum String
+  pageCount      Int      @default(12)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  agreements     Agreement[]
+
+  @@map("agreement_templates")
+}
+
+// 15. agreements - Client Agreement lifecycle
+model Agreement {
+  id                    String    @id @default(cuid())
+  agreementCode         String    @unique // Dynamic AGR-YYYY-NNNNNN
+  clientId              String
+  templateId            String
+  currentVersion        Int       @default(1)
+  agreementDate         DateTime
+  status                String    @default("PENDING_GENERATION") // PENDING_GENERATION | GENERATED | SENT_FOR_SIGNING | SIGNED | FAILED | CANCELLED
+  raSignatureAuthorized Boolean   @default(false)
+  raSignedByAdminId     String?
+  raSignedAt            DateTime?
+  dataHash              String?   // Detects if client/subscription changed after generation
+  needsAdminReview      Boolean   @default(false)
+  failureReason         String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  client                Client                    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  template              AgreementTemplate         @relation(fields: [templateId], references: [id])
+  raSignedByAdmin       AdminUser?                @relation(fields: [raSignedByAdminId], references: [id])
+  versions              AgreementVersion[]
+  signingRequests       AgreementSigningRequest[]
+  signingEvents         AgreementSigningEvent[]
+
+  @@index([clientId])
+  @@index([status])
+  @@map("agreements")
+}
+
+// 16. agreement_versions - Immutable generated & signed PDF versions
+model AgreementVersion {
+  id                   String   @id @default(cuid())
+  agreementId          String
+  versionNumber        Int
+  unsignedStorageKey   String
+  signedStorageKey     String?
+  unsignedSha256       String
+  signedSha256         String?
+  acceptancePassed     Boolean  @default(false)
+  acceptanceReportJson String
+  overflowWarningsJson String?
+  dataSnapshotJson     String
+  generatedAt          DateTime @default(now())
+
+  agreement            Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+
+  @@unique([agreementId, versionNumber])
+  @@map("agreement_versions")
+}
+
+// 17. agreement_signing_requests - Digio eSign requests
+model AgreementSigningRequest {
+  id              String    @id @default(cuid())
+  agreementId     String
+  versionNumber   Int
+  provider        String    @default("DIGIO")
+  mode            String    @default("SANDBOX") // LIVE | SANDBOX
+  digioDocumentId String?   @unique
+  signerName      String
+  signerEmail     String
+  signerMobile    String
+  signingUrl       String?
+  status           String    @default("CREATED") // CREATED | SENT | VIEWED | SIGNED | FAILED | EXPIRED | CANCELLED
+  idempotencyKey   String    @unique
+  clientIp         String?
+  consentTimestamp DateTime?
+  auditTrailUrl    String?
+  retentionUntil   DateTime?
+  expiresAt        DateTime?
+  completedAt     DateTime?
+  failureReason   String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  agreement       Agreement               @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  events          AgreementSigningEvent[]
+
+  @@index([agreementId])
+  @@index([status])
+  @@map("agreement_signing_requests")
+}
+
+// 18. agreement_signing_events - Complete signing audit history
+model AgreementSigningEvent {
+  id               String                   @id @default(cuid())
+  signingRequestId String?
+  agreementId      String
+  eventType        String
+  source           String                   // API | WEBHOOK | ADMIN | CLIENT
+  status           String
+  detailsJson      String?
+  createdAt        DateTime                 @default(now())
+
+  signingRequest   AgreementSigningRequest? @relation(fields: [signingRequestId], references: [id], onDelete: SetNull)
+  agreement        Agreement                @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+
+  @@index([agreementId])
+  @@map("agreement_signing_events")
+}
+
+// 19. notifications - Customer & Admin notifications across channels
+model Notification {
+  id                   String   @id @default(cuid())
+  clientId             String?
+  channel              String   // EMAIL | SMS | WHATSAPP
+  templateKey          String
+  recipient            String
+  subject              String?
+  bodyPreview          String
+  attachmentStorageKey String?
+  status               String   @default("QUEUED") // QUEUED | SENT | TEST_MODE | NOT_CONFIGURED | FAILED
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  client               Client?           @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  logs                 NotificationLog[]
+
+  @@index([clientId])
+  @@index([channel])
+  @@map("notifications")
+}
+
+// 20. notification_logs - Provider delivery receipts & failures
+model NotificationLog {
+  id               String       @id @default(cuid())
+  notificationId   String
+  provider         String
+  mode             String       // LIVE | SANDBOX | NONE
+  providerRef      String?
+  deliveryStatus   String
+  failureReason    String?
+  responseMetaJson String?
+  createdAt        DateTime     @default(now())
+
+  notification     Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@index([notificationId])
+  @@map("notification_logs")
+}
+
+// 21. audit_logs - Immutable security & activity logs
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorType  String   // ADMIN | CLIENT | SYSTEM | WEBHOOK
+  actorId    String?
+  actorEmail String?
+  action     String
+  entityType String
+  entityId   String?
+  clientId   String?
+  detailsJson String?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  client     Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  @@index([clientId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// 22. system_settings - Configurable rules, RA details & provider status
+model SystemSetting {
+  id               String     @id @default(cuid())
+  key              String     @unique
+  valueJson        String
+  category         String     @default("GENERAL")
+  description      String?
+  updatedByAdminId String?
+  updatedAt        DateTime   @updatedAt
+
+  updatedByAdmin   AdminUser? @relation(fields: [updatedByAdminId], references: [id])
+
+  @@map("system_settings")
+}
+
+// 23. webhook_events - Idempotent inbound webhooks from Digio / KYC providers
+model WebhookEvent {
+  id             String    @id @default(cuid())
+  provider       String
+  eventId        String?
+  idempotencyKey String    @unique
+  signatureValid Boolean   @default(false)
+  payloadJson    String
+  status         String    @default("RECEIVED") // RECEIVED | PROCESSED | DUPLICATE | REJECTED | FAILED
+  errorMessage   String?
+  processedAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([provider])
+  @@map("webhook_events")
+}
+
+// 24. market_tips - Real-Time Indian Market Advisory Calls & Performance
+model MarketTip {
+  id                  String    @id @default(cuid())
+  tipCode             String    @unique
+  packageId           String?   // Optional primary Package FK or null for multi/all-plan broadcast
+  packageName         String    @default("All Active Plans")
+  targetPackageIdsJson String?  // Optional JSON array of Package IDs
+  marketCategory      String    // STOCK | STOCK_FO | INDEX_FO | COMMODITY
+  tradeType           String    // INTRADAY | DELIVERY | BTST | STBT
+  action              String    // BUY | SELL
+  exchange            String    @default("NSE") // NSE | NFO | MCX | BSE
+  symbol              String
+  entryPrice          Float
+  entryRangeText      String?
+  stopLoss            Float
+  target1             Float
+  target2             Float?
+  quantityOrLot       Int       @default(1)
+  rationale           String?
+  chartImageUrl       String?
+  channelsJson        String    // JSON array: ["TELEGRAM","WHATSAPP","SMS"]
+  totalRecipients     Int       @default(0)
+  deliveredCount      Int       @default(0)
+  failedCount         Int       @default(0)
+  dispatchDurationMs  Int       @default(0)
+  dispatchedAt        DateTime  @default(now())
+
+  // Realized P&L / Performance Tracking (Amount Only INR)
+  outcomeStatus       String    @default("ACTIVE_OPEN") // ACTIVE_OPEN | TARGET_1_HIT | TARGET_2_HIT | PROFIT_BOOKED | SL_HIT | COST_TO_COST | EXPIRED
+  exitPrice           Float?
+  profitLossAmount    Float     @default(0)
+  closedAt            DateTime?
+  performanceNotes    String?
+
+  createdByAdminId    String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  deliveries          TipDeliveryLog[]
+  followUps           TipFollowUpLog[]
+
+  @@index([marketCategory])
+  @@index([tradeType])
+  @@index([outcomeStatus])
+  @@index([dispatchedAt])
+  @@map("market_tips")
+}
+
+// 24B. tip_follow_up_logs - Step-by-step live follow-ups, target hits, trailing SL & partial profit/loss booking synced to Client Portal
+model TipFollowUpLog {
+  id               String   @id @default(cuid())
+  tipId            String
+  eventType        String   // DISPATCHED | FOLLOW_UP | TRAILING_SL | TARGET_1_HIT | TARGET_2_HIT | PARTIAL_PROFIT | PARTIAL_LOSS | PROFIT_BOOKED | SL_HIT | COST_TO_COST | EXPIRED
+  headline         String
+  message          String
+  currentPrice     Float?
+  updatedStopLoss  Float?
+  partialBookPct   Float?
+  bookedQty        Int?
+  bookedPnlAmount  Float    @default(0)
+  cumulativePnl    Float    @default(0)
+  isClosingEvent   Boolean  @default(false)
+  channelsSentJson String?
+  createdByAdminId String?
+  createdByName    String   @default("Research Desk")
+  createdAt        DateTime @default(now())
+
+  tip MarketTip @relation(fields: [tipId], references: [id], onDelete: Cascade)
+
+  @@index([tipId, createdAt])
+  @@map("tip_follow_up_logs")
+}
+
+// 25. plan_subscribers - Auto-synced Active Clients & Admin-managed Tip Recipients
+model PlanSubscriber {
+  id                    String    @id @default(cuid())
+  clientId              String?
+  packageId             String?
+  fullName              String
+  mobile                String
+  whatsappNumber        String?
+  telegramChatId        String?
+  email                 String?
+  preferredChannelsJson String    @default("[\"TELEGRAM\",\"WHATSAPP\",\"SMS\"]")
+  source                String    @default("ADMIN_ADDED") // AUTO_CLIENT | ADMIN_ADDED
+  isActive              Boolean   @default(true)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([packageId, isActive])
+  @@index([clientId])
+  @@map("plan_subscribers")
+}
+
+// 26. tip_delivery_logs - Per-channel real-time tip delivery receipt & latency audit
+model TipDeliveryLog {
+  id              String    @id @default(cuid())
+  tipId           String
+  subscriberId    String?
+  clientId        String?
+  channel         String    // TELEGRAM | WHATSAPP | SMS
+  recipientTarget String
+  status          String    // SENT | TEST_MODE | NOT_CONFIGURED | FAILED
+  provider        String
+  providerRef     String?
+  latencyMs       Int       @default(0)
+  errorMessage    String?
+  createdAt       DateTime  @default(now())
+
+  tip             MarketTip @relation(fields: [tipId], references: [id], onDelete: Cascade)
+
+  @@index([tipId])
+  @@index([clientId, createdAt])
+  @@index([channel, status])
+  @@map("tip_delivery_logs")
+}
+
+// 27. crm_leads - Internal CRM Lead Pipeline with Level-wise Staff Assignment
+model CrmLead {
+  id                    String    @id @default(cuid())
+  leadCode              String    @unique // e.g., LD-2026-0001
+  fullName              String
+  mobile                String
+  email                 String
+  source                String    @default("WEBSITE") // FREE_TRIAL | CONTACT_US | WEBSITE_REGISTRATION | CHECKOUT | MANUAL | WHATSAPP
+  status                String    @default("NEW") // NEW | CONTACTED | TRIAL_ACTIVE | FOLLOW_UP | QUALIFIED | PAYMENT_PENDING | CONVERTED | LOST
+  priority              String    @default("MEDIUM") // HIGH | MEDIUM | LOW
+  leadTemperature       String    @default("WARM") // HOT | WARM | COLD
+  leadScore             Int       @default(55) // 0..100 conversion readiness score
+  segmentInterest       String?   // Nifty Options | Bank Nifty Options | Stock Options | Futures | Equity Cash | MCX Commodity | Multi-Segment
+  interestedPackageId   String?
+  interestedPackageName String?
+  preferredDuration     String?
+  expectedValue         Float     @default(0)
+  expectedCloseDate     DateTime?
+  convertedAt           DateTime?
+  lostReason            String?
+  assignedLevel         Int       @default(1) // 1..4
+  assignedToAdminId     String?
+  assignedAt            DateTime?
+  nextFollowUpAt        DateTime?
+  clientId              String?
+  adCampaignId          String?
+  adPlatform            String    @default("ORGANIC_DIRECT") // GOOGLE_ADS | META_ADS | ORGANIC_DIRECT | MANUAL | AFFILIATE | DATA_SCRAPER
+  affiliatePartnerId    String?
+  affiliateCode         String?
+  affiliateClickId      String?
+  utmSource             String?
+  utmMedium             String?
+  utmCampaign           String?
+  utmContent            String?
+  value1                String?   // Creative / Ad variant
+  value2                String?   // Keyword
+  value3                String?   // Placement
+  value4                String?   // Device
+  value5                String?   // Extra tracking param
+  sourcePage            String?
+  callStatus            String    @default("FRESH") // FRESH | INTERESTED | NOT_INTERESTED | UNANSWERED | SWITCH_OFF | CALL_BACK
+  capitalAmount         String?
+  teamLeaderId          String?
+  duplicateWarnedAt     DateTime?
+  gclid                 String?
+  fbclid                String?
+  landingUrl            String?
+  notes                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  assignedToAdmin       AdminUser?          @relation("AssignedLeads", fields: [assignedToAdminId], references: [id], onDelete: SetNull)
+  client                Client?             @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  adCampaign            AdCampaign?         @relation(fields: [adCampaignId], references: [id], onDelete: SetNull)
+  affiliatePartner      AffiliatePartner?   @relation(fields: [affiliatePartnerId], references: [id], onDelete: SetNull)
+  activities            CrmLeadActivity[]
+  trials                ClientTrial[]
+  notifications         StaffNotification[]
+
+  @@index([clientId])
+  @@index([adCampaignId])
+  @@index([affiliatePartnerId])
+  @@index([adPlatform])
+  @@index([utmCampaign])
+  @@index([callStatus])
+  @@index([teamLeaderId])
+
+  @@index([status])
+  @@index([leadTemperature])
+  @@index([segmentInterest])
+  @@index([expectedCloseDate])
+  @@index([assignedToAdminId])
+  @@index([assignedLevel])
+  @@index([mobile])
+  @@index([createdAt])
+  @@map("crm_leads")
+}
+
+// 28. crm_lead_activities - Timeline of calls, notes, follow-ups & level escalations
+model CrmLeadActivity {
+  id           String   @id @default(cuid())
+  leadId       String
+  actorAdminId String?
+  activityType String   // NOTE | CALL | WHATSAPP | ASSIGNMENT | STATUS_CHANGE | FOLLOW_UP | CONVERSION
+  summary      String
+  details      String?
+  createdAt    DateTime @default(now())
+
+  lead         CrmLead    @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  actorAdmin   AdminUser? @relation(fields: [actorAdminId], references: [id], onDelete: SetNull)
+
+  @@index([leadId])
+  @@map("crm_lead_activities")
+}
+
+// 29. company_expenses - Company P&L Operating Expenses
+model CompanyExpense {
+  id                String   @id @default(cuid())
+  expenseDate       DateTime
+  category          String   // MARKETING_ADS | STAFF_SALARY | TECH_API | COMPLIANCE_AUDIT | OFFICE_ADMIN | OTHER
+  title             String
+  amount            Float
+  gstPaid           Float    @default(0)
+  vendorName        String?
+  paymentMode       String?
+  referenceNo       String?
+  notes             String?
+  recordedByAdminId String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  recordedByAdmin   AdminUser? @relation(fields: [recordedByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([expenseDate])
+  @@index([category])
+  @@map("company_expenses")
+}
+
+// 30. research_archive_records - SEBI Reg 25 Signed Rationale & 5-Year Immutable Archive
+model ResearchArchiveRecord {
+  id                 String   @id @default(cuid())
+  reportCode         String   @unique
+  tipId              String?
+  symbol             String
+  segment            String
+  action             String   // BUY | SELL | HOLD
+  title              String
+  rationaleSummary   String
+  disclosuresAdded   Boolean  @default(true)
+  signedByAnalyst    String
+  recommendationDate DateTime
+  retentionUntil     DateTime // Auto +5 years from recommendationDate
+  channelArchiveRef  String?  // Link/ref to archived WhatsApp/Telegram/Email/Call log
+  storageKey         String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([symbol])
+  @@index([recommendationDate])
+  @@map("research_archive_records")
+}
+
+// 31. personal_trade_records - SEBI Conflict of Interest & 30-Day Restriction Register
+model PersonalTradeRecord {
+  id                     String   @id @default(cuid())
+  traderName             String
+  relation               String   // SELF | SPOUSE | DEPENDENT | RESEARCH_STAFF
+  panMasked              String?
+  symbol                 String
+  exchange               String   @default("NSE")
+  action                 String   // BUY | SELL
+  quantity               Int      @default(0)
+  tradeValue             Float    @default(0)
+  tradeDate              DateTime
+  restrictionCheckStatus String   @default("CLEAR") // CLEAR | CONFLICT_30D_WINDOW | APPROVED_EXCEPTION
+  matchedTipCode         String?
+  approvalReference      String?
+  notes                  String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([symbol])
+  @@index([tradeDate])
+  @@map("personal_trade_records")
+}
+
+// 32. complaint_records - SEBI Monthly Investor Grievance Register (Publish by 7th)
+model ComplaintRecord {
+  id              String    @id @default(cuid())
+  complaintMonth  String    // YYYY-MM
+  source          String    // DIRECT | SCORES | SMART_ODR | RAASB
+  complainantName String
+  contactRef      String?
+  receivedDate    DateTime
+  subject         String
+  status          String    @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED
+  resolvedDate    DateTime?
+  resolutionNotes String?
+  publishedOnSite Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([complaintMonth])
+  @@index([status])
+  @@map("complaint_records")
+}
+
+// 33. advertisement_records - SEBI RAASB Ad Approval & AI Disclosure Register
+model AdvertisementRecord {
+  id                    String   @id @default(cuid())
+  title                 String
+  platform              String   // YOUTUBE | INSTAGRAM | META_ADS | GOOGLE_ADS | TELEGRAM | WEBINAR | WEBSITE
+  publishedDate         DateTime
+  raasbApprovalRef      String?
+  approvalStatus        String   @default("PENDING_APPROVAL") // APPROVED | PENDING_APPROVAL | EXEMPT_EDUCATIONAL
+  standardDisclaimerOk  Boolean  @default(true)
+  noGuaranteedReturnOk  Boolean  @default(true)
+  aiToolsDisclosed      Boolean  @default(false)
+  assetUrlOrRef         String?
+  notes                 String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([publishedDate])
+  @@map("advertisement_records")
+}
+
+// 34. periodic_filing_records - SEBI RAASB Half-Yearly & Reg 25(3) Annual Audit Filings
+model PeriodicFilingRecord {
+  id                    String    @id @default(cuid())
+  filingType            String    // HALF_YEARLY_RAASB | ANNUAL_AUDIT_REG_25_3 | CONTINUATION_FEE
+  periodLabel           String    // e.g., "H1 Apr-Sep 2026" | "FY 2025-26"
+  dueDate               DateTime
+  filedDate             DateTime?
+  auditorName           String?
+  auditorQualification  String?   // CA | CS | CMA
+  auditorMembershipNo   String?
+  status                String    @default("PENDING") // PENDING | FILED | PUBLISHED | OVERDUE
+  publishedOnWebsite    Boolean   @default(false)
+  sharedWithClients     Boolean   @default(false)
+  acknowledgementRef    String?
+  notes                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([filingType])
+  @@index([dueDate])
+  @@map("periodic_filing_records")
+}
+
+// 35. ad_campaigns - Google Ads & Meta Ads direct creation, auto-sync & attribution
+model AdCampaign {
+  id                    String    @id @default(cuid())
+  campaignCode          String    @unique // e.g., AD-2026-0001
+  platform              String    // GOOGLE_ADS | META_ADS
+  externalAccountId     String?
+  externalCampaignId    String?   @unique
+  externalAdSetId       String?
+  externalAdId          String?
+  name                  String
+  objective             String    @default("LEADS") // LEADS | TRAFFIC | CONVERSIONS
+  status                String    @default("ACTIVE") // ACTIVE | PAUSED | DRAFT | ENDED
+  syncSource            String    @default("CREATED_HERE") // CREATED_HERE | AUTO_SYNCED_GOOGLE | AUTO_SYNCED_META
+  dailyBudget           Float     @default(1000)
+  spendInr              Float     @default(0)
+  impressions           Int       @default(0)
+  clicks                Int       @default(0)
+  conversions           Int       @default(0)
+  targetSegment         String?   // Nifty Options | Bank Nifty Options | Equity Cash | MCX Commodity
+  landingPath           String    @default("/free-trial")
+  utmSource             String
+  utmMedium             String    @default("cpc")
+  utmCampaign           String
+  utmContent            String?
+  headline              String?
+  adCopy                String?
+  ctaLabel              String    @default("Start 7-Day Free Trial")
+  assignedCoordinatorId String?
+  lastSyncedAt          DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  assignedCoordinator   AdminUser? @relation("CoordinatedAds", fields: [assignedCoordinatorId], references: [id], onDelete: SetNull)
+  leads                 CrmLead[]
+
+  @@index([platform])
+  @@index([status])
+  @@index([utmCampaign])
+  @@map("ad_campaigns")
+}
+
+// 36. staff_leaves - Team Leader & Team Member Chutti (Leave) Management
+model StaffLeave {
+  id           String    @id @default(cuid())
+  staffId      String
+  appliedById  String
+  approvedById String?
+  fromDate     DateTime
+  toDate       DateTime
+  reason       String?
+  status       String    @default("PENDING") // PENDING | APPROVED | REJECTED | CANCELLED
+  reviewNotes  String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  staff      AdminUser  @relation("LeaveStaff", fields: [staffId], references: [id], onDelete: Cascade)
+  appliedBy  AdminUser  @relation("LeaveApplicant", fields: [appliedById], references: [id], onDelete: Cascade)
+  approvedBy AdminUser? @relation("LeaveApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+
+  @@index([staffId, status])
+  @@index([fromDate, toDate])
+  @@map("staff_leaves")
+}
+
+// 37. staff_notifications - Internal alerts (e.g., Duplicate trial warning to TL1)
+model StaffNotification {
+  id               String   @id @default(cuid())
+  recipientAdminId String
+  senderAdminId    String?
+  leadId           String?
+  title            String
+  message          String
+  isRead           Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  recipientAdmin AdminUser  @relation("AlertRecipient", fields: [recipientAdminId], references: [id], onDelete: Cascade)
+  senderAdmin    AdminUser? @relation("AlertSender", fields: [senderAdminId], references: [id], onDelete: SetNull)
+  lead           CrmLead?   @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  @@index([recipientAdminId, isRead])
+  @@index([createdAt])
+  @@map("staff_notifications")
+}
+
+// 38. client_trials - 5-Working-Day Trial Tracking & Auto Expiry
+model ClientTrial {
+  id                    String    @id @default(cuid())
+  leadId                String
+  clientId              String?
+  activatedById         String
+  teamLeaderId          String?
+  segment               String
+  capitalAmount         String?
+  startDate             DateTime
+  endDate               DateTime
+  workingDaysTotal      Int       @default(5)
+  workingDaysSent       Int       @default(0)
+  status                String    @default("RUNNING") // RUNNING | EXPIRED | CONVERTED
+  activationEmailSentAt DateTime?
+  lastReportSentAt      DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  lead         CrmLead            @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  client       Client?            @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  activatedBy  AdminUser          @relation("TrialActivator", fields: [activatedById], references: [id])
+  teamLeader   AdminUser?         @relation("TrialTeamLeader", fields: [teamLeaderId], references: [id], onDelete: SetNull)
+  dailyReports TrialDailyReport[]
+
+  @@index([leadId])
+  @@index([status, endDate])
+  @@map("client_trials")
+}
+
+// 39. trial_daily_reports - Day 1..5 Working Day Trial Report Delivery Log
+model TrialDailyReport {
+  id            String   @id @default(cuid())
+  trialId       String
+  dayNumber     Int
+  reportDate    DateTime
+  remainingDays Int
+  summaryText   String
+  emailStatus   String   @default("SENT")
+  sentAt        DateTime @default(now())
+
+  trial ClientTrial @relation(fields: [trialId], references: [id], onDelete: Cascade)
+
+  @@unique([trialId, dayNumber])
+  @@map("trial_daily_reports")
+}
+
+// 40. client_invoices - Payment-Date Ordered Serial Tax Invoices (Generated 2-3 Days Post Payment)
+model ClientInvoice {
+  id            String    @id @default(cuid())
+  invoiceNumber String    @unique
+  clientId      String
+  paymentId     String?   @unique
+  paymentDate   DateTime
+  eligibleAt    DateTime
+  status        String    @default("SCHEDULED") // SCHEDULED | DRAFT | GENERATED | VERIFIED | SENT
+  templateKey   String    @default("CLASSIC") // CLASSIC | EMERALD | MINIMAL
+  baseAmount    Float     @default(0)
+  gstAmount     Float     @default(0)
+  totalAmount   Float     @default(0)
+  paymentSource String?
+  metadataJson  String?   // Full Admin-editable billing address, GSTIN, SAC, line items, notes
+  storageKey    String?
+  sha256        String?
+  verifiedAt    DateTime?
+  verifiedById  String?
+  generatedAt   DateTime?
+  sentAt        DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  client  Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@index([paymentDate])
+  @@index([status, eligibleAt])
+  @@map("client_invoices")
+}
+
+// 41. trade_rationale_attachments - Edited Rationale PDFs & Post-Trade Analyst Comments
+model TradeRationaleAttachment {
+  id                 String    @id @default(cuid())
+  tipId              String?
+  tipCode            String
+  title              String
+  comment            String
+  templateStorageKey String?
+  editedStorageKey   String?
+  editedSha256       String?
+  sentCount          Int       @default(0)
+  createdByAdminId   String?
+  sentAt             DateTime?
+  createdAt          DateTime  @default(now())
+
+  createdByAdmin AdminUser? @relation(fields: [createdByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([tipCode])
+  @@index([createdAt])
+  @@map("trade_rationale_attachments")
+}
+
+// 42. staff_payroll_entries - Monthly Salary & Commission Calculation / Payout Ledger
+model StaffPayrollEntry {
+  id               String    @id @default(cuid())
+  staffId          String
+  monthKey         String    // e.g., 2026-12
+  baseSalary       Float     @default(0)
+  commissionRate   Float     @default(0)
+  salesAchieved    Float     @default(0)
+  commissionAmount Float     @default(0)
+  bonusAmount      Float     @default(0)
+  deductions       Float     @default(0)
+  netPayable       Float     @default(0)
+  approvedLeaves   Int       @default(0)
+  status           String    @default("PENDING") // PENDING | APPROVED | PAID
+  paidAt           DateTime?
+  paymentMode      String?
+  paymentRef       String?
+  remarks          String?
+  createdByAdminId String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  staff AdminUser @relation("PayrollStaff", fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@unique([staffId, monthKey])
+  @@index([monthKey, status])
+  @@map("staff_payroll_entries")
+}
+
+// 43. staff_chat_groups - Internal Team Discussion Groups (Admin-created) & Direct Chats
+model StaffChatGroup {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  groupType   String   @default("GROUP") // GROUP | DIRECT
+  isArchived  Boolean  @default(false)
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy AdminUser          @relation("ChatGroupCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  members   StaffChatMember[]
+  messages  StaffChatMessage[]
+
+  @@index([groupType, isArchived])
+  @@map("staff_chat_groups")
+}
+
+// 44. staff_chat_members - Membership Roster for Staff Chat Groups & Direct Threads
+model StaffChatMember {
+  id         String    @id @default(cuid())
+  groupId    String
+  staffId    String
+  role       String    @default("MEMBER") // ADMIN | MEMBER
+  joinedAt   DateTime  @default(now())
+  lastReadAt DateTime?
+
+  group StaffChatGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  staff AdminUser      @relation("ChatMemberStaff", fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, staffId])
+  @@index([staffId])
+  @@map("staff_chat_members")
+}
+
+// 45. staff_chat_messages - Persistent Message History for Search & Download
+model StaffChatMessage {
+  id          String   @id @default(cuid())
+  groupId     String
+  senderId    String
+  body                 String
+  messageType          String   @default("TEXT") // TEXT | SYSTEM
+  attachmentStorageKey String?
+  attachmentFileName   String?
+  attachmentMimeType   String?
+  attachmentSizeBytes  Int?
+  createdAt            DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  group  StaffChatGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  sender AdminUser      @relation("ChatMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, createdAt])
+  @@index([senderId])
+  @@map("staff_chat_messages")
+}
+
+// 46. client_trade_journal - Client Portal Personal Trade Journal & Performance Ledger
+model ClientTradeJournal {
+  id          String   @id @default(cuid())
+  clientId    String
+  tradeDate   DateTime @default(now())
+  symbol      String
+  segment     String   @default("Nifty Options")
+  side        String   @default("BUY") // BUY | SELL
+  entryPrice  Float
+  exitPrice   Float?
+  quantity    Int      @default(1)
+  pnl         Float    @default(0)
+  status      String   @default("CLOSED") // OPEN | CLOSED
+  strategyTag String?
+  tipCode     String?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId, tradeDate])
+  @@map("client_trade_journal")
+}
+
+// 47. client_support_threads & messages - Client Portal <-> Admin Support Helpdesk Chat
+model ClientSupportThread {
+  id              String   @id @default(cuid())
+  clientId        String
+  subject         String
+  category        String   @default("GENERAL") // GENERAL | PLAN | PAYMENT | PAUSE | KYC | TECHNICAL
+  status          String   @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED
+  assignedAdminId String?
+  lastMessageAt   DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  client   Client                 @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  messages ClientSupportMessage[]
+
+  @@index([clientId, status])
+  @@index([lastMessageAt])
+  @@map("client_support_threads")
+}
+
+model ClientSupportMessage {
+  id         String   @id @default(cuid())
+  threadId   String
+  senderType String   @default("CLIENT") // CLIENT | ADMIN
+  senderId   String?
+  senderName           String
+  body                 String
+  attachmentStorageKey String?
+  attachmentFileName   String?
+  attachmentMimeType   String?
+  attachmentSizeBytes  Int?
+  createdAt            DateTime @default(now())
+
+  thread ClientSupportThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+  @@map("client_support_messages")
+}
+
+// 48. data_scraper_jobs & candidates - Public Google/LinkedIn/Trading Web Data Scraper
+model DataScraperJob {
+  id               String   @id @default(cuid())
+  source           String   // GOOGLE_SEARCH | LINKEDIN_PUBLIC | TRADING_DIRECTORY | CUSTOM_URL
+  query            String
+  location         String?
+  segmentFocus     String?
+  providerUsed     String   @default("PUBLIC_SEARCH")
+  status           String   @default("COMPLETED") // COMPLETED | PARTIAL_BLOCKED | FAILED
+  urlsScanned      Int      @default(0)
+  leadsFound       Int      @default(0)
+  blockedCount     Int      @default(0)
+  errorMessage     String?
+  createdByAdminId String?
+  createdAt        DateTime @default(now())
+
+  candidates ScrapedLeadCandidate[]
+
+  @@index([createdAt])
+  @@map("data_scraper_jobs")
+}
+
+model ScrapedLeadCandidate {
+  id              String   @id @default(cuid())
+  jobId           String
+  source          String
+  fullName        String
+  headline        String?
+  companyOrBio    String?
+  location        String?
+  profileUrl      String?
+  email           String?
+  mobile          String?
+  segmentInterest String?
+  relevanceScore  Int      @default(65)
+  status          String   @default("NEW") // NEW | IMPORTED | IGNORED
+  importedLeadId  String?
+  rawSnippet      String?
+  createdAt       DateTime @default(now())
+
+  job DataScraperJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, status])
+  @@index([email])
+  @@map("scraped_lead_candidates")
+}
+
+// 49. ai_voice_call_logs - AI Telecaller Intro & Expiry Reminder Call Automation
+model AiVoiceCallLog {
+  id                 String   @id @default(cuid())
+  callType           String   // INTRO_CALL | EXPIRY_REMINDER | FOLLOW_UP
+  leadId             String?
+  clientId           String?
+  subscriptionId     String?
+  recipientName      String
+  recipientMobile    String
+  provider           String   @default("SANDBOX_VOICE")
+  mode               String   @default("SANDBOX") // SANDBOX | LIVE
+  providerCallId     String?
+  status             String   @default("COMPLETED") // QUEUED | RINGING | COMPLETED | NO_ANSWER | CALLBACK_REQUESTED | FAILED
+  outcome            String?
+  sentiment          String?  // POSITIVE | NEUTRAL | HESITANT | NOT_INTERESTED
+  durationSeconds    Int      @default(0)
+  scriptUsed         String?
+  transcript         String?
+  aiSummary          String?
+  triggeredByAdminId String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([callType, status])
+  @@index([leadId])
+  @@index([clientId])
+  @@map("ai_voice_call_logs")
+}
+
+// 50. affiliate_partners, assets, clicks & commissions - Advanced Affiliate Program
+model AffiliatePartner {
+  id                String    @id @default(cuid())
+  affiliateCode     String    @unique
+  fullName          String
+  email             String    @unique
+  mobile            String
+  clientId          String?   @unique
+  source            String    @default("PUBLIC_WEBSITE") // PUBLIC_WEBSITE | CLIENT_PORTAL | ADMIN
+  websiteOrChannel  String?
+  promotionPlan     String?
+  status            String    @default("PENDING") // PENDING | APPROVED | SUSPENDED | REJECTED
+  commissionType    String    @default("PERCENTAGE") // PERCENTAGE | FIXED_INR
+  commissionRate    Float     @default(15)
+  payoutMethod      String?
+  payoutDetails     String?
+  pixelUrl          String?
+  approvedByAdminId String?
+  approvedAt        DateTime?
+  rejectionReason   String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  client      Client?               @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  leads       CrmLead[]
+  clicks      AffiliateClickEvent[]
+  commissions AffiliateCommission[]
+
+  @@index([status])
+  @@map("affiliate_partners")
+}
+
+model AffiliateAsset {
+  id               String   @id @default(cuid())
+  title            String
+  assetType        String   @default("LINK") // LINK | BANNER
+  targetPath       String   @default("/register")
+  bannerImageUrl   String?
+  bannerHeadline   String?
+  bannerCtaText    String?  @default("Join Your Company")
+  bannerWidth      Int      @default(728)
+  bannerHeight     Int      @default(90)
+  utmCampaign      String?
+  isActive         Boolean  @default(true)
+  createdByAdminId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  clicks AffiliateClickEvent[]
+
+  @@index([assetType, isActive])
+  @@map("affiliate_assets")
+}
+
+model AffiliateClickEvent {
+  id                String   @id @default(cuid())
+  affiliateId       String
+  assetId           String?
+  eventType         String   @default("CLICK") // IMPRESSION | CLICK
+  ipAddress         String?
+  userAgent         String?
+  referrerUrl       String?
+  landingPath       String?
+  sessionCookieKey  String?
+  registrationStage String   @default("VISITED") // VISITED | INCOMPLETE_LEAD | COMPLETE_REGISTRATION | CONVERTED_PAID
+  leadId            String?
+  clientId          String?
+  visitorName       String?
+  visitorMobile     String?
+  visitorEmail      String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  affiliate AffiliatePartner @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  asset     AffiliateAsset?  @relation(fields: [assetId], references: [id], onDelete: SetNull)
+
+  @@index([affiliateId, eventType, createdAt])
+  @@index([registrationStage])
+  @@map("affiliate_click_events")
+}
+
+model AffiliateCommission {
+  id               String    @id @default(cuid())
+  affiliateId      String
+  clientId         String?
+  paymentId        String?
+  subscriptionId   String?
+  orderAmount      Float     @default(0)
+  commissionAmount Float     @default(0)
+  status           String    @default("PENDING") // PENDING | APPROVED | PAID | CANCELLED
+  payoutRef        String?
+  paidAt           DateTime?
+  notes            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  affiliate AffiliatePartner @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  client    Client?          @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  @@index([affiliateId, status])
+  @@map("affiliate_commissions")
+}
+
+// 51. admin_custom_email_logs - Admin Custom HTML/Text Bulk & Direct Email Studio
+model AdminCustomEmailLog {
+  id             String   @id @default(cuid())
+  targetType     String   // SINGLE | CLIENT_GROUP | PLAN_SUBSCRIBERS | STAFF | CUSTOM_LIST
+  targetFilter   String?
+  subject        String
+  formatMode     String   // HTML_TEMPLATE | CUSTOM_HTML | PLAIN_TEXT
+  templateKey    String?
+  bodyPreview    String
+  recipientCount Int      @default(0)
+  sentCount      Int      @default(0)
+  failedCount    Int      @default(0)
+  sentByAdminId  String?
+  createdAt      DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("admin_custom_email_logs")
+}
+
+// 52. push_notifications & recipients - Real-Time Client & Staff Push Notifications
+model PushNotification {
+  id              String   @id @default(cuid())
+  title           String
+  message         String
+  category        String   @default("ANNOUNCEMENT") // ANNOUNCEMENT | TRADE_ALERT | PLAN_OFFER | COMPLIANCE | STAFF_MEMO
+  targetAudience  String   // ALL_CLIENTS | SPECIFIC_CLIENTS | PLAN_SUBSCRIBERS | ALL_STAFF | SPECIFIC_STAFF
+  targetPlanId    String?
+  ctaLabel        String?
+  ctaUrl          String?
+  priority        String   @default("NORMAL") // NORMAL | HIGH | URGENT
+  totalRecipients Int      @default(0)
+  readCount       Int      @default(0)
+  sentByAdminId   String?
+  createdAt       DateTime @default(now())
+
+  recipients PushNotificationRecipient[]
+
+  @@index([targetAudience, createdAt])
+  @@map("push_notifications")
+}
+
+model PushNotificationRecipient {
+  id             String    @id @default(cuid())
+  notificationId String
+  recipientType  String    // CLIENT | STAFF
+  clientId       String?
+  staffId        String?
+  isRead         Boolean   @default(false)
+  readAt         DateTime?
+  deliveredAt    DateTime  @default(now())
+
+  notification PushNotification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  client       Client?          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId, isRead])
+  @@index([staffId, isRead])
+  @@map("push_notification_recipients")
+}
+
+// 53. demo_visitor_leads - Demo Access OTP Gate & Exit Feedback Tracking
+model DemoVisitorLead {
+  id                  String    @id @default(cuid())
+  fullName            String?
+  mobile              String
+  email               String
+  otpCode             String?
+  otpExpiresAt        DateTime?
+  otpVerified         Boolean   @default(false)
+  verifiedAt          DateTime?
+  feedbackRating      Int?
+  feedbackTags        String?
+  feedbackComment     String?
+  nextStepChoice      String?
+  feedbackSubmittedAt DateTime?
+  sapcodSynced        Boolean   @default(false)
+  sourcePage          String?
+  ipAddress           String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([email, mobile])
+  @@index([createdAt])
+  @@map("demo_visitor_leads")
+}
