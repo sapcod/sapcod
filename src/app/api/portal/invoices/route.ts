@@ -33,6 +33,7 @@ export async function GET(req: NextRequest) {
     const whereClause: Record<string, unknown> = {};
     if (user.role === 'CLIENT') {
       whereClause.clientUserId = user.id;
+      whereClause.verifiedByAdmin = true;
     } else {
       if (clientUserId) whereClause.clientUserId = clientUserId;
       if (projectId) whereClause.projectId = projectId;
@@ -42,8 +43,16 @@ export async function GET(req: NextRequest) {
       prisma.invoice.findMany({
         where: whereClause,
         include: {
-          clientUser: { select: { id: true, fullName: true, email: true } },
-          project: { select: { id: true, projectCode: true, title: true, currency: true } },
+          clientUser: {
+            select: {
+              id: true,
+              fullName: true,
+              email: true,
+              phone: true,
+              clientProfile: true,
+            },
+          },
+          project: { select: { id: true, projectCode: true, title: true, currency: true, budget: true } },
         },
         orderBy: { createdAt: 'desc' },
       })
@@ -76,6 +85,9 @@ export async function POST(req: NextRequest) {
       notes,
       paymentRail,
       transactionRef,
+      verifiedByAdmin,
+      billingSnapshot,
+      lineItems,
     } = body;
 
     if (!clientUserId || !description?.trim()) {
@@ -90,10 +102,28 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invoice amount must be greater than 0.' }, { status: 400 });
     }
 
-    const client = await prisma.user.findUnique({ where: { id: clientUserId } });
+    const client = await prisma.user.findUnique({
+      where: { id: clientUserId },
+      include: { clientProfile: true },
+    });
     if (!client) {
       return NextResponse.json({ error: 'Client account not found.' }, { status: 404 });
     }
+
+    const isVerified = verifiedByAdmin === true;
+    const autoBillingSnapshot = billingSnapshot || {
+      fullName: client.fullName,
+      email: client.email,
+      phone: client.phone || '',
+      companyName: client.clientProfile?.companyName || '',
+      gstin: client.clientProfile?.gstin || '',
+      panNumber: client.clientProfile?.panNumber || '',
+      billingAddress: client.clientProfile?.billingAddress || '',
+      billingCity: client.clientProfile?.billingCity || '',
+      billingState: client.clientProfile?.billingState || '',
+      billingPincode: client.clientProfile?.billingPincode || '',
+      country: client.clientProfile?.country || 'India',
+    };
 
     const validStatus: InvoiceStatus =
       status && Object.values(InvoiceStatus).includes(status) ? status : InvoiceStatus.UNPAID;
@@ -133,10 +163,15 @@ export async function POST(req: NextRequest) {
               transactionRef: transactionRef ? String(transactionRef).trim() : null,
               notes: notes ? String(notes).trim() : null,
               createdByEmail: user.email,
+              verifiedByAdmin: isVerified,
+              verifiedAt: isVerified ? new Date() : null,
+              verifiedByEmail: isVerified ? user.email : null,
+              billingSnapshotJson: JSON.stringify(autoBillingSnapshot),
+              lineItemsJson: Array.isArray(lineItems) ? JSON.stringify(lineItems) : null,
             },
             include: {
-              clientUser: { select: { id: true, fullName: true, email: true } },
-              project: { select: { id: true, projectCode: true, title: true, currency: true } },
+              clientUser: { select: { id: true, fullName: true, email: true, phone: true, clientProfile: true } },
+              project: { select: { id: true, projectCode: true, title: true, currency: true, budget: true } },
             },
           })
         );
@@ -161,17 +196,19 @@ export async function POST(req: NextRequest) {
         })
         .catch(() => null);
 
-      await sendInvoiceEmail({
-        to: client.email,
-        clientName: client.fullName,
-        invoiceRef: invoice.invoiceRef,
-        description: invoice.description,
-        amount: invoice.amount,
-        currency: invoice.currency,
-        status: invoice.status,
-        dueDate: invoice.dueDate ? invoice.dueDate.toISOString().slice(0, 10) : null,
-        projectTitle: invoice.project?.title || null,
-      }).catch(() => null);
+      if (isVerified) {
+        await sendInvoiceEmail({
+          to: client.email,
+          clientName: client.fullName,
+          invoiceRef: invoice.invoiceRef,
+          description: invoice.description,
+          amount: invoice.amount,
+          currency: invoice.currency,
+          status: invoice.status,
+          dueDate: invoice.dueDate ? invoice.dueDate.toISOString().slice(0, 10) : null,
+          projectTitle: invoice.project?.title || null,
+        }).catch(() => null);
+      }
     }
 
     return NextResponse.json({ success: true, invoice }, { status: 201 });
@@ -260,8 +297,29 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: 'Forbidden. Billing permissions required.' }, { status: 403 });
     }
 
-    const { status, description, amount, currency, dueDate, paymentRail, transactionRef, notes, projectId } = body;
+    const {
+      status,
+      description,
+      amount,
+      currency,
+      dueDate,
+      paymentRail,
+      transactionRef,
+      notes,
+      projectId,
+      verifiedByAdmin,
+    } = body;
     const updateData: Record<string, unknown> = {};
+
+    if (action === 'verify' || verifiedByAdmin === true) {
+      updateData.verifiedByAdmin = true;
+      updateData.verifiedAt = new Date();
+      updateData.verifiedByEmail = user.email;
+    } else if (verifiedByAdmin === false) {
+      updateData.verifiedByAdmin = false;
+      updateData.verifiedAt = null;
+      updateData.verifiedByEmail = null;
+    }
 
     if (description !== undefined) updateData.description = String(description).trim();
     if (amount !== undefined && Number.isFinite(Number(amount)) && Number(amount) > 0) {

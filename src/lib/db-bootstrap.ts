@@ -388,6 +388,11 @@ async function repairLegacyBaselineDrift() {
     { name: 'timezone', ddl: `"timezone" TEXT NOT NULL DEFAULT 'Asia/Kolkata'` },
     { name: 'websiteUrl', ddl: '"websiteUrl" TEXT' },
     { name: 'billingAddress', ddl: '"billingAddress" TEXT' },
+    { name: 'billingCity', ddl: '"billingCity" TEXT' },
+    { name: 'billingState', ddl: '"billingState" TEXT' },
+    { name: 'billingPincode', ddl: '"billingPincode" TEXT' },
+    { name: 'gstin', ddl: '"gstin" TEXT' },
+    { name: 'panNumber', ddl: '"panNumber" TEXT' },
   ]);
 
   await ensureColumnsExist('Invoice', [
@@ -399,6 +404,11 @@ async function repairLegacyBaselineDrift() {
     { name: 'paymentRail', ddl: '"paymentRail" TEXT' },
     { name: 'transactionRef', ddl: '"transactionRef" TEXT' },
     { name: 'notes', ddl: '"notes" TEXT' },
+    { name: 'verifiedByAdmin', ddl: '"verifiedByAdmin" BOOLEAN NOT NULL DEFAULT 1' },
+    { name: 'verifiedAt', ddl: '"verifiedAt" DATETIME' },
+    { name: 'verifiedByEmail', ddl: '"verifiedByEmail" TEXT' },
+    { name: 'billingSnapshotJson', ddl: '"billingSnapshotJson" TEXT' },
+    { name: 'lineItemsJson', ddl: '"lineItemsJson" TEXT' },
   ]);
 }
 

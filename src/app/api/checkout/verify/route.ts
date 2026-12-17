@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import prisma from '@/lib/prisma';
 import { readTransactions, updateTransaction } from '@/lib/transactions-store';
 import { readIntegrations } from '@/lib/integrations-store';
+import { updateProjectAmc } from '@/lib/project-phases-store';
 import { sendAdminLeadAlert, sendBrandedEmail } from '@/lib/email';
 import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 
@@ -109,6 +110,19 @@ export async function POST(req: NextRequest) {
               notes: `PAYMENT FAILED via ${existing.gateway}: ${failureReason}`,
             },
       });
+      if (isSuccess && invoice.invoiceRef.startsWith('SAP-AMC-') && invoice.projectId) {
+        const now = new Date();
+        const oneYearLater = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
+        await updateProjectAmc({
+          projectId: invoice.projectId,
+          amcPatch: {
+            status: 'ACTIVE',
+            startDate: now.toISOString(),
+            endDate: oneYearLater.toISOString(),
+            invoiceRef: invoice.invoiceRef,
+          },
+        }).catch(() => {});
+      }
     }
 
     if (existing.projectCode) {

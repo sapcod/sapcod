@@ -99,9 +99,14 @@ model ClientProfile {
   industry     String?
   country      String?
   timezone     String   @default("Asia/Kolkata")
-  websiteUrl   String?
+  websiteUrl     String?
   billingAddress String?
-  createdAt    DateTime @default(now())
+  billingCity    String?
+  billingState   String?
+  billingPincode String?
+  gstin          String?
+  panNumber      String?
+  createdAt      DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
 
@@ -352,9 +357,14 @@ model Invoice {
   paidAt         DateTime?
   paymentRail    String?
   transactionRef String?
-  notes          String?
-  createdByEmail String?
-  createdAt      DateTime      @default(now())
+  notes               String?
+  createdByEmail      String?
+  verifiedByAdmin     Boolean       @default(true)
+  verifiedAt          DateTime?
+  verifiedByEmail     String?
+  billingSnapshotJson String?
+  lineItemsJson       String?
+  createdAt           DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
   @@index([clientUserId])

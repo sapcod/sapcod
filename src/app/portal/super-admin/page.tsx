@@ -41,10 +41,13 @@ import AdminClientsManager from '@/components/portal/AdminClientsManager';
 import PressLogosManager from '@/components/portal/PressLogosManager';
 import NewsletterCampaignManager from '@/components/portal/NewsletterCampaignManager';
 import AdminPartnersManager from '@/components/portal/AdminPartnersManager';
+import AdminProjectPhasesAmcManager from '@/components/portal/AdminProjectPhasesAmcManager';
+import AdminInvoiceVerificationWorkspace from '@/components/portal/AdminInvoiceVerificationWorkspace';
 import PortalPageHeader from '@/components/portal/PortalPageHeader';
 
 type AdminTab =
   | 'dashboard'
+  | 'projects-amc'
   | 'clients'
   | 'inquiries'
   | 'crm-work'
@@ -244,6 +247,7 @@ export default function SuperAdminPortalPage() {
 
   const navItems: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={16} /> },
+    { id: 'projects-amc', label: '8-Phase Projects & AMC', icon: <Briefcase size={16} /> },
     { id: 'crm-work', label: 'CRM & Projects', icon: <Briefcase size={16} /> },
     { id: 'clients', label: 'Clients 360°', icon: <Users size={16} /> },
     { id: 'inquiries', label: `Contact Inquiries (${inquiries.length})`, icon: <MessageSquare size={16} /> },
@@ -613,6 +617,17 @@ export default function SuperAdminPortalPage() {
                     { label: 'Editor', value: 'Rich + SERP', subtext: 'Live Google preview', accent: '#0369A1' },
                   ],
                 },
+                'projects-amc': {
+                  badge: '8-PHASE LIFECYCLE • AMC ENGINE',
+                  title: '8-Phase Project Delivery & AMC Manager',
+                  description: 'Manually update all 8 software phases with automatic Start/End date-time stamps and manage Tiered, Percentage & Hourly AMC plans.',
+                  tips: ['Auto start/end timestamps', '3 AMC billing models', 'Instant Client Portal sync'],
+                  stats: [
+                    { label: 'Active Projects', value: String(projects.length), subtext: '8-Phase tracked', accent: '#0B5D6B' },
+                    { label: 'Paid Invoices', value: String(paidCount), subtext: 'Verified billing', accent: '#059669' },
+                    { label: 'AMC Models', value: '3 Models', subtext: 'Tiered • % • Hourly', accent: '#0369A1' },
+                  ],
+                },
               };
               const meta = tabMetaMap[activeTab];
               return (
@@ -754,12 +769,16 @@ export default function SuperAdminPortalPage() {
               </div>
             )}
 
-            {/* 2. CRM & WORK SYNC */}
+            {/* 2. 8-PHASE PROJECTS & AMC */}
+            {activeTab === 'projects-amc' && <AdminProjectPhasesAmcManager onRefreshParent={loadAllData} />}
+
+            {/* 2B. CRM & WORK SYNC */}
             {activeTab === 'crm-work' && <AdminCrmWorkspace initialSection="crm" />}
 
-            {/* 3. INVOICES WITH 3 TEMPLATES + PAYMENT HISTORY */}
+            {/* 3. INVOICES WITH AUTO-FILL + VERIFICATION GATE + 3 TEMPLATES */}
             {activeTab === 'invoices' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                <AdminInvoiceVerificationWorkspace onRefreshParent={loadAllData} />
                 <ManualInvoiceBuilder clients={clients} />
                 <AdminCrmWorkspace initialSection="payments" />
               </div>

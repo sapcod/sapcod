@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
 import { processStage5ProjectDelivery } from '@/lib/ai-engine';
 import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
+import { getManyProjectLifecycles, getProjectLifecycle } from '@/lib/project-phases-store';
 import { DepartmentType, ProjectStatus } from '@prisma/client';
 
 function generateProjectCode(): string {
@@ -35,7 +36,20 @@ export async function GET(req: NextRequest) {
                 id: true,
                 fullName: true,
                 email: true,
-                clientProfile: { select: { companyName: true, designation: true } },
+                phone: true,
+                clientProfile: {
+                  select: {
+                    companyName: true,
+                    designation: true,
+                    gstin: true,
+                    panNumber: true,
+                    billingAddress: true,
+                    billingCity: true,
+                    billingState: true,
+                    billingPincode: true,
+                    country: true,
+                  },
+                },
               },
             },
             quotation: { select: { id: true, quoteRef: true, budgetRange: true, currency: true, status: true } },
@@ -57,7 +71,8 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
       }
 
-      return NextResponse.json({ success: true, project });
+      const lifecycle = await getProjectLifecycle(project.id, project.progressPct);
+      return NextResponse.json({ success: true, project: { ...project, lifecycle } });
     }
 
     const whereClause: Record<string, unknown> = {};
@@ -74,7 +89,20 @@ export async function GET(req: NextRequest) {
               id: true,
               fullName: true,
               email: true,
-              clientProfile: { select: { companyName: true, designation: true } },
+              phone: true,
+              clientProfile: {
+                select: {
+                  companyName: true,
+                  designation: true,
+                  gstin: true,
+                  panNumber: true,
+                  billingAddress: true,
+                  billingCity: true,
+                  billingState: true,
+                  billingPincode: true,
+                  country: true,
+                },
+              },
             },
           },
           quotation: { select: { id: true, quoteRef: true, budgetRange: true, currency: true, status: true } },
@@ -86,7 +114,15 @@ export async function GET(req: NextRequest) {
       })
     );
 
-    return NextResponse.json({ success: true, projects });
+    const lifecyclesMap = await getManyProjectLifecycles(
+      projects.map((p) => ({ id: p.id, progressPct: p.progressPct }))
+    );
+    const enrichedProjects = projects.map((p) => ({
+      ...p,
+      lifecycle: lifecyclesMap[p.id],
+    }));
+
+    return NextResponse.json({ success: true, projects: enrichedProjects });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : 'Unknown error';
     return NextResponse.json({ error: msg }, { status: 500 });
@@ -366,7 +402,8 @@ export async function PATCH(req: NextRequest) {
         },
       });
 
-      return NextResponse.json({ success: true, project });
+      const lifecycle = project ? await getProjectLifecycle(project.id, project.progressPct) : null;
+      return NextResponse.json({ success: true, project: project ? { ...project, lifecycle } : null });
     }
 
     if (action === 'UPDATE_MILESTONE') {
@@ -412,7 +449,8 @@ export async function PATCH(req: NextRequest) {
         },
       });
 
-      return NextResponse.json({ success: true, project });
+      const lifecycle = project ? await getProjectLifecycle(project.id, project.progressPct) : null;
+      return NextResponse.json({ success: true, project: project ? { ...project, lifecycle } : null });
     }
 
     if (action === 'DELETE_MILESTONE') {
@@ -441,7 +479,8 @@ export async function PATCH(req: NextRequest) {
         },
       });
 
-      return NextResponse.json({ success: true, project });
+      const lifecycle = project ? await getProjectLifecycle(project.id, project.progressPct) : null;
+      return NextResponse.json({ success: true, project: project ? { ...project, lifecycle } : null });
     }
 
     // Standard Project update

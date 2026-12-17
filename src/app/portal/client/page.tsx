@@ -24,6 +24,8 @@ import LiveSupportDesk from '@/components/portal/LiveSupportDesk';
 import { openPrintableInvoice } from '@/components/portal/AdminCrmWorkspace';
 import { PortalBarChart, PortalPieChart } from '@/components/portal/PortalCharts';
 import PortalPageHeader from '@/components/portal/PortalPageHeader';
+import ClientProjectsPhasesAndAmc from '@/components/portal/ClientProjectsPhasesAndAmc';
+import ClientBillingProfilePanel from '@/components/portal/ClientBillingProfilePanel';
 import { DEFAULT_SERVICE_PRICING, getServiceCapabilities } from '@/lib/pricing-data';
 
 interface MilestoneItem {
@@ -631,76 +633,9 @@ export default function ClientPortalPage() {
               </div>
             )}
 
-            {/* 2. MY PROJECTS */}
+            {/* 2. MY PROJECTS (8-PHASE LIFECYCLE + AMC) */}
             {activeTab === 'projects' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {projects.length === 0 ? (
-                  <div className="portal-card" style={{ padding: '36px', textAlign: 'center', borderRadius: '14px' }}>
-                    <h3 style={{ margin: '0 0 6px' }}>No Active Projects Yet</h3>
-                    <p style={{ margin: 0, color: 'var(--portal-text-muted)', fontSize: '0.9rem' }}>
-                      Your project workspace appears here as soon as our team kicks off your build.
-                    </p>
-                  </div>
-                ) : (
-                  projects.map((p) => (
-                    <div key={p.id} className="portal-card" style={{ padding: '22px', borderRadius: '14px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
-                        <div>
-                          <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0B5D6B' }}>{p.projectCode} • {p.serviceCategory}</span>
-                          <h3 style={{ margin: '4px 0 0', fontSize: '1.2rem', fontWeight: 800 }}>{p.title}</h3>
-                        </div>
-                        <span style={{ padding: '5px 12px', borderRadius: '999px', background: '#ECFDF5', color: '#059669', fontWeight: 700, fontSize: '0.78rem', alignSelf: 'center' }}>
-                          {p.status} • {p.progressPct}%
-                        </span>
-                      </div>
-
-                      <div style={{ height: '10px', borderRadius: '999px', background: '#E2ECEF', overflow: 'hidden', marginBottom: '14px' }}>
-                        <div style={{ width: `${p.progressPct}%`, height: '100%', background: 'linear-gradient(90deg, #0B5D6B, #45C4D6)' }} />
-                      </div>
-
-                      {p.clientUpdateNote && (
-                        <div style={{ padding: '10px 14px', borderRadius: '10px', background: '#E6F7FA', color: '#0B5D6B', fontSize: '0.85rem', fontWeight: 600, marginBottom: '14px' }}>
-                          Team Update: {p.clientUpdateNote}
-                        </div>
-                      )}
-
-                      {p.milestones?.length > 0 && (
-                        <>
-                          <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#0B5D6B', marginBottom: '8px', textTransform: 'uppercase' }}>
-                            Milestones ({p.milestones.filter((m) => m.isCompleted).length} / {p.milestones.length} Completed)
-                          </div>
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '8px', marginBottom: '14px' }}>
-                            {p.milestones.map((m) => (
-                              <div key={m.id} style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--portal-border, #E2ECEF)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                  <CheckCircle2 size={16} style={{ color: m.isCompleted ? '#059669' : '#94A3B8', flexShrink: 0 }} />
-                                  <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>{m.title}</span>
-                                </div>
-                                <span style={{ fontSize: '0.68rem', fontWeight: 700, color: m.isCompleted ? '#059669' : '#64748B' }}>
-                                  {m.isCompleted ? 'Done' : m.dueDate ? new Date(m.dueDate).toLocaleDateString('en-IN') : 'Pending'}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        </>
-                      )}
-
-                      <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                        {p.stagingUrl && (
-                          <a href={p.stagingUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#0B5D6B', fontWeight: 700, fontSize: '0.84rem' }}>
-                            Preview Staging Link <ExternalLink size={14} />
-                          </a>
-                        )}
-                        {p.productionUrl && (
-                          <a href={p.productionUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#059669', fontWeight: 700, fontSize: '0.84rem' }}>
-                            Live Production Link <ExternalLink size={14} />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
+              <ClientProjectsPhasesAndAmc projects={projects as any} />
             )}
 
             {/* 3. INVOICES & PAYMENTS */}
@@ -989,28 +924,7 @@ export default function ClientPortalPage() {
             {/* 6. MY PROFILE & CHANGE PASSWORD */}
             {activeTab === 'profile' && (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '18px' }}>
-                <form onSubmit={handleUpdateProfile} className="portal-card" style={{ padding: '22px', borderRadius: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>Profile Information</h3>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '5px' }}>Email (User ID)</label>
-                    <input type="text" value={user?.email || ''} disabled style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E2ECEF', opacity: 0.7 }} />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '5px' }}>Full Name</label>
-                    <input type="text" value={profileForm.fullName} onChange={(e) => setProfileForm({ ...profileForm, fullName: e.target.value })} required style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '5px' }}>Phone / WhatsApp</label>
-                    <input type="text" value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '5px' }}>Company Name</label>
-                    <input type="text" value={profileForm.companyName} onChange={(e) => setProfileForm({ ...profileForm, companyName: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
-                  </div>
-                  <button type="submit" style={{ padding: '11px', borderRadius: '10px', border: 'none', background: '#0B5D6B', color: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}>
-                    Save Profile
-                  </button>
-                </form>
+                <ClientBillingProfilePanel onSaved={(msg) => showNotice('ok', msg)} />
 
                 <form onSubmit={handleChangePassword} className="portal-card" style={{ padding: '22px', borderRadius: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
