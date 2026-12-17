@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   basePath: "/raia",
-  output: "standalone",
   outputFileTracingIncludes: {
     "/*": [
       "./prisma/**/*",
