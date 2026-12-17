@@ -15,6 +15,13 @@ export interface EmailAttachment {
   contentType?: string;
 }
 
+export interface EmailOverride {
+  smtpHost?: string;
+  smtpPort?: string;
+  smtpUser?: string;
+  smtpPass?: string;
+}
+
 export interface EmailOptions {
   to: string;
   subject: string;
@@ -24,17 +31,49 @@ export interface EmailOptions {
   badge?: string;
   rawHtml?: boolean;
   customAttachments?: EmailAttachment[];
+  overrideEmail?: EmailOverride;
 }
 
-async function getEmailTransporter() {
+function normalizeSmtpPassword(host: string, rawPass: string): string {
+  const trimmed = rawPass.trim();
+  if (!trimmed) return '';
+  if (host.toLowerCase().includes('gmail.com')) {
+    return trimmed.replace(/\s+/g, '');
+  }
+  return trimmed;
+}
+
+async function getEmailTransporter(overrideEmail?: EmailOverride) {
   const savedCfg = await readIntegrations().catch(() => null);
   const savedEmail = savedCfg?.email;
 
-  const host = process.env.SMTP_HOST || savedEmail?.smtpHost || 'smtp.gmail.com';
-  const port = parseInt(process.env.SMTP_PORT || savedEmail?.smtpPort || '465', 10);
+  const host = (
+    overrideEmail?.smtpHost?.trim() ||
+    savedEmail?.smtpHost?.trim() ||
+    process.env.SMTP_HOST ||
+    'smtp.gmail.com'
+  ).trim();
+  const port = parseInt(
+    overrideEmail?.smtpPort?.trim() ||
+      savedEmail?.smtpPort?.trim() ||
+      process.env.SMTP_PORT ||
+      '465',
+    10
+  );
   const secure = process.env.SMTP_SECURE !== 'false' && port === 465;
-  const user = process.env.SMTP_USER || savedEmail?.smtpUser || OFFICIAL_ADMIN_EMAIL;
-  const pass = process.env.SMTP_PASS || process.env.SMTP_PASSWORD || savedEmail?.smtpPass || '';
+  const user = (
+    overrideEmail?.smtpUser?.trim() ||
+    savedEmail?.smtpUser?.trim() ||
+    process.env.SMTP_USER ||
+    OFFICIAL_ADMIN_EMAIL
+  ).trim();
+  const rawPass =
+    overrideEmail?.smtpPass ||
+    savedEmail?.smtpPass ||
+    process.env.SMTP_PASS ||
+    process.env.SMTP_PASSWORD ||
+    '';
+  const pass = normalizeSmtpPassword(host, rawPass);
 
   if (!pass) {
     return { transporter: null, fromEmail: user };
@@ -86,6 +125,7 @@ export async function sendBrandedEmail({
   badge = 'Official Notification',
   rawHtml = false,
   customAttachments = [],
+  overrideEmail,
 }: EmailOptions) {
   const fromEmail = process.env.SMTP_USER || OFFICIAL_ADMIN_EMAIL;
   const legalCompanyName = 'SapCod Innovation Lab';
@@ -176,7 +216,7 @@ export async function sendBrandedEmail({
     </html>
   `;
 
-  const { transporter, fromEmail: resolvedFromEmail } = await getEmailTransporter();
+  const { transporter, fromEmail: resolvedFromEmail } = await getEmailTransporter(overrideEmail);
   const activeFromEmail = resolvedFromEmail || OFFICIAL_ADMIN_EMAIL;
   const activeFromHeader = `"${legalCompanyName}" <${activeFromEmail}>`;
 
@@ -202,7 +242,12 @@ export async function sendBrandedEmail({
     return { success: true, messageId: info.messageId, to, from: activeFromEmail, subject };
   } catch (error) {
     console.error('❌ [Email Send Failed]:', error);
-    return { success: false, error: (error as Error).message, to, from: activeFromEmail, subject };
+    const rawMsg = (error as Error).message || 'Email send failed.';
+    const friendlyMsg =
+      rawMsg.includes('535') || rawMsg.toLowerCase().includes('badcredentials')
+        ? `Gmail rejected the credentials (535 BadCredentials) for ${activeFromEmail}. Please ensure 2-Step Verification is enabled on this Google account, generate a 16-character App Password at myaccount.google.com/apppasswords, paste it without spaces, and click "Save Integration Settings".`
+        : rawMsg;
+    return { success: false, error: friendlyMsg, to, from: activeFromEmail, subject };
   }
 }
 

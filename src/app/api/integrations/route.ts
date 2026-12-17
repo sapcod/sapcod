@@ -40,10 +40,14 @@ export async function PUT(req: NextRequest) {
 
   const body = await req.json();
   const current = await readIntegrations();
+  const nextEmail = { ...current.email, ...(body?.email || {}) };
+  if (typeof nextEmail.smtpPass === 'string' && (nextEmail.smtpHost || '').toLowerCase().includes('gmail')) {
+    nextEmail.smtpPass = nextEmail.smtpPass.replace(/\s+/g, '');
+  }
   const next = {
     razorpay: { ...current.razorpay, ...(body?.razorpay || {}) },
     cashfree: { ...current.cashfree, ...(body?.cashfree || {}) },
-    email: { ...current.email, ...(body?.email || {}) },
+    email: nextEmail,
     googleMeet: { ...current.googleMeet, ...(body?.googleMeet || {}) },
     telegram: { ...current.telegram, ...(body?.telegram || {}) },
   };

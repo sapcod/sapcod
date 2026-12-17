@@ -41,15 +41,22 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    const targetEmail = (typeof body.smtpUser === 'string' && body.smtpUser.trim()) || OFFICIAL_ADMIN_EMAIL;
     const emailRes = await sendBrandedEmail({
-      to: OFFICIAL_ADMIN_EMAIL,
+      to: targetEmail,
       subject: 'SapCod SMTP Test — Instant Confirmation Active',
       html: `
         <h2>SMTP Email Test Successful</h2>
-        <p>Your SapCod transactional email system is configured and sending from <strong>${OFFICIAL_ADMIN_EMAIL}</strong>.</p>
+        <p>Your SapCod transactional email system is configured and sending from <strong>${targetEmail}</strong>.</p>
         <p>Triggered by: ${user.email} at ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</p>
       `,
       badge: 'SMTP Test',
+      overrideEmail: {
+        smtpHost: typeof body.smtpHost === 'string' ? body.smtpHost : undefined,
+        smtpPort: typeof body.smtpPort === 'string' ? body.smtpPort : undefined,
+        smtpUser: typeof body.smtpUser === 'string' ? body.smtpUser : undefined,
+        smtpPass: typeof body.smtpPass === 'string' ? body.smtpPass : undefined,
+      },
     });
 
     if (!emailRes.success) {

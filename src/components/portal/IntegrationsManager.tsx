@@ -60,7 +60,13 @@ export default function IntegrationsManager() {
       body: JSON.stringify(
         type === 'telegram'
           ? { type: 'telegram', botToken: cfg.telegram.botToken, chatId: cfg.telegram.chatId }
-          : { type: 'email' }
+          : {
+              type: 'email',
+              smtpHost: cfg.email.smtpHost,
+              smtpPort: cfg.email.smtpPort,
+              smtpUser: cfg.email.smtpUser,
+              smtpPass: cfg.email.smtpPass,
+            }
       ),
     });
     setTestingType(null);
@@ -139,7 +145,19 @@ export default function IntegrationsManager() {
           </p>
           <input type="text" value={cfg.email.smtpHost} onChange={(e) => setCfg({ ...cfg, email: { ...cfg.email, smtpHost: e.target.value } })} placeholder="SMTP Host (smtp.gmail.com)" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
           <input type="text" value={cfg.email.smtpUser || 'sapcod.com@gmail.com'} onChange={(e) => setCfg({ ...cfg, email: { ...cfg.email, smtpUser: e.target.value } })} placeholder="SMTP Email (sapcod.com@gmail.com)" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
-          <input type="password" value={cfg.email.smtpPass} onChange={(e) => setCfg({ ...cfg, email: { ...cfg.email, smtpPass: e.target.value } })} placeholder="Gmail 16-char App Password" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
+          <input
+            type="password"
+            value={cfg.email.smtpPass}
+            onChange={(e) => {
+              const raw = e.target.value;
+              const cleaned = (cfg.email.smtpHost || 'smtp.gmail.com').toLowerCase().includes('gmail')
+                ? raw.replace(/\s+/g, '')
+                : raw;
+              setCfg({ ...cfg, email: { ...cfg.email, smtpPass: cleaned } });
+            }}
+            placeholder="Gmail 16-char App Password (no spaces)"
+            style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+          />
           <button
             type="button"
             disabled={testingType === 'email'}
