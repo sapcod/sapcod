@@ -312,14 +312,6 @@ export default function IntegrationsManager() {
             >
               <ExternalLink size={13} /> Open /raia Demo
             </a>
-            <a
-              href="/raia/admin/integrations"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ padding: '7px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#FFFFFF', color: '#0F172A', fontWeight: 700, fontSize: '0.76rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-            >
-              <ExternalLink size={13} /> RAIA Admin Integrations
-            </a>
           </div>
         </div>
       </div>

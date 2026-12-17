@@ -99,19 +99,6 @@ const nextConfig = {
       },
     ];
   },
-  async rewrites() {
-    const raiaOrigin = (process.env.RAIA_DEMO_ORIGIN || 'http://127.0.0.1:3002').replace(/\/$/, '');
-    return [
-      {
-        source: '/raia',
-        destination: `${raiaOrigin}/raia`,
-      },
-      {
-        source: '/raia/:path*',
-        destination: `${raiaOrigin}/raia/:path*`,
-      },
-    ];
-  },
   async headers() {
     return [
       {
