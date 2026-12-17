@@ -817,33 +817,6 @@ export default function AdminDashboardPage() {
               </Link>
 
               <Link
-                href="/admin/scraper"
-                className="group flex flex-col justify-between rounded-2xl border border-[#E2ECEF]/90 bg-white p-4 shadow-xs transition hover:-translate-y-0.5 hover:border-[#084853] hover:shadow-md"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="rounded-full bg-[#E6F7FA] px-2 py-0.5 text-[10px] font-extrabold text-[#0B5D6B]">
-                      LEAD DISCOVERY &amp; VOICE
-                    </span>
-                    <h2 className="mt-2 text-sm font-extrabold text-[#0F172A]">
-                      Data Scraper &amp; AI Voice
-                    </h2>
-                  </div>
-                  <span className="flex gap-1 rounded-xl bg-[#E6F7FA] p-2 text-[#0B5D6B]">
-                    <Search className="h-4 w-4" />
-                    <Bot className="h-4 w-4" />
-                  </span>
-                </div>
-                <p className="mt-2 text-xs text-[#475569]">
-                  Scrape Jobs: <strong>{pulse.scraperJobsCount}</strong> · AI Calls:{" "}
-                  <strong>{pulse.voiceCallsCount}</strong>
-                </p>
-                <div className="mt-2 flex items-center gap-3 text-[11px] font-bold text-[#0B5D6B]">
-                  <span>Scraper Desk →</span>
-                </div>
-              </Link>
-
-              <Link
                 href="/admin/hr"
                 className="group flex flex-col justify-between rounded-2xl border border-[#E2ECEF]/90 bg-white p-4 shadow-xs transition hover:-translate-y-0.5 hover:border-[#45C4D6] hover:shadow-md"
               >
