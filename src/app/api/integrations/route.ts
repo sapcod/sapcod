@@ -50,6 +50,12 @@ export async function PUT(req: NextRequest) {
     email: nextEmail,
     googleMeet: { ...current.googleMeet, ...(body?.googleMeet || {}) },
     telegram: { ...current.telegram, ...(body?.telegram || {}) },
+    raiaDemo: {
+      gateEnabled: current.raiaDemo?.gateEnabled ?? true,
+      exitFeedbackEnabled: current.raiaDemo?.exitFeedbackEnabled ?? true,
+      syncLeadsToSapcod: current.raiaDemo?.syncLeadsToSapcod ?? true,
+      ...(body?.raiaDemo || {}),
+    },
   };
 
   await writeIntegrations(next);

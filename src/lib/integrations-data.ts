@@ -28,6 +28,11 @@ export interface IntegrationsConfig {
     botToken: string;
     chatId: string;
   };
+  raiaDemo?: {
+    gateEnabled: boolean;
+    exitFeedbackEnabled: boolean;
+    syncLeadsToSapcod: boolean;
+  };
 }
 
 export function getDefaultIntegrations(): IntegrationsConfig {
@@ -61,6 +66,11 @@ export function getDefaultIntegrations(): IntegrationsConfig {
       enabled: false,
       botToken: '',
       chatId: '',
+    },
+    raiaDemo: {
+      gateEnabled: true,
+      exitFeedbackEnabled: true,
+      syncLeadsToSapcod: true,
     },
   };
 }
