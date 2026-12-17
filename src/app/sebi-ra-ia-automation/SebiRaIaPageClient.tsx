@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   ChevronDown,
   CreditCard,
+  ExternalLink,
   FileCheck2,
   Globe,
   Layers,
@@ -352,6 +353,30 @@ export default function SebiRaIaPageClient() {
                   <Calendar size={16} />
                   <span>Book a Free 15-Min Live Demo</span>
                 </button>
+
+                <a
+                  href="https://sebi.sapcod.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    padding: '13px 20px',
+                    borderRadius: '10px',
+                    border: '1.5px solid #45C4D6',
+                    background: isDark ? 'rgba(69, 196, 214, 0.14)' : '#E6F7FA',
+                    color: isDark ? '#45C4D6' : '#0B5D6B',
+                    fontWeight: 800,
+                    fontSize: '0.9rem',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    textDecoration: 'none',
+                    whiteSpace: 'nowrap',
+                    boxShadow: '0 8px 18px -8px rgba(69, 196, 214, 0.4)',
+                  }}
+                >
+                  <ExternalLink size={16} />
+                  <span>Try Live Demo</span>
+                </a>
 
                 <button
                   type="button"
@@ -1141,6 +1166,28 @@ export default function SebiRaIaPageClient() {
                 <Zap size={17} />
                 <span>Schedule Your Free Demo Now</span>
               </button>
+
+              <a
+                href="https://sebi.sapcod.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  padding: '13px 22px',
+                  borderRadius: '10px',
+                  border: '1.5px solid rgba(255, 255, 255, 0.85)',
+                  background: 'rgba(255, 255, 255, 0.12)',
+                  color: '#FFFFFF',
+                  fontWeight: 800,
+                  fontSize: '0.95rem',
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}
+              >
+                <ExternalLink size={17} />
+                <span>Try Live Demo</span>
+              </a>
 
               <a
                 href="https://wa.me/919876543210?text=Hi%20SapCod%20Innovation%20Lab%2C%20I%20want%20to%20learn%20more%20about%20the%20SEBI%20RA%2FIA%20Autopilot%20platform."
