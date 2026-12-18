@@ -36,5 +36,3 @@ execSync('npx next build', { stdio: 'inherit', env: buildEnv });
 // Prune build caches to save Hostinger disk space & inodes
 rmDirSafe(path.join(process.cwd(), '.next', 'cache'));
 rmDirSafe(path.join(process.cwd(), 'node_modules', '.cache'));
-
-execSync('node scripts/raia-build.mjs', { stdio: 'inherit', env: buildEnv });

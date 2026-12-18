@@ -354,10 +354,9 @@ export default function SebiRaIaPageClient() {
                   <span>Book a Free 15-Min Live Demo</span>
                 </button>
 
-                <a
-                  href="/raia"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() => setIsAppointmentOpen(true)}
                   style={{
                     padding: '13px 20px',
                     borderRadius: '10px',
@@ -369,14 +368,14 @@ export default function SebiRaIaPageClient() {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '8px',
-                    textDecoration: 'none',
+                    cursor: 'pointer',
                     whiteSpace: 'nowrap',
                     boxShadow: '0 8px 18px -8px rgba(69, 196, 214, 0.4)',
                   }}
                 >
                   <ExternalLink size={16} />
                   <span>Try Live Demo</span>
-                </a>
+                </button>
 
                 <button
                   type="button"
@@ -1167,10 +1166,9 @@ export default function SebiRaIaPageClient() {
                 <span>Schedule Your Free Demo Now</span>
               </button>
 
-              <a
-                href="/raia"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => setIsAppointmentOpen(true)}
                 style={{
                   padding: '13px 22px',
                   borderRadius: '10px',
@@ -1179,7 +1177,7 @@ export default function SebiRaIaPageClient() {
                   color: '#FFFFFF',
                   fontWeight: 800,
                   fontSize: '0.95rem',
-                  textDecoration: 'none',
+                  cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
@@ -1187,7 +1185,7 @@ export default function SebiRaIaPageClient() {
               >
                 <ExternalLink size={17} />
                 <span>Try Live Demo</span>
-              </a>
+              </button>
 
               <a
                 href="https://wa.me/919876543210?text=Hi%20SapCod%20Innovation%20Lab%2C%20I%20want%20to%20learn%20more%20about%20the%20SEBI%20RA%2FIA%20Autopilot%20platform."

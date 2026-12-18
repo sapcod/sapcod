@@ -4,9 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3000",
-    "dev:raia": "cd apps/raia && npx next dev -p 3002",
     "build": "node scripts/root-build.mjs",
-    "start": "node scripts/start-with-raia.mjs",
+    "start": "next start -p 3000",
     "lint": "next lint",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
