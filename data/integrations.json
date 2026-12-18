@@ -12,10 +12,10 @@
     "secretKey": ""
   },
   "email": {
-    "smtpHost": "smtp.hostinger.com",
+    "smtpHost": "smtp.gmail.com",
     "smtpPort": "465",
-    "smtpUser": "info@sapcod.com",
-    "smtpPass": "Sanju@~12345",
+    "smtpUser": "sapcod.com@gmail.com",
+    "smtpPass": "azfzpexqgxjirkcu",
     "adminEmail": "sapcod.com@gmail.com"
   },
   "googleMeet": {
@@ -27,5 +27,10 @@
     "enabled": true,
     "botToken": "9046298799:AAGyod-UMAjxdhufJXqlwu3rIKLe_omrfwE",
     "chatId": "8915000632"
+  },
+  "raiaDemo": {
+    "gateEnabled": true,
+    "exitFeedbackEnabled": true,
+    "syncLeadsToSapcod": true
   }
 }

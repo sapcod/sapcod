@@ -53,7 +53,7 @@ SapCod Innovation Lab is a full-stack, enterprise-grade web application and tech
 
 ```bash
 # Clone the repository
-git clone https://github.com/snldigitalinfotech-oss/sapcod.git
+git clone <your-repository-url>
 cd sapcod
 
 # Install dependencies
