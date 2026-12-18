@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -288,7 +288,7 @@ model Project {
   id                 String          @id @default(uuid())
   projectCode        String          @unique // e.g. SAP-PRJ-001
   title              String
-  description        String
+  description        String          @db.Text
   serviceCategory    String
   department         DepartmentType  @default(DEVELOPER)
   status             ProjectStatus   @default(ONBOARDING)
@@ -357,13 +357,13 @@ model Invoice {
   paidAt         DateTime?
   paymentRail    String?
   transactionRef String?
-  notes               String?
+  notes               String?       @db.Text
   createdByEmail      String?
   verifiedByAdmin     Boolean       @default(true)
   verifiedAt          DateTime?
   verifiedByEmail     String?
-  billingSnapshotJson String?
-  lineItemsJson       String?
+  billingSnapshotJson String?       @db.LongText
+  lineItemsJson       String?       @db.LongText
   createdAt           DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
@@ -1212,10 +1212,10 @@ model BlogPost {
   id              String    @id @default(uuid())
   title           String
   slug            String    @unique
-  excerpt         String
-  bannerImage     String?
+  excerpt         String    @db.Text
+  bannerImage     String?   @db.LongText
   bannerAlt       String?
-  content         String
+  content         String    @db.LongText
   category        String    @default("AI & Agents")
   tags            String    @default("[]") // JSON string array of tags
   readTime        Int       @default(5)
@@ -1226,16 +1226,16 @@ model BlogPost {
   // Author Info
   authorName      String    @default("Sanjeev Kumar")
   authorRole      String    @default("Founder & Principal Architect, SapCod")
-  authorBio       String?
-  authorImage     String?
+  authorBio       String?   @db.Text
+  authorImage     String?   @db.LongText
   authorLinkedIn  String?
 
   // SEO & Social Fields
   metaTitle       String?
-  metaDescription String?
-  keywords        String?
+  metaDescription String?   @db.Text
+  keywords        String?   @db.Text
   canonicalUrl    String?
-  ogImage         String?
+  ogImage         String?   @db.LongText
   noIndex         Boolean   @default(false)
 
   createdAt       DateTime  @default(now())

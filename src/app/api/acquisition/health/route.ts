@@ -9,11 +9,14 @@ export async function GET() {
 
     let tables: string[] = [];
     try {
+      const isSqlite = (process.env.DATABASE_URL || '').startsWith('file:');
       const rows: any = await prisma.$queryRawUnsafe(
-        `SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'Acquisition%';`
+        isSqlite
+          ? `SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'Acquisition%';`
+          : `SHOW TABLES LIKE 'Acquisition%';`
       );
       if (Array.isArray(rows)) {
-        tables = rows.map((r: any) => r.name);
+        tables = rows.map((r: any) => String(r.name || Object.values(r)[0] || ''));
       }
     } catch {
       // ignore

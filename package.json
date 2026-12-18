@@ -15,7 +15,6 @@
   "dependencies": {
     "@prisma/client": "^6.4.1",
     "@remotion/player": "^4.0.539",
-    "@supabase/supabase-js": "^2.0.0",
     "bcryptjs": "^2.4.3",
     "framer-motion": "^15.0.3",
     "jsonwebtoken": "^9.0.2",

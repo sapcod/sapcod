@@ -1,9 +1,9 @@
 import { PrismaClient } from '@prisma/client';
 
 const resolvedDbUrl =
-  process.env.DATABASE_URL && process.env.DATABASE_URL.startsWith('file:')
+  process.env.DATABASE_URL && process.env.DATABASE_URL.startsWith('mysql://')
     ? process.env.DATABASE_URL
-    : 'file:./dev.db';
+    : 'mysql://root:password@127.0.0.1:3306/sapcod';
 process.env.DATABASE_URL = resolvedDbUrl;
 
 const globalForPrisma = globalThis as unknown as {

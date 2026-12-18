@@ -29,6 +29,13 @@ export async function ensureAcquisitionSystemReady(force = false): Promise<boole
   }
 
   try {
+    const isSqlite = (process.env.DATABASE_URL || '').startsWith('file:');
+    if (!isSqlite) {
+      await prisma.acquisitionUser.count().catch(() => 0);
+      isAcquisitionBootstrapped = true;
+      return true;
+    }
+
     // 0. Disable foreign keys temporarily during schema setup to prevent circular dependency errors
     await safeExecute('PRAGMA foreign_keys = OFF;', 'Disable Foreign Keys');
 

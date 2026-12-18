@@ -12,27 +12,28 @@ function rmDirSafe(dirPath) {
   }
 }
 
-const rootDbUrl =
-  process.env.DATABASE_URL && process.env.DATABASE_URL.startsWith('file:')
-    ? process.env.DATABASE_URL
-    : 'file:./dev.db';
+const rawDbUrl = process.env.DATABASE_URL || '';
+const hasRealMysql = rawDbUrl.startsWith('mysql://');
+const buildDbUrl = hasRealMysql ? rawDbUrl : 'mysql://placeholder:placeholder@127.0.0.1:3306/sapcod';
 
 const buildEnv = {
   ...process.env,
-  DATABASE_URL: rootDbUrl,
+  DATABASE_URL: buildDbUrl,
 };
 
-console.log(`🗄️ Using SQLite DATABASE_URL for root build: ${rootDbUrl}`);
+console.log(`🗄️ Prisma MySQL build mode (live DB push: ${hasRealMysql ? 'yes' : 'skipped'})`);
 execSync('npx prisma generate', { stdio: 'inherit', env: buildEnv });
 
-try {
-  execSync('npx prisma db push --accept-data-loss', { stdio: 'inherit', env: buildEnv });
-} catch {
-  console.warn('⚠️ Root prisma db push skipped or non-fatal.');
+if (hasRealMysql) {
+  try {
+    execSync('npx prisma db push --accept-data-loss', { stdio: 'inherit', env: buildEnv });
+  } catch {
+    console.warn('⚠️ MySQL prisma db push skipped or non-fatal.');
+  }
 }
 
 execSync('npx next build', { stdio: 'inherit', env: buildEnv });
 
-// Prune build caches to save Hostinger disk space & inodes
+// Prune build caches & unused temp artifacts to minimize Hostinger inodes & disk usage
 rmDirSafe(path.join(process.cwd(), '.next', 'cache'));
 rmDirSafe(path.join(process.cwd(), 'node_modules', '.cache'));

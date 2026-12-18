@@ -428,6 +428,47 @@ export async function ensureCoreDatabaseReady(force = false): Promise<boolean> {
 
   bootstrapPromise = (async () => {
     try {
+      const isSqlite = (process.env.DATABASE_URL || '').startsWith('file:');
+      if (!isSqlite) {
+        // MySQL mode: schema is managed by `prisma db push`; seed essential admin accounts via Prisma ORM
+        try {
+          const adminCount = await prisma.user.count({
+            where: { role: { in: ['SUPER_ADMIN', 'MANAGER', 'STAFF'] } },
+          });
+          if (adminCount === 0) {
+            const defaultAdminHash = await bcrypt.hash('Admin@123', 10);
+            await prisma.user.upsert({
+              where: { email: 'superadmin@sapcod.com' },
+              update: {},
+              create: {
+                email: 'superadmin@sapcod.com',
+                passwordHash: defaultAdminHash,
+                fullName: 'SapCod Super Administrator',
+                role: 'SUPER_ADMIN',
+                phone: '+91 90000 00001',
+                isActive: true,
+              },
+            });
+            await prisma.user.upsert({
+              where: { email: 'admin@sapcod.com' },
+              update: {},
+              create: {
+                email: 'admin@sapcod.com',
+                passwordHash: defaultAdminHash,
+                fullName: 'SapCod Lead Administrator',
+                role: 'SUPER_ADMIN',
+                phone: '+91 90000 00000',
+                isActive: true,
+              },
+            });
+          }
+        } catch (seedErr) {
+          console.warn('[Core MySQL Seed Warn]:', seedErr instanceof Error ? seedErr.message : seedErr);
+        }
+        isCoreBootstrapped = true;
+        return true;
+      }
+
       await safeExecute('PRAGMA foreign_keys = OFF;', 'Disable Foreign Keys');
 
       // 1. User
