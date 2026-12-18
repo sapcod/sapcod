@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import jwt from 'jsonwebtoken';
 import prisma from '@/lib/prisma';
 import { sendPasswordResetEmail } from '@/lib/email';
+import { getSiteUrl } from '@/lib/site-url';
 import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 
 function getResetSecret(): string {
@@ -30,10 +31,11 @@ export async function POST(req: NextRequest) {
         { expiresIn: '30m' }
       );
 
+      const reqOrigin = req.headers.get('origin') || '';
       const origin =
-        req.headers.get('origin') ||
-        process.env.NEXT_PUBLIC_SITE_URL ||
-        'http://localhost:3000';
+        reqOrigin && !reqOrigin.includes('localhost') && !reqOrigin.includes('127.0.0.1')
+          ? reqOrigin
+          : getSiteUrl();
       const resetUrl = `${origin.replace(/\/$/, '')}/portal/reset-password?token=${encodeURIComponent(token)}`;
 
       await sendPasswordResetEmail({

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getCurrentUser, hashPassword } from '@/lib/auth';
+import { getSiteUrl } from '@/lib/site-url';
 import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 import { sendBrandedEmail } from '@/lib/email';
 import { readTeamCrmStore } from '@/lib/team-permissions-store';
@@ -70,7 +71,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+    const siteUrl = getSiteUrl();
     const paymentUrl = `${siteUrl}/checkout?invoiceRef=${encodeURIComponent(invoiceRef)}`;
     const symbol = currency === 'USD' ? '$' : currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : '₹';
 

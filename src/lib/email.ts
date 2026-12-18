@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer';
 import path from 'path';
 import fs from 'fs';
 import { readIntegrations } from './integrations-store';
+import { getSiteUrl } from './site-url';
 import { escapeTelegramHtml, sendInstantTelegramAlert } from './telegram';
 
 // Branded Transactional Email System for SapCod Innovation Lab
@@ -130,7 +131,7 @@ export async function sendBrandedEmail({
   const fromEmail = process.env.SMTP_USER || OFFICIAL_ADMIN_EMAIL;
   const legalCompanyName = 'SapCod Innovation Lab';
   const fromHeader = `"${legalCompanyName}" <${fromEmail}>`;
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+  const siteUrl = getSiteUrl();
 
   const logoPath = path.join(process.cwd(), 'public', 'assets', 'sapcod_logo.png');
   const hasLocalLogo = fs.existsSync(logoPath);
@@ -264,7 +265,7 @@ export async function sendAdminLeadAlert({
   senderPhone?: string;
   details: string;
 }) {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+  const siteUrl = getSiteUrl();
   const receivedAt = new Date().toLocaleString('en-IN', {
     timeZone: 'Asia/Kolkata',
     dateStyle: 'medium',
@@ -359,7 +360,7 @@ export async function sendQuoteAndAccountEmail({
   tempPassword?: string;
   isNewClient: boolean;
 }) {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+  const siteUrl = getSiteUrl();
   const loginUrl = `${siteUrl}/portal/login`;
 
   const credentialsHtml = isNewClient && tempPassword
@@ -446,7 +447,7 @@ export async function sendInvoiceEmail({
   dueDate?: string | null;
   projectTitle?: string | null;
 }) {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+  const siteUrl = getSiteUrl();
   const symbol = currency === 'USD' ? '$' : currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : '₹';
   const isPaid = status === 'PAID';
   const badgeText = isPaid ? 'Payment Approved & Receipt' : 'Invoice Notification';
@@ -540,7 +541,7 @@ export async function sendRegistrationEmail({
   role: string;
   tempPassword?: string;
 }) {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+  const siteUrl = getSiteUrl();
   const html = `
     <h2>Welcome to SapCod Portal</h2>
     <p>Dear <strong>${fullName}</strong>,</p>

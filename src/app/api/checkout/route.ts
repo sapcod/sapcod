@@ -6,6 +6,7 @@ import { DEFAULT_SERVICE_PRICING } from '@/lib/pricing-data';
 import { readCoupons, writeCoupons } from '@/lib/coupons-store';
 import { appendTransaction, TransactionRecord } from '@/lib/transactions-store';
 import { readIntegrations } from '@/lib/integrations-store';
+import { getSiteUrl } from '@/lib/site-url';
 import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 import { sanitizeEmail, sanitizePhone, sanitizeText } from '@/lib/sanitize';
 
@@ -310,7 +311,7 @@ export async function POST(req: NextRequest) {
           cfMode === 'production'
             ? 'https://api.cashfree.com/pg/orders'
             : 'https://sandbox.cashfree.com/pg/orders';
-        const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+        const siteUrl = getSiteUrl();
         const cfRes = await fetch(cfBaseUrl, {
           method: 'POST',
           headers: {

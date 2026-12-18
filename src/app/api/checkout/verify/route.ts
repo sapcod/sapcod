@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import prisma from '@/lib/prisma';
 import { readTransactions, updateTransaction } from '@/lib/transactions-store';
 import { readIntegrations } from '@/lib/integrations-store';
+import { getSiteUrl } from '@/lib/site-url';
 import { updateProjectAmc } from '@/lib/project-phases-store';
 import { sendAdminLeadAlert, sendBrandedEmail } from '@/lib/email';
 import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
@@ -153,7 +154,7 @@ export async function POST(req: NextRequest) {
         : existing.currency === 'GBP'
         ? '£'
         : '₹';
-    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+    const siteUrl = getSiteUrl();
 
     if (isSuccess) {
       const clientHtml = `
