@@ -73,8 +73,12 @@ export const metadata: Metadata = {
     images: ['/assets/og-image.jpg'],
   },
   icons: {
-    icon: '/assets/favicon.png',
-    apple: '/assets/favicon.png',
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/assets/favicon.png', type: 'image/png', sizes: '512x512' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/assets/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 };
 
