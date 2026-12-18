@@ -158,8 +158,10 @@ export function openPrintableInvoice(inv: InvoiceItem) {
 
 export default function AdminCrmWorkspace({
   initialSection = 'crm',
+  onRefreshParent,
 }: {
   initialSection?: 'crm' | 'work' | 'payments';
+  onRefreshParent?: () => void;
 }) {
   const [section, setSection] = useState<'crm' | 'work' | 'payments'>(initialSection);
   const [quotes, setQuotes] = useState<QuoteItem[]>([]);
@@ -226,7 +228,7 @@ export default function AdminCrmWorkspace({
   };
 
   const updateQuoteStage = async (quoteId: string, status: string) => {
-    const res = await fetchJsonSafe('/api/quote', {
+    const res = await fetchJsonSafe<{ success?: boolean; error?: string }>('/api/quote', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -235,9 +237,12 @@ export default function AdminCrmWorkspace({
         crmMeta: { historyEntry: `Stage updated to ${status}` },
       }),
     });
-    if (res.ok) {
+    if (res.ok && res.data?.success) {
       flash(`Quote updated to ${status}`);
-      loadAll();
+      await loadAll();
+      onRefreshParent?.();
+    } else {
+      flash(res.data?.error || res.error || 'Could not update quote stage.');
     }
   };
 
@@ -359,6 +364,7 @@ export default function AdminCrmWorkspace({
       if (res.ok && res.data?.success) {
         flash(`Saved CRM & assignment for #${q.quoteRef}`);
         await loadAll();
+        onRefreshParent?.();
       } else {
         flash('Could not save CRM lead update.');
       }
@@ -636,10 +642,12 @@ export default function AdminCrmWorkspace({
               >
                 <option value="ALL">All Lead Stages</option>
                 <option value="SUBMITTED">New Inquiry</option>
-                <option value="UNDER_REVIEW">In Review</option>
+                <option value="AI_ANALYZED">AI Analyzed</option>
+                <option value="QUALIFIED">In Review / Qualified</option>
                 <option value="PROPOSAL_SENT">Proposal Sent</option>
                 <option value="APPROVED">Converted / Approved</option>
                 <option value="REJECTED">Closed / Lost</option>
+                <option value="ARCHIVED">Archived</option>
               </select>
 
               <select
@@ -670,9 +678,9 @@ export default function AdminCrmWorkspace({
                       ? { bg: '#ECFDF5', text: '#047857' }
                       : q.status === 'PROPOSAL_SENT'
                         ? { bg: '#F5F3FF', text: '#6D28D9' }
-                        : q.status === 'UNDER_REVIEW'
+                        : q.status === 'QUALIFIED' || q.status === 'AI_ANALYZED'
                           ? { bg: '#EFF6FF', text: '#1D4ED8' }
-                          : q.status === 'REJECTED'
+                          : q.status === 'REJECTED' || q.status === 'ARCHIVED'
                             ? { bg: '#FFF1F2', text: '#BE123C' }
                             : { bg: '#E6F7FA', text: '#0B5D6B' };
 
@@ -785,10 +793,12 @@ export default function AdminCrmWorkspace({
                             }}
                           >
                             <option value="SUBMITTED">New Inquiry</option>
-                            <option value="UNDER_REVIEW">In Review</option>
+                            <option value="AI_ANALYZED">AI Analyzed</option>
+                            <option value="QUALIFIED">In Review / Qualified</option>
                             <option value="PROPOSAL_SENT">Proposal Sent</option>
                             <option value="APPROVED">Converted / Approved</option>
                             <option value="REJECTED">Closed / Lost</option>
+                            <option value="ARCHIVED">Archived</option>
                           </select>
 
                           {q.status !== 'APPROVED' && q.clientUserId && (
@@ -872,10 +882,12 @@ export default function AdminCrmWorkspace({
                                 style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--portal-border, #CBD5E1)', fontSize: '0.82rem', fontWeight: 600 }}
                               >
                                 <option value="SUBMITTED">New Inquiry</option>
-                                <option value="UNDER_REVIEW">In Review / Qualified</option>
+                                <option value="AI_ANALYZED">AI Analyzed</option>
+                                <option value="QUALIFIED">In Review / Qualified</option>
                                 <option value="PROPOSAL_SENT">Proposal Sent</option>
                                 <option value="APPROVED">Converted / Approved</option>
                                 <option value="REJECTED">Closed / Lost</option>
+                                <option value="ARCHIVED">Archived</option>
                               </select>
                             </div>
 

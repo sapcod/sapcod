@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 import PortalNavBadge from '@/components/portal/PortalNavBadge';
+import PortalPoweredByFooter from '@/components/portal/PortalPoweredByFooter';
+import InPanelMeetingModal from '@/components/portal/InPanelMeetingModal';
 import LiveSupportDesk from '@/components/portal/LiveSupportDesk';
 import { openPrintableInvoice } from '@/components/portal/AdminCrmWorkspace';
 import { PortalBarChart, PortalPieChart } from '@/components/portal/PortalCharts';
@@ -106,6 +108,7 @@ export default function ClientPortalPage() {
   const [quotes, setQuotes] = useState<QuoteItem[]>([]);
   const [appointments, setAppointments] = useState<AppointmentItem[]>([]);
   const [transactions, setTransactions] = useState<any[]>([]);
+  const [activeMeeting, setActiveMeeting] = useState<{ title: string; link: string } | null>(null);
 
   // Payment proof submission
   const [payingInvoice, setPayingInvoice] = useState<InvoiceItem | null>(null);
@@ -910,9 +913,26 @@ export default function ClientPortalPage() {
                           {a.scheduledDate} • {a.clientTimeSlot}
                         </div>
                         {a.meetingLink && (
-                          <a href={a.meetingLink} target="_blank" rel="noreferrer" style={{ fontSize: '0.78rem', color: '#0B5D6B', fontWeight: 700 }}>
-                            Join Meeting Link →
-                          </a>
+                          <button
+                            type="button"
+                            onClick={() => setActiveMeeting({ title: a.serviceInterest, link: a.meetingLink! })}
+                            style={{
+                              marginTop: '6px',
+                              padding: '6px 12px',
+                              borderRadius: '8px',
+                              border: 'none',
+                              background: '#0B5D6B',
+                              color: '#FFFFFF',
+                              fontSize: '0.76rem',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                            }}
+                          >
+                            Join Meeting Inside Panel →
+                          </button>
                         )}
                       </div>
                     ))
@@ -977,7 +997,15 @@ export default function ClientPortalPage() {
             )}
           </>
         )}
+        <PortalPoweredByFooter />
       </main>
+      <InPanelMeetingModal
+        isOpen={Boolean(activeMeeting)}
+        onClose={() => setActiveMeeting(null)}
+        title={activeMeeting?.title || 'SapCod Live Meeting'}
+        meetingLink={activeMeeting?.link || ''}
+        participantName={user?.fullName || 'SapCod Client'}
+      />
     </div>
   );
 }

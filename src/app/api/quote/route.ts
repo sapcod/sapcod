@@ -515,6 +515,15 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: 'quoteId is required.' }, { status: 400 });
     }
 
+    const VALID_QUOTE_STATUSES = ['SUBMITTED', 'AI_ANALYZED', 'QUALIFIED', 'PROPOSAL_SENT', 'APPROVED', 'REJECTED', 'ARCHIVED'];
+    const rawStatus = typeof status === 'string' ? status.trim().toUpperCase() : '';
+    const normalizedStatus =
+      rawStatus === 'UNDER_REVIEW'
+        ? 'QUALIFIED'
+        : VALID_QUOTE_STATUSES.includes(rawStatus)
+        ? rawStatus
+        : undefined;
+
     let resolvedProposalNotes = proposalNotes;
     if (crmMeta && typeof crmMeta === 'object') {
       const existing = await withDbRetry(() =>
@@ -560,12 +569,12 @@ export async function PATCH(req: NextRequest) {
       prisma.quotation.update({
         where: { id: quoteId },
         data: {
-          ...(status ? { status } : {}),
+          ...(normalizedStatus ? { status: normalizedStatus as any } : {}),
           ...(proposalUrl !== undefined ? { proposalUrl } : {}),
           ...(resolvedProposalNotes !== undefined ? { proposalNotes: resolvedProposalNotes } : {}),
           ...(clientProposalSummary !== undefined ? { clientProposalSummary } : {}),
           ...(aiScopeEstimate !== undefined ? { aiScopeEstimate } : {}),
-          ...(status === 'PROPOSAL_SENT' ? { proposalSentAt: new Date() } : {}),
+          ...(normalizedStatus === 'PROPOSAL_SENT' ? { proposalSentAt: new Date() } : {}),
         },
         include: {
           project: { select: { id: true, projectCode: true, title: true, progressPct: true, status: true } },

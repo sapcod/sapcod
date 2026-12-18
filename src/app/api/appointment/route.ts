@@ -11,7 +11,7 @@ function generateAppointmentRef(): { appointmentRef: string; meetingLink: string
   const hex = crypto.randomBytes(3).toString('hex').toUpperCase();
   return {
     appointmentRef: `SAP-APT-${year}-${hex}`,
-    meetingLink: `https://meet.google.com/sap-${hex.slice(0, 3).toLowerCase()}-${hex.slice(3, 6).toLowerCase()}`,
+    meetingLink: `https://meet.jit.si/SapCod-${year}-${hex}`,
   };
 }
 
@@ -62,7 +62,9 @@ export async function GET(req: NextRequest) {
 
     const whereClause: Record<string, unknown> = {};
     if (user.role === 'CLIENT') {
-      whereClause.email = user.email;
+      whereClause.email = user.email.trim().toLowerCase();
+    } else if (user.role === 'STAFF' && !['MANAGEMENT', 'SALES'].includes(user.department || '')) {
+      whereClause.adminNotes = { contains: user.id };
     }
 
     const [appointments, totalCount, todayAppointments] = await withDbRetry(async () => {
@@ -177,6 +179,96 @@ export async function POST(req: NextRequest) {
     body = await req.json();
   } catch {
     body = {};
+  }
+
+  // Direct internal/admin meeting creation from Portal (bypasses public 5-slot cap)
+  if (body.createDirect) {
+    const authUser = await getCurrentUser();
+    if (!authUser || !['SUPER_ADMIN', 'MANAGER', 'STAFF'].includes(authUser.role)) {
+      return NextResponse.json({ error: 'Unauthorized for direct meeting creation.' }, { status: 403 });
+    }
+    const dName = String(body.clientName || body.fullName || '').trim();
+    const dEmail = String(body.email || '').trim().toLowerCase();
+    const dPhone = String(body.phone || 'N/A').trim();
+    const dTopic = String(body.serviceInterest || 'Project Strategy & Sync Call').trim();
+    const dDate = String(body.scheduledDate || new Date().toISOString().split('T')[0]).trim();
+    const dTime = String(body.istTimeSlot || 'Immediate / Scheduled').trim();
+    const customLink = String(body.meetingLink || '').trim();
+    const assignedToId = String(body.assignedToId || '').trim();
+    const assignedToName = String(body.assignedToName || '').trim();
+
+    if (!dName || !dEmail) {
+      return NextResponse.json({ error: 'Client name and email are required.' }, { status: 400 });
+    }
+
+    await ensureCoreDatabaseReady();
+    const generated = generateAppointmentRef();
+    const finalLink = customLink || generated.meetingLink;
+
+    const maxSlot = await withDbRetry(() =>
+      prisma.appointment.aggregate({
+        where: { scheduledDate: dDate },
+        _max: { slotIndex: true },
+      })
+    );
+    const nextSlot = Math.max(1, (maxSlot?._max?.slotIndex || 0) + 1);
+
+    const adminNotesJson = JSON.stringify({
+      assignedToId,
+      assignedToName,
+      leadOutcome: 'NEW_CALL',
+      notes: String(body.notes || 'Scheduled directly from SapCod Portal').trim(),
+      lastUpdatedAt: new Date().toISOString(),
+      lastUpdatedBy: authUser.email || authUser.role,
+      history: [
+        {
+          at: new Date().toISOString(),
+          by: authUser.email || authUser.role,
+          action: `Meeting created & shared (${finalLink.includes('meet.google.com') ? 'Google Meet' : 'In-Panel Room'})`,
+        },
+      ],
+    });
+
+    const created = await withDbRetry(() =>
+      prisma.appointment.create({
+        data: {
+          appointmentRef: generated.appointmentRef,
+          clientName: dName,
+          email: dEmail,
+          phone: dPhone,
+          serviceInterest: dTopic,
+          scheduledDate: dDate,
+          slotIndex: nextSlot,
+          clientTimezone: 'Asia/Kolkata',
+          istTimeSlot: dTime,
+          clientTimeSlot: dTime,
+          meetingLink: finalLink,
+          status: 'BOOKED',
+          adminNotes: adminNotesJson,
+        },
+      })
+    );
+
+    try {
+      await sendBrandedEmail({
+        to: dEmail,
+        subject: `Meeting Invitation (#${generated.appointmentRef}) — SapCod Innovation Lab`,
+        html: `
+          <div style="font-family:Inter,Arial,sans-serif;padding:24px;color:#0F172A;">
+            <h2 style="margin:0 0 10px;color:#0B5D6B;">You're Invited to a Live Meeting</h2>
+            <p>Hi ${dName},</p>
+            <p>Our team has scheduled a live meeting with you for <strong>${dTopic}</strong>.</p>
+            <p><strong>Date:</strong> ${dDate} • <strong>Time:</strong> ${dTime}</p>
+            <p>Please log in to your <strong>SapCod Client Portal → Quotes &amp; Meetings</strong> to join directly from your panel, or use the meeting link below:</p>
+            <p><a href="${finalLink}" style="display:inline-block;padding:10px 18px;background:#0B5D6B;color:#FFFFFF;border-radius:8px;text-decoration:none;font-weight:700;">Join Meeting Now</a></p>
+          </div>
+        `,
+      });
+    } catch {
+      // Non-fatal if SMTP is not configured
+    }
+
+    return NextResponse.json({ success: true, appointment: created });
   }
 
   const clientName = String(body.clientName || body.fullName || body.name || '').trim();

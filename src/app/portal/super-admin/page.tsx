@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 import PortalNavBadge from '@/components/portal/PortalNavBadge';
+import PortalPoweredByFooter from '@/components/portal/PortalPoweredByFooter';
 import { DEFAULT_SERVICE_PRICING, ServicePriceItem } from '@/lib/pricing-data';
 import { PortalBarChart, PortalPieChart } from '@/components/portal/PortalCharts';
 import AdminCrmWorkspace from '@/components/portal/AdminCrmWorkspace';
@@ -220,7 +221,7 @@ export default function SuperAdminPortalPage() {
     const res = await fetchJsonSafe('/api/appointment', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, status }),
+      body: JSON.stringify({ appointmentId: id, status }),
     });
     if (res.ok) {
       flash(`Meeting updated to ${status}.`);
@@ -317,8 +318,8 @@ export default function SuperAdminPortalPage() {
           flexShrink: 0,
         }}
       >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: sidebarCollapsed ? 'center' : 'space-between', gap: '8px', marginBottom: '16px' }}>
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: sidebarCollapsed ? 'center' : 'space-between', gap: '8px', marginBottom: '16px', flexShrink: 0 }}>
             {!sidebarCollapsed && (
               <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
                 <img src="/assets/sapcod_logo.png" alt="SapCod Innovation Lab" style={{ height: '28px', width: 'auto' }} />
@@ -367,7 +368,7 @@ export default function SuperAdminPortalPage() {
             />
           )}
 
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <nav style={{ display: 'flex', flexDirection: 'column', gap: '10px', flex: 1, minHeight: 0, overflowY: 'auto', paddingRight: '2px' }}>
             {navGroups.map((groupName) => {
               const groupItems = filteredNavItems.filter((item) => item.group === groupName);
               if (groupItems.length === 0) return null;
@@ -880,7 +881,7 @@ export default function SuperAdminPortalPage() {
             {activeTab === 'projects-amc' && <AdminProjectPhasesAmcManager onRefreshParent={loadAllData} />}
 
             {/* 2B. CRM & WORK SYNC */}
-            {activeTab === 'crm-work' && <AdminCrmWorkspace initialSection="crm" />}
+            {activeTab === 'crm-work' && <AdminCrmWorkspace initialSection="crm" onRefreshParent={loadAllData} />}
 
             {/* 3. INVOICES WITH AUTO-FILL + VERIFICATION GATE + 3 TEMPLATES */}
             {activeTab === 'invoices' && (
@@ -1040,6 +1041,7 @@ export default function SuperAdminPortalPage() {
             )}
           </>
         )}
+        <PortalPoweredByFooter />
       </main>
     </div>
   );

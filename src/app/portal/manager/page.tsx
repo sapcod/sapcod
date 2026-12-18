@@ -13,6 +13,8 @@ import LiveSupportDesk from '@/components/portal/LiveSupportDesk';
 import AdminCrmWorkspace from '@/components/portal/AdminCrmWorkspace';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 import PortalNavBadge from '@/components/portal/PortalNavBadge';
+import PortalPoweredByFooter from '@/components/portal/PortalPoweredByFooter';
+import InPanelMeetingModal from '@/components/portal/InPanelMeetingModal';
 
 export default function ManagerPortalPage() {
   const router = useRouter();
@@ -104,7 +106,8 @@ export default function ManagerPortalPage() {
   };
 
   const [notice, setNotice] = useState('');
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
+  const [activeMeeting, setActiveMeeting] = useState<{ title: string; link: string } | null>(null);
 
   useEffect(() => {
     const savedTheme = (localStorage.getItem('sapcod-theme') as 'dark' | 'light') || 'dark';
@@ -1009,9 +1012,22 @@ export default function ManagerPortalPage() {
                         <td style={{ fontSize: '0.8rem' }}>{apt.istTimeSlot}</td>
                         <td>
                           {apt.meetingLink ? (
-                            <a href={apt.meetingLink} target="_blank" rel="noreferrer" style={{ color: '#38bdf8', fontSize: '0.8rem' }}>
-                              Join Meet
-                            </a>
+                            <button
+                              type="button"
+                              onClick={() => setActiveMeeting({ title: `${apt.clientName} — ${apt.serviceInterest}`, link: apt.meetingLink })}
+                              style={{
+                                padding: '5px 10px',
+                                borderRadius: '7px',
+                                border: 'none',
+                                background: '#0B5D6B',
+                                color: '#FFFFFF',
+                                fontSize: '0.76rem',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Join Inside Panel
+                            </button>
                           ) : '—'}
                         </td>
                         <td>
@@ -1460,7 +1476,15 @@ export default function ManagerPortalPage() {
             />
           </div>
         )}
+        <PortalPoweredByFooter />
       </main>
+      <InPanelMeetingModal
+        isOpen={Boolean(activeMeeting)}
+        onClose={() => setActiveMeeting(null)}
+        title={activeMeeting?.title || 'SapCod Live Meeting'}
+        meetingLink={activeMeeting?.link || ''}
+        participantName={user?.fullName || 'SapCod Manager'}
+      />
     </div>
   );
 }

@@ -12,6 +12,8 @@ import LiveSupportDesk from '@/components/portal/LiveSupportDesk';
 import { PortalBarChart, PortalPieChart } from '@/components/portal/PortalCharts';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 import PortalNavBadge from '@/components/portal/PortalNavBadge';
+import PortalPoweredByFooter from '@/components/portal/PortalPoweredByFooter';
+import InPanelMeetingModal from '@/components/portal/InPanelMeetingModal';
 
 interface TaskItem {
   id: string;
@@ -53,6 +55,8 @@ export default function StaffPortalPage() {
   const [syncingTaskId, setSyncingTaskId] = useState<string | null>(null);
   const [myPermissions, setMyPermissions] = useState<string[]>(['leads', 'projects', 'tickets', 'chat']);
   const [assignedLeads, setAssignedLeads] = useState<any[]>([]);
+  const [appointments, setAppointments] = useState<any[]>([]);
+  const [activeMeeting, setActiveMeeting] = useState<{ title: string; link: string } | null>(null);
   const [leadEdits, setLeadEdits] = useState<Record<string, { status: string; notes: string }>>({});
 
   const [loading, setLoading] = useState(true);
@@ -103,10 +107,11 @@ export default function StaffPortalPage() {
   const loadStaffData = async () => {
     setLoading(true);
     try {
-      const [tasksRes, tickRes, crmRes] = await Promise.all([
+      const [tasksRes, tickRes, crmRes, aptRes] = await Promise.all([
         fetchJsonSafe<{ success?: boolean; tasks?: TaskItem[]; error?: string }>('/api/portal/tasks'),
         fetchJsonSafe<{ success?: boolean; tickets?: TicketItem[]; error?: string }>('/api/portal/tickets'),
         fetchJsonSafe<{ success?: boolean; leads?: any[]; myPermissions?: string[] }>('/api/portal/team-crm'),
+        fetchJsonSafe<{ success?: boolean; appointments?: any[] }>('/api/appointment'),
       ]);
       const errors: string[] = [];
       if (tasksRes.ok && tasksRes.data?.success) {
@@ -122,6 +127,9 @@ export default function StaffPortalPage() {
       if (crmRes.ok && crmRes.data?.success) {
         if (crmRes.data.myPermissions) setMyPermissions(crmRes.data.myPermissions);
         if (crmRes.data.leads) setAssignedLeads(crmRes.data.leads);
+      }
+      if (aptRes.ok && aptRes.data?.appointments) {
+        setAppointments(aptRes.data.appointments);
       }
       if (errors.length > 0) {
         setEscalationNotice(`❌ ${errors[0]}`);
@@ -329,6 +337,15 @@ export default function StaffPortalPage() {
               <span>Client Billing</span>
             </button>
           )}
+          <button
+            type="button"
+            className={`portal-nav-btn ${activeDept === 'MEETINGS' ? 'active' : ''}`}
+            onClick={() => setActiveDept('MEETINGS')}
+          >
+            <i className="fas fa-video" style={{ color: '#0B5D6B' }}></i>
+            <span>Meetings</span>
+            <PortalNavBadge count={appointments.filter((a) => a.status === 'BOOKED').length} tone="alert" />
+          </button>
           <button
             type="button"
             className={`portal-nav-btn ${activeDept === 'TEAM_CHAT' ? 'active' : ''}`}
@@ -1034,7 +1051,74 @@ export default function StaffPortalPage() {
             </div>
           </div>
         )}
+
+        {activeDept === 'MEETINGS' && (
+          <div className="portal-card" style={{ padding: '20px', borderRadius: '14px', marginBottom: '24px' }}>
+            <h2 style={{ margin: '0 0 6px', fontSize: '1.1rem', fontWeight: 800 }}>
+              Assigned Meetings &amp; Live Video Invitations
+            </h2>
+            <p style={{ margin: '0 0 16px', fontSize: '0.82rem', color: 'var(--portal-text-muted)' }}>
+              Join client &amp; team meetings directly inside your Staff Panel.
+            </p>
+            {appointments.length === 0 ? (
+              <p style={{ fontSize: '0.88rem', color: 'var(--portal-text-muted)' }}>No meetings assigned to you yet.</p>
+            ) : (
+              <div style={{ display: 'grid', gap: '10px' }}>
+                {appointments.map((apt) => (
+                  <div
+                    key={apt.id}
+                    style={{
+                      padding: '14px',
+                      borderRadius: '12px',
+                      border: '1px solid var(--portal-border)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '10px',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 800, fontSize: '0.94rem' }}>
+                        {apt.clientName} — {apt.serviceInterest}
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--portal-text-muted)', marginTop: '3px' }}>
+                        Ref: {apt.appointmentRef} • {apt.scheduledDate} • {apt.istTimeSlot} • Status: <strong>{apt.status}</strong>
+                      </div>
+                    </div>
+                    {apt.meetingLink && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveMeeting({ title: `${apt.clientName} — ${apt.serviceInterest}`, link: apt.meetingLink })}
+                        style={{
+                          padding: '8px 14px',
+                          borderRadius: '9px',
+                          border: 'none',
+                          background: '#0B5D6B',
+                          color: '#FFFFFF',
+                          fontWeight: 700,
+                          fontSize: '0.8rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Join Inside Panel →
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        <PortalPoweredByFooter />
       </main>
+      <InPanelMeetingModal
+        isOpen={Boolean(activeMeeting)}
+        onClose={() => setActiveMeeting(null)}
+        title={activeMeeting?.title || 'SapCod Live Meeting'}
+        meetingLink={activeMeeting?.link || ''}
+        participantName={user?.fullName || 'SapCod Staff'}
+      />
     </div>
   );
 }

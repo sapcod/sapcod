@@ -7,15 +7,19 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
+  ExternalLink,
   IndianRupee,
   Mail,
   MessageCircle,
   Phone,
+  Plus,
   Search,
   UserCheck,
   Video,
   XCircle,
 } from 'lucide-react';
+import { fetchJsonSafe } from '@/lib/fetch-safe';
+import InPanelMeetingModal from '@/components/portal/InPanelMeetingModal';
 
 export interface TeamMemberLite {
   id: string;
@@ -93,6 +97,20 @@ export default function BookedMeetingsManager({
   const [assigneeFilter, setAssigneeFilter] = useState<string>('ALL');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [activeMeeting, setActiveMeeting] = useState<{ title: string; link: string } | null>(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [creatingMeeting, setCreatingMeeting] = useState(false);
+  const [newMeeting, setNewMeeting] = useState({
+    clientName: '',
+    email: '',
+    phone: '',
+    serviceInterest: 'Project Strategy & Live Review',
+    scheduledDate: new Date().toISOString().split('T')[0],
+    istTimeSlot: '04:00 PM - 04:30 PM IST',
+    assignedToId: '',
+    meetingLink: '',
+    notes: '',
+  });
 
   // Per-card local edit state
   const [drafts, setDrafts] = useState<
@@ -338,22 +356,194 @@ export default function BookedMeetingsManager({
               Booked Strategy Meetings &amp; Lead Tracker
             </h3>
             <p style={{ margin: '3px 0 0', fontSize: '0.78rem', color: 'var(--portal-text-muted)' }}>
-              Assign calls to team members, track outcomes, log call notes, and monitor conversion value.
+              Schedule &amp; share meetings to Client &amp; Staff panels, assign calls, and join inside the portal.
             </p>
           </div>
-          <span
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => setShowCreateForm((v) => !v)}
+              style={{
+                padding: '7px 13px',
+                borderRadius: '9px',
+                border: 'none',
+                background: '#0B5D6B',
+                color: '#FFFFFF',
+                fontWeight: 700,
+                fontSize: '0.76rem',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
+              <Plus size={14} /> {showCreateForm ? 'Close Scheduler' : 'Schedule & Share Meeting'}
+            </button>
+            <span
+              style={{
+                padding: '5px 11px',
+                borderRadius: '999px',
+                background: '#E6F7FA',
+                color: '#0B5D6B',
+                fontSize: '0.74rem',
+                fontWeight: 800,
+              }}
+            >
+              Showing {filtered.length} of {appointments.length}
+            </span>
+          </div>
+        </div>
+
+        {showCreateForm && (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setCreatingMeeting(true);
+              const assignee = teamMembers.find((m) => m.id === newMeeting.assignedToId);
+              const res = await fetchJsonSafe<{ success?: boolean; error?: string }>('/api/appointment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  createDirect: true,
+                  ...newMeeting,
+                  assignedToName: assignee?.fullName || '',
+                }),
+              });
+              setCreatingMeeting(false);
+              if (res.ok && res.data?.success) {
+                onFlash('Meeting created & shared to Client and Staff panels!');
+                setShowCreateForm(false);
+                setNewMeeting({
+                  clientName: '',
+                  email: '',
+                  phone: '',
+                  serviceInterest: 'Project Strategy & Live Review',
+                  scheduledDate: new Date().toISOString().split('T')[0],
+                  istTimeSlot: '04:00 PM - 04:30 PM IST',
+                  assignedToId: '',
+                  meetingLink: '',
+                  notes: '',
+                });
+                await onRefresh();
+              } else {
+                onFlash(res.data?.error || res.error || 'Could not create meeting.');
+              }
+            }}
             style={{
-              padding: '5px 11px',
-              borderRadius: '999px',
-              background: '#E6F7FA',
-              color: '#0B5D6B',
-              fontSize: '0.74rem',
-              fontWeight: 800,
+              padding: '16px',
+              borderRadius: '12px',
+              border: '1.5px solid #45C4D6',
+              background: 'var(--portal-bg, #F8FAFC)',
+              marginBottom: '16px',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+              gap: '10px',
             }}
           >
-            Showing {filtered.length} of {appointments.length}
-          </span>
-        </div>
+            <input
+              type="text"
+              required
+              placeholder="Client Full Name *"
+              value={newMeeting.clientName}
+              onChange={(e) => setNewMeeting({ ...newMeeting, clientName: e.target.value })}
+              style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }}
+            />
+            <input
+              type="email"
+              required
+              placeholder="Client Email (links to Client Panel) *"
+              value={newMeeting.email}
+              onChange={(e) => setNewMeeting({ ...newMeeting, email: e.target.value })}
+              style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }}
+            />
+            <input
+              type="text"
+              placeholder="Client Phone"
+              value={newMeeting.phone}
+              onChange={(e) => setNewMeeting({ ...newMeeting, phone: e.target.value })}
+              style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }}
+            />
+            <input
+              type="text"
+              required
+              placeholder="Meeting Topic *"
+              value={newMeeting.serviceInterest}
+              onChange={(e) => setNewMeeting({ ...newMeeting, serviceInterest: e.target.value })}
+              style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }}
+            />
+            <input
+              type="date"
+              required
+              value={newMeeting.scheduledDate}
+              onChange={(e) => setNewMeeting({ ...newMeeting, scheduledDate: e.target.value })}
+              style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }}
+            />
+            <input
+              type="text"
+              placeholder="Time Slot (e.g. 04:00 PM IST)"
+              value={newMeeting.istTimeSlot}
+              onChange={(e) => setNewMeeting({ ...newMeeting, istTimeSlot: e.target.value })}
+              style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }}
+            />
+            <select
+              value={newMeeting.assignedToId}
+              onChange={(e) => setNewMeeting({ ...newMeeting, assignedToId: e.target.value })}
+              style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }}
+            >
+              <option value="">Assign Staff (Optional)</option>
+              {teamMembers.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.fullName} ({m.role})
+                </option>
+              ))}
+            </select>
+            <div style={{ gridColumn: '1 / -1', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+              <input
+                type="url"
+                placeholder="Optional: Paste Google Meet link (leave blank to auto-generate In-Panel Video Room)"
+                value={newMeeting.meetingLink}
+                onChange={(e) => setNewMeeting({ ...newMeeting, meetingLink: e.target.value })}
+                style={{ flex: 1, minWidth: '240px', padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }}
+              />
+              <a
+                href="https://meet.google.com/new"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  padding: '8px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid #0B5D6B',
+                  background: '#E6F7FA',
+                  color: '#0B5D6B',
+                  fontWeight: 700,
+                  fontSize: '0.76rem',
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                }}
+              >
+                <ExternalLink size={13} /> New Google Meet
+              </a>
+              <button
+                type="submit"
+                disabled={creatingMeeting}
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  background: '#059669',
+                  color: '#FFFFFF',
+                  fontWeight: 800,
+                  fontSize: '0.8rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {creatingMeeting ? 'Sharing...' : 'Create & Share to Panels'}
+              </button>
+            </div>
+          </form>
+        )}
 
         {/* Search & Filters */}
         <div
@@ -598,10 +788,9 @@ export default function BookedMeetingsManager({
                     {/* Action Buttons */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                       {a.meetingLink && (
-                        <a
-                          href={a.meetingLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <button
+                          type="button"
+                          onClick={() => setActiveMeeting({ title: `${a.clientName} — ${a.serviceInterest}`, link: a.meetingLink })}
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
@@ -613,11 +802,11 @@ export default function BookedMeetingsManager({
                             color: '#0B5D6B',
                             fontWeight: 700,
                             fontSize: '0.74rem',
-                            textDecoration: 'none',
+                            cursor: 'pointer',
                           }}
                         >
-                          <Video size={13} /> Join Meet
-                        </a>
+                          <Video size={13} /> Join Inside Panel
+                        </button>
                       )}
 
                       {waPhone.length >= 10 && (
@@ -973,6 +1162,14 @@ export default function BookedMeetingsManager({
           </div>
         )}
       </div>
+
+      <InPanelMeetingModal
+        isOpen={Boolean(activeMeeting)}
+        onClose={() => setActiveMeeting(null)}
+        title={activeMeeting?.title || 'SapCod Live Meeting'}
+        meetingLink={activeMeeting?.link || ''}
+        participantName="SapCod Admin"
+      />
     </div>
   );
 }
