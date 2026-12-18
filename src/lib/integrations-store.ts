@@ -29,7 +29,6 @@ export async function readIntegrations(): Promise<IntegrationsConfig> {
       email: { ...defaults.email, ...(parsed.email || {}) },
       googleMeet: { ...defaults.googleMeet, ...(parsed.googleMeet || {}) },
       telegram: { ...defaults.telegram, ...(parsed.telegram || {}) },
-      raiaDemo: { ...defaults.raiaDemo!, ...(parsed.raiaDemo || {}) },
     };
   } catch {
     return defaults;

@@ -27,10 +27,5 @@
     "enabled": true,
     "botToken": "9046298799:AAGyod-UMAjxdhufJXqlwu3rIKLe_omrfwE",
     "chatId": "8915000632"
-  },
-  "raiaDemo": {
-    "gateEnabled": true,
-    "exitFeedbackEnabled": true,
-    "syncLeadsToSapcod": true
   }
 }

@@ -17,17 +17,10 @@ export default function WebsiteCmsManager() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
   const [selectedSeoPath, setSelectedSeoPath] = useState('/');
-  const [raiaHealth, setRaiaHealth] = useState<{
-    portOpen?: boolean;
-    httpStatus?: number | null;
-  } | null>(null);
 
   useEffect(() => {
     fetchJsonSafe<{ config?: WebsiteCmsConfig }>('/api/website-cms').then((res) => {
       if (res.ok && res.data?.config) setCfg(res.data.config);
-    });
-    fetchJsonSafe<{ portOpen?: boolean; httpStatus?: number | null }>('/api/raia-health').then((res) => {
-      if (res.ok && res.data) setRaiaHealth(res.data);
     });
   }, []);
 
@@ -82,12 +75,17 @@ export default function WebsiteCmsManager() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <Activity size={18} color="#0B5D6B" />
           <div>
-            <strong style={{ fontSize: '0.94rem' }}>Live Website &amp; /raia Demo Health</strong>
+            <strong style={{ fontSize: '0.94rem' }}>Live Website &amp; Quick Links</strong>
             <div style={{ fontSize: '0.76rem', color: 'var(--portal-text-muted)' }}>
-              Main Site: <strong style={{ color: '#059669' }}>Online</strong> • /raia Demo Server:{' '}
-              <strong style={{ color: raiaHealth?.portOpen ? '#059669' : '#D97706' }}>
-                {raiaHealth?.portOpen ? `Active (HTTP ${raiaHealth.httpStatus || 200})` : 'Standby'}
-              </strong>
+              Main Site: <strong style={{ color: '#059669' }}>Online</strong> • SEBI Demo:{' '}
+              <a
+                href="https://raiademo.sapcod.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: '#0B5D6B', fontWeight: 700, textDecoration: 'none' }}
+              >
+                raiademo.sapcod.com
+              </a>
             </div>
           </div>
         </div>
@@ -95,7 +93,7 @@ export default function WebsiteCmsManager() {
           {[
             { label: 'Homepage', href: '/' },
             { label: 'SEBI RA/IA', href: '/sebi-ra-ia-automation' },
-            { label: '/raia Demo', href: '/raia' },
+            { label: 'Try Live Demo', href: 'https://raiademo.sapcod.com/' },
             { label: 'Blog', href: '/blog' },
             { label: 'Sitemap XML', href: '/sitemap.xml' },
             { label: 'Robots.txt', href: '/robots.txt' },

@@ -38,7 +38,7 @@ export function getDefaultWebsiteCms(): WebsiteCmsConfig {
     officeAddress: 'DLF Tower, Jasola Vihar, New Delhi, Delhi 110025',
     announcementEnabled: false,
     announcementText: '0%-Commission SEBI RA/IA Automation Suite Live — Try Interactive Demo',
-    announcementLink: '/raia',
+    announcementLink: 'https://raiademo.sapcod.com/',
     showClientLogos: true,
     showFooterLogos: true,
     showWhatsAppWidget: true,

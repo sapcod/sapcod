@@ -659,11 +659,11 @@ export default function SuperAdminPortalPage() {
                 'website-seo': {
                   badge: 'WEBSITE CMS • SEO COMMAND CENTER',
                   title: 'Website Content, Visibility & Per-Page SEO',
-                  description: 'Control global brand details, announcement bar, section visibility toggles, live Google SERP meta tags, and /raia demo health.',
-                  tips: ['Per-page SEO & SERP preview', 'Section visibility toggles', 'Live /raia health check'],
+                  description: 'Control global brand details, announcement bar, section visibility toggles, and live Google SERP meta tags.',
+                  tips: ['Per-page SEO & SERP preview', 'Section visibility toggles', 'Announcement bar & branding'],
                   stats: [
                     { label: 'SEO Pages', value: '9+ Pages', subtext: 'Meta & Schema ready', accent: '#0B5D6B' },
-                    { label: 'Live Demo', value: '/raia', subtext: 'Integrated multi-portal', accent: '#059669' },
+                    { label: 'Live Demo', value: 'raiademo.sapcod.com', subtext: 'External SEBI demo', accent: '#059669' },
                     { label: 'Indexing', value: 'Sitemap + GEO', subtext: 'Google & AI Search', accent: '#0369A1' },
                   ],
                 },

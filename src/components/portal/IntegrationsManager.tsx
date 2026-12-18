@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { BellRing, Calendar, ExternalLink, KeyRound, MailCheck, Send } from 'lucide-react';
+import { BellRing, Calendar, ExternalLink, MailCheck, Send } from 'lucide-react';
 import { IntegrationsConfig, getDefaultIntegrations } from '@/lib/integrations-data';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 
@@ -228,91 +228,6 @@ export default function IntegrationsManager() {
           >
             <ExternalLink size={13} /> Open Google Calendar
           </a>
-        </div>
-
-        {/* SEBI RA/IA Demo (/raia) OTP Gate Control */}
-        <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-            <strong style={{ fontSize: '1rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <KeyRound size={16} color="#0B5D6B" /> RA/IA Demo Popup (/raia)
-            </strong>
-            <span
-              style={{
-                padding: '3px 9px',
-                borderRadius: '999px',
-                fontSize: '0.7rem',
-                fontWeight: 800,
-                background: cfg.email.smtpPass?.trim() ? '#ECFDF5' : '#FFF1F2',
-                color: cfg.email.smtpPass?.trim() ? '#059669' : '#E11D48',
-              }}
-            >
-              {cfg.email.smtpPass?.trim() ? 'Gmail OTP Active' : 'Add Gmail App Password'}
-            </span>
-          </div>
-          <p style={{ margin: 0, fontSize: '0.74rem', color: 'var(--portal-text-muted)' }}>
-            Controls the <strong>Unlock Live Demo Access</strong> popup on <code>/raia</code>. Uses your Gmail SMTP settings above to send 4-digit OTPs automatically.
-          </p>
-          <label style={{ fontSize: '0.82rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-            <input
-              type="checkbox"
-              checked={cfg.raiaDemo?.gateEnabled ?? true}
-              onChange={(e) =>
-                setCfg({
-                  ...cfg,
-                  raiaDemo: {
-                    gateEnabled: e.target.checked,
-                    exitFeedbackEnabled: cfg.raiaDemo?.exitFeedbackEnabled ?? true,
-                    syncLeadsToSapcod: cfg.raiaDemo?.syncLeadsToSapcod ?? true,
-                  },
-                })
-              }
-            />
-            Require 4-Digit Email OTP to Unlock /raia
-          </label>
-          <label style={{ fontSize: '0.82rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-            <input
-              type="checkbox"
-              checked={cfg.raiaDemo?.exitFeedbackEnabled ?? true}
-              onChange={(e) =>
-                setCfg({
-                  ...cfg,
-                  raiaDemo: {
-                    gateEnabled: cfg.raiaDemo?.gateEnabled ?? true,
-                    exitFeedbackEnabled: e.target.checked,
-                    syncLeadsToSapcod: cfg.raiaDemo?.syncLeadsToSapcod ?? true,
-                  },
-                })
-              }
-            />
-            Show Exit Feedback Popup on /raia
-          </label>
-          <label style={{ fontSize: '0.82rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-            <input
-              type="checkbox"
-              checked={cfg.raiaDemo?.syncLeadsToSapcod ?? true}
-              onChange={(e) =>
-                setCfg({
-                  ...cfg,
-                  raiaDemo: {
-                    gateEnabled: cfg.raiaDemo?.gateEnabled ?? true,
-                    exitFeedbackEnabled: cfg.raiaDemo?.exitFeedbackEnabled ?? true,
-                    syncLeadsToSapcod: e.target.checked,
-                  },
-                })
-              }
-            />
-            Sync /raia Demo Leads to SapCod CRM &amp; Telegram
-          </label>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '4px' }}>
-            <a
-              href="/raia"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ padding: '7px 12px', borderRadius: '8px', border: '1px solid #0B5D6B', background: '#E6F7FA', color: '#0B5D6B', fontWeight: 700, fontSize: '0.76rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-            >
-              <ExternalLink size={13} /> Open /raia Demo
-            </a>
-          </div>
         </div>
       </div>
 

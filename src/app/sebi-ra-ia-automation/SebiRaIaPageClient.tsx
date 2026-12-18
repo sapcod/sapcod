@@ -355,7 +355,7 @@ export default function SebiRaIaPageClient() {
                 </button>
 
                 <a
-                  href="https://raia_demo.sapcod.com"
+                  href="https://raiademo.sapcod.com/"
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
@@ -1168,7 +1168,7 @@ export default function SebiRaIaPageClient() {
               </button>
 
               <a
-                href="https://raia_demo.sapcod.com"
+                href="https://raiademo.sapcod.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
