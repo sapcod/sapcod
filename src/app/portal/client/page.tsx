@@ -20,6 +20,7 @@ import {
   User,
 } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
+import PortalNavBadge from '@/components/portal/PortalNavBadge';
 import LiveSupportDesk from '@/components/portal/LiveSupportDesk';
 import { openPrintableInvoice } from '@/components/portal/AdminCrmWorkspace';
 import { PortalBarChart, PortalPieChart } from '@/components/portal/PortalCharts';
@@ -288,12 +289,12 @@ export default function ClientPortalPage() {
   const pendingInvoices = invoices.filter((i) => i.status !== 'PAID');
   const paidInvoices = invoices.filter((i) => i.status === 'PAID');
 
-  const navItems: Array<{ id: ClientTab; label: string; icon: React.ReactNode }> = [
+  const navItems: Array<{ id: ClientTab; label: string; icon: React.ReactNode; badge?: number; badgeTone?: 'default' | 'alert' | 'success' }> = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={17} /> },
-    { id: 'projects', label: 'My Projects', icon: <FolderKanban size={17} /> },
-    { id: 'invoices', label: 'Invoices & Payments', icon: <CreditCard size={17} /> },
+    { id: 'projects', label: 'My Projects', icon: <FolderKanban size={17} />, badge: projects.length },
+    { id: 'invoices', label: 'Invoices & Payments', icon: <CreditCard size={17} />, badge: pendingInvoices.length, badgeTone: 'alert' },
     { id: 'support', label: 'Live Support Chat', icon: <MessageSquare size={17} /> },
-    { id: 'quotes', label: 'Quotes & Meetings', icon: <Calendar size={17} /> },
+    { id: 'quotes', label: 'Quotes & Meetings', icon: <Calendar size={17} />, badge: appointments.filter((a) => a.status === 'BOOKED').length + quotes.length },
     { id: 'profile', label: 'My Profile & Password', icon: <User size={17} /> },
   ];
 
@@ -335,6 +336,7 @@ export default function ClientPortalPage() {
                 >
                   {item.icon}
                   <span>{item.label}</span>
+                  <PortalNavBadge count={item.badge} tone={item.badgeTone} />
                 </button>
               );
             })}

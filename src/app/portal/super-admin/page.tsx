@@ -24,6 +24,7 @@ import {
   Users,
 } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
+import PortalNavBadge from '@/components/portal/PortalNavBadge';
 import { DEFAULT_SERVICE_PRICING, ServicePriceItem } from '@/lib/pricing-data';
 import { PortalBarChart, PortalPieChart } from '@/components/portal/PortalCharts';
 import AdminCrmWorkspace from '@/components/portal/AdminCrmWorkspace';
@@ -247,28 +248,53 @@ export default function SuperAdminPortalPage() {
   const pendingCount = invoices.filter((i) => i.status !== 'PAID').length;
   const openTickets = tickets.filter((t) => t.status !== 'RESOLVED' && t.status !== 'CLOSED').length;
   const activeMeetings = appointments.filter((a) => a.status === 'BOOKED').length;
+  const newQuotesCount = quotes.filter((q) => !q.status || q.status === 'NEW' || q.status === 'PENDING').length;
+  const activeProjectsCount = projects.filter((p) => p.status !== 'COMPLETED').length;
 
-  const navItems: Array<{ id: AdminTab; label: string; group: string; icon: React.ReactNode }> = [
-    { id: 'dashboard', label: 'Dashboard', group: 'Core & Delivery', icon: <LayoutDashboard size={16} /> },
-    { id: 'website-seo', label: 'Website & SEO Control', group: 'Website & Growth', icon: <Building2 size={16} /> },
-    { id: 'projects-amc', label: '8-Phase Projects & AMC', group: 'Core & Delivery', icon: <Briefcase size={16} /> },
-    { id: 'crm-work', label: 'CRM & Projects', group: 'Core & Delivery', icon: <Briefcase size={16} /> },
-    { id: 'clients', label: 'Clients 360°', group: 'Core & Delivery', icon: <Users size={16} /> },
-    { id: 'inquiries', label: `Contact Inquiries (${inquiries.length})`, group: 'Sales & Billing', icon: <MessageSquare size={16} /> },
-    { id: 'invoices', label: 'Invoices & Verification', group: 'Sales & Billing', icon: <FileText size={16} /> },
-    { id: 'transactions', label: 'Transactions', group: 'Sales & Billing', icon: <CreditCard size={16} /> },
-    { id: 'meetings', label: 'Booked Meetings', group: 'Sales & Billing', icon: <CalendarCheck size={16} /> },
-    { id: 'support', label: 'Live Support Chat', group: 'Core & Delivery', icon: <MessageSquare size={16} /> },
-    { id: 'partners', label: 'Partners & Affiliates', group: 'Website & Growth', icon: <Users size={16} /> },
-    { id: 'promo-banner', label: 'Promo Banner', group: 'Website & Growth', icon: <Megaphone size={16} /> },
-    { id: 'coupons', label: 'Coupons', group: 'Sales & Billing', icon: <Tag size={16} /> },
-    { id: 'newsletter', label: 'Stay Ahead Subscribers', group: 'Website & Growth', icon: <Megaphone size={16} /> },
-    { id: 'pricing', label: 'Service Pricing', group: 'Website & Growth', icon: <Tags size={16} /> },
-    { id: 'blogs', label: 'Blog Manager', group: 'Website & Growth', icon: <FileText size={16} /> },
-    { id: 'logos', label: 'Client Logos', group: 'Website & Growth', icon: <Building2 size={16} /> },
-    { id: 'press-logos', label: 'Footer Logos (ON/OFF)', group: 'Website & Growth', icon: <Building2 size={16} /> },
-    { id: 'team', label: 'Team & Roles', group: 'System', icon: <Users size={16} /> },
-    { id: 'integrations', label: 'Integrations', group: 'System', icon: <Plug size={16} /> },
+  type NavItem = {
+    id: AdminTab;
+    label: string;
+    group: 'Overview & Delivery' | 'Leads, Sales & Billing' | 'Website & Marketing' | 'System & Access';
+    icon: React.ReactNode;
+    badge?: number;
+    badgeTone?: 'default' | 'alert' | 'success';
+  };
+
+  const navGroups: Array<NavItem['group']> = [
+    'Overview & Delivery',
+    'Leads, Sales & Billing',
+    'Website & Marketing',
+    'System & Access',
+  ];
+
+  const navItems: NavItem[] = [
+    // Overview & Delivery
+    { id: 'dashboard', label: 'Dashboard', group: 'Overview & Delivery', icon: <LayoutDashboard size={16} /> },
+    { id: 'projects-amc', label: '8-Phase Projects & AMC', group: 'Overview & Delivery', icon: <Briefcase size={16} />, badge: activeProjectsCount },
+    { id: 'crm-work', label: 'CRM & Quotes', group: 'Overview & Delivery', icon: <Briefcase size={16} />, badge: newQuotesCount, badgeTone: 'alert' },
+    { id: 'clients', label: 'Clients 360°', group: 'Overview & Delivery', icon: <Users size={16} />, badge: clients.length },
+    { id: 'support', label: 'Live Support Chat', group: 'Overview & Delivery', icon: <MessageSquare size={16} />, badge: openTickets, badgeTone: 'alert' },
+
+    // Leads, Sales & Billing
+    { id: 'inquiries', label: 'Contact Inquiries', group: 'Leads, Sales & Billing', icon: <MessageSquare size={16} />, badge: inquiries.length, badgeTone: 'alert' },
+    { id: 'meetings', label: 'Booked Meetings', group: 'Leads, Sales & Billing', icon: <CalendarCheck size={16} />, badge: activeMeetings, badgeTone: 'alert' },
+    { id: 'invoices', label: 'Invoices & Verification', group: 'Leads, Sales & Billing', icon: <FileText size={16} />, badge: pendingCount, badgeTone: 'alert' },
+    { id: 'transactions', label: 'Transactions', group: 'Leads, Sales & Billing', icon: <CreditCard size={16} />, badge: transactions.length },
+    { id: 'coupons', label: 'Coupons', group: 'Leads, Sales & Billing', icon: <Tag size={16} /> },
+
+    // Website & Marketing
+    { id: 'website-seo', label: 'Website & SEO Control', group: 'Website & Marketing', icon: <Building2 size={16} /> },
+    { id: 'pricing', label: 'Service Pricing', group: 'Website & Marketing', icon: <Tags size={16} /> },
+    { id: 'blogs', label: 'Blog Manager', group: 'Website & Marketing', icon: <FileText size={16} /> },
+    { id: 'newsletter', label: 'Stay Ahead Subscribers', group: 'Website & Marketing', icon: <Megaphone size={16} />, badge: subscribers.length, badgeTone: 'success' },
+    { id: 'partners', label: 'Partners & Affiliates', group: 'Website & Marketing', icon: <Users size={16} /> },
+    { id: 'promo-banner', label: 'Promo Banner', group: 'Website & Marketing', icon: <Megaphone size={16} /> },
+    { id: 'logos', label: 'Client Logos', group: 'Website & Marketing', icon: <Building2 size={16} /> },
+    { id: 'press-logos', label: 'Footer Logos (ON/OFF)', group: 'Website & Marketing', icon: <Building2 size={16} /> },
+
+    // System & Access
+    { id: 'team', label: 'Team & Roles', group: 'System & Access', icon: <Users size={16} /> },
+    { id: 'integrations', label: 'Integrations', group: 'System & Access', icon: <Plug size={16} /> },
   ];
 
   const filteredNavItems = navItems.filter((item) =>
@@ -341,37 +367,79 @@ export default function SuperAdminPortalPage() {
             />
           )}
 
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-            {filteredNavItems.map((item) => {
-              const active = activeTab === item.id;
+          <nav style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {navGroups.map((groupName) => {
+              const groupItems = filteredNavItems.filter((item) => item.group === groupName);
+              if (groupItems.length === 0) return null;
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  title={item.label}
-                  onClick={() => setActiveTab(item.id)}
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
-                    gap: '9px',
-                    padding: sidebarCollapsed ? '9px 0' : '8px 10px',
-                    borderRadius: '9px',
-                    border: active ? '1.5px solid #45C4D6' : '1px solid transparent',
-                    background: active ? '#E6F7FA' : 'transparent',
-                    color: active ? '#0B5D6B' : 'var(--portal-text-muted)',
-                    fontWeight: active ? 700 : 600,
-                    fontSize: '0.78rem',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <span style={{ flexShrink: 0, display: 'inline-flex' }}>{item.icon}</span>
-                  {!sidebarCollapsed && <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>}
-                </button>
+                <div key={groupName} style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                  {!sidebarCollapsed && (
+                    <div
+                      style={{
+                        fontSize: '0.62rem',
+                        fontWeight: 800,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.07em',
+                        color: 'var(--portal-text-muted)',
+                        padding: '4px 10px 2px',
+                        opacity: 0.8,
+                      }}
+                    >
+                      {groupName}
+                    </div>
+                  )}
+                  {groupItems.map((item) => {
+                    const active = activeTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        title={item.badge && item.badge > 0 ? `${item.label} (${item.badge})` : item.label}
+                        onClick={() => setActiveTab(item.id)}
+                        style={{
+                          width: '100%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
+                          gap: '9px',
+                          padding: sidebarCollapsed ? '9px 0' : '8px 10px',
+                          borderRadius: '9px',
+                          border: active ? '1.5px solid #45C4D6' : '1px solid transparent',
+                          background: active ? '#E6F7FA' : 'transparent',
+                          color: active ? '#0B5D6B' : 'var(--portal-text-muted)',
+                          fontWeight: active ? 700 : 600,
+                          fontSize: '0.78rem',
+                          cursor: 'pointer',
+                          textAlign: 'left',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          position: 'relative',
+                        }}
+                      >
+                        <span style={{ flexShrink: 0, display: 'inline-flex', position: 'relative' }}>
+                          {item.icon}
+                          {sidebarCollapsed && item.badge && item.badge > 0 ? (
+                            <span
+                              style={{
+                                position: 'absolute',
+                                top: '-4px',
+                                right: '-5px',
+                                width: '7px',
+                                height: '7px',
+                                borderRadius: '999px',
+                                background: item.badgeTone === 'alert' ? '#E11D48' : '#0B5D6B',
+                              }}
+                            />
+                          ) : null}
+                        </span>
+                        {!sidebarCollapsed && (
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>
+                        )}
+                        {!sidebarCollapsed && <PortalNavBadge count={item.badge} tone={item.badgeTone} />}
+                      </button>
+                    );
+                  })}
+                </div>
               );
             })}
           </nav>

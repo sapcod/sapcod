@@ -12,6 +12,7 @@ import ClientLogosManager from '@/components/portal/ClientLogosManager';
 import LiveSupportDesk from '@/components/portal/LiveSupportDesk';
 import AdminCrmWorkspace from '@/components/portal/AdminCrmWorkspace';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
+import PortalNavBadge from '@/components/portal/PortalNavBadge';
 
 export default function ManagerPortalPage() {
   const router = useRouter();
@@ -424,6 +425,7 @@ export default function ManagerPortalPage() {
           >
             <i className="fas fa-table-columns" style={{ color: '#0066ff' }}></i>
             <span>Task Board</span>
+            <PortalNavBadge count={tasks.filter((t) => t.status !== 'DONE' && t.status !== 'COMPLETED').length} />
           </button>
           <button
             type="button"
@@ -448,6 +450,7 @@ export default function ManagerPortalPage() {
           >
             <i className="fas fa-calendar-check"></i>
             <span>Booked Meetings</span>
+            <PortalNavBadge count={appointments.filter((a) => a.status === 'BOOKED').length} tone="alert" />
           </button>
           <button
             type="button"
@@ -456,6 +459,7 @@ export default function ManagerPortalPage() {
           >
             <i className="fas fa-comments-dollar"></i>
             <span>Leads &amp; Inquiries</span>
+            <PortalNavBadge count={quotes.filter((q) => !q.status || q.status === 'NEW' || q.status === 'PENDING').length} tone="alert" />
           </button>
           <button
             type="button"
@@ -464,6 +468,7 @@ export default function ManagerPortalPage() {
           >
             <i className="fas fa-diagram-project" style={{ color: '#06b6d4' }}></i>
             <span>Client Projects</span>
+            <PortalNavBadge count={projects.filter((p) => p.status !== 'COMPLETED').length} />
           </button>
           <button
             type="button"

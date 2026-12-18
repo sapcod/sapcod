@@ -11,6 +11,7 @@ import BillingInvoicesManager from '@/components/portal/BillingInvoicesManager';
 import LiveSupportDesk from '@/components/portal/LiveSupportDesk';
 import { PortalBarChart, PortalPieChart } from '@/components/portal/PortalCharts';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
+import PortalNavBadge from '@/components/portal/PortalNavBadge';
 
 interface TaskItem {
   id: string;
@@ -293,7 +294,8 @@ export default function StaffPortalPage() {
               onClick={() => setActiveDept('LEADS_CRM')}
             >
               <i className="fas fa-user-tie" style={{ color: '#0B5D6B' }}></i>
-              <span>My Leads CRM ({assignedLeads.length})</span>
+              <span>My Leads CRM</span>
+              <PortalNavBadge count={assignedLeads.length} tone="alert" />
             </button>
           )}
           {(myPermissions.includes('tickets') || myPermissions.includes('chat') || user.role !== 'STAFF') && (
@@ -304,6 +306,7 @@ export default function StaffPortalPage() {
             >
               <i className="fas fa-headset" style={{ color: '#10b981' }}></i>
               <span>Support Desk</span>
+              <PortalNavBadge count={tickets.filter((t) => t.status !== 'RESOLVED' && t.status !== 'CLOSED').length} tone="alert" />
             </button>
           )}
           {(myPermissions.includes('projects') || user.role !== 'STAFF') && (

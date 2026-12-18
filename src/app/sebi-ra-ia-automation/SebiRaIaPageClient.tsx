@@ -275,7 +275,9 @@ export default function SebiRaIaPageClient() {
     <div style={{ background: surfaceBg, color: headingCol, minHeight: '100vh' }}>
       <Header
         onOpenAppointment={() => setIsAppointmentOpen(true)}
-        onOpenQuote={() => setIsAppointmentOpen(true)}
+        onOpenQuote={() => {
+          window.location.href = '/#quote-form';
+        }}
       />
 
       <main>
