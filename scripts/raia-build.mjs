@@ -2,6 +2,16 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+function rmDirSafe(dirPath) {
+  try {
+    if (fs.existsSync(dirPath)) {
+      fs.rmSync(dirPath, { recursive: true, force: true });
+    }
+  } catch {
+    // non-fatal
+  }
+}
+
 const raiaDir = path.join(process.cwd(), 'apps', 'raia');
 
 if (!fs.existsSync(path.join(raiaDir, 'package.json'))) {
@@ -33,4 +43,19 @@ execSync('npm run build', {
   env: raiaEnv,
 });
 
-console.log('✅ apps/raia build complete.');
+// Prune devDependencies & webpack cache after build to save thousands of Hostinger inodes & ~1GB+ space
+console.log('🧹 Pruning apps/raia devDependencies & build caches for Hostinger inodes...');
+try {
+  execSync('npm prune --omit=dev --no-audit --no-fund --legacy-peer-deps', {
+    cwd: raiaDir,
+    stdio: 'inherit',
+    env: raiaEnv,
+  });
+} catch {
+  console.warn('⚠️ apps/raia prune warning (non-fatal).');
+}
+
+rmDirSafe(path.join(raiaDir, '.next', 'cache'));
+rmDirSafe(path.join(raiaDir, 'node_modules', '.cache'));
+
+console.log('✅ apps/raia build & inode cleanup complete.');
