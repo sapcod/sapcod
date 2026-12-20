@@ -445,9 +445,22 @@ export default function StaffPortalPage() {
               {deptTasks.length} Active Dept Tasks • {tasks.filter((t) => t.status === 'COMPLETED').length} Completed • {tickets.length} Support Tickets
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 14px', borderRadius: '10px', background: 'rgba(255,255,255,0.1)', fontSize: '0.78rem', fontWeight: 700 }}>
-            <span>{user.fullName}</span>
-            <span style={{ color: '#45C4D6' }}>• {user.escalationLevel || 'SPECIALIST'}</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 14px', borderRadius: '10px', background: 'rgba(255,255,255,0.1)', fontSize: '0.78rem', fontWeight: 700, alignSelf: 'flex-end' }}>
+              <span>{user.fullName}</span>
+              <span style={{ color: '#45C4D6' }}>• {user.escalationLevel || 'SPECIALIST'}</span>
+            </div>
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              <button type="button" onClick={() => setActiveDept('LEADS_CRM')} style={{ padding: '7px 12px', borderRadius: '8px', border: 'none', background: '#45C4D6', color: '#071015', fontWeight: 800, fontSize: '0.74rem', cursor: 'pointer' }}>
+                Leads ({assignedLeads.length})
+              </button>
+              <button type="button" onClick={() => setActiveDept('SUPPORT')} style={{ padding: '7px 12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.28)', background: 'rgba(255,255,255,0.08)', color: '#FFFFFF', fontWeight: 700, fontSize: '0.74rem', cursor: 'pointer' }}>
+                Support ({tickets.filter((t) => t.status !== 'RESOLVED' && t.status !== 'CLOSED').length})
+              </button>
+              <button type="button" onClick={() => setActiveDept('MEETINGS')} style={{ padding: '7px 12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.28)', background: 'rgba(255,255,255,0.08)', color: '#FFFFFF', fontWeight: 700, fontSize: '0.74rem', cursor: 'pointer' }}>
+                Meetings ({appointments.filter((a) => a.status === 'BOOKED').length})
+              </button>
+            </div>
           </div>
         </div>
 
@@ -465,55 +478,59 @@ export default function StaffPortalPage() {
           />
           <PortalBarChart
             title="Staff Workload Overview"
-            subtitle="Tasks & Support Queue"
+            subtitle="Tasks, Leads, Support & Meetings"
             data={[
               { label: 'Dept Tasks', value: deptTasks.length, color: '#0B5D6B' },
               { label: 'Completed', value: tasks.filter((t) => t.status === 'COMPLETED').length, color: '#059669' },
+              { label: 'Leads', value: assignedLeads.length, color: '#0369A1' },
               { label: 'Support', value: tickets.length, color: '#45C4D6' },
+              { label: 'Meetings', value: appointments.filter((a) => a.status === 'BOOKED').length, color: '#7C3AED' },
             ]}
           />
         </div>
 
         {/* Productivity Metrics */}
-        <div className="portal-stats-grid">
-          <div className="portal-stat-box">
+        <div className="portal-stats-grid" style={{ marginBottom: '20px' }}>
+          <div className="portal-stat-box" style={{ borderTop: '3px solid #0B5D6B' }}>
             <div className="portal-stat-top">
               <div className="portal-stat-lbl">Department Tasks</div>
               <div className="portal-stat-icon psi-blue"><i className="fas fa-list-check"></i></div>
             </div>
-            <div className="portal-stat-val" style={{ color: '#38bdf8' }}>{deptTasks.length} Active</div>
-            <div className="stat-trend trend-up">Current Sprint</div>
+            <div className="portal-stat-val" style={{ color: '#0B5D6B' }}>{deptTasks.filter((t) => t.status !== 'COMPLETED').length} Open</div>
+            <div className="stat-trend trend-up">{tasks.filter((t) => t.status === 'COMPLETED').length} Completed</div>
           </div>
 
-          <div className="portal-stat-box">
+          <div className="portal-stat-box" style={{ borderTop: '3px solid #0369A1' }}>
             <div className="portal-stat-top">
-              <div className="portal-stat-lbl">Pending Escalation / Review</div>
-              <div className="portal-stat-icon psi-amber"><i className="fas fa-hourglass-half"></i></div>
+              <div className="portal-stat-lbl">Assigned Leads</div>
+              <div className="portal-stat-icon psi-amber"><i className="fas fa-user-tie"></i></div>
             </div>
-            <div className="portal-stat-val" style={{ color: '#fbbf24' }}>
-              {deptTasks.filter((t) => t.status !== 'COMPLETED').length} Tasks
+            <div className="portal-stat-val" style={{ color: '#0369A1' }}>
+              {assignedLeads.length} Leads
             </div>
-            <div className="stat-trend trend-neutral">Awaiting Action</div>
+            <div className="stat-trend trend-neutral">CRM Pipeline</div>
           </div>
 
-          <div className="portal-stat-box">
+          <div className="portal-stat-box" style={{ borderTop: '3px solid #7C3AED' }}>
             <div className="portal-stat-top">
-              <div className="portal-stat-lbl">Escalation Stage</div>
-              <div className="portal-stat-icon psi-purple"><i className="fas fa-stairs"></i></div>
+              <div className="portal-stat-lbl">Upcoming Meetings</div>
+              <div className="portal-stat-icon psi-purple"><i className="fas fa-calendar-check"></i></div>
             </div>
-            <div className="portal-stat-val" style={{ color: '#c084fc', fontSize: '1.25rem' }}>
-              {user.escalationLevel || 'JUNIOR'}
+            <div className="portal-stat-val" style={{ color: '#7C3AED' }}>
+              {appointments.filter((a) => a.status === 'BOOKED').length} Calls
             </div>
-            <div className="stat-trend trend-up">Hierarchical Authority</div>
+            <div className="stat-trend trend-up">{user.escalationLevel || 'SPECIALIST'}</div>
           </div>
 
-          <div className="portal-stat-box">
+          <div className="portal-stat-box" style={{ borderTop: '3px solid #059669' }}>
             <div className="portal-stat-top">
-              <div className="portal-stat-lbl">SLA Compliance</div>
+              <div className="portal-stat-lbl">Completion Rate</div>
               <div className="portal-stat-icon psi-green"><i className="fas fa-shield-check"></i></div>
             </div>
-            <div className="portal-stat-val" style={{ color: '#10b981' }}>99.8%</div>
-            <div className="stat-trend trend-up">Institutional Grade</div>
+            <div className="portal-stat-val" style={{ color: '#059669' }}>
+              {tasks.length > 0 ? Math.round((tasks.filter((t) => t.status === 'COMPLETED').length / tasks.length) * 100) : 100}%
+            </div>
+            <div className="stat-trend trend-up">SLA On Track</div>
           </div>
         </div>
 

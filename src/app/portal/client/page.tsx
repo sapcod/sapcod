@@ -516,134 +516,198 @@ export default function ClientPortalPage() {
             })()}
 
             {/* 1. DASHBOARD */}
-            {activeTab === 'dashboard' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                <div
-                  style={{
-                    padding: '20px 24px',
-                    borderRadius: '16px',
-                    background: 'linear-gradient(135deg, #0B5D6B 0%, #0F172A 100%)',
-                    color: '#FFFFFF',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: '14px',
-                  }}
-                >
-                  <div>
-                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#45C4D6', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                      CLIENT WORKSPACE • LIVE SYNC
+            {activeTab === 'dashboard' && (() => {
+              const totalPaidAmt = paidInvoices.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+              const totalPendingAmt = pendingInvoices.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+              const avgProgress =
+                projects.length > 0
+                  ? Math.round(projects.reduce((s, p) => s + (Number(p.progressPct) || 0), 0) / projects.length)
+                  : 0;
+              const upcomingCalls = appointments.filter((a) => a.status === 'BOOKED').slice(0, 3);
+
+              return (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                  {/* Premium Client Hero */}
+                  <div
+                    style={{
+                      padding: '22px 26px',
+                      borderRadius: '18px',
+                      background: 'linear-gradient(135deg, #063842 0%, #0B5D6B 52%, #0F172A 100%)',
+                      color: '#FFFFFF',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '16px',
+                      boxShadow: '0 14px 32px rgba(11, 93, 107, 0.16)',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#67E8F9', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                        CLIENT WORKSPACE • LIVE SYNC
+                      </div>
+                      <h2 style={{ margin: '5px 0 6px', fontSize: '1.38rem', fontWeight: 900 }}>
+                        Welcome back, {user?.fullName || 'Client'}!
+                      </h2>
+                      <p style={{ margin: 0, fontSize: '0.83rem', color: '#E2E8F0' }}>
+                        {projects.length} Active Projects ({avgProgress}% Avg Progress) • ₹{totalPaidAmt.toLocaleString('en-IN')} Paid • ₹{totalPendingAmt.toLocaleString('en-IN')} Pending • {upcomingCalls.length} Upcoming Calls
+                      </p>
                     </div>
-                    <h2 style={{ margin: '4px 0 6px', fontSize: '1.28rem', fontWeight: 900 }}>
-                      Welcome, {user?.fullName || 'Client'}!
-                    </h2>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: '#CBD5E1' }}>
-                      {projects.length} Active Projects • {paidInvoices.length} Paid Invoices • {pendingInvoices.length} Pending • {appointments.length} Booked Calls
-                    </p>
-                  </div>
-                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                    <button type="button" onClick={() => setActiveTab('projects')} style={{ padding: '8px 14px', borderRadius: '9px', border: 'none', background: '#45C4D6', color: '#071015', fontWeight: 800, fontSize: '0.78rem', cursor: 'pointer' }}>
-                      Track Projects
-                    </button>
-                    <button type="button" onClick={() => setActiveTab('support')} style={{ padding: '8px 14px', borderRadius: '9px', border: '1px solid rgba(255,255,255,0.28)', background: 'transparent', color: '#FFFFFF', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
-                      Live Support
-                    </button>
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
-                  <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', borderTop: '3px solid #0B5D6B' }}>
-                    <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--portal-text-muted)' }}>ACTIVE PROJECTS</div>
-                    <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#0B5D6B', margin: '4px 0' }}>{projects.length}</div>
-                    <button type="button" onClick={() => setActiveTab('projects')} style={{ background: 'none', border: 'none', padding: 0, color: '#0B5D6B', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
-                      View Progress →
-                    </button>
-                  </div>
-
-                  <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', borderTop: '3px solid #E11D48' }}>
-                    <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--portal-text-muted)' }}>PENDING INVOICES</div>
-                    <div style={{ fontSize: '1.8rem', fontWeight: 800, color: pendingInvoices.length > 0 ? '#E11D48' : '#059669', margin: '4px 0' }}>
-                      {pendingInvoices.length}
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button type="button" onClick={() => setActiveTab('projects')} style={{ padding: '9px 15px', borderRadius: '10px', border: 'none', background: '#45C4D6', color: '#071015', fontWeight: 800, fontSize: '0.78rem', cursor: 'pointer' }}>
+                        Track Phases &amp; AMC
+                      </button>
+                      <button type="button" onClick={() => setActiveTab('invoices')} style={{ padding: '9px 15px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.28)', background: 'rgba(255,255,255,0.08)', color: '#FFFFFF', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
+                        Invoices &amp; Receipts
+                      </button>
+                      <button type="button" onClick={() => setActiveTab('support')} style={{ padding: '9px 15px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.28)', background: 'rgba(255,255,255,0.08)', color: '#FFFFFF', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
+                        Live Support
+                      </button>
                     </div>
-                    <button type="button" onClick={() => setActiveTab('invoices')} style={{ background: 'none', border: 'none', padding: 0, color: '#0B5D6B', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
-                      Manage Payments →
-                    </button>
                   </div>
 
-                  <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', borderTop: '3px solid #45C4D6' }}>
-                    <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--portal-text-muted)' }}>SUBMITTED QUOTES</div>
-                    <div style={{ fontSize: '1.8rem', fontWeight: 800, margin: '4px 0' }}>{quotes.length}</div>
-                    <button type="button" onClick={() => setActiveTab('quotes')} style={{ background: 'none', border: 'none', padding: 0, color: '#0B5D6B', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
-                      View Quotes →
-                    </button>
+                  {/* 4 Informational KPI Cards */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
+                    <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', borderTop: '3px solid #0B5D6B' }}>
+                      <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--portal-text-muted)', letterSpacing: '0.04em' }}>ACTIVE PROJECTS</div>
+                      <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0B5D6B', margin: '4px 0' }}>{projects.length}</div>
+                      <button type="button" onClick={() => setActiveTab('projects')} style={{ background: 'none', border: 'none', padding: 0, color: '#0B5D6B', fontWeight: 700, fontSize: '0.76rem', cursor: 'pointer' }}>
+                        {avgProgress}% Avg Completion →
+                      </button>
+                    </div>
+
+                    <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', borderTop: `3px solid ${pendingInvoices.length > 0 ? '#E11D48' : '#059669'}` }}>
+                      <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--portal-text-muted)', letterSpacing: '0.04em' }}>BILLING &amp; DUES</div>
+                      <div style={{ fontSize: '1.8rem', fontWeight: 900, color: pendingInvoices.length > 0 ? '#E11D48' : '#059669', margin: '4px 0' }}>
+                        ₹{totalPendingAmt.toLocaleString('en-IN')}
+                      </div>
+                      <button type="button" onClick={() => setActiveTab('invoices')} style={{ background: 'none', border: 'none', padding: 0, color: '#0B5D6B', fontWeight: 700, fontSize: '0.76rem', cursor: 'pointer' }}>
+                        {pendingInvoices.length} unpaid • {paidInvoices.length} paid →
+                      </button>
+                    </div>
+
+                    <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', borderTop: '3px solid #45C4D6' }}>
+                      <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--portal-text-muted)', letterSpacing: '0.04em' }}>QUOTES &amp; CALLS</div>
+                      <div style={{ fontSize: '1.8rem', fontWeight: 900, margin: '4px 0' }}>{quotes.length} / {upcomingCalls.length}</div>
+                      <button type="button" onClick={() => setActiveTab('quotes')} style={{ background: 'none', border: 'none', padding: 0, color: '#0B5D6B', fontWeight: 700, fontSize: '0.76rem', cursor: 'pointer' }}>
+                        Proposals &amp; Meetings →
+                      </button>
+                    </div>
+
+                    <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', borderTop: '3px solid #059669' }}>
+                      <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--portal-text-muted)', letterSpacing: '0.04em' }}>DIRECT SUPPORT</div>
+                      <div style={{ fontSize: '1.08rem', fontWeight: 800, color: '#059669', margin: '10px 0 6px' }}>● Live Help Desk Online</div>
+                      <button type="button" onClick={() => setActiveTab('support')} style={{ background: 'none', border: 'none', padding: 0, color: '#0B5D6B', fontWeight: 700, fontSize: '0.76rem', cursor: 'pointer' }}>
+                        Start Conversation →
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', borderTop: '3px solid #059669' }}>
-                    <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--portal-text-muted)' }}>DIRECT SUPPORT</div>
-                    <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#059669', margin: '10px 0 6px' }}>● Live Chat Ready</div>
-                    <button type="button" onClick={() => setActiveTab('support')} style={{ background: 'none', border: 'none', padding: 0, color: '#0B5D6B', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
-                      Open Support Chat →
-                    </button>
+                  {/* Pie Chart & Activity Graph */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '16px' }}>
+                    <PortalPieChart
+                      title="Invoices & Payments"
+                      subtitle="Your paid vs pending invoices"
+                      centerValue={invoices.length}
+                      centerLabel="Invoices"
+                      slices={[
+                        { label: 'Paid', value: paidInvoices.length, color: '#059669' },
+                        { label: 'Pending', value: pendingInvoices.length, color: '#45C4D6' },
+                      ]}
+                    />
+                    <PortalBarChart
+                      title="Your Workspace Summary"
+                      subtitle="Live overview of your activity"
+                      data={[
+                        { label: 'Projects', value: projects.length, color: '#0B5D6B' },
+                        { label: 'Quotes', value: quotes.length, color: '#45C4D6' },
+                        { label: 'Meetings', value: appointments.length, color: '#059669' },
+                        { label: 'Invoices', value: invoices.length, color: '#0F172A' },
+                      ]}
+                    />
                   </div>
-                </div>
 
-                {/* Pie Chart & Activity Graph */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '16px' }}>
-                  <PortalPieChart
-                    title="Invoices & Payments"
-                    subtitle="Your paid vs pending invoices"
-                    centerValue={invoices.length}
-                    centerLabel="Invoices"
-                    slices={[
-                      { label: 'Paid', value: paidInvoices.length, color: '#059669' },
-                      { label: 'Pending', value: pendingInvoices.length, color: '#45C4D6' },
-                    ]}
-                  />
-                  <PortalBarChart
-                    title="Your Workspace Summary"
-                    subtitle="Live overview of your activity"
-                    data={[
-                      { label: 'Projects', value: projects.length, color: '#0B5D6B' },
-                      { label: 'Quotes', value: quotes.length, color: '#45C4D6' },
-                      { label: 'Meetings', value: appointments.length, color: '#059669' },
-                      { label: 'Invoices', value: invoices.length, color: '#0F172A' },
-                    ]}
-                  />
-                </div>
-
-                {/* Live Project Summary */}
-                <div className="portal-card" style={{ padding: '20px', borderRadius: '14px' }}>
-                  <h3 style={{ margin: '0 0 12px', fontSize: '1.05rem', fontWeight: 800 }}>Latest Project Updates</h3>
-                  {projects.length === 0 ? (
-                    <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--portal-text-muted)' }}>
-                      No active projects started yet. Once our team approves your quote, live milestones and progress will appear right here.
-                    </p>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                      {projects.map((p) => (
-                        <div key={p.id} style={{ padding: '14px', borderRadius: '12px', border: '1px solid #E2ECEF' }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                            <strong>{p.title}</strong>
-                            <span style={{ padding: '3px 10px', borderRadius: '999px', background: '#E6F7FA', color: '#0B5D6B', fontSize: '0.74rem', fontWeight: 700 }}>
-                              {p.progressPct}% Complete
-                            </span>
-                          </div>
-                          <div style={{ height: '8px', borderRadius: '999px', background: '#E2ECEF', overflow: 'hidden', marginBottom: '8px' }}>
-                            <div style={{ width: `${p.progressPct}%`, height: '100%', background: 'linear-gradient(90deg, #0B5D6B, #45C4D6)' }} />
-                          </div>
-                          {p.clientUpdateNote && (
-                            <div style={{ fontSize: '0.82rem', color: '#059669', fontWeight: 600 }}>
-                              Latest Team Note: {p.clientUpdateNote}
+                  {/* 2-Column Live Project Updates + Billing & Meetings */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: '16px' }}>
+                    {/* Live Project Summary */}
+                    <div className="portal-card" style={{ padding: '20px', borderRadius: '16px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                        <h3 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 800 }}>Latest Project Updates</h3>
+                        <button type="button" onClick={() => setActiveTab('projects')} style={{ background: 'none', border: 'none', color: '#0B5D6B', fontWeight: 700, fontSize: '0.74rem', cursor: 'pointer' }}>
+                          All Phases →
+                        </button>
+                      </div>
+                      {projects.length === 0 ? (
+                        <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--portal-text-muted)' }}>
+                          No active projects started yet. Once our team approves your quote, live milestones and progress will appear right here.
+                        </p>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                          {projects.map((p) => (
+                            <div key={p.id} style={{ padding: '14px', borderRadius: '12px', border: '1px solid var(--portal-border, #E2ECEF)' }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '8px' }}>
+                                <strong style={{ fontSize: '0.9rem' }}>{p.title}</strong>
+                                <span style={{ padding: '3px 10px', borderRadius: '999px', background: '#E6F7FA', color: '#0B5D6B', fontSize: '0.72rem', fontWeight: 800, flexShrink: 0 }}>
+                                  {p.progressPct}% Done
+                                </span>
+                              </div>
+                              <div style={{ height: '7px', borderRadius: '999px', background: '#E2ECEF', overflow: 'hidden', marginBottom: '8px' }}>
+                                <div style={{ width: `${p.progressPct}%`, height: '100%', background: 'linear-gradient(90deg, #0B5D6B, #45C4D6)' }} />
+                              </div>
+                              {p.clientUpdateNote && (
+                                <div style={{ fontSize: '0.78rem', color: '#059669', fontWeight: 600 }}>
+                                  Latest Team Note: {p.clientUpdateNote}
+                                </div>
+                              )}
                             </div>
-                          )}
+                          ))}
                         </div>
-                      ))}
+                      )}
                     </div>
-                  )}
+
+                    {/* Pending Invoices & Upcoming Meetings */}
+                    <div className="portal-card" style={{ padding: '20px', borderRadius: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <h3 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 800 }}>Action Items &amp; Calls</h3>
+                        <button type="button" onClick={() => setActiveTab('invoices')} style={{ background: 'none', border: 'none', color: '#0B5D6B', fontWeight: 700, fontSize: '0.74rem', cursor: 'pointer' }}>
+                          Billing →
+                        </button>
+                      </div>
+                      {pendingInvoices.length === 0 && upcomingCalls.length === 0 ? (
+                        <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--portal-text-muted)' }}>
+                          All caught up! No pending invoices or scheduled calls right now.
+                        </p>
+                      ) : (
+                        <div style={{ display: 'grid', gap: '8px' }}>
+                          {pendingInvoices.slice(0, 3).map((inv) => (
+                            <div key={inv.id} style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #FECDD3', background: '#FFF1F2', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                              <div>
+                                <div style={{ fontWeight: 800, fontSize: '0.84rem', color: '#9F1239' }}>#{inv.invoiceRef} • ₹{Number(inv.amount || 0).toLocaleString('en-IN')}</div>
+                                <div style={{ fontSize: '0.72rem', color: '#BE123C' }}>{inv.description}</div>
+                              </div>
+                              <Link href={`/checkout?invoiceRef=${encodeURIComponent(inv.invoiceRef)}`} style={{ padding: '6px 11px', borderRadius: '8px', background: '#E11D48', color: '#FFFFFF', fontWeight: 800, fontSize: '0.72rem', textDecoration: 'none', flexShrink: 0 }}>
+                                Pay Now
+                              </Link>
+                            </div>
+                          ))}
+                          {upcomingCalls.map((m) => (
+                            <div key={m.id} style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--portal-border, #E2E8F0)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                              <div>
+                                <div style={{ fontWeight: 800, fontSize: '0.84rem' }}>{m.serviceInterest || 'Strategy Call'}</div>
+                                <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>{m.scheduledDate} • {m.clientTimeSlot}</div>
+                              </div>
+                              <span style={{ padding: '3px 8px', borderRadius: '999px', background: '#ECFDF5', color: '#059669', fontSize: '0.68rem', fontWeight: 800 }}>
+                                BOOKED
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* 2. MY PROJECTS (8-PHASE LIFECYCLE + AMC) */}
             {activeTab === 'projects' && (
