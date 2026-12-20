@@ -138,7 +138,7 @@ export default function PromoBannerManager() {
     bulletList: 'Instant Client Portal Access\nDirect Senior Architect Support\nTransparent Milestone Billing',
     ctaText: 'Claim Offer & Buy Now',
     ctaLink: '/checkout',
-    bannerImage: '',
+    bannerImage: '/assets/promo-launch-offer.webp',
     isActive: true,
   });
   const [allPopups, setAllPopups] = useState<any[]>([]);
@@ -173,11 +173,22 @@ export default function PromoBannerManager() {
 
   const handleImageUpload = async (file?: File) => {
     if (!file) return;
-    const optimized = await optimizeImageFileToWebp(file, { maxWidth: 1400, quality: 0.84 });
-    if (optimized) {
-      setForm((f) => ({ ...f, bannerImage: optimized }));
-      setNotice('Image automatically compressed to lightweight WebP!');
-      setTimeout(() => setNotice(''), 3500);
+    try {
+      const optimized = await optimizeImageFileToWebp(file, { maxWidth: 1200, quality: 0.8 });
+      if (optimized) {
+        setForm((f) => ({ ...f, bannerImage: optimized }));
+        setNotice('Image loaded & optimized! Click "Save & Publish Banner" to apply.');
+        setTimeout(() => setNotice(''), 4000);
+      }
+    } catch {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setForm((f) => ({ ...f, bannerImage: reader.result as string }));
+          setNotice('Image loaded! Click "Save & Publish Banner" to apply.');
+        }
+      };
+      reader.readAsDataURL(file);
     }
   };
 
@@ -511,9 +522,18 @@ export default function PromoBannerManager() {
               <input type="file" accept="image/png,image/jpeg,image/webp" style={{ display: 'none' }} onChange={(e) => handleImageUpload(e.target.files?.[0])} />
             </label>
             {form.bannerImage && (
-              <button type="button" onClick={() => setForm({ ...form, bannerImage: '' })} style={{ marginTop: '6px', background: 'none', border: 'none', color: '#E11D48', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}>
-                Remove Image
-              </button>
+              <div style={{ marginTop: '10px', display: 'grid', gap: '6px' }}>
+                <div style={{ width: '100%', background: '#FFFFFF', borderRadius: '8px', border: '1px solid #E2ECEF', padding: '4px', boxSizing: 'border-box' }}>
+                  <img
+                    src={form.bannerImage}
+                    alt="Uploaded promo preview"
+                    style={{ width: '100%', height: 'auto', maxHeight: '180px', objectFit: 'contain', display: 'block', borderRadius: '6px' }}
+                  />
+                </div>
+                <button type="button" onClick={() => setForm({ ...form, bannerImage: '' })} style={{ justifySelf: 'start', background: 'none', border: 'none', color: '#E11D48', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}>
+                  Remove Image
+                </button>
+              </div>
             )}
           </div>
 
@@ -535,8 +555,12 @@ export default function PromoBannerManager() {
 
           <div style={{ background: '#FFFFFF', border: '1.5px solid #45C4D6', borderRadius: '18px', overflow: 'hidden', boxShadow: '0 20px 44px -16px rgba(11, 93, 107, 0.25)' }}>
             {form.bannerImage ? (
-              <div style={{ width: '100%', aspectRatio: '16 / 9', background: '#F4FAFB', overflow: 'hidden' }}>
-                <img src={form.bannerImage} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              <div style={{ width: '100%', background: '#F4FAFB', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <img
+                  src={form.bannerImage}
+                  alt="Preview"
+                  style={{ width: '100%', height: 'auto', maxHeight: '360px', objectFit: 'contain', display: 'block' }}
+                />
               </div>
             ) : (
               <div style={{ width: '100%', height: '120px', background: 'linear-gradient(135deg, #E6F7FA 0%, #F4FAFB 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0B5D6B', fontSize: '0.78rem', fontWeight: 700 }}>

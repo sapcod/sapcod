@@ -170,11 +170,11 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
         </button>
 
         {popup.bannerImage && (
-          <div style={{ width: '100%', aspectRatio: '16 / 9', background: '#F4FAFB', overflow: 'hidden' }}>
+          <div style={{ width: '100%', background: '#F4FAFB', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <img
               src={popup.bannerImage}
               alt={popup.title}
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              style={{ width: '100%', height: 'auto', maxHeight: '420px', objectFit: 'contain', display: 'block' }}
             />
           </div>
         )}

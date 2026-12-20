@@ -120,7 +120,24 @@ async function purgeAllDummyData() {
   const workflowExecutions = await prisma.workflowExecution.deleteMany({});
   console.log(`✓ Deleted ${workflowExecutions.count} WorkflowExecutions`);
 
-  // 13. Delete dummy client users (keep admins & staff)
+  // 13. Delete dummy PromoPopups, NewsletterSubscribers & Partners
+  try {
+    const popups = await prisma.promoPopup.deleteMany({});
+    console.log(`✓ Deleted ${popups.count} PromoPopups`);
+  } catch {}
+  try {
+    const subs = await prisma.newsletterSubscriber.deleteMany({});
+    console.log(`✓ Deleted ${subs.count} NewsletterSubscribers`);
+  } catch {}
+  try {
+    await prisma.partnerEvent.deleteMany({});
+    await prisma.partnerPayout.deleteMany({});
+    await prisma.partnerPromoMaterial.deleteMany({});
+    const partners = await prisma.partner.deleteMany({});
+    console.log(`✓ Deleted ${partners.count} Partners`);
+  } catch {}
+
+  // 14. Delete dummy client users (keep admins & staff)
   const dummyClients = await prisma.user.findMany({
     where: { role: 'CLIENT' },
     select: { id: true, email: true },

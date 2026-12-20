@@ -1440,7 +1440,7 @@ export default function ManagerPortalPage() {
 
                 {newPopup.bannerImage && (
                   <div style={{ marginTop: '10px', borderRadius: '8px', overflow: 'hidden', maxHeight: '110px' }}>
-                    <img src={newPopup.bannerImage} alt="Banner" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={newPopup.bannerImage} alt="Banner" style={{ width: '100%', height: 'auto', maxHeight: '260px', objectFit: 'contain', display: 'block' }} />
                   </div>
                 )}
 

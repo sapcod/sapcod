@@ -1,9 +1,1 @@
-{
-  "permissionsByUserId": {
-    "9020d1ca-cce0-4fc6-8c47-e6ee40f4f410": [
-      "leads",
-      "chat"
-    ]
-  },
-  "leadAssignments": {}
-}
+{}
