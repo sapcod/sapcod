@@ -269,7 +269,7 @@ export default function ClientProjectsPhasesAndAmc({
             {
               icon: Lock,
               title: '1. Technical Maintenance & Security',
-              sub: 'टेक्निकल मेंटेनेंस और सुरक्षा',
+              sub: 'Security & Uptime',
               items: [
                 'Regular framework, plugin & server updates',
                 'Malware protection, SSL & security patches',
@@ -279,7 +279,7 @@ export default function ClientProjectsPhasesAndAmc({
             {
               icon: HardDrive,
               title: '2. Backup & Data Management',
-              sub: 'बैकअप और डेटा मैनेजमेंट',
+              sub: 'Cloud Backups',
               items: [
                 'Automated Daily or Weekly encrypted cloud backups',
                 'Instant disaster recovery in case of failure',
@@ -289,7 +289,7 @@ export default function ClientProjectsPhasesAndAmc({
             {
               icon: Wrench,
               title: '3. Minor Changes & Content Updates',
-              sub: 'माइनर बदलाव और कंटेंट अपडेट्स',
+              sub: 'Monthly Updates',
               items: [
                 '2 to 10+ dedicated engineering hours/month',
                 'Fast text, image, banner & small form updates',

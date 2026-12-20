@@ -12,6 +12,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { TeamMemberLite } from './BookedMeetingsManager';
+import { cleanReadableNote } from '@/lib/note-utils';
 
 interface InquiryMeta {
   assignedToId?: string;
@@ -34,14 +35,14 @@ function parseInquiryMeta(adminNotes?: string | null): InquiryMeta {
         assignedToName: parsed.assignedToName || '',
         dealValue: typeof parsed.dealValue === 'number' ? parsed.dealValue : Number(parsed.dealValue) || 0,
         followUpDate: parsed.followUpDate || '',
-        notes: parsed.notes || '',
+        notes: cleanReadableNote(parsed.notes),
         lastUpdatedAt: parsed.lastUpdatedAt,
         lastUpdatedBy: parsed.lastUpdatedBy,
         history: Array.isArray(parsed.history) ? parsed.history : [],
       };
     }
   } catch {
-    return { notes: adminNotes, history: [] };
+    return { notes: cleanReadableNote(adminNotes), history: [] };
   }
   return { history: [] };
 }
@@ -391,8 +392,34 @@ export default function ContactInquiriesManager({
                   </p>
 
                   {inq.meta.notes && !isExpanded && (
-                    <div style={{ fontSize: '0.76rem', color: 'var(--portal-text-muted)', paddingLeft: '10px', borderLeft: '3px solid #45C4D6' }}>
-                      <strong>Latest Note:</strong> {inq.meta.notes}
+                    <div
+                      style={{
+                        fontSize: '0.78rem',
+                        color: 'var(--portal-text)',
+                        background: 'var(--portal-bg, #F8FAFC)',
+                        padding: '8px 12px',
+                        borderRadius: '10px',
+                        border: '1px solid var(--portal-border, #E2E8F0)',
+                        borderLeft: '3px solid #0B5D6B',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '3px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#0B5D6B' }}>
+                          Latest Note
+                        </span>
+                        {(inq.meta.lastUpdatedBy || inq.meta.lastUpdatedAt) && (
+                          <span style={{ fontSize: '0.68rem', color: 'var(--portal-text-muted)' }}>
+                            {inq.meta.lastUpdatedBy ? `By ${inq.meta.lastUpdatedBy}` : ''}
+                            {inq.meta.lastUpdatedAt ? ` • ${new Date(inq.meta.lastUpdatedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}` : ''}
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ color: 'var(--portal-text-muted)', lineHeight: 1.45 }}>
+                        {inq.meta.notes.length > 220 ? `${inq.meta.notes.slice(0, 220)}...` : inq.meta.notes}
+                      </div>
                     </div>
                   )}
 

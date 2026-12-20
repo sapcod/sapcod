@@ -86,6 +86,7 @@
   background-color: #FFFFFF !important;
   border-color: #E2ECEF !important;
   color: #0F172A !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.035);
 }
 
 [data-theme="light"] .portal-table td {
@@ -97,14 +98,16 @@
 }
 
 [data-theme="light"] .portal-nav-btn:hover {
-  color: #0f172a;
-  background: #f1f5f9;
+  color: #0B5D6B;
+  background: #F0FAFC;
+  border-color: #C5ECF2;
 }
 
 [data-theme="light"] .portal-nav-btn.active {
-  color: #0066ff;
-  background: rgba(0, 102, 255, 0.08);
-  border-color: rgba(0, 102, 255, 0.3);
+  color: #0B5D6B;
+  background: linear-gradient(135deg, rgba(11, 93, 107, 0.11), rgba(69, 196, 214, 0.12));
+  border-color: rgba(11, 93, 107, 0.28);
+  box-shadow: 0 2px 8px rgba(11, 93, 107, 0.08);
 }
 
 [data-theme="light"] code {
@@ -285,15 +288,15 @@
 
 .portal-nav-btn.active {
   color: #fff;
-  background: rgba(0, 102, 255, 0.12);
-  border-color: rgba(0, 102, 255, 0.35);
-  font-weight: 600;
+  background: linear-gradient(135deg, rgba(11, 93, 107, 0.35), rgba(69, 196, 214, 0.18));
+  border-color: rgba(69, 196, 214, 0.4);
+  font-weight: 700;
 }
 
 [data-theme="light"] .portal-nav-btn.active {
-  color: #0066ff;
-  background: rgba(0, 102, 255, 0.08);
-  border-color: rgba(0, 102, 255, 0.3);
+  color: #0B5D6B;
+  background: linear-gradient(135deg, rgba(11, 93, 107, 0.11), rgba(69, 196, 214, 0.12));
+  border-color: rgba(11, 93, 107, 0.28);
 }
 
 .portal-nav-btn i {
@@ -369,15 +372,16 @@
   font-family: var(--portal-font-mono);
 }
 
-/* Clean Cards (No blur overload, crisp hairline border) */
+/* Clean Elevated Cards */
 .portal-card {
   background: var(--portal-surface);
   border: 1px solid var(--portal-border);
-  border-radius: var(--portal-radius-lg);
+  border-radius: 16px;
   padding: 20px;
   margin-bottom: 20px;
   box-sizing: border-box;
-  transition: border-color var(--portal-transition);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+  transition: border-color var(--portal-transition), box-shadow var(--portal-transition), transform var(--portal-transition);
 }
 
 .portal-card:hover {
@@ -429,17 +433,19 @@
 .portal-stat-box {
   background: var(--portal-surface);
   border: 1px solid var(--portal-border);
-  border-radius: var(--portal-radius);
-  padding: 16px;
+  border-radius: 14px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
-  transition: border-color var(--portal-transition);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  transition: border-color var(--portal-transition), transform var(--portal-transition);
 }
 
 .portal-stat-box:hover {
   border-color: var(--portal-border-hover);
+  transform: translateY(-2px);
 }
 
 .portal-stat-top {

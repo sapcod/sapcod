@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 import InPanelMeetingModal from '@/components/portal/InPanelMeetingModal';
+import { cleanReadableNote } from '@/lib/note-utils';
 
 export interface TeamMemberLite {
   id: string;
@@ -772,15 +773,35 @@ export default function BookedMeetingsManager({
                       {a.meta.notes && !isExpanded && (
                         <div
                           style={{
-                            fontSize: '0.76rem',
-                            color: 'var(--portal-text-muted)',
+                            fontSize: '0.78rem',
+                            color: 'var(--portal-text)',
                             background: 'var(--portal-bg, #F8FAFC)',
-                            padding: '6px 10px',
-                            borderRadius: '8px',
-                            borderLeft: '3px solid #45C4D6',
+                            padding: '8px 12px',
+                            borderRadius: '10px',
+                            border: '1px solid var(--portal-border, #E2E8F0)',
+                            borderLeft: '3px solid #0B5D6B',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '3px',
                           }}
                         >
-                          <strong>Latest Note:</strong> {a.meta.notes}
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#0B5D6B' }}>
+                              Latest Note
+                            </span>
+                            {(a.meta.lastUpdatedBy || a.meta.lastUpdatedAt) && (
+                              <span style={{ fontSize: '0.68rem', color: 'var(--portal-text-muted)' }}>
+                                {a.meta.lastUpdatedBy ? `By ${a.meta.lastUpdatedBy}` : ''}
+                                {a.meta.lastUpdatedAt ? ` • ${new Date(a.meta.lastUpdatedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}` : ''}
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ color: 'var(--portal-text-muted)', lineHeight: 1.45 }}>
+                            {(() => {
+                              const clean = cleanReadableNote(a.meta.notes);
+                              return clean.length > 220 ? `${clean.slice(0, 220)}...` : clean;
+                            })()}
+                          </div>
                         </div>
                       )}
                     </div>

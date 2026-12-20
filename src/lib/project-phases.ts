@@ -69,7 +69,7 @@ export const EIGHT_PROJECT_PHASES: ProjectPhaseDef[] = [
     phaseNumber: 1,
     key: 'planning_analysis',
     title: 'Phase 1: Planning & Requirement Analysis',
-    localTitle: 'प्लानिंग और रिक्वायरमेंट एनालिसिस',
+    localTitle: 'Scope & Blueprint',
     description:
       'Project objective, target audience, budget boundaries, and complete feature specification lock.',
     deliverables: ['Scope Blueprint', 'Feature Matrix', 'Budget & Timeline Sign-off'],
@@ -78,7 +78,7 @@ export const EIGHT_PROJECT_PHASES: ProjectPhaseDef[] = [
     phaseNumber: 2,
     key: 'feasibility_study',
     title: 'Phase 2: Feasibility Study',
-    localTitle: 'फिजिबिलिटी स्टडी',
+    localTitle: 'ROI & Tech Check',
     description:
       'Technical architecture, financial ROI, third-party APIs, and legal/regulatory compliance validation.',
     deliverables: ['Tech Stack Selection', 'API & Compliance Check', 'Risk Assessment'],
@@ -87,7 +87,7 @@ export const EIGHT_PROJECT_PHASES: ProjectPhaseDef[] = [
     phaseNumber: 3,
     key: 'system_design_ui',
     title: 'Phase 3: System Design & UI/UX',
-    localTitle: 'सिस्टम डिज़ाइन और UI/UX',
+    localTitle: 'UI/UX & Schema',
     description:
       'Interactive wireframes, high-converting UI/UX screens, database schema, and cloud system architecture.',
     deliverables: ['UI/UX Screens', 'Database Schema', 'API Contracts'],
@@ -96,7 +96,7 @@ export const EIGHT_PROJECT_PHASES: ProjectPhaseDef[] = [
     phaseNumber: 4,
     key: 'development_coding',
     title: 'Phase 4: Development & Coding',
-    localTitle: 'कोडिंग और इम्प्लीमेंटेशन',
+    localTitle: 'Full-Stack Build',
     description:
       'Core full-stack engineering in Next.js, React, Node/Python, payment gateways, and AI workflows.',
     deliverables: ['Frontend & Backend Modules', 'Payment & CRM Wiring', 'Admin/Client Portals'],
@@ -105,7 +105,7 @@ export const EIGHT_PROJECT_PHASES: ProjectPhaseDef[] = [
     phaseNumber: 5,
     key: 'testing_qa',
     title: 'Phase 5: Testing & Quality Assurance (QA)',
-    localTitle: 'टेस्टिंग और क्वालिटी एश्योरेंस',
+    localTitle: 'QA & Security',
     description:
       'End-to-end functional testing, security hardening, mobile responsiveness, and bug resolution.',
     deliverables: ['QA Test Pass', 'Security & Speed Audit', 'Staging UAT Sign-off'],
@@ -114,7 +114,7 @@ export const EIGHT_PROJECT_PHASES: ProjectPhaseDef[] = [
     phaseNumber: 6,
     key: 'deployment_launch',
     title: 'Phase 6: Deployment & Go-Live Launch',
-    localTitle: 'डिप्लॉयमेंट और लॉन्च',
+    localTitle: 'Cloud Go-Live',
     description:
       'Production cloud/VPS deployment, domain & SSL setup, live payment verification, and launch.',
     deliverables: ['Production Live URL', 'SSL & Domain Live', 'Source Code Handover'],
@@ -123,7 +123,7 @@ export const EIGHT_PROJECT_PHASES: ProjectPhaseDef[] = [
     phaseNumber: 7,
     key: 'maintenance_warranty',
     title: 'Phase 7: Maintenance & Updates (Free Warranty)',
-    localTitle: 'मेंटेनेंस और अपडेट्स (फ्री वारंटी)',
+    localTitle: 'Free Warranty',
     description:
       'Post-launch bug fixes, security patches, feedback enhancements, and stability monitoring during warranty.',
     deliverables: ['Security Patches', 'Feedback Tweaks', 'Performance Monitoring'],
@@ -132,7 +132,7 @@ export const EIGHT_PROJECT_PHASES: ProjectPhaseDef[] = [
     phaseNumber: 8,
     key: 'paid_amc',
     title: 'Phase 8: Paid AMC Contract Phase',
-    localTitle: 'पेड AMC कॉन्ट्रैक्ट फेज़',
+    localTitle: 'Paid AMC Care',
     description:
       'Ongoing Annual Maintenance Contract covering 24/7 uptime, cloud backups, security updates, and minor edits.',
     deliverables: ['Security & Uptime SLA', 'Automated Cloud Backups', 'Monthly Change Hours'],
@@ -143,7 +143,7 @@ export const AMC_BENEFIT_CATEGORIES = [
   {
     id: 'security_updates',
     title: '1. Technical Maintenance & Security',
-    localTitle: 'टेक्निकल मेंटेनेंस और सुरक्षा',
+    localTitle: 'Security & Uptime',
     points: [
       'Regular updates for frameworks, plugins, dependencies, and cloud server packages',
       'Malware protection, SSL renewal checks, and critical security patches',
@@ -153,7 +153,7 @@ export const AMC_BENEFIT_CATEGORIES = [
   {
     id: 'backup_recovery',
     title: '2. Backup & Data Management',
-    localTitle: 'बैकअप और डेटा मैनेजमेंट',
+    localTitle: 'Cloud Backups',
     points: [
       'Automated Daily or Weekly encrypted cloud database & media backups',
       'Instant point-in-time disaster recovery in case of hardware or accidental failure',
@@ -163,7 +163,7 @@ export const AMC_BENEFIT_CATEGORIES = [
   {
     id: 'minor_changes',
     title: '3. Minor Changes & Content Updates',
-    localTitle: 'माइनर बदलाव और कंटेंट अपडेट्स',
+    localTitle: 'Monthly Updates',
     points: [
       'Dedicated monthly engineering hours (2 to 10+ hrs/month based on plan)',
       'Fast updates for copy, images, promotional banners, pricing, or small forms',
