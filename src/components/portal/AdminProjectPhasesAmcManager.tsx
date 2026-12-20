@@ -2,13 +2,17 @@
 
 import React, { useEffect, useState } from 'react';
 import {
+  Calendar,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Layers,
+  MessageSquare,
   Plus,
   ShieldCheck,
-  Sparkles,
   Trash2,
+  X,
 } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 import type {
@@ -36,9 +40,9 @@ interface ProjectRow {
 }
 
 function fmtDateTime(iso: string | null): string {
-  if (!iso) return '—';
+  if (!iso) return 'Not set';
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
+  if (Number.isNaN(d.getTime())) return 'Not set';
   return d.toLocaleString('en-IN', {
     day: '2-digit',
     month: 'short',
@@ -58,13 +62,14 @@ export default function AdminProjectPhasesAmcManager({
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [plans, setPlans] = useState<AmcPlan[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
+  const [expandedPhase, setExpandedPhase] = useState<number | null>(null);
+  const [showNewPlanForm, setShowNewPlanForm] = useState(false);
   const [loading, setLoading] = useState(true);
   const [savingKey, setSavingKey] = useState<string>('');
   const [notice, setNotice] = useState('');
   const [phaseNotes, setPhaseNotes] = useState<Record<string, string>>({});
   const [warrantyInput, setWarrantyInput] = useState('');
 
-  // New AMC plan form
   const [newPlan, setNewPlan] = useState({
     name: '',
     billingModel: 'TIERED' as AmcBillingModel,
@@ -122,6 +127,8 @@ export default function AdminProjectPhasesAmcManager({
     } else {
       setWarrantyInput('');
     }
+    const inProg = activeProject?.lifecycle?.phases?.find((ph) => ph.status === 'IN_PROGRESS');
+    setExpandedPhase(inProg ? inProg.phaseNumber : null);
   }, [activeProject?.id]);
 
   const handleUpdatePhase = async (
@@ -147,7 +154,7 @@ export default function AdminProjectPhasesAmcManager({
     );
     setSavingKey('');
     if (res.ok && res.data?.success) {
-      flash(`Phase ${phaseNumber} updated with automatic timestamp & synced to Client Portal!`);
+      flash(`Phase ${phaseNumber} updated & synced to Client Portal.`);
       await loadData();
       onRefreshParent?.();
     } else {
@@ -168,7 +175,7 @@ export default function AdminProjectPhasesAmcManager({
     });
     setSavingKey('');
     if (res.ok && res.data?.success) {
-      flash('Project Warranty / AMC Contract updated!');
+      flash('Warranty & AMC settings updated.');
       await loadData();
       onRefreshParent?.();
     }
@@ -180,15 +187,13 @@ export default function AdminProjectPhasesAmcManager({
     const res = await fetchJsonSafe<{ success?: boolean; plans?: AmcPlan[] }>('/api/portal/amc', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'create_plan',
-        ...newPlan,
-      }),
+      body: JSON.stringify({ action: 'create_plan', ...newPlan }),
     });
     setSavingKey('');
     if (res.ok && res.data?.success) {
-      flash('New AMC Plan published to Client Portal!');
+      flash('New AMC Plan published to Client Portal.');
       setNewPlan({ ...newPlan, name: '', summary: '' });
+      setShowNewPlanForm(false);
       if (res.data.plans) setPlans(res.data.plans);
     }
   };
@@ -216,327 +221,542 @@ export default function AdminProjectPhasesAmcManager({
     }
   };
 
+  const phases = activeProject?.lifecycle?.phases || [];
+  const completedCount = phases.filter((ph) => ph.status === 'COMPLETED').length;
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
       {notice && (
-        <div style={{ padding: '10px 14px', borderRadius: '10px', background: '#ECFDF5', color: '#059669', fontWeight: 700, fontSize: '0.84rem' }}>
-          {notice}
+        <div
+          style={{
+            padding: '11px 16px',
+            borderRadius: '12px',
+            background: '#ECFDF5',
+            border: '1px solid #A7F3D0',
+            color: '#047857',
+            fontWeight: 700,
+            fontSize: '0.84rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <CheckCircle2 size={16} /> {notice}
         </div>
       )}
 
-      {/* Sub-tab Switcher */}
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+      {/* Clean Segmented Switcher */}
+      <div
+        style={{
+          display: 'inline-flex',
+          alignSelf: 'flex-start',
+          padding: '4px',
+          borderRadius: '12px',
+          background: 'var(--portal-card)',
+          border: '1px solid var(--portal-border, #E2E8F0)',
+          gap: '4px',
+        }}
+      >
         <button
           type="button"
           onClick={() => setSubTab('phases')}
           style={{
-            padding: '9px 16px',
-            borderRadius: '10px',
+            padding: '8px 16px',
+            borderRadius: '9px',
             border: 'none',
-            background: subTab === 'phases' ? '#0B5D6B' : 'var(--portal-card)',
-            color: subTab === 'phases' ? '#FFFFFF' : 'var(--portal-text)',
+            background: subTab === 'phases' ? '#0B5D6B' : 'transparent',
+            color: subTab === 'phases' ? '#FFFFFF' : 'var(--portal-text-muted)',
             fontWeight: 800,
-            fontSize: '0.84rem',
+            fontSize: '0.82rem',
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
           }}
         >
-          <Layers size={15} /> 8-Phase Project Lifecycle ({projects.length})
+          <Layers size={15} /> Project Phases ({projects.length})
         </button>
         <button
           type="button"
           onClick={() => setSubTab('amc-plans')}
           style={{
-            padding: '9px 16px',
-            borderRadius: '10px',
+            padding: '8px 16px',
+            borderRadius: '9px',
             border: 'none',
-            background: subTab === 'amc-plans' ? '#0B5D6B' : 'var(--portal-card)',
-            color: subTab === 'amc-plans' ? '#FFFFFF' : 'var(--portal-text)',
+            background: subTab === 'amc-plans' ? '#0B5D6B' : 'transparent',
+            color: subTab === 'amc-plans' ? '#FFFFFF' : 'var(--portal-text-muted)',
             fontWeight: 800,
-            fontSize: '0.84rem',
+            fontSize: '0.82rem',
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
           }}
         >
-          <ShieldCheck size={15} /> AMC Plans &amp; Pricing Models ({plans.length})
+          <ShieldCheck size={15} /> AMC Plans ({plans.length})
         </button>
       </div>
 
       {loading ? (
-        <div className="portal-card" style={{ padding: '24px', borderRadius: '14px' }}>
-          Loading 8-Phase projects &amp; AMC plans...
+        <div className="portal-card" style={{ padding: '28px', borderRadius: '16px', textAlign: 'center', color: 'var(--portal-text-muted)' }}>
+          Loading projects &amp; AMC plans...
         </div>
       ) : subTab === 'phases' ? (
-        <div style={{ display: 'grid', gap: '16px' }}>
-          {/* Project Picker */}
-          <div className="portal-card" style={{ padding: '16px', borderRadius: '14px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-              <strong style={{ fontSize: '0.9rem' }}>Select Client Project:</strong>
-              <select
-                value={activeProject?.id || ''}
-                onChange={(e) => setSelectedProjectId(e.target.value)}
-                style={{ padding: '9px 12px', borderRadius: '10px', border: '1px solid #CBD5E1', minWidth: '280px', fontWeight: 700 }}
-              >
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.projectCode} — {p.title} ({p.clientUser?.fullName || 'Client'})
-                  </option>
-                ))}
-              </select>
-            </div>
-            {activeProject && (
-              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0B5D6B' }}>
-                Overall Progress: {activeProject.progressPct}% • AMC Status: {activeProject.lifecycle?.amc?.status || 'INACTIVE'}
-              </div>
-            )}
+        !activeProject ? (
+          <div
+            className="portal-card"
+            style={{
+              padding: '36px 24px',
+              borderRadius: '16px',
+              textAlign: 'center',
+              display: 'grid',
+              gap: '8px',
+              justifyItems: 'center',
+            }}
+          >
+            <Layers size={28} color="#0B5D6B" />
+            <strong style={{ fontSize: '1rem' }}>No Active Projects Yet</strong>
+            <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--portal-text-muted)', maxWidth: '420px' }}>
+              When a client completes checkout or you create a project, its delivery phases and AMC controls will appear here.
+            </p>
           </div>
-
-          {!activeProject ? (
-            <div className="portal-card" style={{ padding: '24px', borderRadius: '14px' }}>
-              No client projects found yet.
-            </div>
-          ) : (
-            <>
-              {/* Warranty & AMC Quick Control */}
-              <div className="portal-card" style={{ padding: '16px', borderRadius: '14px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div>
-                  <strong style={{ fontSize: '0.92rem' }}>Warranty &amp; Phase 8 (Paid AMC) Controls</strong>
-                  <div style={{ fontSize: '0.76rem', color: 'var(--portal-text-muted)' }}>
-                    Active AMC: {activeProject.lifecycle?.amc?.planName || 'None'} • Hours Used: {activeProject.lifecycle?.amc?.hoursUsed || 0} / {activeProject.lifecycle?.amc?.hoursIncluded || 0} hrs/mo
-                  </div>
+        ) : (
+          <div style={{ display: 'grid', gap: '16px' }}>
+            {/* Premium Project Summary & Stepper */}
+            <div
+              className="portal-card"
+              style={{
+                padding: '20px',
+                borderRadius: '16px',
+                display: 'grid',
+                gap: '16px',
+                background: 'linear-gradient(135deg, rgba(11,93,107,0.05) 0%, rgba(255,255,255,0) 65%)',
+              }}
+            >
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                  <select
+                    value={activeProject.id}
+                    onChange={(e) => setSelectedProjectId(e.target.value)}
+                    style={{
+                      padding: '10px 14px',
+                      borderRadius: '10px',
+                      border: '1px solid #CBD5E1',
+                      minWidth: '280px',
+                      fontWeight: 700,
+                      fontSize: '0.88rem',
+                      background: 'var(--portal-card)',
+                    }}
+                  >
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.projectCode} — {p.title} ({p.clientUser?.fullName || 'Client'})
+                      </option>
+                    ))}
+                  </select>
+                  <span
+                    style={{
+                      padding: '5px 11px',
+                      borderRadius: '999px',
+                      fontSize: '0.74rem',
+                      fontWeight: 800,
+                      background: '#E6F7FA',
+                      color: '#0B5D6B',
+                    }}
+                  >
+                    {completedCount}/8 Done • {activeProject.progressPct}%
+                  </span>
                 </div>
+
+                {/* Compact Warranty & AMC Control */}
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                  <input
-                    type="date"
-                    value={warrantyInput}
-                    onChange={(e) => setWarrantyInput(e.target.value)}
-                    style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }}
-                  />
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.76rem', fontWeight: 700, color: 'var(--portal-text-muted)' }}>
+                    <Calendar size={14} color="#0B5D6B" /> Warranty:
+                    <input
+                      type="date"
+                      value={warrantyInput}
+                      onChange={(e) => setWarrantyInput(e.target.value)}
+                      style={{ padding: '6px 9px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.78rem' }}
+                    />
+                  </label>
                   <button
                     type="button"
+                    disabled={savingKey === 'amc-override'}
                     onClick={() =>
                       handleUpdateWarrantyOrAmc({
                         warrantyEndsAt: warrantyInput ? new Date(warrantyInput).toISOString() : null,
                       })
                     }
-                    style={{ padding: '8px 12px', borderRadius: '8px', border: 'none', background: '#0B5D6B', color: '#FFFFFF', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}
+                    style={{ padding: '7px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#FFFFFF', color: '#0F172A', fontWeight: 700, fontSize: '0.76rem', cursor: 'pointer' }}
                   >
-                    Save Warranty End Date
+                    Save Date
                   </button>
                   <button
                     type="button"
+                    disabled={savingKey === 'amc-override'}
                     onClick={() =>
                       handleUpdateWarrantyOrAmc({
                         status: activeProject.lifecycle?.amc?.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE',
                         startDate: new Date().toISOString(),
                         endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
-                        planName: activeProject.lifecycle?.amc?.planName || 'Admin Activated AMC',
+                        planName: activeProject.lifecycle?.amc?.planName || 'Annual Care Plan',
                       })
                     }
-                    style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #059669', background: '#ECFDF5', color: '#059669', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}
+                    style={{
+                      padding: '7px 12px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      background: activeProject.lifecycle?.amc?.status === 'ACTIVE' ? '#059669' : '#0B5D6B',
+                      color: '#FFFFFF',
+                      fontWeight: 700,
+                      fontSize: '0.76rem',
+                      cursor: 'pointer',
+                    }}
                   >
-                    {activeProject.lifecycle?.amc?.status === 'ACTIVE' ? 'Deactivate AMC' : 'Activate Paid AMC'}
+                    {activeProject.lifecycle?.amc?.status === 'ACTIVE' ? 'AMC: Active (Click to Pause)' : 'Activate AMC'}
                   </button>
                 </div>
               </div>
 
-              {/* 8 Phases List */}
-              <div style={{ display: 'grid', gap: '12px' }}>
-                {(activeProject.lifecycle?.phases || []).map((ph) => {
-                  const key = `${activeProject.id}:${ph.phaseNumber}`;
-                  const isCompleted = ph.status === 'COMPLETED';
-                  const isInProgress = ph.status === 'IN_PROGRESS';
-
+              {/* Visual 8-Step Progress Bar */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, minmax(0, 1fr))', gap: '6px' }}>
+                {phases.map((ph) => {
+                  const done = ph.status === 'COMPLETED';
+                  const active = ph.status === 'IN_PROGRESS';
                   return (
-                    <div
+                    <button
                       key={ph.phaseNumber}
-                      className="portal-card"
+                      type="button"
+                      onClick={() => setExpandedPhase(ph.phaseNumber)}
+                      title={`${ph.phaseNumber}. ${ph.title} (${ph.status})`}
                       style={{
-                        padding: '16px 18px',
-                        borderRadius: '14px',
-                        borderLeft: `4px solid ${isCompleted ? '#059669' : isInProgress ? '#0B5D6B' : '#CBD5E1'}`,
+                        padding: '8px 6px',
+                        borderRadius: '10px',
+                        border: expandedPhase === ph.phaseNumber ? '1.5px solid #0B5D6B' : '1px solid transparent',
+                        background: done ? '#ECFDF5' : active ? '#E6F7FA' : 'rgba(148,163,184,0.12)',
+                        cursor: 'pointer',
                         display: 'grid',
-                        gap: '10px',
+                        gap: '4px',
+                        textAlign: 'left',
                       }}
                     >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px' }}>
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                            <span
-                              style={{
-                                padding: '3px 9px',
-                                borderRadius: '999px',
-                                fontSize: '0.7rem',
-                                fontWeight: 800,
-                                background: isCompleted ? '#ECFDF5' : isInProgress ? '#E6F7FA' : '#F1F5F9',
-                                color: isCompleted ? '#059669' : isInProgress ? '#0B5D6B' : '#64748B',
-                              }}
-                            >
-                              {ph.status}
-                            </span>
-                            <strong style={{ fontSize: '0.96rem' }}>{ph.title}</strong>
-                            <span style={{ fontSize: '0.78rem', color: 'var(--portal-text-muted)' }}>({ph.localTitle})</span>
-                          </div>
-                          <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--portal-text-muted)' }}>{ph.description}</p>
-                        </div>
-
-                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                          {(['PENDING', 'IN_PROGRESS', 'COMPLETED'] as PhaseStatus[]).map((st) => (
-                            <button
-                              key={st}
-                              type="button"
-                              disabled={savingKey === key}
-                              onClick={() => handleUpdatePhase(activeProject.id, ph.phaseNumber, st)}
-                              style={{
-                                padding: '6px 10px',
-                                borderRadius: '8px',
-                                border: ph.status === st ? 'none' : '1px solid #CBD5E1',
-                                background:
-                                  ph.status === st
-                                    ? st === 'COMPLETED'
-                                      ? '#059669'
-                                      : st === 'IN_PROGRESS'
-                                        ? '#0B5D6B'
-                                        : '#475569'
-                                    : '#FFFFFF',
-                                color: ph.status === st ? '#FFFFFF' : '#0F172A',
-                                fontSize: '0.72rem',
-                                fontWeight: 800,
-                                cursor: 'pointer',
-                              }}
-                            >
-                              {st === 'PENDING' ? 'Pending' : st === 'IN_PROGRESS' ? 'Start Phase' : 'Complete'}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Automatic Start & End Timestamps */}
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', fontSize: '0.76rem', color: 'var(--portal-text-muted)' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                          <Clock size={13} color="#0B5D6B" /> <strong>Start:</strong> {fmtDateTime(ph.startedAt)}
-                        </span>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                          <CheckCircle2 size={13} color="#059669" /> <strong>End:</strong> {fmtDateTime(ph.endedAt)}
-                        </span>
-                        {ph.updatedBy && (
-                          <span>
-                            <strong>Last Updated By:</strong> {ph.updatedBy}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Admin Note to Client */}
-                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                        <input
-                          type="text"
-                          value={phaseNotes[key] ?? ''}
-                          onChange={(e) => setPhaseNotes((prev) => ({ ...prev, [key]: e.target.value }))}
-                          placeholder="Enter live update note for client (shown in Client Portal)..."
-                          style={{ flex: '1 1 260px', padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }}
-                        />
-                        <button
-                          type="button"
-                          disabled={savingKey === key}
-                          onClick={() => handleUpdatePhase(activeProject.id, ph.phaseNumber, ph.status, phaseNotes[key] ?? '')}
-                          style={{ padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#0B5D6B', color: '#FFFFFF', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <span
+                          style={{
+                            width: '20px',
+                            height: '20px',
+                            borderRadius: '999px',
+                            fontSize: '0.7rem',
+                            fontWeight: 800,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            background: done ? '#059669' : active ? '#0B5D6B' : '#94A3B8',
+                            color: '#FFFFFF',
+                          }}
                         >
-                          {savingKey === key ? 'Saving...' : 'Save Note'}
-                        </button>
+                          {ph.phaseNumber}
+                        </span>
                       </div>
-                    </div>
+                      <span
+                        style={{
+                          fontSize: '0.68rem',
+                          fontWeight: 700,
+                          color: done ? '#047857' : active ? '#0B5D6B' : 'var(--portal-text-muted)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {ph.localTitle}
+                      </span>
+                    </button>
                   );
                 })}
               </div>
-            </>
-          )}
-        </div>
+            </div>
+
+            {/* Clean Phase List (Expandable Details) */}
+            <div className="portal-card" style={{ borderRadius: '16px', overflow: 'hidden' }}>
+              {phases.map((ph, idx) => {
+                const key = `${activeProject.id}:${ph.phaseNumber}`;
+                const isDone = ph.status === 'COMPLETED';
+                const isActive = ph.status === 'IN_PROGRESS';
+                const isOpen = expandedPhase === ph.phaseNumber;
+
+                return (
+                  <div
+                    key={ph.phaseNumber}
+                    style={{
+                      borderBottom: idx < phases.length - 1 ? '1px solid var(--portal-border, #E2E8F0)' : 'none',
+                      background: isOpen ? 'rgba(11,93,107,0.03)' : 'transparent',
+                    }}
+                  >
+                    <div
+                      style={{
+                        padding: '14px 18px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '12px',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setExpandedPhase(isOpen ? null : ph.phaseNumber)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          padding: 0,
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '12px',
+                          textAlign: 'left',
+                          flex: '1 1 260px',
+                        }}
+                      >
+                        <span
+                          style={{
+                            width: '30px',
+                            height: '30px',
+                            borderRadius: '10px',
+                            fontSize: '0.82rem',
+                            fontWeight: 800,
+                            flexShrink: 0,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            background: isDone ? '#ECFDF5' : isActive ? '#E6F7FA' : '#F1F5F9',
+                            color: isDone ? '#059669' : isActive ? '#0B5D6B' : '#64748B',
+                          }}
+                        >
+                          {ph.phaseNumber}
+                        </span>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <strong style={{ fontSize: '0.92rem', color: 'var(--portal-text)' }}>{ph.title}</strong>
+                            <span
+                              style={{
+                                padding: '2px 8px',
+                                borderRadius: '999px',
+                                fontSize: '0.68rem',
+                                fontWeight: 800,
+                                background: isDone ? '#ECFDF5' : isActive ? '#E6F7FA' : '#F1F5F9',
+                                color: isDone ? '#059669' : isActive ? '#0B5D6B' : '#64748B',
+                              }}
+                            >
+                              {isDone ? 'Completed' : isActive ? 'In Progress' : 'Pending'}
+                            </span>
+                          </div>
+                          <div style={{ fontSize: '0.76rem', color: 'var(--portal-text-muted)', marginTop: '2px' }}>
+                            {ph.description}
+                          </div>
+                        </div>
+                      </button>
+
+                      {/* 1-Click Status Actions */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        {!isActive && !isDone && (
+                          <button
+                            type="button"
+                            disabled={savingKey === key}
+                            onClick={() => handleUpdatePhase(activeProject.id, ph.phaseNumber, 'IN_PROGRESS')}
+                            style={{ padding: '6px 12px', borderRadius: '8px', border: '1px solid #0B5D6B', background: '#E6F7FA', color: '#0B5D6B', fontSize: '0.74rem', fontWeight: 800, cursor: 'pointer' }}
+                          >
+                            Start
+                          </button>
+                        )}
+                        {!isDone && (
+                          <button
+                            type="button"
+                            disabled={savingKey === key}
+                            onClick={() => handleUpdatePhase(activeProject.id, ph.phaseNumber, 'COMPLETED')}
+                            style={{ padding: '6px 12px', borderRadius: '8px', border: 'none', background: '#059669', color: '#FFFFFF', fontSize: '0.74rem', fontWeight: 800, cursor: 'pointer' }}
+                          >
+                            Mark Done
+                          </button>
+                        )}
+                        {isDone && (
+                          <button
+                            type="button"
+                            disabled={savingKey === key}
+                            onClick={() => handleUpdatePhase(activeProject.id, ph.phaseNumber, 'IN_PROGRESS')}
+                            style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#FFFFFF', color: '#475569', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}
+                          >
+                            Reopen
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setExpandedPhase(isOpen ? null : ph.phaseNumber)}
+                          aria-label="Toggle phase details"
+                          style={{ padding: '6px', borderRadius: '8px', border: '1px solid #E2E8F0', background: '#FFFFFF', color: '#475569', cursor: 'pointer', display: 'inline-flex' }}
+                        >
+                          {isOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    {isOpen && (
+                      <div style={{ padding: '0 18px 16px 60px', display: 'grid', gap: '10px' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', fontSize: '0.75rem', color: 'var(--portal-text-muted)' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                            <Clock size={13} color="#0B5D6B" /> <strong>Started:</strong> {fmtDateTime(ph.startedAt)}
+                          </span>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                            <CheckCircle2 size={13} color="#059669" /> <strong>Completed:</strong> {fmtDateTime(ph.endedAt)}
+                          </span>
+                          {ph.updatedBy && (
+                            <span>
+                              <strong>Updated by:</strong> {ph.updatedBy}
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                          <MessageSquare size={14} color="#0B5D6B" />
+                          <input
+                            type="text"
+                            value={phaseNotes[key] ?? ''}
+                            onChange={(e) => setPhaseNotes((prev) => ({ ...prev, [key]: e.target.value }))}
+                            placeholder="Write a short progress note for the client..."
+                            style={{ flex: '1 1 240px', padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }}
+                          />
+                          <button
+                            type="button"
+                            disabled={savingKey === key}
+                            onClick={() => handleUpdatePhase(activeProject.id, ph.phaseNumber, ph.status, phaseNotes[key] ?? '')}
+                            style={{ padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#0B5D6B', color: '#FFFFFF', fontWeight: 700, fontSize: '0.76rem', cursor: 'pointer' }}
+                          >
+                            {savingKey === key ? 'Saving...' : 'Save Note'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )
       ) : (
         <div style={{ display: 'grid', gap: '16px' }}>
-          {/* Create AMC Plan Form */}
-          <form onSubmit={handleCreatePlan} className="portal-card" style={{ padding: '18px', borderRadius: '14px', display: 'grid', gap: '12px' }}>
-            <strong style={{ fontSize: '1rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <Plus size={16} color="#0B5D6B" /> Create New AMC Plan (3 Billing Models Supported)
-            </strong>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+            <div style={{ fontSize: '0.84rem', color: 'var(--portal-text-muted)' }}>
+              Manage Annual Maintenance &amp; Support plans visible in the Client Portal.
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowNewPlanForm((v) => !v)}
+              style={{
+                padding: '9px 16px',
+                borderRadius: '10px',
+                border: 'none',
+                background: '#0B5D6B',
+                color: '#FFFFFF',
+                fontWeight: 800,
+                fontSize: '0.8rem',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
+              {showNewPlanForm ? <X size={15} /> : <Plus size={15} />}
+              {showNewPlanForm ? 'Close Form' : 'New AMC Plan'}
+            </button>
+          </div>
+
+          {showNewPlanForm && (
+            <form onSubmit={handleCreatePlan} className="portal-card" style={{ padding: '18px', borderRadius: '16px', display: 'grid', gap: '12px' }}>
+              <strong style={{ fontSize: '0.96rem' }}>Create AMC Plan</strong>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
+                <input
+                  type="text"
+                  value={newPlan.name}
+                  onChange={(e) => setNewPlan({ ...newPlan, name: e.target.value })}
+                  placeholder="Plan Name (e.g. Growth Shield Pro)"
+                  required
+                  style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+                />
+                <select
+                  value={newPlan.billingModel}
+                  onChange={(e) => setNewPlan({ ...newPlan, billingModel: e.target.value as AmcBillingModel })}
+                  style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+                >
+                  <option value="TIERED">Tiered Package</option>
+                  <option value="PERCENTAGE">Percentage (% of Build)</option>
+                  <option value="HOURLY">Hourly Retainer</option>
+                </select>
+                {newPlan.billingModel === 'PERCENTAGE' ? (
+                  <input
+                    type="number"
+                    value={newPlan.percentageRate}
+                    onChange={(e) => setNewPlan({ ...newPlan, percentageRate: Number(e.target.value) })}
+                    placeholder="Percentage % (e.g. 18)"
+                    style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+                  />
+                ) : (
+                  <input
+                    type="number"
+                    value={newPlan.priceInr}
+                    onChange={(e) => setNewPlan({ ...newPlan, priceInr: Number(e.target.value) })}
+                    placeholder="Price (INR)"
+                    style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+                  />
+                )}
+                <input
+                  type="number"
+                  value={newPlan.includedHoursPerMonth}
+                  onChange={(e) => setNewPlan({ ...newPlan, includedHoursPerMonth: Number(e.target.value) })}
+                  placeholder="Included Hours / Month"
+                  style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+                />
+              </div>
               <input
                 type="text"
-                value={newPlan.name}
-                onChange={(e) => setNewPlan({ ...newPlan, name: e.target.value })}
-                placeholder="Plan Name (e.g. Growth Shield Pro)"
-                required
+                value={newPlan.summary}
+                onChange={(e) => setNewPlan({ ...newPlan, summary: e.target.value })}
+                placeholder="Short 1-line description for clients..."
                 style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
               />
-              <select
-                value={newPlan.billingModel}
-                onChange={(e) => setNewPlan({ ...newPlan, billingModel: e.target.value as AmcBillingModel })}
+              <textarea
+                rows={3}
+                value={newPlan.features}
+                onChange={(e) => setNewPlan({ ...newPlan, features: e.target.value })}
+                placeholder="One feature per line..."
                 style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+              />
+              <button
+                type="submit"
+                disabled={savingKey === 'create-plan'}
+                style={{ justifySelf: 'start', padding: '9px 18px', borderRadius: '10px', border: 'none', background: '#0B5D6B', color: '#FFFFFF', fontWeight: 800, cursor: 'pointer' }}
               >
-                <option value="TIERED">Tiered Plan (Fixed Package)</option>
-                <option value="PERCENTAGE">Percentage Model (% of Project Cost)</option>
-                <option value="HOURLY">Hourly Retainer Model</option>
-              </select>
-              {newPlan.billingModel === 'PERCENTAGE' ? (
-                <input
-                  type="number"
-                  value={newPlan.percentageRate}
-                  onChange={(e) => setNewPlan({ ...newPlan, percentageRate: Number(e.target.value) })}
-                  placeholder="Percentage % (e.g. 18)"
-                  style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
-                />
-              ) : (
-                <input
-                  type="number"
-                  value={newPlan.priceInr}
-                  onChange={(e) => setNewPlan({ ...newPlan, priceInr: Number(e.target.value) })}
-                  placeholder="Price (INR)"
-                  style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
-                />
-              )}
-              <input
-                type="number"
-                value={newPlan.includedHoursPerMonth}
-                onChange={(e) => setNewPlan({ ...newPlan, includedHoursPerMonth: Number(e.target.value) })}
-                placeholder="Minor Changes Hrs / Month"
-                style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
-              />
-            </div>
-            <input
-              type="text"
-              value={newPlan.summary}
-              onChange={(e) => setNewPlan({ ...newPlan, summary: e.target.value })}
-              placeholder="Short summary for clients..."
-              style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
-            />
-            <textarea
-              rows={3}
-              value={newPlan.features}
-              onChange={(e) => setNewPlan({ ...newPlan, features: e.target.value })}
-              placeholder="One feature per line..."
-              style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
-            />
-            <button
-              type="submit"
-              disabled={savingKey === 'create-plan'}
-              style={{ justifySelf: 'start', padding: '10px 18px', borderRadius: '10px', border: 'none', background: '#0B5D6B', color: '#FFFFFF', fontWeight: 800, cursor: 'pointer' }}
-            >
-              {savingKey === 'create-plan' ? 'Publishing...' : '+ Add AMC Plan'}
-            </button>
-          </form>
+                {savingKey === 'create-plan' ? 'Publishing...' : 'Publish AMC Plan'}
+              </button>
+            </form>
+          )}
 
-          {/* Existing AMC Plans */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: '14px' }}>
             {plans.map((plan) => (
-              <div key={plan.id} className="portal-card" style={{ padding: '18px', borderRadius: '14px', display: 'flex', flexDirection: 'column', gap: '10px', opacity: plan.active ? 1 : 0.65 }}>
+              <div
+                key={plan.id}
+                className="portal-card"
+                style={{
+                  padding: '18px',
+                  borderRadius: '16px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
+                  opacity: plan.active ? 1 : 0.65,
+                }}
+              >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
                   <span style={{ padding: '3px 9px', borderRadius: '999px', background: '#E6F7FA', color: '#0B5D6B', fontSize: '0.68rem', fontWeight: 800 }}>
                     {plan.billingModel}
                   </span>
-                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: plan.active ? '#059669' : '#E11D48' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 800, color: plan.active ? '#059669' : '#E11D48' }}>
                     {plan.active ? 'ACTIVE' : 'PAUSED'}
                   </span>
                 </div>
@@ -548,7 +768,7 @@ export default function AdminProjectPhasesAmcManager({
                 </div>
                 <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--portal-text-muted)' }}>{plan.summary}</p>
                 <div style={{ fontSize: '0.74rem', color: 'var(--portal-text-muted)' }}>
-                  • {plan.includedHoursPerMonth} hrs/mo minor updates • {plan.backupFrequency}
+                  • {plan.includedHoursPerMonth} hrs/mo updates • {plan.backupFrequency}
                 </div>
                 <div style={{ display: 'flex', gap: '8px', marginTop: 'auto', paddingTop: '6px' }}>
                   <button

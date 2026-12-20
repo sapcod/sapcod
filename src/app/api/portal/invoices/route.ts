@@ -5,12 +5,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
 import { sendInvoiceEmail } from '@/lib/email';
 import { InvoiceStatus } from '@prisma/client';
-
-function generateInvoiceRef(): string {
-  const year = new Date().getFullYear();
-  const rand = crypto.randomBytes(2).toString('hex').toUpperCase();
-  return `SAP-INV-${year}-${rand}`;
-}
+import { nextInvoiceRef } from '@/lib/ref-numbers';
 
 function canManageBilling(user: NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>): boolean {
   if (user.role === 'SUPER_ADMIN' || user.role === 'MANAGER') return true;
@@ -143,7 +138,7 @@ export async function POST(req: NextRequest) {
     }
 
     let invoice = null;
-    let invoiceRef = generateInvoiceRef();
+    let invoiceRef = await nextInvoiceRef();
 
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
@@ -178,7 +173,7 @@ export async function POST(req: NextRequest) {
         break;
       } catch (err: any) {
         if (err?.code === 'P2002' && attempt < 2) {
-          invoiceRef = generateInvoiceRef();
+          invoiceRef = await nextInvoiceRef();
           continue;
         }
         throw err;

@@ -292,7 +292,8 @@ export default function ContactInquiriesManager({
           <p style={{ color: 'var(--portal-text-muted)', fontSize: '0.9rem' }}>No contact inquiries match your filter.</p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {filtered.map((inq: any) => {
+            {filtered.map((inq: any, idx: number) => {
+              const inqNo = `INQ-${String(filtered.length - idx).padStart(3, '0')}`;
               const isExpanded = expandedId === inq.id;
               const draft = drafts[inq.id];
               const waPhone = String(inq.phone || '').replace(/\D/g, '');
@@ -308,6 +309,9 @@ export default function ContactInquiriesManager({
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
                     <div style={{ display: 'grid', gap: '4px', flex: '1 1 360px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <span style={{ padding: '2px 8px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 800, background: '#0B5D6B', color: '#FFFFFF', letterSpacing: '0.02em' }}>
+                          {inqNo}
+                        </span>
                         <strong style={{ fontSize: '0.96rem' }}>{inq.name}</strong>
                         <span style={{ fontSize: '0.76rem', color: '#0B5D6B', fontWeight: 700 }}>
                           • {inq.subject || inq.serviceType || 'General Inquiry'}

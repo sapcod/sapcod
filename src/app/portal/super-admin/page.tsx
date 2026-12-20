@@ -271,7 +271,7 @@ export default function SuperAdminPortalPage() {
   const navItems: NavItem[] = [
     // Overview & Delivery
     { id: 'dashboard', label: 'Dashboard', group: 'Overview & Delivery', icon: <LayoutDashboard size={16} /> },
-    { id: 'projects-amc', label: '8-Phase Projects & AMC', group: 'Overview & Delivery', icon: <Briefcase size={16} />, badge: activeProjectsCount },
+    { id: 'projects-amc', label: 'Phases & AMC', group: 'Overview & Delivery', icon: <Briefcase size={16} />, badge: activeProjectsCount },
     { id: 'crm-work', label: 'CRM & Quotes', group: 'Overview & Delivery', icon: <Briefcase size={16} />, badge: newQuotesCount, badgeTone: 'alert' },
     { id: 'clients', label: 'Clients 360°', group: 'Overview & Delivery', icon: <Users size={16} />, badge: clients.length },
     { id: 'support', label: 'Live Support Chat', group: 'Overview & Delivery', icon: <MessageSquare size={16} />, badge: openTickets, badgeTone: 'alert' },
@@ -715,14 +715,14 @@ export default function SuperAdminPortalPage() {
                   ],
                 },
                 'projects-amc': {
-                  badge: '8-PHASE LIFECYCLE • AMC ENGINE',
-                  title: '8-Phase Project Delivery & AMC Manager',
-                  description: 'Manually update all 8 software phases with automatic Start/End date-time stamps and manage Tiered, Percentage & Hourly AMC plans.',
-                  tips: ['Auto start/end timestamps', '3 AMC billing models', 'Instant Client Portal sync'],
+                  badge: 'DELIVERY • SUPPORT',
+                  title: 'Phases & AMC',
+                  description: 'Track project delivery phases step-by-step and manage client warranty & annual maintenance (AMC) plans.',
+                  tips: ['1-click phase updates', 'Auto timestamps', 'Client Portal sync'],
                   stats: [
-                    { label: 'Active Projects', value: String(projects.length), subtext: '8-Phase tracked', accent: '#0B5D6B' },
+                    { label: 'Projects', value: String(projects.length), subtext: 'Tracked in portal', accent: '#0B5D6B' },
                     { label: 'Paid Invoices', value: String(paidCount), subtext: 'Verified billing', accent: '#059669' },
-                    { label: 'AMC Models', value: '3 Models', subtext: 'Tiered • % • Hourly', accent: '#0369A1' },
+                    { label: 'AMC Plans', value: '3 Models', subtext: 'Tiered • % • Hourly', accent: '#0369A1' },
                   ],
                 },
                 'website-seo': {

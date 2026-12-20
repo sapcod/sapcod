@@ -20,7 +20,7 @@ export default function ManualInvoiceBuilder({
   clients?: Array<{ id: string; fullName: string; email: string }>;
 }) {
   const [template, setTemplate] = useState<TemplateKey>('fintech');
-  const [invoiceRef, setInvoiceRef] = useState(() => `INV-${Math.floor(1001 + Math.random() * 8999)}`);
+  const [invoiceRef, setInvoiceRef] = useState('INV-001');
   const [issueDate, setIssueDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [dueDate, setDueDate] = useState(() => {
     const d = new Date();

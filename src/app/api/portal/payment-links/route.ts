@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getCurrentUser, hashPassword } from '@/lib/auth';
+import { nextInvoiceRef } from '@/lib/ref-numbers';
 import { getSiteUrl } from '@/lib/site-url';
 import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 import { sendBrandedEmail } from '@/lib/email';
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const invoiceRef = `INV-${Math.floor(1001 + Math.random() * 8999)}`;
+    const invoiceRef = await nextInvoiceRef();
     const invoice = await prisma.invoice.create({
       data: {
         invoiceRef,

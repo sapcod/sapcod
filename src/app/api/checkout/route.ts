@@ -9,6 +9,7 @@ import { readIntegrations } from '@/lib/integrations-store';
 import { getSiteUrl } from '@/lib/site-url';
 import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 import { sanitizeEmail, sanitizePhone, sanitizeText } from '@/lib/sanitize';
+import { nextCheckoutRefs, nextInvoiceRef, nextProjectCode } from '@/lib/ref-numbers';
 
 // GET: Fetch pre-filled payment link / unpaid invoice details for checkout
 export async function GET(req: NextRequest) {
@@ -191,13 +192,11 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Create PENDING Project & UNPAID Invoice (or reuse existing Invoice)
-    const rand = crypto.randomBytes(2).toString('hex').toUpperCase();
-    const txnRef = `${gateway === 'RAZORPAY' ? 'RZP' : 'CF'}-${rand}${Date.now().toString().slice(-4)}`;
-    const orderId = `ORD-${Date.now().toString().slice(-6)}`;
+    const { orderId, txnRef } = await nextCheckoutRefs(gateway);
 
     if (!existingInvoice) {
-      projectCode = `PRJ-${Math.floor(1001 + Math.random() * 8999)}`;
-      invoiceRef = `INV-${Math.floor(1001 + Math.random() * 8999)}`;
+      projectCode = await nextProjectCode();
+      invoiceRef = await nextInvoiceRef();
 
       const project = await prisma.project.create({
         data: {

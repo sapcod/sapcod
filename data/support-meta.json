@@ -1,13 +1,8 @@
 {
   "attachments": {},
   "presence": {
-    "clients": {
-      "33e500cd-084b-4db8-b0b8-519735d51e4c": {
-        "name": "Sanjeev kumar",
-        "lastSeen": 1797404970532
-      }
-    },
-    "supportLastSeen": 1797509421810,
+    "clients": {},
+    "supportLastSeen": 0,
     "supportName": "Sanjeev Kumar"
   },
   "history": {}

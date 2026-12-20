@@ -6,12 +6,7 @@ import { processStage5ProjectDelivery } from '@/lib/ai-engine';
 import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
 import { getManyProjectLifecycles, getProjectLifecycle } from '@/lib/project-phases-store';
 import { DepartmentType, ProjectStatus } from '@prisma/client';
-
-function generateProjectCode(): string {
-  const year = new Date().getFullYear();
-  const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
-  return `PRJ-${year}-${rand}`;
-}
+import { nextProjectCode } from '@/lib/ref-numbers';
 
 function canManageProjects(user: NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>): boolean {
   return user.role === 'SUPER_ADMIN' || user.role === 'MANAGER' || user.role === 'STAFF';
@@ -224,7 +219,7 @@ export async function POST(req: NextRequest) {
     const numericBudget = budget !== undefined && budget !== '' && Number(budget) > 0 ? Number(budget) : null;
 
     let project = null;
-    let projectCode = generateProjectCode();
+    let projectCode = await nextProjectCode();
 
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
@@ -265,7 +260,7 @@ export async function POST(req: NextRequest) {
         break;
       } catch (err: any) {
         if (err?.code === 'P2002' && attempt < 2) {
-          projectCode = generateProjectCode();
+          projectCode = await nextProjectCode();
           continue;
         }
         throw err;

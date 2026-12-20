@@ -10,21 +10,7 @@ import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
 import { DepartmentType } from '@prisma/client';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { sanitizeText, sanitizeEmail, sanitizePhone } from '@/lib/sanitize';
-
-async function generateSimpleQuoteSeries(): Promise<string> {
-  try {
-    const count = await prisma.quotation.count();
-    let seq = 1001 + count;
-    for (let i = 0; i < 10; i++) {
-      const candidate = `QT-${seq + i}`;
-      const exists = await prisma.quotation.findUnique({ where: { quoteRef: candidate }, select: { id: true } });
-      if (!exists) return candidate;
-    }
-  } catch {
-    // Fallback if count fails
-  }
-  return `QT-${Math.floor(1000 + Math.random() * 9000)}`;
-}
+import { nextQuoteRef } from '@/lib/ref-numbers';
 
 function resolveDepartment(serviceCategory: string): DepartmentType {
   const srvLower = serviceCategory.toLowerCase();
@@ -215,7 +201,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Please provide a valid email address.' }, { status: 400 });
   }
 
-  let quoteRef = await generateSimpleQuoteSeries();
+  let quoteRef = await nextQuoteRef();
   const assignedDept = resolveDepartment(serviceCategory);
   const ipAddress =
     req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
@@ -297,7 +283,7 @@ export async function POST(req: NextRequest) {
         break;
       } catch (qErr: any) {
         if (qErr?.code === 'P2002' && attempt < 2) {
-          quoteRef = `QT-${Math.floor(1000 + Math.random() * 90000)}`;
+          quoteRef = await nextQuoteRef();
           continue;
         }
         throw qErr;
