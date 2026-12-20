@@ -968,7 +968,7 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
                       </label>
                       <input
                         type="tel"
-                        placeholder="e.g. +91 98765 43210"
+                        placeholder="e.g. +91 78380 20709"
                         value={appForm.phone}
                         onChange={(e) => setAppForm({ ...appForm, phone: e.target.value })}
                         style={{

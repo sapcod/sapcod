@@ -21,7 +21,7 @@ export interface PartnerTokenPayload {
   partnerCode: string;
 }
 
-export const PARTNER_SESSION_MAX_AGE_SECONDS = 5 * 60; // 5 minutes
+export const PARTNER_SESSION_MAX_AGE_SECONDS = 14 * 24 * 60 * 60; // 14 days (client enforces 5-min idle logout)
 
 export function signPartnerToken(payload: PartnerTokenPayload): string {
   return jwt.sign(payload, getPartnerJwtSecret(), { expiresIn: PARTNER_SESSION_MAX_AGE_SECONDS });

@@ -11,7 +11,7 @@ function getJwtSecret(): string {
     'sapcod-enterprise-jwt-dev-secret-minimum-32-chars-long'
   );
 }
-export const SESSION_MAX_AGE_SECONDS = 5 * 60; // 5 minutes
+export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60; // 7 days (client enforces 5-min idle logout)
 const TOKEN_COOKIE = 'sapcod_auth_token';
 
 export interface TokenPayload {

@@ -18,7 +18,7 @@ async function main() {
       passwordHash: defaultPassword,
       fullName: 'SapCod Super Administrator',
       role: 'SUPER_ADMIN',
-      phone: '+91 90000 00001',
+      phone: '+91 7838020709',
       isActive: true,
       staffProfile: {
         create: {
@@ -40,7 +40,7 @@ async function main() {
       passwordHash: defaultPassword,
       fullName: 'SapCod Lead Administrator',
       role: 'SUPER_ADMIN',
-      phone: '+91 90000 00000',
+      phone: '+91 7838020709',
       isActive: true,
       staffProfile: {
         create: {
@@ -62,7 +62,7 @@ async function main() {
       passwordHash: defaultPassword,
       fullName: 'SapCod Operations Manager',
       role: 'MANAGER',
-      phone: '+91 90000 00002',
+      phone: '+91 7838020709',
       isActive: true,
       staffProfile: {
         create: {

@@ -562,7 +562,7 @@ function CheckoutInner() {
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, marginBottom: '3px' }}>Phone / WhatsApp *</label>
-                <input type="tel" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+91 98765 43210" style={{ width: '100%', padding: '8px 10px', borderRadius: '9px', border: '1px solid #CBD5E1', fontSize: '0.84rem', boxSizing: 'border-box' }} />
+                <input type="tel" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+91 78380 20709" style={{ width: '100%', padding: '8px 10px', borderRadius: '9px', border: '1px solid #CBD5E1', fontSize: '0.84rem', boxSizing: 'border-box' }} />
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, marginBottom: '3px' }}>Company Name</label>
@@ -740,7 +740,7 @@ function CheckoutInner() {
                   <div style={{ overflow: 'hidden' }}>
                     <div style={{ fontSize: '0.66rem', color: '#64748B', fontWeight: 700 }}>MOBILE NO</div>
                     <div style={{ fontWeight: 700, color: form.phone ? '#0F172A' : '#94A3B8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {form.phone || '+91 98765 43210'}
+                      {form.phone || '+91 78380 20709'}
                     </div>
                   </div>
                 </div>

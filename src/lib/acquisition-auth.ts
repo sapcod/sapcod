@@ -29,7 +29,7 @@ export interface AcquisitionTokenPayload {
   teamId?: string | null;
 }
 
-export const ACQ_SESSION_MAX_AGE_SECONDS = 5 * 60; // 5 minutes
+export const ACQ_SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60; // 7 days (client enforces 5-min idle logout)
 
 export function signAcquisitionToken(payload: AcquisitionTokenPayload): string {
   return jwt.sign(payload, getAcquisitionJwtSecret(), { expiresIn: ACQ_SESSION_MAX_AGE_SECONDS });

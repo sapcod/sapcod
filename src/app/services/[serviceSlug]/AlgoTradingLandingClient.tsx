@@ -889,7 +889,7 @@ export default function AlgoTradingLandingClient({ service }: Props) {
                 <span>Book Confidential Strategy Call</span>
               </button>
               <a
-                href="https://wa.me/919876543210?text=Hi%20SapCod%2C%20I%20would%20like%20to%20discuss%20automating%20my%20trading%20strategy%20under%20NDA."
+                href="https://wa.me/917838020709?text=Hi%20SapCod%2C%20I%20would%20like%20to%20discuss%20automating%20my%20trading%20strategy%20under%20NDA."
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{

@@ -141,7 +141,7 @@ export default function SettingsPage() {
                     type="text"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 98765 43210"
+                    placeholder="+91 78380 20709"
                     style={{
                       width: '100%',
                       background: 'rgba(255,255,255,0.06)',

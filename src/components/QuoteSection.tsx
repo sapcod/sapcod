@@ -784,7 +784,7 @@ export default function QuoteSection() {
                           <input
                             type="tel"
                             name="phone"
-                            placeholder="e.g. +91 98765 43210"
+                            placeholder="e.g. +91 78380 20709"
                             value={formData.phone}
                             onChange={handleChange}
                             onBlur={handleBlur}

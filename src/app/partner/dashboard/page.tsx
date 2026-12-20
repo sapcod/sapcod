@@ -665,7 +665,7 @@ export default function PartnerDashboardPage() {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, marginBottom: '4px' }}>Phone / WhatsApp</label>
-                  <input type="text" value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })} placeholder="+91 98765 43210" style={{ width: '100%', padding: '9px 11px', borderRadius: '8px', border: '1px solid #CBD5E1', boxSizing: 'border-box' }} />
+                  <input type="text" value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })} placeholder="+91 78380 20709" style={{ width: '100%', padding: '9px 11px', borderRadius: '8px', border: '1px solid #CBD5E1', boxSizing: 'border-box' }} />
                 </div>
               </div>
 

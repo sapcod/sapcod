@@ -31,7 +31,7 @@ async function ensureDemoUser(targetEmail: string) {
           passwordHash: defaultClientHash,
           fullName: 'Rajesh Kulkarni',
           role: 'CLIENT',
-          phone: '+91 98200 12345',
+          phone: '+91 7838020709',
           isActive: true,
           clientProfile: {
             create: {
@@ -117,7 +117,7 @@ async function ensureDemoUser(targetEmail: string) {
           passwordHash: defaultAdminHash,
           fullName: 'SapCod Super Administrator',
           role: 'SUPER_ADMIN',
-          phone: '+91 90000 00001',
+          phone: '+91 7838020709',
           isActive: true,
           staffProfile: {
             create: {
@@ -145,7 +145,7 @@ async function ensureDemoUser(targetEmail: string) {
           passwordHash: defaultAdminHash,
           fullName: 'SapCod Lead Administrator',
           role: 'SUPER_ADMIN',
-          phone: '+91 90000 00000',
+          phone: '+91 7838020709',
           isActive: true,
           staffProfile: {
             create: {
@@ -173,7 +173,7 @@ async function ensureDemoUser(targetEmail: string) {
           passwordHash: defaultAdminHash,
           fullName: 'SapCod Operations Manager',
           role: 'MANAGER',
-          phone: '+91 90000 00002',
+          phone: '+91 7838020709',
           isActive: true,
           staffProfile: {
             create: {
@@ -201,7 +201,7 @@ async function ensureDemoUser(targetEmail: string) {
           passwordHash: defaultAdminHash,
           fullName: 'Rohan Verma (Core Dev)',
           role: 'STAFF',
-          phone: '+91 90000 00003',
+          phone: '+91 7838020709',
           isActive: true,
           staffProfile: {
             create: {
@@ -229,7 +229,7 @@ async function ensureDemoUser(targetEmail: string) {
         passwordHash: defaultClientHash,
         fullName: clientName,
         role: 'CLIENT',
-        phone: '+91 98000 00000',
+        phone: '+91 7838020709',
         isActive: true,
         clientProfile: {
           create: {
@@ -546,7 +546,7 @@ export async function POST(req: NextRequest) {
       req.headers.get('x-forwarded-proto') === 'https' ||
       req.url.startsWith('https://');
 
-    const maxAgeSeconds = 5 * 60; // 5-minute auto-logout session
+    const maxAgeSeconds = 7 * 24 * 60 * 60; // 7 days (client enforces 5-min inactivity logout)
 
     // Set cookie on Next.js 15 cookies() store
     try {

@@ -868,7 +868,7 @@ export default function DigitalMarketingLandingClient({ service }: Props) {
                 <span>Book Your Free Growth Audit</span>
               </button>
               <a
-                href="https://wa.me/919876543210?text=Hi%20SapCod%2C%20I%20would%20like%20a%20Free%20Growth%20Audit%20for%20Digital%20Marketing%20%26%20Branding."
+                href="https://wa.me/917838020709?text=Hi%20SapCod%2C%20I%20would%20like%20a%20Free%20Growth%20Audit%20for%20Digital%20Marketing%20%26%20Branding."
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{

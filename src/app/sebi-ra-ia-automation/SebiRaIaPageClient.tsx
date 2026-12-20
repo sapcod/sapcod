@@ -1011,7 +1011,7 @@ export default function SebiRaIaPageClient() {
                   </button>
 
                   <a
-                    href="https://wa.me/919876543210?text=Hi%20SapCod%20Innovation%20Lab%2C%20I%20need%20a%20customized%20SEBI%20RA%2FIA%20plan."
+                    href="https://wa.me/917838020709?text=Hi%20SapCod%20Innovation%20Lab%2C%20I%20need%20a%20customized%20SEBI%20RA%2FIA%20plan."
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{
@@ -1192,7 +1192,7 @@ export default function SebiRaIaPageClient() {
               </a>
 
               <a
-                href="https://wa.me/919876543210?text=Hi%20SapCod%20Innovation%20Lab%2C%20I%20want%20to%20learn%20more%20about%20the%20SEBI%20RA%2FIA%20Autopilot%20platform."
+                href="https://wa.me/917838020709?text=Hi%20SapCod%20Innovation%20Lab%2C%20I%20want%20to%20learn%20more%20about%20the%20SEBI%20RA%2FIA%20Autopilot%20platform."
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
@@ -1217,6 +1217,112 @@ export default function SebiRaIaPageClient() {
           </div>
         </section>
       </main>
+
+      {/* Visible SEO FAQ Section (Matches FAQPage JSON-LD for Google Rich Results) */}
+      <section
+        id="sebi-faq"
+        aria-label="Frequently Asked Questions about SEBI RA and IA Automation Software"
+        style={{ padding: '56px 20px 24px', maxWidth: '1080px', margin: '0 auto' }}
+      >
+        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
+          <span
+            style={{
+              fontSize: '0.74rem',
+              fontWeight: 800,
+              color: '#0B5D6B',
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+            }}
+          >
+            SEBI RA &amp; IA Compliance FAQ
+          </span>
+          <h2 style={{ fontSize: 'clamp(1.5rem, 2.8vw, 2.15rem)', fontWeight: 800, margin: '8px 0 8px' }}>
+            Frequently Asked Questions — SEBI RA &amp; IA Automation Software
+          </h2>
+          <p style={{ maxWidth: '680px', margin: '0 auto', fontSize: '0.94rem', color: '#475569' }}>
+            Everything Indian Research Analysts and Investment Advisers need to know about 0%-commission onboarding, CVL KRA KYC, Digio Aadhaar eSign, and SEBI Reg 25(3) audit readiness.
+          </p>
+        </div>
+
+        <div style={{ display: 'grid', gap: '12px' }}>
+          {[
+            {
+              q: 'Does SapCod charge any revenue share or commission on my SEBI RA/IA advisory fees?',
+              a: 'No. SapCod charges 0% revenue share. You keep 100% of your subscriber fees via your own Razorpay or Cashfree merchant account.',
+            },
+            {
+              q: 'How does automated CVL KRA and Digio Aadhaar eSign onboarding work?',
+              a: 'New subscribers complete PAN/KRA verification, risk profiling, and Digio Aadhaar eSign on the 12-page MITC agreement automatically in under 2 minutes.',
+            },
+            {
+              q: 'How long are trade calls, research rationales, and audit logs stored?',
+              a: 'All timestamps, KYC records, signed MITC agreements, GST invoices, and broadcast logs are preserved in a tamper-proof 5-year SEBI Reg 25(3) audit vault.',
+            },
+            {
+              q: 'Can I broadcast research alerts automatically to WhatsApp and Telegram?',
+              a: 'Yes. Verified active subscribers automatically receive compliant WhatsApp and Telegram trade calls with expiry-based auto-removal.',
+            },
+            {
+              q: 'Is white-label custom domain deployment available for SEBI RA/IA firms?',
+              a: 'Yes. Our White-Label Enterprise plan deploys the complete platform on your own domain, branding, email SMTP, and payment gateway keys.',
+            },
+          ].map((item) => (
+            <details
+              key={item.q}
+              style={{
+                padding: '16px 20px',
+                borderRadius: '14px',
+                border: '1px solid #E2ECEF',
+                background: '#FFFFFF',
+                boxShadow: '0 4px 14px rgba(11, 93, 107, 0.04)',
+              }}
+            >
+              <summary
+                style={{
+                  fontSize: '0.96rem',
+                  fontWeight: 800,
+                  color: '#0F172A',
+                  cursor: 'pointer',
+                  listStyle: 'none',
+                }}
+              >
+                {item.q}
+              </summary>
+              <p style={{ margin: '10px 0 0', fontSize: '0.9rem', color: '#475569', lineHeight: 1.65 }}>
+                {item.a}
+              </p>
+            </details>
+          ))}
+        </div>
+
+        <div
+          style={{
+            marginTop: '20px',
+            padding: '16px 20px',
+            borderRadius: '14px',
+            background: '#F4FAFB',
+            border: '1px solid #C5ECF2',
+            fontSize: '0.88rem',
+            color: '#334155',
+            lineHeight: 1.6,
+            textAlign: 'center',
+          }}
+        >
+          Looking for custom trading automation too? Explore our{' '}
+          <a href="/services/auto-trading-strategy" style={{ color: '#0B5D6B', fontWeight: 700 }}>
+            Algorithmic Trading Software Development
+          </a>{' '}
+          and{' '}
+          <a href="/blog" style={{ color: '#0B5D6B', fontWeight: 700 }}>
+            SEBI Compliance Engineering Guides
+          </a>
+          , or call/WhatsApp our desk directly at{' '}
+          <a href="tel:+917838020709" style={{ color: '#0B5D6B', fontWeight: 800 }}>
+            +91 7838020709
+          </a>
+          .
+        </div>
+      </section>
 
       <RelatedSolutionsStrip currentSlug="auto-trading-strategy" />
       <Footer />

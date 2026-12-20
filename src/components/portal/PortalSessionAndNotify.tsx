@@ -20,7 +20,7 @@ declare global {
   }
 }
 
-const SESSION_DURATION_MS = 5 * 60 * 1000; // 5 minutes
+const IDLE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes of inactivity
 
 function describeApiUpdate(url: string, method: string): string | null {
   const cleanUrl = url.split('?')[0];
@@ -166,9 +166,9 @@ export default function PortalSessionAndNotify({
       const reason = params.get('reason') || params.get('error');
       if (reason === 'session_expired') {
         pushToast(
-          'For security, your session ended automatically after 5 minutes. Please sign in again.',
+          'Your session ended after 5 minutes of inactivity for security. Please sign in again.',
           'warning',
-          'Session Timed Out'
+          'Inactive Session Ended'
         );
       }
     }
@@ -248,7 +248,7 @@ export default function PortalSessionAndNotify({
     };
   }, [ctx, pushToast, forceLogout]);
 
-  // Strict 5-minute session countdown timer
+  // 5-minute INACTIVITY-only auto-logout timer (resets automatically whenever user is active)
   useEffect(() => {
     if (!ctx || ctx.isAuthPage) {
       setRemainingSec(null);
@@ -257,65 +257,80 @@ export default function PortalSessionAndNotify({
 
     loggedOutRef.current = false;
     warnedRef.current = false;
-    const storageKey = `sapcod_session_exp_${ctx.panel}`;
+    const activityKey = `sapcod_last_activity_${ctx.panel}`;
+    let lastThrottle = 0;
 
-    const initExpiry = async () => {
-      if (ctx.meApi) {
-        try {
-          const r = await fetch(ctx.meApi, { cache: 'no-store' });
-          if (r.status === 401) {
-            forceLogout();
-            return;
-          }
-          const data = await r.json();
-          if (data?.sessionExpiresAt) {
-            expiresAtRef.current = Number(data.sessionExpiresAt);
-            return;
-          }
-        } catch {
-          // fallback below
-        }
+    const recordActivity = (force = false) => {
+      const now = Date.now();
+      if (!force && now - lastThrottle < 2000) return;
+      lastThrottle = now;
+      expiresAtRef.current = now + IDLE_TIMEOUT_MS;
+      if (warnedRef.current) {
+        warnedRef.current = false;
       }
-
       try {
-        const stored = Number(sessionStorage.getItem(storageKey));
-        if (stored && stored > Date.now() && stored - Date.now() <= SESSION_DURATION_MS + 10000) {
-          expiresAtRef.current = stored;
-          return;
-        }
+        localStorage.setItem(activityKey, String(now));
       } catch {
-        // ignore
-      }
-      const nextExp = Date.now() + SESSION_DURATION_MS;
-      expiresAtRef.current = nextExp;
-      try {
-        sessionStorage.setItem(storageKey, String(nextExp));
-      } catch {
-        // ignore
+        // ignore storage errors
       }
     };
 
-    initExpiry();
+    // Initialize activity timestamp on entering panel
+    recordActivity(true);
+
+    const events: Array<keyof WindowEventMap> = [
+      'mousemove',
+      'mousedown',
+      'keydown',
+      'scroll',
+      'touchstart',
+      'click',
+      'focus',
+    ];
+    const onActivity = () => recordActivity(false);
+    events.forEach((ev) => window.addEventListener(ev, onActivity, { passive: true }));
+
+    // Keep session alive across multiple open tabs of the same panel
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === activityKey && e.newValue) {
+        const ts = Number(e.newValue);
+        if (ts > 0) {
+          expiresAtRef.current = ts + IDLE_TIMEOUT_MS;
+          warnedRef.current = false;
+        }
+      }
+    };
+    window.addEventListener('storage', onStorage);
 
     const interval = setInterval(() => {
-      if (!expiresAtRef.current) return;
-      const diffMs = expiresAtRef.current - Date.now();
+      let latestExp = expiresAtRef.current || Date.now() + IDLE_TIMEOUT_MS;
+      try {
+        const storedTs = Number(localStorage.getItem(activityKey));
+        if (storedTs > 0 && storedTs + IDLE_TIMEOUT_MS > latestExp) {
+          latestExp = storedTs + IDLE_TIMEOUT_MS;
+          expiresAtRef.current = latestExp;
+        }
+      } catch {
+        // ignore
+      }
+
+      const diffMs = latestExp - Date.now();
       const secs = Math.max(0, Math.ceil(diffMs / 1000));
       setRemainingSec(secs);
 
       if (secs <= 60 && secs > 0 && !warnedRef.current) {
         warnedRef.current = true;
         pushToast(
-          'Your session will automatically log out in 60 seconds for security. Please save any unsaved work.',
+          'No activity detected. Move your mouse or click anywhere to stay logged in (auto-logout in 60s).',
           'warning',
-          'Auto-Logout in 60s'
+          'Idle Auto-Logout in 60s'
         );
       }
 
       if (secs <= 0) {
         clearInterval(interval);
         pushToast(
-          '5-minute session limit reached. Logging you out securely...',
+          '5 minutes of inactivity reached. Logging you out securely...',
           'warning',
           'Logging Out'
         );
@@ -323,8 +338,12 @@ export default function PortalSessionAndNotify({
       }
     }, 1000);
 
-    return () => clearInterval(interval);
-  }, [ctx?.panel, ctx?.isAuthPage, ctx?.meApi, forceLogout, pushToast]);
+    return () => {
+      clearInterval(interval);
+      events.forEach((ev) => window.removeEventListener(ev, onActivity));
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [ctx?.panel, ctx?.isAuthPage, forceLogout, pushToast]);
 
   const formatTimer = (secs: number) => {
     const m = Math.floor(secs / 60);
@@ -437,7 +456,7 @@ export default function PortalSessionAndNotify({
       {/* Live 5-Minute Session Countdown Pill */}
       {ctx && !ctx.isAuthPage && remainingSec !== null && (
         <div
-          title="For security, all SapCod panels automatically sign out after 5 minutes."
+          title="Auto-logs out only after 5 minutes of inactivity. Staying active resets the timer."
           style={{
             position: 'fixed',
             bottom: '16px',
@@ -458,7 +477,7 @@ export default function PortalSessionAndNotify({
           }}
         >
           <Clock size={13} color={remainingSec <= 60 ? '#E11D48' : '#45C4D6'} />
-          Auto-Logout: {formatTimer(remainingSec)}
+          Idle Logout: {formatTimer(remainingSec)}
         </div>
       )}
     </>

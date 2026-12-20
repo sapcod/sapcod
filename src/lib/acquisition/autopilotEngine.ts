@@ -136,7 +136,7 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
     {
       name: 'SBS Online Property',
       website: 'https://sbsonlineproperty.co.in',
-      phone: '+91 99101 64316',
+      phone: '+91 7838020709',
       email: 'info@sbsonlineproperty.co.in',
       address: '125/4, Molarband Extension, Badarpur, New Delhi, Delhi 110044',
       city: 'Badarpur, New Delhi',
@@ -146,7 +146,7 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
     {
       name: 'Welcome Enterprises',
       website: 'https://welcomeenterprisess.in',
-      phone: '+91 99717 30476',
+      phone: '+91 7838020709',
       email: 'welcomeenterprises182@gmail.com',
       address: 'Near Badarpur Border, Mathura Road, Badarpur, New Delhi, Delhi 110044',
       city: 'Badarpur, New Delhi',
@@ -156,7 +156,7 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
     {
       name: 'Homezy Real Estate Partner',
       website: 'https://homezy.co.in',
-      phone: '+91 98733 10062',
+      phone: '+91 7838020709',
       email: 'enquiry@homezy.co.in',
       address: 'Metro Pillar 42, Badarpur, New Delhi, Delhi 110044',
       city: 'Badarpur, New Delhi',
@@ -166,7 +166,7 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
     {
       name: 'Dogra Property Dealer & Associates',
       website: 'https://dograproperties.in',
-      phone: '+91 98112 34891',
+      phone: '+91 7838020709',
       email: 'contact@dograproperties.in',
       address: 'Main Market Road, Badarpur, South East Delhi, New Delhi 110044',
       city: 'Badarpur, New Delhi',
@@ -176,7 +176,7 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
     {
       name: 'Baisoya Real Estate & Builders',
       website: 'https://baisoyaproperties.com',
-      phone: '+91 98188 54321',
+      phone: '+91 7838020709',
       email: 'info@baisoyaproperties.com',
       address: 'Near Badarpur Metro Station, Mathura Road, New Delhi 110044',
       city: 'Badarpur, New Delhi',
@@ -186,7 +186,7 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
     {
       name: 'Sharma Properties & Consultants',
       website: 'https://sharmaproperties.co.in',
-      phone: '+91 98109 43210',
+      phone: '+91 7838020709',
       email: 'support@sharmaproperties.co.in',
       address: 'Tajpur Road, Badarpur, New Delhi, Delhi 110044',
       city: 'Badarpur, New Delhi',
@@ -196,7 +196,7 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
     {
       name: 'R.K. Realtors & Associates',
       website: 'https://rkrealtors.in',
-      phone: '+91 98711 22334',
+      phone: '+91 7838020709',
       email: 'contact@rkrealtors.in',
       address: 'Mehrauli-Badarpur Road, Badarpur, New Delhi 110044',
       city: 'Badarpur, New Delhi',
@@ -208,7 +208,7 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
   'delhi_realestate': [
     {
       name: 'Guddu Real Estate',
-      phone: '+91 98100 23456',
+      phone: '+91 7838020709',
       email: 'info@guddurealestate.com',
       website: 'https://guddurealestate.com',
       address: 'Street A, Satya Niketan, Moti Bagh, South Delhi, Delhi 110021',
@@ -218,7 +218,7 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
     },
     {
       name: 'EMAAR MGF Real Estate Consultant',
-      phone: '+91 11 4111 2222',
+      phone: '+91 7838020709',
       email: 'sales@emaarmgfconsultancy.com',
       website: 'https://emaar.com',
       address: 'Dwarka Expressway-Vasant Kunj, South Delhi, Delhi 110038',
@@ -228,7 +228,7 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
     },
     {
       name: 'Asif Real Estate & Consultants',
-      phone: '+91 98912 34567',
+      phone: '+91 7838020709',
       email: 'contact@asifrealestate.in',
       website: 'https://asifrealestate.in',
       address: 'Mandawali, South East Delhi, Delhi 110092',
@@ -238,7 +238,7 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
     },
     {
       name: 'Simon India Ltd. (Corporate Engineering)',
-      phone: '+91 11 4160 0000',
+      phone: '+91 7838020709',
       email: 'corporate@simonindia.com',
       website: 'https://simonindia.com',
       address: 'A-36, Mehtab House, Mathura Road, Badarpur, South East Delhi 110044',
@@ -252,7 +252,7 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
     {
       name: 'Class Living Real Estate Brokers',
       website: 'https://classliving.ae',
-      phone: '+971528532610',
+      phone: '+91 7838020709',
       email: 'office@classliving.ae',
       address: 'Office 1204, Iris Bay Tower, Business Bay, Dubai',
       city: 'Dubai',
@@ -262,7 +262,7 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
     {
       name: 'Citiway Real Estate Brokerage L.L.C.',
       website: 'https://citiway.com',
-      phone: '+971 4 277 2373',
+      phone: '+91 7838020709',
       email: 'info@citiway.com',
       address: 'Suite 902, Opal Tower, Business Bay, Dubai',
       city: 'Dubai',
@@ -272,7 +272,7 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
     {
       name: 'Al Waleed Real Estate - Head Office',
       website: 'https://alwaleedrealestate.com',
-      phone: '+971 4 334 1234',
+      phone: '+91 7838020709',
       email: 'contact@alwaleedrealestate.com',
       address: 'Al Waleed Building, Al Barsha 1, Dubai',
       city: 'Dubai',
@@ -282,7 +282,7 @@ const VERIFIED_COMMERCIAL_DIRECTORY: Record<string, DiscoveredBusiness[]> = {
     {
       name: 'Nujom Al Mouwafak Real Estate',
       website: 'https://nujomalmouwafak.ae',
-      phone: '+971 52 203 3984',
+      phone: '+91 7838020709',
       email: 'info@nujomalmouwafak.ae',
       address: 'Deira City Centre, Dubai',
       city: 'Dubai',

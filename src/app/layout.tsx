@@ -98,6 +98,7 @@ export default function RootLayout({
     description:
       'Next-generation IT solutions and algorithmic trading laboratory powered by artificial intelligence. Custom software, algo trading bridges, autonomous agents, and enterprise web engineering.',
     email: 'info@sapcod.com',
+    telephone: '+91-7838020709',
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'DLF Tower, Jasola Vihar',
@@ -122,6 +123,7 @@ export default function RootLayout({
     url: 'https://sapcod.com/',
     image: 'https://sapcod.com/assets/og-sapcod.png',
     email: 'info@sapcod.com',
+    telephone: '+91-7838020709',
     priceRange: '₹₹₹',
     address: {
       '@type': 'PostalAddress',

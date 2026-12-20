@@ -292,7 +292,7 @@ export async function POST(req: NextRequest) {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
-      maxAge: 5 * 60, // 5 minutes
+      maxAge: 7 * 24 * 60 * 60, // 7 days (client enforces 5-min idle logout)
     });
 
     return response;
@@ -331,7 +331,7 @@ export async function POST(req: NextRequest) {
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
         path: '/',
-        maxAge: 5 * 60,
+        maxAge: 7 * 24 * 60 * 60,
       });
 
       return response;

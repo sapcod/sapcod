@@ -3,22 +3,26 @@ import JsonLd from '@/components/JsonLd';
 import SebiRaIaPageClient from './SebiRaIaPageClient';
 
 export const metadata: Metadata = {
-  title: 'SEBI RA & IA Automation Software (0% Commission) | SapCod',
+  title: 'SEBI RA & IA Automation Software India (0% Commission) | SapCod',
   description:
-    'Best SEBI Registered Research Analyst (RA) & Investment Adviser (IA) compliance automation software in India. 0% revenue share, automated CVL KRA KYC, Digio Aadhaar eSign, MITC agreements, WhatsApp/Telegram alerts & 5-year SEBI audit vault.',
+    'Best SEBI Registered Research Analyst (RA) & Investment Adviser (IA) automation software in India. 0% revenue share, automated CVL KRA KYC, Digio Aadhaar eSign, MITC agreements, GST invoicing, WhatsApp/Telegram alerts & 5-year SEBI Reg 25 audit vault.',
   keywords: [
     'SEBI RA automation software',
     'SEBI IA automation software',
+    'best SEBI RA software India',
     'SEBI compliance software India',
     'Research Analyst automation software',
     'Investment Adviser compliance software',
+    'SEBI registered research analyst CRM',
     'CVL KRA Digio eSign automation',
     'SEBI MITC agreement eSign software',
     '0% commission RA platform India',
+    'smallcase alternative for SEBI RA',
     'SEBI Reg 25 5-year audit trail software',
     'Telegram WhatsApp trade alert automation SEBI',
-    'SEBI RA CRM and billing software',
-    'white-label SEBI RA software',
+    'SEBI RA subscription billing GST software',
+    'white-label SEBI RA software India',
+    'automated KYC onboarding for Research Analysts',
   ],
   alternates: {
     canonical: 'https://sapcod.com/sebi-ra-ia-automation',
@@ -86,7 +90,14 @@ export default function SebiRaIaAutomationPage() {
       name: 'SapCod Innovation Lab',
       url: 'https://sapcod.com',
       logo: 'https://sapcod.com/assets/sapcod_logo.png',
+      telephone: '+91-7838020709',
+      email: 'info@sapcod.com',
     },
+    areaServed: {
+      '@type': 'Country',
+      name: 'India',
+    },
+    inLanguage: 'en-IN',
     offers: [
       {
         '@type': 'Offer',

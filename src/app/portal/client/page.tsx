@@ -271,7 +271,7 @@ export default function ClientPortalPage() {
       body: JSON.stringify({
         fullName: user.fullName,
         email: user.email,
-        phone: user.phone || '+91 9999999999',
+        phone: user.phone || '+91 7838020709',
         companyName: user.companyName || '',
         serviceCategory: svc.serviceName,
         projectDetails: requestNotes.trim() || `Requested ${svc.serviceName} from Client Portal. Deliverables: ${svc.includedFeatures.join('; ')}`,

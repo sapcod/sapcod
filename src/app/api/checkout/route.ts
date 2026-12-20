@@ -327,7 +327,7 @@ export async function POST(req: NextRequest) {
               customer_id: clientUser.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'cust_1',
               customer_name: fullName,
               customer_email: email,
-              customer_phone: phone.replace(/[^0-9+]/g, '').slice(-10) || '9999999999',
+              customer_phone: phone.replace(/[^0-9+]/g, '').slice(-10) || '7838020709',
             },
             order_meta: {
               return_url: `${siteUrl}/checkout/success?txn=${encodeURIComponent(txnRef)}&cf_order_id={order_id}`,

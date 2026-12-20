@@ -212,7 +212,7 @@ export default function WhatsAppManager() {
             type="text"
             value={newForm.phoneNumber}
             onChange={(e) => setNewForm({ ...newForm, phoneNumber: e.target.value })}
-            placeholder="919876543210"
+            placeholder="917838020709"
             required
             style={{ width: '100%', padding: '9px 11px', borderRadius: '8px', border: '1px solid #CBD5E1', color: '#0F172A', background: '#FFFFFF' }}
           />

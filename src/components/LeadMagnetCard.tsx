@@ -313,7 +313,7 @@ export default function LeadMagnetCard({
                   required
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
-                  placeholder="+91 98765 43210"
+                  placeholder="+91 78380 20709"
                   style={{
                     width: '100%',
                     padding: '9px 11px',

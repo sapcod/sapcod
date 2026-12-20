@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
       httpOnly: true,
       sameSite: 'lax',
       path: '/',
-      maxAge: 5 * 60,
+      maxAge: 60 * 60 * 24 * 14,
       secure: process.env.NODE_ENV === 'production',
     });
 

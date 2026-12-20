@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
           email: auth.user.email,
           fullName: auth.user.fullName || 'SapCod Super Administrator',
           role: 'SUPER_ADMIN',
-          phone: '+91-9999999999',
+          phone: '+91-7838020709',
           avatar: null,
           teamId: null,
           team: null,
