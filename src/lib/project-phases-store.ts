@@ -7,6 +7,7 @@ import {
   ProjectAmcState,
   ProjectLifecycleRecord,
 } from './project-phases';
+import { cleanReadableNote, parseNoteLog } from './note-utils';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const FILE = path.join(DATA_DIR, 'project-phases.json');
@@ -85,6 +86,8 @@ export async function updateProjectPhase(params: {
   phaseNumber: number;
   status?: PhaseStatus;
   note?: string;
+  addNote?: string;
+  deleteNoteId?: string;
   startedAt?: string | null;
   endedAt?: string | null;
   updatedBy: string;
@@ -118,12 +121,37 @@ export async function updateProjectPhase(params: {
       }
     }
 
+    let nextNotes = parseNoteLog(ph.notes, ph.note, ph.updatedBy || undefined, ph.updatedAt || undefined);
+    let nextNote = cleanReadableNote(params.note !== undefined ? params.note : ph.note);
+
+    if (typeof params.addNote === 'string' && params.addNote.trim()) {
+      const cleanAdd = cleanReadableNote(params.addNote);
+      if (cleanAdd) {
+        nextNotes = [
+          {
+            id: `pnote-${Date.now()}`,
+            text: cleanAdd,
+            by: params.updatedBy,
+            at: nowIso,
+          },
+          ...nextNotes,
+        ];
+        nextNote = cleanAdd;
+      }
+    }
+
+    if (typeof params.deleteNoteId === 'string' && params.deleteNoteId) {
+      nextNotes = nextNotes.filter((n) => n.id !== params.deleteNoteId);
+      nextNote = nextNotes[0]?.text || '';
+    }
+
     return {
       ...ph,
       status: nextStatus,
       startedAt: nextStartedAt,
       endedAt: nextEndedAt,
-      note: params.note !== undefined ? params.note : ph.note,
+      note: nextNote,
+      notes: nextNotes,
       updatedAt: nowIso,
       updatedBy: params.updatedBy,
     };

@@ -20,7 +20,8 @@ import {
 } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 import InPanelMeetingModal from '@/components/portal/InPanelMeetingModal';
-import { cleanReadableNote } from '@/lib/note-utils';
+import { cleanReadableNote, NoteEntry, parseNoteLog } from '@/lib/note-utils';
+import MultiNotesBox from '@/components/portal/MultiNotesBox';
 
 export interface TeamMemberLite {
   id: string;
@@ -36,6 +37,7 @@ export interface AppointmentCrmMeta {
   dealValue?: number;
   followUpDate?: string;
   notes?: string;
+  notesList?: NoteEntry[];
   lastUpdatedAt?: string;
   lastUpdatedBy?: string;
   history?: Array<{ at: string; by: string; action: string }>;
@@ -61,22 +63,30 @@ export function parseAppointmentMeta(adminNotes?: string | null): AppointmentCrm
   try {
     const parsed = JSON.parse(adminNotes);
     if (parsed && typeof parsed === 'object') {
+      const notesList = parseNoteLog(parsed.notesList, parsed.notes, parsed.lastUpdatedBy, parsed.lastUpdatedAt);
       return {
         assignedToId: parsed.assignedToId || '',
         assignedToName: parsed.assignedToName || '',
         leadOutcome: parsed.leadOutcome || 'NEW_CALL',
         dealValue: typeof parsed.dealValue === 'number' ? parsed.dealValue : Number(parsed.dealValue) || 0,
         followUpDate: parsed.followUpDate || '',
-        notes: parsed.notes || '',
+        notes: notesList[0]?.text || cleanReadableNote(parsed.notes),
+        notesList,
         lastUpdatedAt: parsed.lastUpdatedAt,
         lastUpdatedBy: parsed.lastUpdatedBy,
         history: Array.isArray(parsed.history) ? parsed.history : [],
       };
     }
   } catch {
-    return { leadOutcome: 'NEW_CALL', notes: adminNotes, history: [] };
+    const clean = cleanReadableNote(adminNotes);
+    return {
+      leadOutcome: 'NEW_CALL',
+      notes: clean,
+      notesList: clean ? [{ id: 'note-legacy-0', text: clean, by: 'Team', at: new Date().toISOString() }] : [],
+      history: [],
+    };
   }
-  return { leadOutcome: 'NEW_CALL', history: [] };
+  return { leadOutcome: 'NEW_CALL', history: [], notesList: [] };
 }
 
 interface BookedMeetingsManagerProps {
@@ -274,6 +284,7 @@ export default function BookedMeetingsManager({
             dealValue: Number(d.dealValue || 0),
             followUpDate: d.followUpDate || '',
             notes: d.notes.trim(),
+            notesList: item.meta.notesList || [],
             historyEntry: changes.length > 0 ? changes.join(' • ') : 'CRM record saved',
           },
         }),
@@ -1101,28 +1112,60 @@ export default function BookedMeetingsManager({
                         </div>
                       </div>
 
-                      {/* Call Summary & Notes */}
-                      <div>
-                        <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#0B5D6B', marginBottom: '4px' }}>
-                          CALL SUMMARY &amp; LEAD HISAB-KITAB (REQUIREMENTS / BUDGET / NEXT STEPS)
-                        </label>
-                        <textarea
-                          rows={3}
-                          value={draft.notes}
-                          onChange={(e) => updateDraft(a.id, { notes: e.target.value })}
-                          placeholder="Call me kya baat hui, client ki exact requirement, budget, aur next action yahan likhein..."
-                          style={{
-                            width: '100%',
-                            padding: '9px 11px',
-                            borderRadius: '10px',
-                            border: '1px solid var(--portal-border, #CBD5E1)',
-                            fontSize: '0.82rem',
-                            lineHeight: 1.5,
-                            boxSizing: 'border-box',
-                            resize: 'vertical',
-                          }}
-                        />
-                      </div>
+                      {/* Call Summary & Multiple Notes */}
+                      <MultiNotesBox
+                        title="Call Summary & Discussion Notes"
+                        notes={a.meta.notesList || []}
+                        busy={savingId === a.id}
+                        placeholder="Add a clear note about the call discussion, client requirements, or next steps..."
+                        onAddNote={async (text) => {
+                          setSavingId(a.id);
+                          const nextEntry: NoteEntry = {
+                            id: `note-${Date.now()}`,
+                            text,
+                            by: 'Team',
+                            at: new Date().toISOString(),
+                          };
+                          const nextList = [nextEntry, ...(a.meta.notesList || [])];
+                          await fetchJsonSafe('/api/appointment', {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              appointmentId: a.id,
+                              crmMeta: {
+                                notes: text,
+                                notesList: nextList,
+                                historyEntry: `Added note: "${text.slice(0, 40)}"`,
+                              },
+                            }),
+                          });
+                          updateDraft(a.id, { notes: text });
+                          await onRefresh();
+                          setSavingId(null);
+                          onFlash('Note added to meeting!');
+                        }}
+                        onDeleteNote={async (noteId) => {
+                          setSavingId(a.id);
+                          const nextList = (a.meta.notesList || []).filter((n: NoteEntry) => n.id !== noteId);
+                          const latestText = nextList[0]?.text || '';
+                          await fetchJsonSafe('/api/appointment', {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              appointmentId: a.id,
+                              crmMeta: {
+                                notes: latestText,
+                                notesList: nextList,
+                                historyEntry: 'Removed a call note',
+                              },
+                            }),
+                          });
+                          updateDraft(a.id, { notes: latestText });
+                          await onRefresh();
+                          setSavingId(null);
+                          onFlash('Note removed from meeting.');
+                        }}
+                      />
 
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                         <span style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>

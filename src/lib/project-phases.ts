@@ -1,3 +1,5 @@
+import type { NoteEntry } from '@/lib/note-utils';
+
 export type PhaseStatus = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
 export type AmcBillingModel = 'PERCENTAGE' | 'TIERED' | 'HOURLY';
 export type AmcContractStatus = 'INACTIVE' | 'PENDING_PAYMENT' | 'ACTIVE' | 'EXPIRED';
@@ -23,6 +25,7 @@ export interface ProjectPhaseState {
   updatedAt: string | null;
   updatedBy: string | null;
   note: string;
+  notes?: NoteEntry[];
 }
 
 export interface ProjectAmcState {

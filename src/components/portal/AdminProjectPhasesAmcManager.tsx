@@ -15,6 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
+import { parseNoteLog } from '@/lib/note-utils';
+import MultiNotesBox from '@/components/portal/MultiNotesBox';
 import type {
   AmcBillingModel,
   AmcPlan,
@@ -614,24 +616,56 @@ export default function AdminProjectPhasesAmcManager({
                             </span>
                           )}
                         </div>
-                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                          <MessageSquare size={14} color="#0B5D6B" />
-                          <input
-                            type="text"
-                            value={phaseNotes[key] ?? ''}
-                            onChange={(e) => setPhaseNotes((prev) => ({ ...prev, [key]: e.target.value }))}
-                            placeholder="Write a short progress note for the client..."
-                            style={{ flex: '1 1 240px', padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }}
-                          />
-                          <button
-                            type="button"
-                            disabled={savingKey === key}
-                            onClick={() => handleUpdatePhase(activeProject.id, ph.phaseNumber, ph.status, phaseNotes[key] ?? '')}
-                            style={{ padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#0B5D6B', color: '#FFFFFF', fontWeight: 700, fontSize: '0.76rem', cursor: 'pointer' }}
-                          >
-                            {savingKey === key ? 'Saving...' : 'Save Note'}
-                          </button>
-                        </div>
+                        <MultiNotesBox
+                          title="Phase Notes (Synced to Client)"
+                          notes={parseNoteLog(ph.notes, ph.note, ph.updatedBy || undefined, ph.updatedAt || undefined)}
+                          busy={savingKey === key}
+                          placeholder="Add a clear progress update for the client..."
+                          onAddNote={async (text) => {
+                            setSavingKey(key);
+                            const res = await fetchJsonSafe<{ success?: boolean; error?: string }>(
+                              '/api/portal/project-phases',
+                              {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  projectId: activeProject.id,
+                                  phaseNumber: ph.phaseNumber,
+                                  addNote: text,
+                                }),
+                              }
+                            );
+                            setSavingKey('');
+                            if (res.ok && res.data?.success) {
+                              flash(`Note added to Phase ${ph.phaseNumber} & synced to Client Portal.`);
+                              await loadData();
+                              onRefreshParent?.();
+                            } else {
+                              flash(res.data?.error || 'Could not add note.');
+                            }
+                          }}
+                          onDeleteNote={async (noteId) => {
+                            setSavingKey(key);
+                            const res = await fetchJsonSafe<{ success?: boolean; error?: string }>(
+                              '/api/portal/project-phases',
+                              {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  projectId: activeProject.id,
+                                  phaseNumber: ph.phaseNumber,
+                                  deleteNoteId: noteId,
+                                }),
+                              }
+                            );
+                            setSavingKey('');
+                            if (res.ok && res.data?.success) {
+                              flash(`Note removed from Phase ${ph.phaseNumber}.`);
+                              await loadData();
+                              onRefreshParent?.();
+                            }
+                          }}
+                        />
                       </div>
                     )}
                   </div>

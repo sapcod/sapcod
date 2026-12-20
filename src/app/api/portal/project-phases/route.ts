@@ -81,6 +81,8 @@ export async function PUT(req: NextRequest) {
         phaseNumber,
         status,
         note: typeof body.note === 'string' ? body.note : undefined,
+        addNote: typeof body.addNote === 'string' ? body.addNote : undefined,
+        deleteNoteId: typeof body.deleteNoteId === 'string' ? body.deleteNoteId : undefined,
         startedAt: body.startedAt !== undefined ? body.startedAt : undefined,
         endedAt: body.endedAt !== undefined ? body.endedAt : undefined,
         updatedBy: user.fullName || user.email,

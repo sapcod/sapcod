@@ -12,7 +12,8 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { TeamMemberLite } from './BookedMeetingsManager';
-import { cleanReadableNote } from '@/lib/note-utils';
+import { cleanReadableNote, NoteEntry, parseNoteLog } from '@/lib/note-utils';
+import MultiNotesBox from '@/components/portal/MultiNotesBox';
 
 interface InquiryMeta {
   assignedToId?: string;
@@ -20,31 +21,39 @@ interface InquiryMeta {
   dealValue?: number;
   followUpDate?: string;
   notes?: string;
+  notesList?: NoteEntry[];
   lastUpdatedAt?: string;
   lastUpdatedBy?: string;
   history?: Array<{ at: string; by: string; action: string }>;
 }
 
 function parseInquiryMeta(adminNotes?: string | null): InquiryMeta {
-  if (!adminNotes) return { history: [] };
+  if (!adminNotes) return { history: [], notesList: [] };
   try {
     const parsed = JSON.parse(adminNotes);
     if (parsed && typeof parsed === 'object') {
+      const notesList = parseNoteLog(parsed.notesList, parsed.notes, parsed.lastUpdatedBy, parsed.lastUpdatedAt);
       return {
         assignedToId: parsed.assignedToId || '',
         assignedToName: parsed.assignedToName || '',
         dealValue: typeof parsed.dealValue === 'number' ? parsed.dealValue : Number(parsed.dealValue) || 0,
         followUpDate: parsed.followUpDate || '',
-        notes: cleanReadableNote(parsed.notes),
+        notes: notesList[0]?.text || cleanReadableNote(parsed.notes),
+        notesList,
         lastUpdatedAt: parsed.lastUpdatedAt,
         lastUpdatedBy: parsed.lastUpdatedBy,
         history: Array.isArray(parsed.history) ? parsed.history : [],
       };
     }
   } catch {
-    return { notes: cleanReadableNote(adminNotes), history: [] };
+    const clean = cleanReadableNote(adminNotes);
+    return {
+      notes: clean,
+      notesList: clean ? [{ id: 'note-legacy-0', text: clean, by: 'Team', at: new Date().toISOString() }] : [],
+      history: [],
+    };
   }
-  return { history: [] };
+  return { history: [], notesList: [] };
 }
 
 interface ContactInquiriesManagerProps {
@@ -175,6 +184,7 @@ export default function ContactInquiriesManager({
             dealValue: Number(d.dealValue || 0),
             followUpDate: d.followUpDate || '',
             notes: d.notes.trim(),
+            notesList: inq.meta.notesList || [],
             historyEntry: changes.length > 0 ? changes.join(' • ') : 'Inquiry CRM saved',
           },
         }),
@@ -486,18 +496,59 @@ export default function ContactInquiriesManager({
                         </div>
                       </div>
 
-                      <div>
-                        <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#0B5D6B', marginBottom: '4px' }}>
-                          LEAD HISAB-KITAB &amp; FOLLOW-UP NOTES
-                        </label>
-                        <textarea
-                          rows={2}
-                          value={draft.notes}
-                          onChange={(e) => updateDraft(inq.id, { notes: e.target.value })}
-                          placeholder="Lead follow-up summary, client response, aur next step likhein..."
-                          style={{ width: '100%', padding: '9px 11px', borderRadius: '10px', border: '1px solid var(--portal-border, #CBD5E1)', fontSize: '0.82rem', boxSizing: 'border-box' }}
-                        />
-                      </div>
+                      <MultiNotesBox
+                        title="Inquiry Discussion Notes"
+                        notes={inq.meta.notesList || []}
+                        busy={savingId === inq.id}
+                        placeholder="Add a clear note about client requirement, call outcome, or next step..."
+                        onAddNote={async (text) => {
+                          setSavingId(inq.id);
+                          const nextEntry: NoteEntry = {
+                            id: `note-${Date.now()}`,
+                            text,
+                            by: 'Team',
+                            at: new Date().toISOString(),
+                          };
+                          const nextList = [nextEntry, ...(inq.meta.notesList || [])];
+                          await fetch('/api/contact', {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              inquiryId: inq.id,
+                              crmMeta: {
+                                notes: text,
+                                notesList: nextList,
+                                historyEntry: `Added note: "${text.slice(0, 40)}"`,
+                              },
+                            }),
+                          });
+                          updateDraft(inq.id, { notes: text });
+                          await onRefresh();
+                          setSavingId(null);
+                          onFlash('Note added to inquiry!');
+                        }}
+                        onDeleteNote={async (noteId) => {
+                          setSavingId(inq.id);
+                          const nextList = (inq.meta.notesList || []).filter((n: NoteEntry) => n.id !== noteId);
+                          const latestText = nextList[0]?.text || '';
+                          await fetch('/api/contact', {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              inquiryId: inq.id,
+                              crmMeta: {
+                                notes: latestText,
+                                notesList: nextList,
+                                historyEntry: 'Removed an inquiry note',
+                              },
+                            }),
+                          });
+                          updateDraft(inq.id, { notes: latestText });
+                          await onRefresh();
+                          setSavingId(null);
+                          onFlash('Note removed from inquiry.');
+                        }}
+                      />
 
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                         <span style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>

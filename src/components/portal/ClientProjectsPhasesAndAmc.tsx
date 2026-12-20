@@ -206,9 +206,27 @@ export default function ClientProjectsPhasesAndAmc({
                           </span>
                         </div>
 
-                        {ph.note && (
-                          <div style={{ padding: '6px 8px', borderRadius: '8px', background: '#E6F7FA', color: '#0B5D6B', fontSize: '0.72rem', fontWeight: 700 }}>
-                            Update: {ph.note}
+                        {((ph.notes && ph.notes.length > 0) || ph.note) && (
+                          <div style={{ display: 'grid', gap: '4px', marginTop: '2px' }}>
+                            {(ph.notes && ph.notes.length > 0
+                              ? ph.notes.slice(0, 3)
+                              : [{ id: 'single', text: ph.note, by: ph.updatedBy || 'Team', at: ph.updatedAt || '' }]
+                            ).map((n, idx) => (
+                              <div
+                                key={n.id}
+                                style={{
+                                  padding: '6px 8px',
+                                  borderRadius: '8px',
+                                  background: idx === 0 ? '#E6F7FA' : 'var(--portal-bg, #F8FAFC)',
+                                  color: idx === 0 ? '#0B5D6B' : 'var(--portal-text-muted)',
+                                  fontSize: '0.72rem',
+                                  fontWeight: idx === 0 ? 700 : 500,
+                                  borderLeft: idx === 0 ? '2.5px solid #0B5D6B' : '2.5px solid #CBD5E1',
+                                }}
+                              >
+                                {idx === 0 ? `Latest Note: ${n.text}` : n.text}
+                              </div>
+                            ))}
                           </div>
                         )}
                       </div>

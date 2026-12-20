@@ -17,7 +17,8 @@ import {
   Users,
 } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
-import { cleanReadableNote } from '@/lib/note-utils';
+import { cleanReadableNote, NoteEntry, parseNoteLog } from '@/lib/note-utils';
+import MultiNotesBox from '@/components/portal/MultiNotesBox';
 
 interface QuoteCrmMeta {
   assignedToId?: string;
@@ -25,13 +26,14 @@ interface QuoteCrmMeta {
   dealValue?: number;
   followUpDate?: string;
   notes?: string;
+  notesList?: NoteEntry[];
   lastUpdatedAt?: string;
   lastUpdatedBy?: string;
   history?: Array<{ at: string; by: string; action: string }>;
 }
 
 function parseQuoteCrmMeta(proposalNotes?: string | null): QuoteCrmMeta {
-  if (!proposalNotes) return { history: [] };
+  if (!proposalNotes) return { history: [], notesList: [] };
   try {
     let parsed: unknown = JSON.parse(proposalNotes);
     for (let depth = 0; depth < 3; depth++) {
@@ -43,21 +45,31 @@ function parseQuoteCrmMeta(proposalNotes?: string | null): QuoteCrmMeta {
     }
     if (parsed && typeof parsed === 'object') {
       const obj = parsed as Record<string, unknown>;
+      const lastUpdatedAt = typeof obj.lastUpdatedAt === 'string' ? obj.lastUpdatedAt : undefined;
+      const lastUpdatedBy = typeof obj.lastUpdatedBy === 'string' ? obj.lastUpdatedBy : undefined;
+      const notesList = parseNoteLog(obj.notesList, obj.notes, lastUpdatedBy, lastUpdatedAt);
+      const latestText = notesList[0]?.text || cleanReadableNote(obj.notes);
       return {
         assignedToId: typeof obj.assignedToId === 'string' ? obj.assignedToId : '',
         assignedToName: typeof obj.assignedToName === 'string' ? obj.assignedToName : '',
         dealValue: typeof obj.dealValue === 'number' ? obj.dealValue : Number(obj.dealValue) || 0,
         followUpDate: typeof obj.followUpDate === 'string' ? obj.followUpDate : '',
-        notes: cleanReadableNote(obj.notes),
-        lastUpdatedAt: typeof obj.lastUpdatedAt === 'string' ? obj.lastUpdatedAt : undefined,
-        lastUpdatedBy: typeof obj.lastUpdatedBy === 'string' ? obj.lastUpdatedBy : undefined,
+        notes: latestText,
+        notesList,
+        lastUpdatedAt,
+        lastUpdatedBy,
         history: Array.isArray(obj.history) ? (obj.history as Array<{ at: string; by: string; action: string }>) : [],
       };
     }
   } catch {
-    return { notes: cleanReadableNote(proposalNotes), history: [] };
+    const clean = cleanReadableNote(proposalNotes);
+    return {
+      notes: clean,
+      notesList: clean ? [{ id: 'note-legacy-0', text: clean, by: 'System', at: new Date().toISOString() }] : [],
+      history: [],
+    };
   }
-  return { history: [] };
+  return { history: [], notesList: [] };
 }
 
 interface QuoteItem {
@@ -366,6 +378,7 @@ export default function AdminCrmWorkspace({
             dealValue: Number(d.dealValue || 0),
             followUpDate: d.followUpDate || '',
             notes: d.notes.trim(),
+            notesList: q.meta.notesList || [],
             historyEntry: changes.length > 0 ? changes.join(' • ') : 'CRM lead updated',
           },
         }),
@@ -997,18 +1010,59 @@ export default function AdminCrmWorkspace({
                             </div>
                           </div>
 
-                          <div>
-                            <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#0B5D6B', marginBottom: '4px' }}>
-                              LEAD HISAB-KITAB &amp; CALL / DISCUSSION NOTES
-                            </label>
-                            <textarea
-                              rows={3}
-                              value={draft.notes}
-                              onChange={(e) => updateQuoteDraft(q.id, { notes: e.target.value })}
-                              placeholder="Lead ki complete detail, client requirement, negotiation status, aur next action yahan likhein..."
-                              style={{ width: '100%', padding: '9px 11px', borderRadius: '10px', border: '1px solid var(--portal-border, #CBD5E1)', fontSize: '0.82rem', lineHeight: 1.5, boxSizing: 'border-box', resize: 'vertical' }}
-                            />
-                          </div>
+                          <MultiNotesBox
+                            title="Lead Discussion Notes"
+                            notes={q.meta.notesList || []}
+                            busy={savingQuoteId === q.id}
+                            placeholder="Add a clear note (client requirement, call summary, next step)..."
+                            onAddNote={async (text) => {
+                              setSavingQuoteId(q.id);
+                              const nextEntry: NoteEntry = {
+                                id: `note-${Date.now()}`,
+                                text,
+                                by: 'Team',
+                                at: new Date().toISOString(),
+                              };
+                              const nextList = [nextEntry, ...(q.meta.notesList || [])];
+                              await fetchJsonSafe('/api/quote', {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  quoteId: q.id,
+                                  crmMeta: {
+                                    notes: text,
+                                    notesList: nextList,
+                                    historyEntry: `Added note: "${text.slice(0, 40)}"`,
+                                  },
+                                }),
+                              });
+                              updateQuoteDraft(q.id, { notes: text });
+                              await loadAll();
+                              setSavingQuoteId(null);
+                              flash(`Note added to #${q.quoteRef}`);
+                            }}
+                            onDeleteNote={async (noteId) => {
+                              setSavingQuoteId(q.id);
+                              const nextList = (q.meta.notesList || []).filter((n) => n.id !== noteId);
+                              const latestText = nextList[0]?.text || '';
+                              await fetchJsonSafe('/api/quote', {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  quoteId: q.id,
+                                  crmMeta: {
+                                    notes: latestText,
+                                    notesList: nextList,
+                                    historyEntry: 'Removed a lead note',
+                                  },
+                                }),
+                              });
+                              updateQuoteDraft(q.id, { notes: latestText });
+                              await loadAll();
+                              setSavingQuoteId(null);
+                              flash(`Note removed from #${q.quoteRef}`);
+                            }}
+                          />
 
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                             <span style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>
