@@ -50,18 +50,18 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    locale: 'en_US',
+    locale: 'en_IN',
     url: 'https://sapcod.com',
     siteName: 'SapCod Innovation Lab',
     title: 'SapCod Innovation Lab | Enterprise AI, Algorithmic Trading & Full-Stack Systems',
     description:
-      'Enterprise software architecture, algorithmic trading execution systems, applied AI autonomous agents, and high-concurrency web ecosystems.',
+      'Enterprise software architecture, algorithmic trading execution systems, applied AI autonomous agents, SEBI RA/IA compliance automation, and high-concurrency web ecosystems.',
     images: [
       {
-        url: '/assets/og-image.jpg',
+        url: 'https://sapcod.com/assets/og-sapcod.png',
         width: 1200,
         height: 630,
-        alt: 'SapCod Innovation Lab - Enterprise IT & AI Systems',
+        alt: 'SapCod Innovation Lab - Enterprise IT, AI & SEBI RA/IA Systems',
       },
     ],
   },
@@ -69,8 +69,8 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'SapCod Innovation Lab | Enterprise AI, Algorithmic Trading & Full-Stack Systems',
     description:
-      'Enterprise software, algorithmic trading strategies, applied AI agents, and high-concurrency web systems.',
-    images: ['/assets/og-image.jpg'],
+      'Enterprise software, algorithmic trading strategies, applied AI agents, SEBI RA/IA automation, and high-concurrency web systems.',
+    images: ['https://sapcod.com/assets/og-sapcod.png'],
   },
   icons: {
     icon: [
@@ -94,7 +94,7 @@ export default function RootLayout({
     alternateName: 'SapCod',
     url: 'https://sapcod.com/',
     logo: 'https://sapcod.com/assets/sapcod_logo.png',
-    image: 'https://sapcod.com/assets/og-image.jpg',
+    image: 'https://sapcod.com/assets/og-sapcod.png',
     description:
       'Next-generation IT solutions and algorithmic trading laboratory powered by artificial intelligence. Custom software, algo trading bridges, autonomous agents, and enterprise web engineering.',
     email: 'info@sapcod.com',
@@ -120,7 +120,7 @@ export default function RootLayout({
     '@id': 'https://sapcod.com/#localbusiness',
     name: 'SapCod Innovation Lab',
     url: 'https://sapcod.com/',
-    image: 'https://sapcod.com/assets/og-image.jpg',
+    image: 'https://sapcod.com/assets/og-sapcod.png',
     email: 'info@sapcod.com',
     priceRange: '₹₹₹',
     address: {

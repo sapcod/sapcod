@@ -20,13 +20,23 @@ export const metadata: Metadata = {
     description:
       'SapCod engineers 0%-commission SEBI RA/IA automation, sub-80ms Algo trading bots, AI voice agents, self-hosted n8n workflows, custom ERPs & SaaS MVPs in India.',
     url: 'https://sapcod.com/',
+    siteName: 'SapCod Innovation Lab',
     type: 'website',
+    images: [
+      {
+        url: 'https://sapcod.com/assets/og-sapcod.png',
+        width: 1200,
+        height: 630,
+        alt: 'SapCod Innovation Lab — Enterprise AI, Algo Trading & SaaS',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'SapCod Innovation Lab | AI Agents, SEBI RA Software, Algo Trading & SaaS',
     description:
       'SapCod engineers 0%-commission SEBI RA/IA automation, sub-80ms Algo trading bots, AI voice agents, self-hosted n8n workflows, custom ERPs & SaaS MVPs in India.',
+    images: ['https://sapcod.com/assets/og-sapcod.png'],
   },
 };
 

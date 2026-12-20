@@ -11,6 +11,7 @@ function getJwtSecret(): string {
     'sapcod-enterprise-jwt-dev-secret-minimum-32-chars-long'
   );
 }
+export const SESSION_MAX_AGE_SECONDS = 5 * 60; // 5 minutes
 const TOKEN_COOKIE = 'sapcod_auth_token';
 
 export interface TokenPayload {
@@ -20,10 +21,11 @@ export interface TokenPayload {
   fullName: string;
   department?: string;
   escalationLevel?: string;
+  exp?: number;
 }
 
 export function signToken(payload: TokenPayload): string {
-  return jwt.sign(payload, getJwtSecret(), { expiresIn: '7d' });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: SESSION_MAX_AGE_SECONDS });
 }
 
 export function verifyToken(token: string): TokenPayload | null {

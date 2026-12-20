@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: LocationPageProps): Promise<M
       url: `https://sapcod.com/${fullSlug}`,
       images: [
         {
-          url: dbSeo?.ogImage ? `/${dbSeo.ogImage}` : '/assets/og-image.jpg',
+          url: dbSeo?.ogImage && !dbSeo.ogImage.includes('og-image.jpg') ? `https://sapcod.com/${dbSeo.ogImage.replace(/^\//, '')}` : 'https://sapcod.com/assets/og-sapcod.png',
           width: 1200,
           height: 630,
           alt: `${service.title} in ${loc.name}`,
@@ -78,6 +78,7 @@ export async function generateMetadata({ params }: LocationPageProps): Promise<M
       card: 'summary_large_image',
       title,
       description,
+      images: ['https://sapcod.com/assets/og-sapcod.png'],
     },
   };
 }
@@ -110,7 +111,7 @@ export default async function LocationServicePage({ params }: LocationPageProps)
     '@type': 'LocalBusiness',
     '@id': `https://sapcod.com/${fullSlug}#localbusiness`,
     name: `SapCod - ${service.title} (${loc.name})`,
-    image: 'https://sapcod.com/assets/og-image.jpg',
+    image: 'https://sapcod.com/assets/og-sapcod.png',
     url: `https://sapcod.com/${fullSlug}`,
     telephone: '+91 7838 02 0709',
     email: 'info@sapcod.com',

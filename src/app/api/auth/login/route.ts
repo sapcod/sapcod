@@ -546,6 +546,8 @@ export async function POST(req: NextRequest) {
       req.headers.get('x-forwarded-proto') === 'https' ||
       req.url.startsWith('https://');
 
+    const maxAgeSeconds = 5 * 60; // 5-minute auto-logout session
+
     // Set cookie on Next.js 15 cookies() store
     try {
       const cookieStore = await cookies();
@@ -553,7 +555,7 @@ export async function POST(req: NextRequest) {
         httpOnly: true,
         secure: isHttps,
         sameSite: 'lax',
-        maxAge: 7 * 24 * 60 * 60,
+        maxAge: maxAgeSeconds,
         path: '/',
       });
     } catch (cErr) {
@@ -566,7 +568,7 @@ export async function POST(req: NextRequest) {
         httpOnly: true,
         secure: isHttps,
         sameSite: 'lax',
-        maxAge: 7 * 24 * 60 * 60,
+        maxAge: maxAgeSeconds,
         path: '/',
       });
     } catch (cErr2) {

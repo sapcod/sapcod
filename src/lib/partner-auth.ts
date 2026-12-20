@@ -21,8 +21,10 @@ export interface PartnerTokenPayload {
   partnerCode: string;
 }
 
+export const PARTNER_SESSION_MAX_AGE_SECONDS = 5 * 60; // 5 minutes
+
 export function signPartnerToken(payload: PartnerTokenPayload): string {
-  return jwt.sign(payload, getPartnerJwtSecret(), { expiresIn: '14d' });
+  return jwt.sign(payload, getPartnerJwtSecret(), { expiresIn: PARTNER_SESSION_MAX_AGE_SECONDS });
 }
 
 export function verifyPartnerToken(token: string): PartnerTokenPayload | null {

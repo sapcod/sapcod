@@ -23,6 +23,7 @@ export async function GET() {
 
   return NextResponse.json({
     authenticated: true,
+    sessionExpiresAt: user.exp ? user.exp * 1000 : Date.now() + 5 * 60 * 1000,
     user: {
       ...user,
       companyName,

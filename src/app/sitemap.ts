@@ -30,8 +30,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     {
       url: `${baseUrl}/sebi-ra-ia-automation`,
       lastModified,
-      changeFrequency: 'weekly',
-      priority: 0.95,
+      changeFrequency: 'daily',
+      priority: 1.0,
     },
     {
       url: `${baseUrl}/checkout`,

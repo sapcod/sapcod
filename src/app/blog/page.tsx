@@ -19,12 +19,22 @@ export const metadata: Metadata = {
     description:
       'Actionable playbooks on SEBI RA/IA compliance automation, algo trading, AI agents, and SaaS architecture.',
     url: 'https://sapcod.com/blog',
+    siteName: 'SapCod Innovation Lab',
     type: 'website',
+    images: [
+      {
+        url: 'https://sapcod.com/assets/og-sapcod.png',
+        width: 1200,
+        height: 630,
+        alt: 'SapCod Engineering & Growth Blog',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'SapCod Engineering & Growth Insights',
     description: 'Actionable engineering & FinTech automation guides by SapCod Innovation Lab.',
+    images: ['https://sapcod.com/assets/og-sapcod.png'],
   },
 };
 

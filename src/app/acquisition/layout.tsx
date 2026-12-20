@@ -1,6 +1,7 @@
 import React from 'react';
 import { Metadata } from 'next';
 import AcquisitionLayout from '@/components/acquisition/AcquisitionLayout';
+import PortalSessionAndNotify from '@/components/portal/PortalSessionAndNotify';
 
 export const metadata: Metadata = {
   title: 'Client Acquisition Master System | SapCod Innovation Lab',
@@ -16,6 +17,10 @@ export default function RootAcquisitionLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <AcquisitionLayout>{children}</AcquisitionLayout>;
+  return (
+    <PortalSessionAndNotify>
+      <AcquisitionLayout>{children}</AcquisitionLayout>
+    </PortalSessionAndNotify>
+  );
 }
 

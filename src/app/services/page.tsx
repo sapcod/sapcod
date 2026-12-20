@@ -23,13 +23,23 @@ export const metadata: Metadata = {
     description:
       'Interactive explorer for all 7 SapCod engineering, AI, FinTech, and automation services with live architecture previews and deliverables.',
     url: 'https://sapcod.com/services',
+    siteName: 'SapCod Innovation Lab',
     type: 'website',
+    images: [
+      {
+        url: 'https://sapcod.com/assets/og-sapcod.png',
+        width: 1200,
+        height: 630,
+        alt: 'SapCod Innovation Lab Services Matrix',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'All Core Services & Live Architecture Matrix | SapCod Innovation Lab',
     description:
       'Interactive explorer for all 7 SapCod engineering, AI, FinTech, and automation services.',
+    images: ['https://sapcod.com/assets/og-sapcod.png'],
   },
 };
 
