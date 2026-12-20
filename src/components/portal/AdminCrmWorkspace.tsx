@@ -29,24 +29,78 @@ interface QuoteCrmMeta {
   history?: Array<{ at: string; by: string; action: string }>;
 }
 
+function cleanReadableNote(raw: unknown): string {
+  if (!raw) return '';
+  let val: unknown = raw;
+  for (let depth = 0; depth < 4; depth++) {
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      if (trimmed.startsWith('{') || trimmed.startsWith('"')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (parsed && typeof parsed === 'object' && 'notes' in parsed) {
+            val = (parsed as { notes?: unknown }).notes;
+            continue;
+          }
+          if (typeof parsed === 'string') {
+            val = parsed;
+            continue;
+          }
+        } catch {
+          // not valid JSON, treat as plain/HTML text
+        }
+      }
+      break;
+    } else if (val && typeof val === 'object' && 'notes' in val) {
+      val = (val as { notes?: unknown }).notes;
+    } else {
+      break;
+    }
+  }
+  const str = typeof val === 'string' ? val : '';
+  if (!str) return '';
+  return str
+    .replace(/<!DOCTYPE[^>]*>/gi, ' ')
+    .replace(/<head[\s\S]*?<\/head>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&bull;/gi, '•')
+    .replace(/&rarr;/gi, '→')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function parseQuoteCrmMeta(proposalNotes?: string | null): QuoteCrmMeta {
   if (!proposalNotes) return { history: [] };
   try {
-    const parsed = JSON.parse(proposalNotes);
+    let parsed: unknown = JSON.parse(proposalNotes);
+    for (let depth = 0; depth < 3; depth++) {
+      if (typeof parsed === 'string') {
+        parsed = JSON.parse(parsed);
+      } else {
+        break;
+      }
+    }
     if (parsed && typeof parsed === 'object') {
+      const obj = parsed as Record<string, unknown>;
       return {
-        assignedToId: parsed.assignedToId || '',
-        assignedToName: parsed.assignedToName || '',
-        dealValue: typeof parsed.dealValue === 'number' ? parsed.dealValue : Number(parsed.dealValue) || 0,
-        followUpDate: parsed.followUpDate || '',
-        notes: parsed.notes || '',
-        lastUpdatedAt: parsed.lastUpdatedAt,
-        lastUpdatedBy: parsed.lastUpdatedBy,
-        history: Array.isArray(parsed.history) ? parsed.history : [],
+        assignedToId: typeof obj.assignedToId === 'string' ? obj.assignedToId : '',
+        assignedToName: typeof obj.assignedToName === 'string' ? obj.assignedToName : '',
+        dealValue: typeof obj.dealValue === 'number' ? obj.dealValue : Number(obj.dealValue) || 0,
+        followUpDate: typeof obj.followUpDate === 'string' ? obj.followUpDate : '',
+        notes: cleanReadableNote(obj.notes),
+        lastUpdatedAt: typeof obj.lastUpdatedAt === 'string' ? obj.lastUpdatedAt : undefined,
+        lastUpdatedBy: typeof obj.lastUpdatedBy === 'string' ? obj.lastUpdatedBy : undefined,
+        history: Array.isArray(obj.history) ? (obj.history as Array<{ at: string; by: string; action: string }>) : [],
       };
     }
   } catch {
-    return { notes: proposalNotes, history: [] };
+    return { notes: cleanReadableNote(proposalNotes), history: [] };
   }
   return { history: [] };
 }
@@ -550,47 +604,47 @@ export default function AdminCrmWorkspace({
       {section === 'crm' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* Pipeline Summary Strip */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '12px' }}>
-            <div className="portal-card" style={{ padding: '14px 16px', borderRadius: '12px' }}>
-              <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--portal-text-muted)', textTransform: 'uppercase' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
+            <div className="portal-card" style={{ padding: '16px 18px', borderRadius: '14px', borderTop: `3px solid ${crmMetrics.unassigned > 0 ? '#D97706' : '#059669'}` }}>
+              <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--portal-text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                 Unassigned Leads
               </div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 900, color: crmMetrics.unassigned > 0 ? '#D97706' : '#059669', marginTop: '4px' }}>
+              <div style={{ fontSize: '1.55rem', fontWeight: 900, color: crmMetrics.unassigned > 0 ? '#D97706' : '#059669', marginTop: '4px' }}>
                 {crmMetrics.unassigned}
               </div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Needs team owner</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)', marginTop: '2px' }}>Needs team owner</div>
             </div>
-            <div className="portal-card" style={{ padding: '14px 16px', borderRadius: '12px' }}>
-              <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--portal-text-muted)', textTransform: 'uppercase' }}>
+            <div className="portal-card" style={{ padding: '16px 18px', borderRadius: '14px', borderTop: '3px solid #1D4ED8' }}>
+              <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--portal-text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                 Active Pipeline
               </div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#1D4ED8', marginTop: '4px' }}>
+              <div style={{ fontSize: '1.55rem', fontWeight: 900, color: '#1D4ED8', marginTop: '4px' }}>
                 {crmMetrics.activePipeline}
               </div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>In review / proposal</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)', marginTop: '2px' }}>In review / proposal</div>
             </div>
-            <div className="portal-card" style={{ padding: '14px 16px', borderRadius: '12px' }}>
-              <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--portal-text-muted)', textTransform: 'uppercase' }}>
+            <div className="portal-card" style={{ padding: '16px 18px', borderRadius: '14px', borderTop: '3px solid #0B5D6B' }}>
+              <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--portal-text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                 Open Deal Value
               </div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#0B5D6B', marginTop: '4px' }}>
+              <div style={{ fontSize: '1.55rem', fontWeight: 900, color: '#0B5D6B', marginTop: '4px' }}>
                 ₹{crmMetrics.pipelineValue.toLocaleString('en-IN')}
               </div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Estimated quotes</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)', marginTop: '2px' }}>Estimated quotes</div>
             </div>
-            <div className="portal-card" style={{ padding: '14px 16px', borderRadius: '12px' }}>
-              <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--portal-text-muted)', textTransform: 'uppercase' }}>
+            <div className="portal-card" style={{ padding: '16px 18px', borderRadius: '14px', borderTop: '3px solid #059669' }}>
+              <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--portal-text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                 Converted / Won
               </div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#059669', marginTop: '4px' }}>
-                {crmMetrics.wonCount} (₹{crmMetrics.wonValue.toLocaleString('en-IN')})
+              <div style={{ fontSize: '1.55rem', fontWeight: 900, color: '#059669', marginTop: '4px' }}>
+                {crmMetrics.wonCount} <span style={{ fontSize: '0.95rem', fontWeight: 700 }}>(₹{crmMetrics.wonValue.toLocaleString('en-IN')})</span>
               </div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)' }}>Approved projects</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--portal-text-muted)', marginTop: '2px' }}>Approved projects</div>
             </div>
           </div>
 
-          <div className="portal-card" style={{ padding: '20px', borderRadius: '14px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
+          <div className="portal-card" style={{ padding: '20px', borderRadius: '16px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>
                   Client Inquiries &amp; CRM Lead Tracker
@@ -599,9 +653,47 @@ export default function AdminCrmWorkspace({
                   Assign quote leads to staff, track follow-ups, log deal values, and convert leads into live client projects.
                 </p>
               </div>
-              <span style={{ padding: '4px 10px', borderRadius: '999px', background: '#E6F7FA', color: '#0B5D6B', fontSize: '0.74rem', fontWeight: 800 }}>
+              <span style={{ padding: '4px 11px', borderRadius: '999px', background: '#E6F7FA', color: '#0B5D6B', fontSize: '0.74rem', fontWeight: 800 }}>
                 Showing {filteredQuotes.length} of {quotes.length}
               </span>
+            </div>
+
+            {/* Quick Pipeline Stage Pills */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+              {[
+                { key: 'ALL', label: 'All Leads' },
+                { key: 'SUBMITTED', label: 'New' },
+                { key: 'AI_ANALYZED', label: 'AI Analyzed' },
+                { key: 'QUALIFIED', label: 'Qualified' },
+                { key: 'PROPOSAL_SENT', label: 'Proposal Sent' },
+                { key: 'APPROVED', label: 'Converted' },
+              ].map((st) => {
+                const count = st.key === 'ALL' ? quotes.length : quotes.filter((q) => q.status === st.key).length;
+                const active = leadStatusFilter === st.key;
+                return (
+                  <button
+                    key={st.key}
+                    type="button"
+                    onClick={() => setLeadStatusFilter(st.key)}
+                    style={{
+                      padding: '5px 11px',
+                      borderRadius: '999px',
+                      border: active ? 'none' : '1px solid var(--portal-border, #CBD5E1)',
+                      background: active ? '#0B5D6B' : 'transparent',
+                      color: active ? '#FFFFFF' : 'var(--portal-text-muted)',
+                      fontSize: '0.73rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                    }}
+                  >
+                    {st.label}
+                    <span style={{ opacity: active ? 0.9 : 0.7 }}>({count})</span>
+                  </button>
+                );
+              })}
             </div>
 
             {/* Search & Filters */}
@@ -688,9 +780,11 @@ export default function AdminCrmWorkspace({
                     <div
                       key={q.id}
                       style={{
-                        padding: '16px',
+                        padding: '16px 18px',
                         borderRadius: '14px',
                         border: isExpanded ? '1.5px solid #0B5D6B' : '1px solid var(--portal-border, #E2ECEF)',
+                        borderLeft: `4px solid ${statusColor.text}`,
+                        background: isExpanded ? 'rgba(11,93,107,0.02)' : 'transparent',
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
@@ -742,15 +836,32 @@ export default function AdminCrmWorkspace({
                           {q.meta.notes && !isExpanded && (
                             <div
                               style={{
-                                fontSize: '0.76rem',
-                                color: 'var(--portal-text-muted)',
+                                fontSize: '0.78rem',
+                                color: 'var(--portal-text)',
                                 background: 'var(--portal-bg, #F8FAFC)',
-                                padding: '6px 10px',
-                                borderRadius: '8px',
-                                borderLeft: '3px solid #45C4D6',
+                                padding: '8px 12px',
+                                borderRadius: '10px',
+                                border: '1px solid var(--portal-border, #E2E8F0)',
+                                borderLeft: '3px solid #0B5D6B',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: '3px',
                               }}
                             >
-                              <strong>Latest Note:</strong> {q.meta.notes}
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                <span style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#0B5D6B', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                  <FileText size={11} /> Latest Note
+                                </span>
+                                {(q.meta.lastUpdatedBy || q.meta.lastUpdatedAt) && (
+                                  <span style={{ fontSize: '0.68rem', color: 'var(--portal-text-muted)' }}>
+                                    {q.meta.lastUpdatedBy ? `By ${q.meta.lastUpdatedBy}` : ''}
+                                    {q.meta.lastUpdatedAt ? ` • ${new Date(q.meta.lastUpdatedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}` : ''}
+                                  </span>
+                                )}
+                              </div>
+                              <div style={{ color: 'var(--portal-text-muted)', lineHeight: 1.45 }}>
+                                {q.meta.notes.length > 220 ? `${q.meta.notes.slice(0, 220)}...` : q.meta.notes}
+                              </div>
                             </div>
                           )}
                         </div>

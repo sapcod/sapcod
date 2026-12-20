@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 import PortalNavBadge from '@/components/portal/PortalNavBadge';
+import { useSeenTabBadges } from '@/lib/use-seen-badges';
 import PortalPoweredByFooter from '@/components/portal/PortalPoweredByFooter';
 import InPanelMeetingModal from '@/components/portal/InPanelMeetingModal';
 import LiveSupportDesk from '@/components/portal/LiveSupportDesk';
@@ -292,12 +293,18 @@ export default function ClientPortalPage() {
   const pendingInvoices = invoices.filter((i) => i.status !== 'PAID');
   const paidInvoices = invoices.filter((i) => i.status === 'PAID');
 
+  const getBadge = useSeenTabBadges('client', activeTab, {
+    projects: projects.length,
+    invoices: pendingInvoices.length,
+    quotes: appointments.filter((a) => a.status === 'BOOKED').length + quotes.length,
+  });
+
   const navItems: Array<{ id: ClientTab; label: string; icon: React.ReactNode; badge?: number; badgeTone?: 'default' | 'alert' | 'success' }> = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={17} /> },
-    { id: 'projects', label: 'My Projects', icon: <FolderKanban size={17} />, badge: projects.length },
-    { id: 'invoices', label: 'Invoices & Payments', icon: <CreditCard size={17} />, badge: pendingInvoices.length, badgeTone: 'alert' },
+    { id: 'projects', label: 'My Projects', icon: <FolderKanban size={17} />, badge: getBadge('projects') },
+    { id: 'invoices', label: 'Invoices & Payments', icon: <CreditCard size={17} />, badge: getBadge('invoices'), badgeTone: 'alert' },
     { id: 'support', label: 'Live Support Chat', icon: <MessageSquare size={17} /> },
-    { id: 'quotes', label: 'Quotes & Meetings', icon: <Calendar size={17} />, badge: appointments.filter((a) => a.status === 'BOOKED').length + quotes.length },
+    { id: 'quotes', label: 'Quotes & Meetings', icon: <Calendar size={17} />, badge: getBadge('quotes') },
     { id: 'profile', label: 'My Profile & Password', icon: <User size={17} /> },
   ];
 

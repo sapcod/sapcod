@@ -13,6 +13,7 @@ import LiveSupportDesk from '@/components/portal/LiveSupportDesk';
 import AdminCrmWorkspace from '@/components/portal/AdminCrmWorkspace';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 import PortalNavBadge from '@/components/portal/PortalNavBadge';
+import { useSeenTabBadges } from '@/lib/use-seen-badges';
 import PortalPoweredByFooter from '@/components/portal/PortalPoweredByFooter';
 import InPanelMeetingModal from '@/components/portal/InPanelMeetingModal';
 
@@ -40,6 +41,13 @@ export default function ManagerPortalPage() {
     | 'popups'
   >('command-center');
   const [loading, setLoading] = useState(true);
+
+  const getManagerBadge = useSeenTabBadges('manager', activeTab, {
+    kanban: tasks.filter((t) => t.status !== 'DONE' && t.status !== 'COMPLETED').length,
+    'appointments-desk': appointments.filter((a) => a.status === 'BOOKED').length,
+    'quotes-leads': quotes.filter((q) => !q.status || q.status === 'NEW' || q.status === 'PENDING').length,
+    'client-projects': projects.filter((p) => p.status !== 'COMPLETED').length,
+  });
 
   // Department / Status filters for tasks
   const [taskDeptFilter, setTaskDeptFilter] = useState('ALL');
@@ -428,7 +436,7 @@ export default function ManagerPortalPage() {
           >
             <i className="fas fa-table-columns" style={{ color: '#0066ff' }}></i>
             <span>Task Board</span>
-            <PortalNavBadge count={tasks.filter((t) => t.status !== 'DONE' && t.status !== 'COMPLETED').length} />
+            <PortalNavBadge count={getManagerBadge('kanban')} />
           </button>
           <button
             type="button"
@@ -453,7 +461,7 @@ export default function ManagerPortalPage() {
           >
             <i className="fas fa-calendar-check"></i>
             <span>Booked Meetings</span>
-            <PortalNavBadge count={appointments.filter((a) => a.status === 'BOOKED').length} tone="alert" />
+            <PortalNavBadge count={getManagerBadge('appointments-desk')} tone="alert" />
           </button>
           <button
             type="button"
@@ -462,7 +470,7 @@ export default function ManagerPortalPage() {
           >
             <i className="fas fa-comments-dollar"></i>
             <span>Leads &amp; Inquiries</span>
-            <PortalNavBadge count={quotes.filter((q) => !q.status || q.status === 'NEW' || q.status === 'PENDING').length} tone="alert" />
+            <PortalNavBadge count={getManagerBadge('quotes-leads')} tone="alert" />
           </button>
           <button
             type="button"
@@ -471,7 +479,7 @@ export default function ManagerPortalPage() {
           >
             <i className="fas fa-diagram-project" style={{ color: '#06b6d4' }}></i>
             <span>Client Projects</span>
-            <PortalNavBadge count={projects.filter((p) => p.status !== 'COMPLETED').length} />
+            <PortalNavBadge count={getManagerBadge('client-projects')} />
           </button>
           <button
             type="button"

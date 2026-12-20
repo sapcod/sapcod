@@ -12,6 +12,7 @@ import LiveSupportDesk from '@/components/portal/LiveSupportDesk';
 import { PortalBarChart, PortalPieChart } from '@/components/portal/PortalCharts';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 import PortalNavBadge from '@/components/portal/PortalNavBadge';
+import { useSeenTabBadges } from '@/lib/use-seen-badges';
 import PortalPoweredByFooter from '@/components/portal/PortalPoweredByFooter';
 import InPanelMeetingModal from '@/components/portal/InPanelMeetingModal';
 
@@ -60,6 +61,12 @@ export default function StaffPortalPage() {
   const [leadEdits, setLeadEdits] = useState<Record<string, { status: string; notes: string }>>({});
 
   const [loading, setLoading] = useState(true);
+
+  const getStaffBadge = useSeenTabBadges('staff', activeDept, {
+    LEADS_CRM: assignedLeads.length,
+    SUPPORT: tickets.filter((t) => t.status !== 'RESOLVED' && t.status !== 'CLOSED').length,
+    MEETINGS: appointments.filter((a) => a.status === 'BOOKED').length,
+  });
   const [escalationNotice, setEscalationNotice] = useState<string>('');
   const [theme, setTheme] = useState<'dark' | 'light'>('light');
 
@@ -303,7 +310,7 @@ export default function StaffPortalPage() {
             >
               <i className="fas fa-user-tie" style={{ color: '#0B5D6B' }}></i>
               <span>My Leads CRM</span>
-              <PortalNavBadge count={assignedLeads.length} tone="alert" />
+              <PortalNavBadge count={getStaffBadge('LEADS_CRM')} tone="alert" />
             </button>
           )}
           {(myPermissions.includes('tickets') || myPermissions.includes('chat') || user.role !== 'STAFF') && (
@@ -314,7 +321,7 @@ export default function StaffPortalPage() {
             >
               <i className="fas fa-headset" style={{ color: '#10b981' }}></i>
               <span>Support Desk</span>
-              <PortalNavBadge count={tickets.filter((t) => t.status !== 'RESOLVED' && t.status !== 'CLOSED').length} tone="alert" />
+              <PortalNavBadge count={getStaffBadge('SUPPORT')} tone="alert" />
             </button>
           )}
           {(myPermissions.includes('projects') || user.role !== 'STAFF') && (
@@ -344,7 +351,7 @@ export default function StaffPortalPage() {
           >
             <i className="fas fa-video" style={{ color: '#0B5D6B' }}></i>
             <span>Meetings</span>
-            <PortalNavBadge count={appointments.filter((a) => a.status === 'BOOKED').length} tone="alert" />
+            <PortalNavBadge count={getStaffBadge('MEETINGS')} tone="alert" />
           </button>
           <button
             type="button"

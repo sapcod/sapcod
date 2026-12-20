@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 import PortalNavBadge from '@/components/portal/PortalNavBadge';
+import { useSeenTabBadges } from '@/lib/use-seen-badges';
 import PortalPoweredByFooter from '@/components/portal/PortalPoweredByFooter';
 import { DEFAULT_SERVICE_PRICING, ServicePriceItem } from '@/lib/pricing-data';
 import { PortalBarChart, PortalPieChart } from '@/components/portal/PortalCharts';
@@ -268,26 +269,39 @@ export default function SuperAdminPortalPage() {
     'System & Access',
   ];
 
+  const rawBadgeCounts: Record<string, number> = {
+    'projects-amc': activeProjectsCount,
+    'crm-work': newQuotesCount,
+    clients: clients.length,
+    support: openTickets,
+    inquiries: inquiries.length,
+    meetings: activeMeetings,
+    invoices: pendingCount,
+    transactions: transactions.length,
+    newsletter: subscribers.length,
+  };
+  const getBadge = useSeenTabBadges('super_admin', activeTab, rawBadgeCounts);
+
   const navItems: NavItem[] = [
     // Overview & Delivery
     { id: 'dashboard', label: 'Dashboard', group: 'Overview & Delivery', icon: <LayoutDashboard size={16} /> },
-    { id: 'projects-amc', label: 'Phases & AMC', group: 'Overview & Delivery', icon: <Briefcase size={16} />, badge: activeProjectsCount },
-    { id: 'crm-work', label: 'CRM & Quotes', group: 'Overview & Delivery', icon: <Briefcase size={16} />, badge: newQuotesCount, badgeTone: 'alert' },
-    { id: 'clients', label: 'Clients 360°', group: 'Overview & Delivery', icon: <Users size={16} />, badge: clients.length },
-    { id: 'support', label: 'Live Support Chat', group: 'Overview & Delivery', icon: <MessageSquare size={16} />, badge: openTickets, badgeTone: 'alert' },
+    { id: 'projects-amc', label: 'Phases & AMC', group: 'Overview & Delivery', icon: <Briefcase size={16} />, badge: getBadge('projects-amc') },
+    { id: 'crm-work', label: 'CRM & Quotes', group: 'Overview & Delivery', icon: <Briefcase size={16} />, badge: getBadge('crm-work'), badgeTone: 'alert' },
+    { id: 'clients', label: 'Clients 360°', group: 'Overview & Delivery', icon: <Users size={16} />, badge: getBadge('clients') },
+    { id: 'support', label: 'Live Support Chat', group: 'Overview & Delivery', icon: <MessageSquare size={16} />, badge: getBadge('support'), badgeTone: 'alert' },
 
     // Leads, Sales & Billing
-    { id: 'inquiries', label: 'Contact Inquiries', group: 'Leads, Sales & Billing', icon: <MessageSquare size={16} />, badge: inquiries.length, badgeTone: 'alert' },
-    { id: 'meetings', label: 'Booked Meetings', group: 'Leads, Sales & Billing', icon: <CalendarCheck size={16} />, badge: activeMeetings, badgeTone: 'alert' },
-    { id: 'invoices', label: 'Invoices & Verification', group: 'Leads, Sales & Billing', icon: <FileText size={16} />, badge: pendingCount, badgeTone: 'alert' },
-    { id: 'transactions', label: 'Transactions', group: 'Leads, Sales & Billing', icon: <CreditCard size={16} />, badge: transactions.length },
+    { id: 'inquiries', label: 'Contact Inquiries', group: 'Leads, Sales & Billing', icon: <MessageSquare size={16} />, badge: getBadge('inquiries'), badgeTone: 'alert' },
+    { id: 'meetings', label: 'Booked Meetings', group: 'Leads, Sales & Billing', icon: <CalendarCheck size={16} />, badge: getBadge('meetings'), badgeTone: 'alert' },
+    { id: 'invoices', label: 'Invoices & Verification', group: 'Leads, Sales & Billing', icon: <FileText size={16} />, badge: getBadge('invoices'), badgeTone: 'alert' },
+    { id: 'transactions', label: 'Transactions', group: 'Leads, Sales & Billing', icon: <CreditCard size={16} />, badge: getBadge('transactions') },
     { id: 'coupons', label: 'Coupons', group: 'Leads, Sales & Billing', icon: <Tag size={16} /> },
 
     // Website & Marketing
     { id: 'website-seo', label: 'Website & SEO Control', group: 'Website & Marketing', icon: <Building2 size={16} /> },
     { id: 'pricing', label: 'Service Pricing', group: 'Website & Marketing', icon: <Tags size={16} /> },
     { id: 'blogs', label: 'Blog Manager', group: 'Website & Marketing', icon: <FileText size={16} /> },
-    { id: 'newsletter', label: 'Stay Ahead Subscribers', group: 'Website & Marketing', icon: <Megaphone size={16} />, badge: subscribers.length, badgeTone: 'success' },
+    { id: 'newsletter', label: 'Stay Ahead Subscribers', group: 'Website & Marketing', icon: <Megaphone size={16} />, badge: getBadge('newsletter'), badgeTone: 'success' },
     { id: 'partners', label: 'Partners & Affiliates', group: 'Website & Marketing', icon: <Users size={16} /> },
     { id: 'promo-banner', label: 'Promo Banner', group: 'Website & Marketing', icon: <Megaphone size={16} /> },
     { id: 'logos', label: 'Client Logos', group: 'Website & Marketing', icon: <Building2 size={16} /> },
