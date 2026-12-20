@@ -7,7 +7,7 @@
     "minAmount": 1000,
     "description": "10% instant launch discount on all services",
     "isActive": true,
-    "usageCount": 1,
+    "usageCount": 3,
     "createdAt": "2026-12-15T08:17:15.176Z"
   }
 ]

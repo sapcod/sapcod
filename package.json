@@ -21,6 +21,7 @@
     "lucide-react": "^0.475.0",
     "next": "^15.1.7",
     "nodemailer": "^10.6.5",
+    "razorpay": "^2.9.8",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "remotion": "^4.0.539",

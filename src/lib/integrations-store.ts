@@ -23,8 +23,21 @@ export async function readIntegrations(): Promise<IntegrationsConfig> {
   try {
     const raw = await fs.readFile(FILE, 'utf-8');
     const parsed = JSON.parse(raw);
+    const parsedRzp = parsed.razorpay || {};
+    const razorpayKeyId = parsedRzp.keyId || defaults.razorpay.keyId;
+    const razorpayKeySecret = parsedRzp.keySecret || defaults.razorpay.keySecret;
+    const razorpayEnabled =
+      Boolean(parsedRzp.enabled) ||
+      (!parsedRzp.keyId && !parsedRzp.keySecret && Boolean(razorpayKeyId && razorpayKeySecret));
+
     return {
-      razorpay: { ...defaults.razorpay, ...(parsed.razorpay || {}) },
+      razorpay: {
+        ...defaults.razorpay,
+        ...parsedRzp,
+        enabled: razorpayEnabled,
+        keyId: razorpayKeyId,
+        keySecret: razorpayKeySecret,
+      },
       cashfree: { ...defaults.cashfree, ...(parsed.cashfree || {}) },
       email: { ...defaults.email, ...(parsed.email || {}) },
       googleMeet: { ...defaults.googleMeet, ...(parsed.googleMeet || {}) },

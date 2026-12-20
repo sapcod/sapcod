@@ -253,6 +253,7 @@ function CheckoutInner() {
 
       const loaded = await loadRzp();
       if (loaded && (window as any).Razorpay) {
+        let paymentHandled = false;
         const rzp = new (window as any).Razorpay({
           key: rzpOrder.keyId,
           amount: rzpOrder.amountPaise,
@@ -263,6 +264,8 @@ function CheckoutInner() {
           prefill: { name: form.fullName, email: form.email, contact: form.phone },
           theme: { color: '#0B5D6B' },
           handler: async (response: any) => {
+            if (paymentHandled) return;
+            paymentHandled = true;
             const vRes = await fetchJsonSafe<{ transaction?: any; redirectUrl?: string }>('/api/checkout/verify', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -283,6 +286,8 @@ function CheckoutInner() {
           },
           modal: {
             ondismiss: async () => {
+              if (paymentHandled) return;
+              paymentHandled = true;
               await fetchJsonSafe('/api/checkout/verify', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -298,6 +303,8 @@ function CheckoutInner() {
           },
         });
         rzp.on('payment.failed', async (resp: any) => {
+          if (paymentHandled) return;
+          paymentHandled = true;
           await fetchJsonSafe('/api/checkout/verify', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

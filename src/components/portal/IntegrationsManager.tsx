@@ -1,14 +1,15 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { BellRing, Calendar, ExternalLink, MailCheck, Send } from 'lucide-react';
+import { BellRing, Calendar, CheckCircle2, CreditCard, ExternalLink, Eye, EyeOff, MailCheck, Send } from 'lucide-react';
 import { IntegrationsConfig, getDefaultIntegrations } from '@/lib/integrations-data';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
 
 export default function IntegrationsManager() {
   const [cfg, setCfg] = useState<IntegrationsConfig>(getDefaultIntegrations);
   const [saving, setSaving] = useState(false);
-  const [testingType, setTestingType] = useState<'telegram' | 'email' | null>(null);
+  const [testingType, setTestingType] = useState<'telegram' | 'email' | 'razorpay' | null>(null);
+  const [showRzpSecret, setShowRzpSecret] = useState(false);
   const [notice, setNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [botStartUrl, setBotStartUrl] = useState('');
@@ -52,22 +53,29 @@ export default function IntegrationsManager() {
     }
   };
 
-  const handleTest = async (type: 'telegram' | 'email') => {
+  const handleTest = async (type: 'telegram' | 'email' | 'razorpay') => {
     setTestingType(type);
-    const res = await fetchJsonSafe<{ success?: boolean; message?: string; error?: string; botUrl?: string }>('/api/integrations/test', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(
-        type === 'telegram'
-          ? { type: 'telegram', botToken: cfg.telegram.botToken, chatId: cfg.telegram.chatId }
+    const payload =
+      type === 'telegram'
+        ? { type: 'telegram', botToken: cfg.telegram.botToken, chatId: cfg.telegram.chatId }
+        : type === 'razorpay'
+          ? {
+              type: 'razorpay',
+              mode: cfg.razorpay.mode,
+              keyId: cfg.razorpay.keyId,
+              keySecret: cfg.razorpay.keySecret,
+            }
           : {
               type: 'email',
               smtpHost: cfg.email.smtpHost,
               smtpPort: cfg.email.smtpPort,
               smtpUser: cfg.email.smtpUser,
               smtpPass: cfg.email.smtpPass,
-            }
-      ),
+            };
+    const res = await fetchJsonSafe<{ success?: boolean; message?: string; error?: string; botUrl?: string }>('/api/integrations/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
     });
     setTestingType(null);
     if (res.ok && res.data?.success) {
@@ -103,18 +111,80 @@ export default function IntegrationsManager() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))', gap: '16px' }}>
         {/* Razorpay */}
         <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <strong style={{ fontSize: '1rem' }}>Razorpay Payment Gateway</strong>
-            <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>
-              <input type="checkbox" checked={cfg.razorpay.enabled} onChange={(e) => setCfg({ ...cfg, razorpay: { ...cfg.razorpay, enabled: e.target.checked } })} /> Enabled
-            </label>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <strong style={{ fontSize: '1rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <CreditCard size={16} color="#0B5D6B" /> Razorpay Payment Gateway
+            </strong>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+              <span
+                style={{
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  padding: '3px 8px',
+                  borderRadius: '999px',
+                  background: cfg.razorpay.keyId && cfg.razorpay.keySecret ? '#ECFDF5' : '#FEF3C7',
+                  color: cfg.razorpay.keyId && cfg.razorpay.keySecret ? '#059669' : '#B45309',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+              >
+                {cfg.razorpay.keyId && cfg.razorpay.keySecret ? (
+                  <>
+                    <CheckCircle2 size={11} /> {cfg.razorpay.mode === 'live' ? 'Live Ready' : 'Test Ready'}
+                  </>
+                ) : (
+                  'Keys Missing'
+                )}
+              </span>
+              <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>
+                <input type="checkbox" checked={cfg.razorpay.enabled} onChange={(e) => setCfg({ ...cfg, razorpay: { ...cfg.razorpay, enabled: e.target.checked } })} /> Enabled
+              </label>
+            </div>
           </div>
+          <p style={{ margin: 0, fontSize: '0.74rem', color: 'var(--portal-text-muted)' }}>
+            Get your keys from <strong>Razorpay Dashboard → Account &amp; Settings → API Keys</strong>. Test keys start with <code>rzp_test_</code> and Live keys with <code>rzp_live_</code>.
+          </p>
           <select value={cfg.razorpay.mode} onChange={(e) => setCfg({ ...cfg, razorpay: { ...cfg.razorpay, mode: e.target.value as any } })} style={{ padding: '8px', borderRadius: '8px', border: '1px solid #CBD5E1' }}>
-            <option value="test">Test Mode</option>
-            <option value="live">Live Mode</option>
+            <option value="test">Test Mode (Sandbox)</option>
+            <option value="live">Live Mode (Production)</option>
           </select>
-          <input type="text" value={cfg.razorpay.keyId} onChange={(e) => setCfg({ ...cfg, razorpay: { ...cfg.razorpay, keyId: e.target.value } })} placeholder="Razorpay Key ID (rzp_...)" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
-          <input type="password" value={cfg.razorpay.keySecret} onChange={(e) => setCfg({ ...cfg, razorpay: { ...cfg.razorpay, keySecret: e.target.value } })} placeholder="Razorpay Key Secret" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
+          <input type="text" value={cfg.razorpay.keyId} onChange={(e) => setCfg({ ...cfg, razorpay: { ...cfg.razorpay, keyId: e.target.value.trim() } })} placeholder="Razorpay Key ID (rzp_test_... or rzp_live_...)" style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }} />
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+            <input
+              type={showRzpSecret ? 'text' : 'password'}
+              value={cfg.razorpay.keySecret}
+              onChange={(e) => setCfg({ ...cfg, razorpay: { ...cfg.razorpay, keySecret: e.target.value.trim() } })}
+              placeholder="Razorpay Key Secret"
+              style={{ width: '100%', padding: '9px 36px 9px 9px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+            />
+            <button
+              type="button"
+              onClick={() => setShowRzpSecret((prev) => !prev)}
+              aria-label={showRzpSecret ? 'Hide Key Secret' : 'Show Key Secret'}
+              style={{ position: 'absolute', right: '8px', background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', display: 'inline-flex', padding: '4px' }}
+            >
+              {showRzpSecret ? <EyeOff size={15} /> : <Eye size={15} />}
+            </button>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <button
+              type="button"
+              disabled={testingType === 'razorpay'}
+              onClick={() => handleTest('razorpay')}
+              style={{ padding: '7px 12px', borderRadius: '8px', border: '1px solid #0B5D6B', background: '#E6F7FA', color: '#0B5D6B', fontWeight: 700, fontSize: '0.76rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <Send size={13} /> {testingType === 'razorpay' ? 'Verifying Keys...' : 'Verify Razorpay Keys'}
+            </button>
+            <a
+              href="/checkout"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ padding: '7px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#F8FAFC', color: '#334155', fontWeight: 700, fontSize: '0.76rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <ExternalLink size={13} /> Open Checkout
+            </a>
+          </div>
         </div>
 
         {/* Cashfree */}
