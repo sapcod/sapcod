@@ -1,9 +1,9 @@
 {
   "razorpay": {
-    "enabled": false,
-    "mode": "test",
-    "keyId": "",
-    "keySecret": ""
+    "enabled": true,
+    "mode": "live",
+    "keyId": "rzp_test_UENvVQs0NQMlC3",
+    "keySecret": "AjRfrt93y2zGfvVAp22GxwJF"
   },
   "cashfree": {
     "enabled": true,
@@ -12,11 +12,11 @@
     "secretKey": ""
   },
   "email": {
-    "smtpHost": "smtp.gmail.com",
+    "smtpHost": "smtp.hostinger.com",
     "smtpPort": "465",
-    "smtpUser": "sapcod.com@gmail.com",
-    "smtpPass": "azfzpexqgxjirkcu",
-    "adminEmail": "sapcod.com@gmail.com"
+    "smtpUser": "info@sapcod.com",
+    "smtpPass": "Sanju@~12345",
+    "adminEmail": "info@sapcod.com"
   },
   "googleMeet": {
     "enabled": true,

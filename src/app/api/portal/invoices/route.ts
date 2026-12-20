@@ -6,6 +6,8 @@ import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
 import { sendInvoiceEmail } from '@/lib/email';
 import { InvoiceStatus } from '@prisma/client';
 import { nextInvoiceRef } from '@/lib/ref-numbers';
+import { readTransactions, updateTransaction } from '@/lib/transactions-store';
+import { readIntegrations } from '@/lib/integrations-store';
 
 function canManageBilling(user: NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>): boolean {
   if (user.role === 'SUPER_ADMIN' || user.role === 'MANAGER') return true;
@@ -24,6 +26,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const clientUserId = searchParams.get('clientUserId');
     const projectId = searchParams.get('projectId');
+    const syncGateway = searchParams.get('syncGateway') === 'true';
 
     const whereClause: Record<string, unknown> = {};
     if (user.role === 'CLIENT') {
@@ -34,7 +37,7 @@ export async function GET(req: NextRequest) {
       if (projectId) whereClause.projectId = projectId;
     }
 
-    const invoices = await withDbRetry(() =>
+    let invoices = await withDbRetry(() =>
       prisma.invoice.findMany({
         where: whereClause,
         include: {
@@ -52,6 +55,126 @@ export async function GET(req: NextRequest) {
         orderBy: { createdAt: 'desc' },
       })
     );
+
+    // Auto-sync missing transaction IDs & PAID status from Razorpay / Cashfree ledger
+    if (user.role !== 'CLIENT') {
+      try {
+        const txns = await readTransactions();
+        const integrations = syncGateway ? await readIntegrations() : null;
+        let syncedAny = false;
+
+        for (const inv of invoices) {
+          const matchingTxns = txns.filter((t) => t.invoiceRef === inv.invoiceRef);
+          const successTxn = matchingTxns.find((t) => t.status === 'SUCCESS') || matchingTxns[0];
+          if (!successTxn) continue;
+
+          let gatewayPaymentId = successTxn.gatewayPaymentId || '';
+
+          // If explicitly syncing & payment ID is still missing, query Razorpay / Cashfree API
+          if (syncGateway && !gatewayPaymentId && integrations) {
+            if (successTxn.gateway === 'RAZORPAY' && integrations.razorpay.keyId && integrations.razorpay.keySecret) {
+              try {
+                const auth = Buffer.from(
+                  `${integrations.razorpay.keyId}:${integrations.razorpay.keySecret}`
+                ).toString('base64');
+                const rzpRes = await fetch(
+                  `https://api.razorpay.com/v1/payments?count=20`,
+                  { headers: { Authorization: `Basic ${auth}` } }
+                );
+                if (rzpRes.ok) {
+                  const rzpData = await rzpRes.json();
+                  const hit = Array.isArray(rzpData?.items)
+                    ? rzpData.items.find(
+                        (p: any) =>
+                          p.status === 'captured' &&
+                          (p.notes?.txnRef === successTxn.txnRef || p.order_id === successTxn.orderId)
+                      )
+                    : null;
+                  if (hit?.id) {
+                    gatewayPaymentId = hit.id;
+                    await updateTransaction(successTxn.txnRef, {
+                      status: 'SUCCESS',
+                      gatewayPaymentId: hit.id,
+                      paidAt: new Date().toISOString(),
+                    });
+                  }
+                }
+              } catch {
+                // ignore gateway network errors
+              }
+            } else if (successTxn.gateway === 'CASHFREE' && integrations.cashfree.appId && integrations.cashfree.secretKey) {
+              try {
+                const cfBase =
+                  integrations.cashfree.mode === 'production'
+                    ? 'https://api.cashfree.com/pg/orders'
+                    : 'https://sandbox.cashfree.com/pg/orders';
+                const cfRes = await fetch(`${cfBase}/${encodeURIComponent(successTxn.txnRef)}/payments`, {
+                  headers: {
+                    'x-client-id': integrations.cashfree.appId,
+                    'x-client-secret': integrations.cashfree.secretKey,
+                    'x-api-version': '2023-08-01',
+                  },
+                });
+                if (cfRes.ok) {
+                  const cfPayments = await cfRes.json();
+                  const hit = Array.isArray(cfPayments)
+                    ? cfPayments.find((p: any) => p.payment_status === 'SUCCESS')
+                    : null;
+                  if (hit?.cf_payment_id) {
+                    gatewayPaymentId = String(hit.cf_payment_id);
+                    await updateTransaction(successTxn.txnRef, {
+                      status: 'SUCCESS',
+                      gatewayPaymentId,
+                      paidAt: new Date().toISOString(),
+                    });
+                  }
+                }
+              } catch {
+                // ignore gateway network errors
+              }
+            }
+          }
+
+          const effectiveRef = gatewayPaymentId || successTxn.txnRef;
+          const needsRefSync = !inv.transactionRef || (gatewayPaymentId && inv.transactionRef !== gatewayPaymentId);
+          const needsPaidSync = successTxn.status === 'SUCCESS' && inv.status !== 'PAID';
+
+          if (needsRefSync || needsPaidSync) {
+            await prisma.invoice.update({
+              where: { id: inv.id },
+              data: {
+                ...(needsRefSync ? { transactionRef: effectiveRef, paymentRail: successTxn.gateway } : {}),
+                ...(needsPaidSync ? { status: 'PAID', paidAt: new Date() } : {}),
+              },
+            });
+            syncedAny = true;
+          }
+        }
+
+        if (syncedAny) {
+          invoices = await withDbRetry(() =>
+            prisma.invoice.findMany({
+              where: whereClause,
+              include: {
+                clientUser: {
+                  select: {
+                    id: true,
+                    fullName: true,
+                    email: true,
+                    phone: true,
+                    clientProfile: true,
+                  },
+                },
+                project: { select: { id: true, projectCode: true, title: true, currency: true, budget: true } },
+              },
+              orderBy: { createdAt: 'desc' },
+            })
+          );
+        }
+      } catch {
+        // non-fatal sync fallback
+      }
+    }
 
     return NextResponse.json({ success: true, invoices });
   } catch (err: unknown) {

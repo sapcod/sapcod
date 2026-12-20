@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, EyeOff, FileCheck2, Plus, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Copy, EyeOff, FileCheck2, Plus, Printer, RefreshCw, ShieldCheck } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
+import { openPrintableInvoice } from '@/components/portal/AdminCrmWorkspace';
 
 interface ProjectOption {
   id: string;
@@ -35,10 +36,13 @@ interface InvoiceRow {
   amount: number;
   currency: string;
   status: string;
+  paymentRail?: string | null;
+  transactionRef?: string | null;
+  paidAt?: string | null;
   verifiedByAdmin?: boolean;
   verifiedAt?: string | null;
   createdAt: string;
-  clientUser?: { fullName: string; email: string };
+  clientUser?: { id: string; fullName: string; email: string };
   project?: { projectCode: string; title: string } | null;
 }
 
@@ -76,10 +80,12 @@ export default function AdminInvoiceVerificationWorkspace({
     setTimeout(() => setNotice(''), 4500);
   };
 
-  const loadAll = async () => {
+  const loadAll = async (syncGateway = false) => {
     const [pRes, iRes] = await Promise.all([
       fetchJsonSafe<{ projects?: ProjectOption[] }>('/api/portal/projects'),
-      fetchJsonSafe<{ invoices?: InvoiceRow[] }>('/api/portal/invoices'),
+      fetchJsonSafe<{ invoices?: InvoiceRow[] }>(
+        syncGateway ? '/api/portal/invoices?syncGateway=true' : '/api/portal/invoices'
+      ),
     ]);
     if (pRes.ok && Array.isArray(pRes.data?.projects)) {
       setProjects(pRes.data.projects);
@@ -242,7 +248,34 @@ export default function AdminInvoiceVerificationWorkspace({
 
       {/* Invoice Verification Queue */}
       <div className="portal-card" style={{ padding: '18px', borderRadius: '14px', display: 'grid', gap: '10px' }}>
-        <strong style={{ fontSize: '0.96rem' }}>All Invoices &amp; Client Portal Visibility ({invoices.length})</strong>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+          <strong style={{ fontSize: '0.96rem' }}>All Invoices &amp; Client Portal Visibility ({invoices.length})</strong>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              await loadAll(true);
+              setBusy(false);
+              flash('Synced Razorpay & Cashfree transaction IDs for all invoices.');
+            }}
+            style={{
+              padding: '7px 12px',
+              borderRadius: '8px',
+              border: '1px solid #0B5D6B',
+              background: '#E6F7FA',
+              color: '#0B5D6B',
+              fontWeight: 700,
+              fontSize: '0.76rem',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}
+          >
+            <RefreshCw size={13} /> {busy ? 'Syncing...' : 'Sync Gateway Txn IDs'}
+          </button>
+        </div>
         <div style={{ display: 'grid', gap: '8px' }}>
           {invoices.map((inv) => {
             const isVerified = inv.verifiedByAdmin !== false;
@@ -272,6 +305,18 @@ export default function AdminInvoiceVerificationWorkspace({
                         borderRadius: '999px',
                         fontSize: '0.68rem',
                         fontWeight: 800,
+                        background: inv.status === 'PAID' ? '#ECFDF5' : inv.status === 'FAILED' ? '#FFF1F2' : '#FEF3C7',
+                        color: inv.status === 'PAID' ? '#059669' : inv.status === 'FAILED' ? '#E11D48' : '#B45309',
+                      }}
+                    >
+                      {inv.status}
+                    </span>
+                    <span
+                      style={{
+                        padding: '2px 8px',
+                        borderRadius: '999px',
+                        fontSize: '0.68rem',
+                        fontWeight: 800,
                         background: isVerified ? '#ECFDF5' : '#FFF1F2',
                         color: isVerified ? '#059669' : '#E11D48',
                       }}
@@ -279,11 +324,43 @@ export default function AdminInvoiceVerificationWorkspace({
                       {isVerified ? 'VERIFIED • VISIBLE TO CLIENT' : 'UNVERIFIED • HIDDEN FROM CLIENT'}
                     </span>
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--portal-text-muted)', marginTop: '2px' }}>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--portal-text-muted)', marginTop: '3px' }}>
                     {inv.clientUser?.fullName} ({inv.clientUser?.email}) • {inv.description}
                   </div>
+                  {(inv.transactionRef || inv.paymentRail) && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '4px', fontSize: '0.74rem' }}>
+                      {inv.paymentRail && (
+                        <span style={{ padding: '2px 7px', borderRadius: '6px', background: '#E6F7FA', color: '#0B5D6B', fontWeight: 800 }}>
+                          {inv.paymentRail}
+                        </span>
+                      )}
+                      {inv.transactionRef && (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#059669', fontWeight: 700 }}>
+                          Txn ID: <code style={{ fontSize: '0.72rem', padding: '1px 6px', borderRadius: '5px' }}>{inv.transactionRef}</code>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard.writeText(inv.transactionRef || '');
+                              flash(`Copied Transaction ID: ${inv.transactionRef}`);
+                            }}
+                            title="Copy Transaction ID"
+                            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#0B5D6B', padding: 0, display: 'inline-flex' }}
+                          >
+                            <Copy size={12} />
+                          </button>
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={() => openPrintableInvoice(inv)}
+                    style={{ padding: '7px 11px', borderRadius: '8px', border: '1px solid #0B5D6B', background: '#F4FAFB', color: '#0B5D6B', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                  >
+                    <Printer size={13} /> Print / PDF
+                  </button>
                   {!isVerified ? (
                     <button
                       type="button"

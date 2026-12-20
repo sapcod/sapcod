@@ -141,9 +141,12 @@ export function openPrintableInvoice(inv: InvoiceItem) {
       </head>
       <body>
         <div class="top">
-          <div>
-            <div class="brand">SapCod Innovation Lab</div>
-            <div style="font-size:13px;color:#475569;margin-top:4px;">New Delhi, India • sapcod.com@gmail.com</div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="${window.location.origin}/assets/sapcod_logo.png" alt="SapCod Innovation Lab" style="height:44px;width:auto;object-fit:contain;" />
+            <div>
+              <div class="brand">SapCod Innovation Lab</div>
+              <div style="font-size:13px;color:#475569;margin-top:2px;">New Delhi, India • info@sapcod.com</div>
+            </div>
           </div>
           <div style="text-align:right;">
             <div style="font-size:20px;font-weight:800;">INVOICE #${inv.invoiceRef}</div>

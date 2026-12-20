@@ -115,9 +115,12 @@ export default function ManualInvoiceBuilder({
       </head>
       <body>
         <div class="head">
-          <div>
-            <div style="font-size:21px;font-weight:800;">SapCod Innovation Lab</div>
-            <div style="font-size:12px;opacity:0.85;margin-top:4px;">New Delhi, India • sapcod.com@gmail.com</div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="${window.location.origin}/assets/sapcod_logo.png" alt="SapCod Innovation Lab" style="height:42px;width:auto;object-fit:contain;background:#fff;padding:4px 8px;border-radius:8px;" />
+            <div>
+              <div style="font-size:21px;font-weight:800;">SapCod Innovation Lab</div>
+              <div style="font-size:12px;opacity:0.85;margin-top:2px;">New Delhi, India • info@sapcod.com</div>
+            </div>
           </div>
           <div style="text-align:right;">
             <div style="font-size:20px;font-weight:800;">${template === 'gst' ? 'TAX INVOICE' : 'INVOICE'} #${invoiceRef}</div>
@@ -312,9 +315,16 @@ export default function ManualInvoiceBuilder({
                 marginBottom: '16px',
               }}
             >
-              <div>
-                <div style={{ fontWeight: 800, fontSize: '0.98rem' }}>SapCod Innovation Lab</div>
-                <div style={{ fontSize: '0.68rem', opacity: 0.85 }}>New Delhi, India • sapcod.com@gmail.com</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <img
+                  src="/assets/sapcod_logo.png"
+                  alt="SapCod Innovation Lab"
+                  style={{ height: '34px', width: 'auto', objectFit: 'contain', background: '#FFFFFF', padding: '3px 6px', borderRadius: '7px' }}
+                />
+                <div>
+                  <div style={{ fontWeight: 800, fontSize: '0.98rem' }}>SapCod Innovation Lab</div>
+                  <div style={{ fontSize: '0.68rem', opacity: 0.85 }}>New Delhi, India • info@sapcod.com</div>
+                </div>
               </div>
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontWeight: 800, fontSize: '0.94rem' }}>

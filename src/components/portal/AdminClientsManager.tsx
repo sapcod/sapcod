@@ -10,14 +10,17 @@ import {
   FolderKanban,
   KeyRound,
   Mail,
+  MessageCircle,
   Phone,
   Plus,
+  Printer,
   Search,
   Send,
   UserCheck,
   UserX,
 } from 'lucide-react';
 import { fetchJsonSafe } from '@/lib/fetch-safe';
+import { openPrintableInvoice } from '@/components/portal/AdminCrmWorkspace';
 
 interface ClientUser {
   id: string;
@@ -42,6 +45,7 @@ export default function AdminClientsManager({ onRefreshParent }: { onRefreshPare
   const [invoices, setInvoices] = useState<any[]>([]);
   const [quotes, setQuotes] = useState<any[]>([]);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'SUSPENDED'>('ALL');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -121,6 +125,8 @@ export default function AdminClientsManager({ onRefreshParent }: { onRefreshPare
   );
 
   const filteredClients = clients.filter((c) => {
+    if (statusFilter === 'ACTIVE' && !c.isActive) return false;
+    if (statusFilter === 'SUSPENDED' && c.isActive) return false;
     const q = search.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -129,6 +135,14 @@ export default function AdminClientsManager({ onRefreshParent }: { onRefreshPare
       (c.clientProfile?.companyName || '').toLowerCase().includes(q)
     );
   });
+
+  const clientTotalBilled = clientInvoices.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+  const clientPaidAmt = clientInvoices.filter((i) => i.status === 'PAID').reduce((s, i) => s + (Number(i.amount) || 0), 0);
+  const clientPendingAmt = clientInvoices.filter((i) => i.status !== 'PAID').reduce((s, i) => s + (Number(i.amount) || 0), 0);
+  const clientAvgProgress =
+    clientProjects.length > 0
+      ? Math.round(clientProjects.reduce((s, p) => s + (Number(p.progressPct) || 0), 0) / clientProjects.length)
+      : 0;
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -260,7 +274,7 @@ export default function AdminClientsManager({ onRefreshParent }: { onRefreshPare
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 320px) 1fr', gap: '18px', alignItems: 'start' }}>
         {/* Left: Client Directory List */}
         <div className="portal-card" style={{ padding: '16px', borderRadius: '16px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
             <Search size={15} color="#64748B" />
             <input
               type="text"
@@ -269,6 +283,28 @@ export default function AdminClientsManager({ onRefreshParent }: { onRefreshPare
               placeholder="Search client name, email, company..."
               style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.84rem' }}
             />
+          </div>
+
+          <div style={{ display: 'flex', gap: '6px', marginBottom: '12px', flexWrap: 'wrap' }}>
+            {(['ALL', 'ACTIVE', 'SUSPENDED'] as const).map((st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setStatusFilter(st)}
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: '999px',
+                  border: statusFilter === st ? 'none' : '1px solid #CBD5E1',
+                  background: statusFilter === st ? '#0B5D6B' : '#FFFFFF',
+                  color: statusFilter === st ? '#FFFFFF' : '#475569',
+                  fontSize: '0.7rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                }}
+              >
+                {st === 'ALL' ? `All (${clients.length})` : st === 'ACTIVE' ? `Active (${clients.filter((c) => c.isActive).length})` : `Suspended (${clients.filter((c) => !c.isActive).length})`}
+              </button>
+            ))}
           </div>
 
           {loading ? (
@@ -328,6 +364,26 @@ export default function AdminClientsManager({ onRefreshParent }: { onRefreshPare
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {/* Client 360 KPI Strip */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px' }}>
+              <div className="portal-card" style={{ padding: '14px 16px', borderRadius: '14px', borderTop: '3px solid #0B5D6B', marginBottom: 0 }}>
+                <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--portal-text-muted)' }}>TOTAL BILLED</div>
+                <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#0B5D6B', marginTop: '3px' }}>₹{clientTotalBilled.toLocaleString('en-IN')}</div>
+              </div>
+              <div className="portal-card" style={{ padding: '14px 16px', borderRadius: '14px', borderTop: '3px solid #059669', marginBottom: 0 }}>
+                <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--portal-text-muted)' }}>COLLECTED</div>
+                <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#059669', marginTop: '3px' }}>₹{clientPaidAmt.toLocaleString('en-IN')}</div>
+              </div>
+              <div className="portal-card" style={{ padding: '14px 16px', borderRadius: '14px', borderTop: `3px solid ${clientPendingAmt > 0 ? '#E11D48' : '#059669'}`, marginBottom: 0 }}>
+                <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--portal-text-muted)' }}>PENDING DUES</div>
+                <div style={{ fontSize: '1.3rem', fontWeight: 900, color: clientPendingAmt > 0 ? '#E11D48' : '#059669', marginTop: '3px' }}>₹{clientPendingAmt.toLocaleString('en-IN')}</div>
+              </div>
+              <div className="portal-card" style={{ padding: '14px 16px', borderRadius: '14px', borderTop: '3px solid #45C4D6', marginBottom: 0 }}>
+                <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--portal-text-muted)' }}>PROJECTS &amp; AVG</div>
+                <div style={{ fontSize: '1.3rem', fontWeight: 900, marginTop: '3px' }}>{clientProjects.length} <span style={{ fontSize: '0.82rem', color: '#0B5D6B' }}>({clientAvgProgress}%)</span></div>
+              </div>
+            </div>
+
             {/* 1. Profile & Access */}
             <form onSubmit={handleSaveProfile} className="portal-card" style={{ padding: '20px', borderRadius: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
@@ -337,26 +393,44 @@ export default function AdminClientsManager({ onRefreshParent }: { onRefreshPare
                     {selectedClient.email} • Changes sync live to Client Panel
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleToggleActive(selectedClient)}
-                  style={{
-                    padding: '7px 12px',
-                    borderRadius: '8px',
-                    border: 'none',
-                    background: selectedClient.isActive ? '#FFF1F2' : '#ECFDF5',
-                    color: selectedClient.isActive ? '#E11D48' : '#059669',
-                    fontWeight: 700,
-                    fontSize: '0.78rem',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                  }}
-                >
-                  {selectedClient.isActive ? <UserX size={14} /> : <UserCheck size={14} />}
-                  {selectedClient.isActive ? 'Suspend Account' : 'Activate Account'}
-                </button>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  {selectedClient.phone && String(selectedClient.phone).replace(/\D/g, '').length >= 10 && (
+                    <a
+                      href={`https://wa.me/${String(selectedClient.phone).replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${selectedClient.fullName}, reaching out from SapCod Innovation Lab.`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ padding: '7px 11px', borderRadius: '8px', border: '1px solid #BBF7D0', background: '#F0FDF4', color: '#15803D', fontWeight: 700, fontSize: '0.76rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                    >
+                      <MessageCircle size={13} /> WhatsApp
+                    </a>
+                  )}
+                  <a
+                    href={`mailto:${selectedClient.email}`}
+                    style={{ padding: '7px 11px', borderRadius: '8px', border: '1px solid #BAE6FD', background: '#F0F9FF', color: '#0369A1', fontWeight: 700, fontSize: '0.76rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                  >
+                    <Mail size={13} /> Email
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleActive(selectedClient)}
+                    style={{
+                      padding: '7px 12px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      background: selectedClient.isActive ? '#FFF1F2' : '#ECFDF5',
+                      color: selectedClient.isActive ? '#E11D48' : '#059669',
+                      fontWeight: 700,
+                      fontSize: '0.78rem',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                    }}
+                  >
+                    {selectedClient.isActive ? <UserX size={14} /> : <UserCheck size={14} />}
+                    {selectedClient.isActive ? 'Suspend Account' : 'Activate Account'}
+                  </button>
+                </div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
@@ -537,9 +611,18 @@ export default function AdminClientsManager({ onRefreshParent }: { onRefreshPare
                           <strong style={{ color: inv.status === 'PAID' ? '#059669' : inv.status === 'FAILED' ? '#E11D48' : '#D97706' }}>
                             {inv.status}
                           </strong>
+                          {inv.paymentRail ? ` • ${inv.paymentRail}` : ''}
+                          {inv.transactionRef ? ` • Txn: ${inv.transactionRef}` : ''}
                         </div>
                       </div>
-                      <div style={{ display: 'flex', gap: '6px' }}>
+                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          onClick={() => openPrintableInvoice(inv)}
+                          style={{ padding: '5px 10px', borderRadius: '7px', border: '1px solid #0B5D6B', background: '#F4FAFB', color: '#0B5D6B', fontWeight: 700, fontSize: '0.74rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                        >
+                          <Printer size={12} /> Print / PDF
+                        </button>
                         {inv.status !== 'PAID' && (
                           <button type="button" onClick={() => handleInvoiceStatus(inv.id, 'PAID')} style={{ padding: '5px 10px', borderRadius: '7px', border: 'none', background: '#ECFDF5', color: '#059669', fontWeight: 700, fontSize: '0.74rem', cursor: 'pointer' }}>
                             Mark PAID

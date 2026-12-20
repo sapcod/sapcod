@@ -61,7 +61,7 @@ async function getEmailTransporter(overrideEmail?: EmailOverride) {
       '465',
     10
   );
-  const secure = process.env.SMTP_SECURE !== 'false' && port === 465;
+  const secure = port === 465;
   const user = (
     overrideEmail?.smtpUser?.trim() ||
     savedEmail?.smtpUser?.trim() ||
@@ -77,11 +77,12 @@ async function getEmailTransporter(overrideEmail?: EmailOverride) {
   const pass = normalizeSmtpPassword(host, rawPass);
 
   if (!pass) {
-    return { transporter: null, fromEmail: user };
+    return { transporter: null, fromEmail: user, smtpHost: host };
   }
 
   return {
     fromEmail: user,
+    smtpHost: host,
     transporter: nodemailer.createTransport({
       host,
       port,
@@ -217,7 +218,7 @@ export async function sendBrandedEmail({
     </html>
   `;
 
-  const { transporter, fromEmail: resolvedFromEmail } = await getEmailTransporter(overrideEmail);
+  const { transporter, fromEmail: resolvedFromEmail, smtpHost } = await getEmailTransporter(overrideEmail);
   const activeFromEmail = resolvedFromEmail || OFFICIAL_ADMIN_EMAIL;
   const activeFromHeader = `"${legalCompanyName}" <${activeFromEmail}>`;
 
@@ -244,9 +245,12 @@ export async function sendBrandedEmail({
   } catch (error) {
     console.error('❌ [Email Send Failed]:', error);
     const rawMsg = (error as Error).message || 'Email send failed.';
+    const isGmailHost = (smtpHost || '').toLowerCase().includes('gmail.com');
     const friendlyMsg =
       rawMsg.includes('535') || rawMsg.toLowerCase().includes('badcredentials')
-        ? `Gmail rejected the credentials (535 BadCredentials) for ${activeFromEmail}. Please ensure 2-Step Verification is enabled on this Google account, generate a 16-character App Password at myaccount.google.com/apppasswords, paste it without spaces, and click "Save Integration Settings".`
+        ? isGmailHost
+          ? `Gmail rejected the credentials (535 BadCredentials) for ${activeFromEmail}. If this is a custom domain email (e.g. info@sapcod.com), switch to "Personal / Custom SMTP" (such as smtp.hostinger.com). For Gmail accounts, enable 2-Step Verification and use a 16-character App Password from myaccount.google.com/apppasswords.`
+          : `SMTP server (${smtpHost}) rejected the credentials (535) for ${activeFromEmail}. Please verify your email address, password, and SMTP host/port, then click "Save All Settings".`
         : rawMsg;
     return { success: false, error: friendlyMsg, to, from: activeFromEmail, subject };
   }

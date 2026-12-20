@@ -103,13 +103,16 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const targetEmail = (typeof body.smtpUser === 'string' && body.smtpUser.trim()) || OFFICIAL_ADMIN_EMAIL;
+    const targetEmail =
+      (typeof body.adminEmail === 'string' && body.adminEmail.trim()) ||
+      (typeof body.smtpUser === 'string' && body.smtpUser.trim()) ||
+      OFFICIAL_ADMIN_EMAIL;
     const emailRes = await sendBrandedEmail({
       to: targetEmail,
       subject: 'SapCod SMTP Test — Instant Confirmation Active',
       html: `
         <h2>SMTP Email Test Successful</h2>
-        <p>Your SapCod transactional email system is configured and sending from <strong>${targetEmail}</strong>.</p>
+        <p>Your SapCod transactional email system is configured and sending from <strong>${(typeof body.smtpUser === 'string' && body.smtpUser.trim()) || targetEmail}</strong>.</p>
         <p>Triggered by: ${user.email} at ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</p>
       `,
       badge: 'SMTP Test',
@@ -132,8 +135,8 @@ export async function POST(req: NextRequest) {
       success: true,
       simulated: Boolean((emailRes as any).simulated),
       message: (emailRes as any).simulated
-        ? `SMTP App Password not set yet — logged preview for ${OFFICIAL_ADMIN_EMAIL}.`
-        : `Test email sent to ${OFFICIAL_ADMIN_EMAIL}!`,
+        ? `SMTP Password not set yet — logged preview for ${targetEmail}.`
+        : `Test email sent successfully to ${targetEmail}!`,
     });
   } catch (err: unknown) {
     return NextResponse.json(
