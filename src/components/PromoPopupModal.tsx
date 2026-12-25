@@ -25,6 +25,8 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
   const [popup, setPopup] = useState<PopupData | null>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
+  const [imgSrc, setImgSrc] = useState<string>('');
+  const [imgHidden, setImgHidden] = useState(false);
 
   const dismiss = () => {
     setIsClosing(true);
@@ -46,6 +48,8 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
         .then((data) => {
           if (!isMounted || !data?.success || !data?.popup || !data.popup.isActive) return;
           setPopup(data.popup);
+          setImgSrc(data.popup.bannerImage || '');
+          setImgHidden(false);
           setIsClosing(false);
           setIsVisible(true);
 
@@ -131,8 +135,11 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
         onClick={(e) => e.stopPropagation()}
         style={{
           position: 'relative',
-          width: '100%',
-          maxWidth: '520px',
+          width: '80vw',
+          maxWidth: '80vw',
+          maxHeight: '80vh',
+          display: 'flex',
+          flexDirection: 'column',
           background: '#FFFFFF',
           border: '1.5px solid #45C4D6',
           borderRadius: '20px',
@@ -169,12 +176,20 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
           <X size={16} />
         </button>
 
-        {popup.bannerImage && (
+        <div style={{ overflowY: 'auto', flex: 1 }}>
+        {imgSrc && !imgHidden && (
           <div style={{ width: '100%', background: '#F4FAFB', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <img
-              src={popup.bannerImage}
+              src={imgSrc}
               alt={popup.title}
-              style={{ width: '100%', height: 'auto', maxHeight: '420px', objectFit: 'contain', display: 'block' }}
+              onError={() => {
+                if (imgSrc !== '/assets/promo-launch-offer.webp') {
+                  setImgSrc('/assets/promo-launch-offer.webp');
+                } else {
+                  setImgHidden(true);
+                }
+              }}
+              style={{ width: '100%', height: 'auto', maxHeight: '42vh', objectFit: 'contain', display: 'block' }}
             />
           </div>
         )}
@@ -267,6 +282,7 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
               Auto-closes in 5s
             </span>
           </div>
+        </div>
         </div>
 
         {/* 5-second auto-close progress bar */}
