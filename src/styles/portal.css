@@ -30,8 +30,8 @@
   --portal-radius-sm: 6px;
   --portal-radius-lg: 12px;
   --portal-sidebar-w: 250px;
-  --portal-font-mono: var(--font-mono), 'JetBrains Mono', monospace;
-  --portal-font-sans: var(--font-sans), 'Open Sans', sans-serif;
+  --portal-font-mono: var(--font-mono), 'Work Sans', sans-serif;
+  --portal-font-sans: var(--font-sans), 'Work Sans', sans-serif;
   --portal-transition: 150ms cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Component Surfaces & Widgets */

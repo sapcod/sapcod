@@ -157,7 +157,7 @@
 }
 
 .blog-prose code {
-  font-family: monospace;
+  font-family: var(--font-sans, 'Work Sans', sans-serif);
   font-size: 0.9em;
 }
 

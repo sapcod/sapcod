@@ -430,7 +430,7 @@
   font-size: 0.65rem;
   color: #888;
   margin-left: 8px;
-  font-family: monospace;
+  font-family: var(--font-sans, 'Work Sans', sans-serif);
 }
 
 [data-theme="dark"] .browser-url {

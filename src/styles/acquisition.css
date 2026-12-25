@@ -21,7 +21,7 @@
   min-height: 100vh;
   background-color: var(--acq-bg);
   color: var(--acq-text-main);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans, 'Work Sans', sans-serif);
   position: relative;
 }
 

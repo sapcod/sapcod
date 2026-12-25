@@ -7,6 +7,8 @@ import { BookingProvider } from '@/components/BookingModal';
 import LeadMagnetDrawer from '@/components/LeadMagnetDrawer';
 import ScrollRevealObserver from '@/components/ScrollRevealObserver';
 import CookieConsentBanner from '@/components/CookieConsentBanner';
+import HolidayChristmasLayer from '@/components/holiday/christmas/HolidayChristmasLayer';
+import { getHolidayOgImageUrl } from '@/components/holiday/christmas/holidayConfig';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -58,7 +60,7 @@ export const metadata: Metadata = {
       'Enterprise software architecture, algorithmic trading execution systems, applied AI autonomous agents, SEBI RA/IA compliance automation, and high-concurrency web ecosystems.',
     images: [
       {
-        url: 'https://sapcod.com/assets/og-sapcod.png',
+        url: getHolidayOgImageUrl('https://sapcod.com/assets/og-sapcod.png'),
         width: 1200,
         height: 630,
         alt: 'SapCod Innovation Lab - Enterprise IT, AI & SEBI RA/IA Systems',
@@ -70,7 +72,7 @@ export const metadata: Metadata = {
     title: 'SapCod Innovation Lab | Enterprise AI, Algorithmic Trading & Full-Stack Systems',
     description:
       'Enterprise software, algorithmic trading strategies, applied AI agents, SEBI RA/IA automation, and high-concurrency web systems.',
-    images: ['https://sapcod.com/assets/og-sapcod.png'],
+    images: [getHolidayOgImageUrl('https://sapcod.com/assets/og-sapcod.png')],
   },
   icons: {
     icon: [
@@ -179,12 +181,17 @@ export default function RootLayout({
             `,
           }}
         />
-        {/* Google Fonts: Plus Jakarta Sans & Inter */}
+        {/* Fontshare: Chillax (Display Headings) & Google Fonts: Work Sans (Body & UI) — zeroG.aero typography */}
+        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://api.fontshare.com/v2/css?f[]=chillax@400,500,600,700&display=swap"
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&display=swap"
         />
         {/* Font Awesome 6.5.1 */}
         <link
@@ -201,6 +208,7 @@ export default function RootLayout({
           <FloatingWhatsApp />
           <LeadMagnetDrawer />
           <CookieConsentBanner />
+          <HolidayChristmasLayer />
           <ScrollRevealObserver />
           <JsonLd data={[organizationSchema, localBusinessSchema, websiteSchema]} />
           {children}

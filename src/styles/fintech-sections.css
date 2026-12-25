@@ -1332,7 +1332,7 @@
 }
 
 .mg-mono-val {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--font-sans, 'Work Sans', sans-serif);
     font-size: 0.68rem;
     font-weight: 700;
     color: #0B5D6B;
@@ -1385,7 +1385,7 @@
 }
 
 .mg-mono-title {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--font-sans, 'Work Sans', sans-serif);
     font-size: 0.69rem;
     font-weight: 700;
     color: #0F172A;

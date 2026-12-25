@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import HomeClient from '@/components/HomeClient';
+import { getHolidayOgImageUrl } from '@/components/holiday/christmas/holidayConfig';
 
 export const metadata: Metadata = {
   title: 'SapCod Innovation Lab | AI Agents, SEBI RA Software, Algo Trading & SaaS',
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: 'https://sapcod.com/assets/og-sapcod.png',
+        url: getHolidayOgImageUrl('https://sapcod.com/assets/og-sapcod.png'),
         width: 1200,
         height: 630,
         alt: 'SapCod Innovation Lab — Enterprise AI, Algo Trading & SaaS',
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
     title: 'SapCod Innovation Lab | AI Agents, SEBI RA Software, Algo Trading & SaaS',
     description:
       'SapCod engineers 0%-commission SEBI RA/IA automation, sub-80ms Algo trading bots, AI voice agents, self-hosted n8n workflows, custom ERPs & SaaS MVPs in India.',
-    images: ['https://sapcod.com/assets/og-sapcod.png'],
+    images: [getHolidayOgImageUrl('https://sapcod.com/assets/og-sapcod.png')],
   },
 };
 

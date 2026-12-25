@@ -13,7 +13,7 @@
     justify-content: center;
     background-color: #FFFFFF;
     overflow: hidden;
-    font-family: var(--font-sans, 'Inter', sans-serif);
+    font-family: var(--font-sans, 'Work Sans', sans-serif);
     transition: background-color 0.25s ease;
     border-bottom: 1px solid #E2ECEF;
 }
@@ -327,7 +327,7 @@
 
 .terminal-title {
     margin-left: 8px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: var(--font-sans, 'Work Sans', sans-serif);
     font-size: 0.74rem;
     font-weight: 600;
     color: #475569;
@@ -344,7 +344,7 @@
     max-height: 312px;
     overflow-y: auto;
     background: #FFFFFF;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: var(--font-sans, 'Work Sans', sans-serif);
     font-size: 0.78rem;
     line-height: 1.66;
     color: #475569;
