@@ -7,7 +7,7 @@ import { BookingProvider } from '@/components/BookingModal';
 import LeadMagnetDrawer from '@/components/LeadMagnetDrawer';
 import ScrollRevealObserver from '@/components/ScrollRevealObserver';
 import CookieConsentBanner from '@/components/CookieConsentBanner';
-import HolidayChristmasLayer from '@/components/holiday/christmas/HolidayChristmasLayer';
+import NewYear2027Layer from '@/components/holiday/newyear/NewYear2027Layer';
 import { getHolidayOgImageUrl } from '@/components/holiday/christmas/holidayConfig';
 
 export const viewport: Viewport = {
@@ -191,7 +191,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Work+Sans:wght@300;400;500;600;700&display=swap"
         />
         {/* Font Awesome 6.5.1 */}
         <link
@@ -208,7 +208,7 @@ export default function RootLayout({
           <FloatingWhatsApp />
           <LeadMagnetDrawer />
           <CookieConsentBanner />
-          <HolidayChristmasLayer />
+          <NewYear2027Layer />
           <ScrollRevealObserver />
           <JsonLd data={[organizationSchema, localBusinessSchema, websiteSchema]} />
           {children}
