@@ -189,7 +189,7 @@ export default function PromoPopupModal({ onOpenAppointment, onOpenQuote }: Prom
                   setImgHidden(true);
                 }
               }}
-              style={{ width: '100%', height: 'auto', maxHeight: '42vh', objectFit: 'cover', objectPosition: 'center', display: 'block' }}
+              style={{ width: '100%', height: 'auto', display: 'block' }}
             />
           </div>
         )}
