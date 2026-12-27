@@ -201,6 +201,7 @@ export default function RootLayout({
         {/* Performance preconnects */}
         <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossOrigin="anonymous" />
         <meta name="theme-color" content="#0B5D6B" />
+        <meta name="degepe-site-verification" content="CR-96444" />
       </head>
       <body>
         <BookingProvider>
