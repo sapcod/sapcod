@@ -115,11 +115,15 @@
 .hero-tech-heading {
     font-family: var(--font-heading) !important;
     font-size: clamp(2.25rem, 4.4vw, 3.55rem);
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.1;
     color: #0F172A;
     margin-bottom: 20px;
     letter-spacing: -0.03em;
+}
+
+.hero-tech-heading span {
+    font-family: var(--font-heading) !important;
 }
 
 [data-theme="dark"] .hero-tech-heading {
