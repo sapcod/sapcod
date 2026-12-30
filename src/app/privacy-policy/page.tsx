@@ -3,16 +3,35 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import JsonLd from '@/components/JsonLd';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | SapCod Innovation Lab',
   description:
     'International Privacy Policy for SapCod Innovation Lab covering India DPDP Act 2023, GDPR, CCPA, Zero Data Retention AI, Client Portal, and FinTech security.',
+  alternates: { canonical: 'https://sapcod.com/privacy-policy' },
+  openGraph: {
+    title: 'Privacy Policy | SapCod Innovation Lab',
+    description:
+      'International Privacy Policy covering India DPDP Act 2023, GDPR, CCPA, and Zero Data Retention AI.',
+    url: 'https://sapcod.com/privacy-policy',
+    siteName: 'SapCod Innovation Lab',
+    type: 'website',
+  },
 };
 
 export default function PrivacyPolicyPage() {
   return (
     <>
+      <JsonLd
+        data={{
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sapcod.com/' },
+            { '@type': 'ListItem', position: 2, name: 'Privacy Policy', item: 'https://sapcod.com/privacy-policy' },
+          ],
+        }}
+      />
       <Header />
       <main className="legal-page-main" style={{ paddingTop: '96px' }}>
         <div className="container" style={{ maxWidth: '960px', padding: '28px 20px 80px' }}>

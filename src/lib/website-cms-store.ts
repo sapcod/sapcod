@@ -116,6 +116,33 @@ export function getDefaultWebsiteCms(): WebsiteCmsConfig {
         noIndex: false,
       },
       {
+        path: '/faq',
+        label: 'FAQ Knowledge Base (58 Q&As)',
+        title: 'FAQ — Short Answers on SEBI RA/IA, AI Agents, Algo Trading, SaaS & GEO',
+        description:
+          'Quick, clear answers to 58 frequently asked questions about SapCod: SEBI RA/IA software, AI voice bots, algo trading, n8n automation, SaaS MVPs, pricing, NDA & partners.',
+        keywords: 'SapCod FAQ, SEBI RA software FAQ, algo trading FAQ, GEO vs SEO FAQ',
+        noIndex: false,
+      },
+      {
+        path: '/services',
+        label: 'All Services Matrix',
+        title: 'All Core Services & Live Architecture Matrix | SapCod Innovation Lab',
+        description:
+          'Explore all 7 SapCod core services: Web & SaaS MVPs, Custom ERP, AI Agents, Algo Trading, SEBI RA/IA Automation, n8n Workflows & GEO Growth.',
+        keywords: 'SapCod services, SaaS MVP India, AI agents, SEBI RA automation',
+        noIndex: false,
+      },
+      {
+        path: '/partner-with-us',
+        label: 'Partner & Affiliate Program',
+        title: 'Partner & Affiliate Program | SapCod Innovation Lab',
+        description:
+          'Join the SapCod Partner & Affiliate Program to earn 15%+ commissions referring clients for SaaS MVPs, AI Agents, Algo Trading & SEBI RA/IA software.',
+        keywords: 'SapCod partner program, software affiliate India',
+        noIndex: false,
+      },
+      {
         path: '/blog',
         label: 'Blog & Insights',
         title: 'SapCod Engineering & Growth Insights | AI, SEBI RA, Algo Trading & SaaS Blog',

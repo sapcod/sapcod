@@ -204,9 +204,23 @@ export default function SebiRaIaAutomationPage() {
     ],
   };
 
+  const webPageSchema = {
+    '@type': 'WebPage',
+    '@id': 'https://sapcod.com/sebi-ra-ia-automation#webpage',
+    url: 'https://sapcod.com/sebi-ra-ia-automation',
+    name: 'SEBI RA & IA Automation Software India (0% Commission) | SapCod',
+    inLanguage: 'en-IN',
+    dateModified: '2026-12-30',
+    isPartOf: { '@id': 'https://sapcod.com/#website' },
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['h1', 'p'],
+    },
+  };
+
   return (
     <>
-      <JsonLd data={[softwareSchema, howToSchema, faqSchema, breadcrumbSchema]} />
+      <JsonLd data={[webPageSchema, softwareSchema, howToSchema, faqSchema, breadcrumbSchema]} />
       <SebiRaIaPageClient />
     </>
   );

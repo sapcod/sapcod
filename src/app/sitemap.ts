@@ -7,7 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://sapcod.com';
   const lastModified = new Date();
 
-  // 1. Core & Public Pages
+  // 1. Core Indexable Public Pages (only 200-OK, canonical, indexable URLs)
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/`,
@@ -16,10 +16,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/blog`,
+      url: `${baseUrl}/sebi-ra-ia-automation`,
       lastModified,
       changeFrequency: 'daily',
-      priority: 0.9,
+      priority: 1.0,
+    },
+    {
+      url: `${baseUrl}/faq`,
+      lastModified,
+      changeFrequency: 'weekly',
+      priority: 0.95,
     },
     {
       url: `${baseUrl}/services`,
@@ -28,15 +34,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/sebi-ra-ia-automation`,
+      url: `${baseUrl}/blog`,
       lastModified,
       changeFrequency: 'daily',
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/checkout`,
-      lastModified,
-      changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
@@ -46,40 +46,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/partner/register`,
-      lastModified,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/partner/login`,
-      lastModified,
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/portal/login`,
-      lastModified,
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    {
       url: `${baseUrl}/privacy-policy`,
       lastModified,
       changeFrequency: 'monthly',
-      priority: 0.5,
+      priority: 0.4,
     },
     {
       url: `${baseUrl}/terms-of-service`,
       lastModified,
       changeFrequency: 'monthly',
-      priority: 0.5,
+      priority: 0.4,
     },
     {
       url: `${baseUrl}/cookie-policy`,
       lastModified,
       changeFrequency: 'monthly',
-      priority: 0.5,
+      priority: 0.4,
     },
   ];
 
@@ -99,7 +81,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${baseUrl}/services/${svcSlug}/in/${loc.slug}`,
         lastModified,
         changeFrequency: 'weekly',
-        priority: 0.8,
+        priority: 0.75,
       });
     }
   }

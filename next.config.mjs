@@ -7,6 +7,12 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.sapcod.com' }],
+        destination: 'https://sapcod.com/:path*',
+        permanent: true,
+      },
+      {
         source: '/web-development.php',
         destination: '/services/web-saas-development',
         permanent: true,
@@ -68,7 +74,7 @@ const nextConfig = {
       },
       {
         source: '/faq.php',
-        destination: '/#faq',
+        destination: '/faq',
         permanent: true,
       },
       {

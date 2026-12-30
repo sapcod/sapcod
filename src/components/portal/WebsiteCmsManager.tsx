@@ -93,10 +93,13 @@ export default function WebsiteCmsManager() {
           {[
             { label: 'Homepage', href: '/' },
             { label: 'SEBI RA/IA', href: '/sebi-ra-ia-automation' },
-            { label: 'Try Live Demo', href: 'https://raiademo.sapcod.com/' },
+            { label: 'Services', href: '/services' },
+            { label: 'FAQ Hub', href: '/faq' },
             { label: 'Blog', href: '/blog' },
             { label: 'Sitemap XML', href: '/sitemap.xml' },
             { label: 'Robots.txt', href: '/robots.txt' },
+            { label: 'llms.txt', href: '/llms.txt' },
+            { label: 'llms-full.txt', href: '/llms-full.txt' },
           ].map((lnk) => (
             <a
               key={lnk.href}
@@ -211,6 +214,36 @@ export default function WebsiteCmsManager() {
             placeholder="Announcement bar message..."
             style={{ padding: '9px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
           />
+        </div>
+      </div>
+
+      {/* AEO / Search Console Readiness Summary */}
+      <div className="portal-card" style={{ padding: '16px 18px', borderRadius: '14px', display: 'grid', gap: '10px', background: '#F4FAFB', border: '1px solid #C5ECF2' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+          <strong style={{ fontSize: '0.94rem', color: '#0B5D6B' }}>
+            SEO, AEO &amp; Webmaster Tools Readiness
+          </strong>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <a
+              href="https://search.google.com/search-console"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ padding: '6px 10px', borderRadius: '8px', background: '#FFFFFF', border: '1px solid #0B5D6B', color: '#0B5D6B', fontSize: '0.74rem', fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+            >
+              Google Search Console <ExternalLink size={12} />
+            </a>
+            <a
+              href="https://www.bing.com/webmasters"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ padding: '6px 10px', borderRadius: '8px', background: '#FFFFFF', border: '1px solid #0B5D6B', color: '#0B5D6B', fontSize: '0.74rem', fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+            >
+              Bing Webmaster Tools <ExternalLink size={12} />
+            </a>
+          </div>
+        </div>
+        <div style={{ fontSize: '0.78rem', color: '#334155', lineHeight: 1.55 }}>
+          <strong>Active Signals:</strong> Schema.org JSON-LD (Organization, LocalBusiness, WebSite, Service, SoftwareApplication, FAQPage, BlogPosting, BreadcrumbList, Speakable) • Dedicated 58-Q&amp;A <code>/faq</code> hub • AI crawler directory <code>/llms.txt</code> &amp; <code>/llms-full.txt</code> • Clean <code>robots.txt</code> (Googlebot, Bingbot, GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot) • Private panels set to <code>noindex</code>. Set <code>GOOGLE_SITE_VERIFICATION</code> &amp; <code>BING_SITE_VERIFICATION</code> in <code>.env</code> for permanent meta verification.
         </div>
       </div>
 

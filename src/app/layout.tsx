@@ -36,7 +36,21 @@ export const metadata: Metadata = {
     'Enterprise IT Solutions',
     'FinTech Engineering',
   ],
-  authors: [{ name: 'SapCod Innovation Lab' }],
+  applicationName: 'SapCod Innovation Lab',
+  category: 'Technology & FinTech Software Engineering',
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: {
+      'msvalidate.01': process.env.BING_SITE_VERIFICATION || '6C08720F3F930ADC9701E1C93E0071F6',
+      'degepe-site-verification': 'CR-96444',
+    },
+  },
+  authors: [{ name: 'SapCod Innovation Lab', url: 'https://sapcod.com' }],
   creator: 'SapCod Innovation Lab',
   publisher: 'SapCod Innovation Lab',
   robots: {
@@ -101,6 +115,60 @@ export default function RootLayout({
       'Next-generation IT solutions and algorithmic trading laboratory powered by artificial intelligence. Custom software, algo trading bridges, autonomous agents, and enterprise web engineering.',
     email: 'info@sapcod.com',
     telephone: '+91-7838020709',
+    founder: {
+      '@type': 'Person',
+      name: 'Sanjeev Kumar',
+      jobTitle: 'Founder & Principal Systems Architect',
+      worksFor: { '@id': 'https://sapcod.com/#organization' },
+    },
+    foundingLocation: {
+      '@type': 'Place',
+      name: 'New Delhi, India',
+    },
+    contactPoint: [
+      {
+        '@type': 'ContactPoint',
+        contactType: 'sales',
+        email: 'info@sapcod.com',
+        telephone: '+91-7838020709',
+        availableLanguage: ['English', 'Hindi'],
+        areaServed: ['IN', 'AE', 'GB', 'SG', 'US'],
+      },
+      {
+        '@type': 'ContactPoint',
+        contactType: 'technical support',
+        email: 'info@sapcod.com',
+        url: 'https://sapcod.com/portal/login',
+        availableLanguage: ['English', 'Hindi'],
+      },
+    ],
+    knowsAbout: [
+      'SEBI Research Analyst Automation Software',
+      'SEBI Investment Adviser Compliance Software',
+      'Algorithmic Trading Bots',
+      'Multi-Broker API Execution Bridges',
+      'Applied AI & Autonomous Agents',
+      'Hinglish AI Voice Calling Bots',
+      'Private Enterprise RAG Systems',
+      'Self-Hosted n8n Workflow Automation',
+      'Next.js & SaaS MVP Development',
+      'Custom ERP & CRM Software',
+      'Generative Engine Optimization (GEO)',
+      'Answer Engine Optimization (AEO)',
+    ],
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'SapCod Engineering & Automation Services',
+      itemListElement: [
+        { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'SEBI RA & IA Automation Software', url: 'https://sapcod.com/sebi-ra-ia-automation' } },
+        { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Web & SaaS MVP Development', url: 'https://sapcod.com/services/web-saas-development' } },
+        { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Custom Core Software & ERP', url: 'https://sapcod.com/services/custom-core-software' } },
+        { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Applied AI & Autonomous Agents', url: 'https://sapcod.com/services/ai-integration-agents' } },
+        { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'FinTech & Algorithmic Trading Suite', url: 'https://sapcod.com/services/auto-trading-strategy' } },
+        { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Workflow Automation (n8n)', url: 'https://sapcod.com/services/workflow-automation' } },
+        { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'AI Growth Marketing, SEO & GEO', url: 'https://sapcod.com/services/digital-marketing-branding' } },
+      ],
+    },
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'DLF Tower, Jasola Vihar',
@@ -149,8 +217,10 @@ export default function RootLayout({
     '@id': 'https://sapcod.com/#website',
     url: 'https://sapcod.com/',
     name: 'SapCod Innovation Lab',
+    description:
+      'Enterprise IT, applied AI, 0%-commission SEBI RA/IA automation, algorithmic trading bridges, n8n workflows, and Next.js SaaS MVPs.',
     publisher: { '@id': 'https://sapcod.com/#organization' },
-    inLanguage: 'en-US',
+    inLanguage: ['en-IN', 'en-US'],
   };
 
   return (
@@ -201,7 +271,6 @@ export default function RootLayout({
         {/* Performance preconnects */}
         <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossOrigin="anonymous" />
         <meta name="theme-color" content="#0B5D6B" />
-        <meta name="degepe-site-verification" content="CR-96444" />
       </head>
       <body>
         <BookingProvider>

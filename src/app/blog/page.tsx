@@ -3,6 +3,7 @@ import prisma from '@/lib/prisma';
 import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
 import { ensureDefaultBlogsSeeded, getDefaultBlogSeedPosts, parseTags } from '@/lib/blog-utils';
 import { readBlogCategories } from '@/lib/blog-categories-store';
+import JsonLd from '@/components/JsonLd';
 import BlogHubClient from './BlogHubClient';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
       'Actionable playbooks on SEBI RA/IA compliance automation, algo trading, AI agents, and SaaS architecture.',
     url: 'https://sapcod.com/blog',
     siteName: 'SapCod Innovation Lab',
+    locale: 'en_IN',
     type: 'website',
     images: [
       {
@@ -72,5 +74,36 @@ export default async function BlogHubPage() {
   }));
 
   const categories = readBlogCategories();
-  return <BlogHubClient initialPosts={posts} categories={categories} />;
+  const collectionSchema = {
+    '@type': 'CollectionPage',
+    '@id': 'https://sapcod.com/blog#collection',
+    name: 'SapCod Engineering & Growth Insights',
+    url: 'https://sapcod.com/blog',
+    inLanguage: 'en-IN',
+    description:
+      'Deep-dive engineering guides on 0%-commission SEBI RA/IA automation, sub-80ms algo trading systems, self-hosted n8n workflows, and AI growth marketing.',
+  };
+  const itemListSchema = {
+    '@type': 'ItemList',
+    itemListElement: posts.slice(0, 20).map((p, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: p.title,
+      url: `https://sapcod.com/blog/${p.slug}`,
+    })),
+  };
+  const breadcrumbSchema = {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sapcod.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://sapcod.com/blog' },
+    ],
+  };
+
+  return (
+    <>
+      <JsonLd data={[collectionSchema, itemListSchema, breadcrumbSchema]} />
+      <BlogHubClient initialPosts={posts} categories={categories} />
+    </>
+  );
 }

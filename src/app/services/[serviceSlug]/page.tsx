@@ -215,6 +215,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title,
       description,
       url: canonicalUrl,
+      siteName: 'SapCod Innovation Lab',
+      locale: 'en_IN',
       type: 'website',
       images: [
         {

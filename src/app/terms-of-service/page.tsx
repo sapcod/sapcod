@@ -3,16 +3,35 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import JsonLd from '@/components/JsonLd';
 
 export const metadata: Metadata = {
   title: 'Terms of Service | SapCod Innovation Lab',
   description:
     'International Terms of Service for SapCod Innovation Lab covering global software engineering, SaaS MVPs, AI agents, FinTech/Algo automation, IP ownership, and payments.',
+  alternates: { canonical: 'https://sapcod.com/terms-of-service' },
+  openGraph: {
+    title: 'Terms of Service | SapCod Innovation Lab',
+    description:
+      'Master service terms covering global software engineering, IP ownership, payments, and FinTech disclaimers.',
+    url: 'https://sapcod.com/terms-of-service',
+    siteName: 'SapCod Innovation Lab',
+    type: 'website',
+  },
 };
 
 export default function TermsOfServicePage() {
   return (
     <>
+      <JsonLd
+        data={{
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sapcod.com/' },
+            { '@type': 'ListItem', position: 2, name: 'Terms of Service', item: 'https://sapcod.com/terms-of-service' },
+          ],
+        }}
+      />
       <Header />
       <main className="legal-page-main" style={{ paddingTop: '96px' }}>
         <div className="container" style={{ maxWidth: '960px', padding: '28px 20px 80px' }}>

@@ -58,6 +58,12 @@ export async function generateMetadata({ params }: LocationPageProps): Promise<M
   return {
     title,
     description,
+    keywords: [
+      `${service.title} ${loc.name}`,
+      `${service.badge} ${loc.name}`,
+      `SapCod ${loc.name}`,
+      `${service.slug.replace(/-/g, ' ')} ${loc.country}`,
+    ],
     alternates: {
       canonical: `https://sapcod.com/${fullSlug}`,
     },
@@ -65,6 +71,9 @@ export async function generateMetadata({ params }: LocationPageProps): Promise<M
       title: dbSeo?.ogTitle || title,
       description: dbSeo?.ogDescription || description,
       url: `https://sapcod.com/${fullSlug}`,
+      siteName: 'SapCod Innovation Lab',
+      locale: loc.country === 'India' ? 'en_IN' : 'en_US',
+      type: 'website',
       images: [
         {
           url: dbSeo?.ogImage && !dbSeo.ogImage.includes('og-image.jpg') ? `https://sapcod.com/${dbSeo.ogImage.replace(/^\//, '')}` : 'https://sapcod.com/assets/og-sapcod.png',
@@ -141,9 +150,49 @@ export default async function LocationServicePage({ params }: LocationPageProps)
     areaServed: loc.name,
   };
 
+  const breadcrumbSchema = {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sapcod.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://sapcod.com/services' },
+      { '@type': 'ListItem', position: 3, name: service.title, item: `https://sapcod.com/services/${service.slug}` },
+      { '@type': 'ListItem', position: 4, name: loc.name, item: `https://sapcod.com/${fullSlug}` },
+    ],
+  };
+
+  const locationFaqSchema = {
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: `Does SapCod provide ${service.title} in ${loc.name}?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `Yes. SapCod delivers custom ${service.title} for startups and enterprises in ${loc.name}, ${loc.country}, with timezone-aligned communication, mutual NDA, and 100% source code ownership.`,
+        },
+      },
+      {
+        '@type': 'Question',
+        name: `How quickly can I start a ${service.badge} project in ${loc.name}?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `You can book a 15-minute consultation slot directly on sapcod.com and receive a tailored sprint roadmap and cost estimate within 24 business hours.`,
+        },
+      },
+      {
+        '@type': 'Question',
+        name: `Do clients in ${loc.name} own the source code and data?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `Yes. Upon milestone settlement, 100% of bespoke source code, cloud architecture, and intellectual property belong exclusively to your organization.`,
+        },
+      },
+    ],
+  };
+
   return (
     <>
-      <JsonLd data={[localBusinessSchema, serviceSchema]} />
+      <JsonLd data={[localBusinessSchema, serviceSchema, breadcrumbSchema, locationFaqSchema]} />
       <LocationPageClient
         service={service}
         location={loc}

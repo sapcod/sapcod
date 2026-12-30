@@ -456,7 +456,15 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
               </li>
 
               <li className="sapcod-nav-item-v2">
-                <Link href="/#faq" className="sapcod-nav-link-v2" onClick={(e) => handleAnchorNav(e, 'faq')}>
+                <Link
+                  href="/faq"
+                  className="sapcod-nav-link-v2"
+                  onClick={closeMenus}
+                  style={{
+                    color: pathname === '/faq' ? '#0B5D6B' : undefined,
+                    background: pathname === '/faq' ? '#E6F7FA' : undefined,
+                  }}
+                >
                   FAQ
                 </Link>
               </li>
@@ -790,7 +798,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
               <i className="fas fa-chevron-right" style={{ fontSize: '0.72rem', opacity: 0.4 }}></i>
             </Link>
 
-            <Link href="/#faq" className="mobile-nav-link" onClick={(e) => handleAnchorNav(e, 'faq')}>
+            <Link href="/faq" className="mobile-nav-link" onClick={closeMenus}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <i className="fas fa-circle-question"></i> FAQ
               </span>

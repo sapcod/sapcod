@@ -176,7 +176,7 @@ export default function Footer() {
                 <Link href="/blog">Blog &amp; Insights</Link>
               </li>
               <li>
-                <Link href="/#faq">FAQs</Link>
+                <Link href="/faq">FAQs</Link>
               </li>
               <li>
                 <Link href="/#contact">Connect With Us</Link>
@@ -285,10 +285,12 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} <strong>SapCod Innovation Lab</strong>. All rights reserved.
           </p>
           <div className="footer-v2-bottom-links">
+            <Link href="/faq">FAQ</Link>
             <Link href="/privacy-policy">Privacy Policy</Link>
             <Link href="/terms-of-service">Terms of Service</Link>
             <Link href="/cookie-policy">Cookie Policy</Link>
             <Link href="/sitemap.xml">Sitemap</Link>
+            <Link href="/llms.txt">LLMs.txt</Link>
           </div>
         </div>
       </div>

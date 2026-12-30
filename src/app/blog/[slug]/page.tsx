@@ -55,6 +55,8 @@ export async function generateMetadata({
       title,
       description,
       url: canonical,
+      siteName: 'SapCod Innovation Lab',
+      locale: 'en_IN',
       type: 'article',
       publishedTime: (post.publishedAt || post.createdAt).toISOString(),
       modifiedTime: post.updatedAt.toISOString(),
@@ -145,16 +147,25 @@ export default async function SingleBlogPostPage({
   const canonicalUrl = post.canonicalUrl || `https://sapcod.com/blog/${post.slug}`;
   const ogImg = post.ogImage || post.bannerImage || 'https://sapcod.com/assets/sapcod-founder-banner.jpg';
 
+  const plainTextLength = post.content.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
   const blogPostingSchema = {
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.metaDescription || post.excerpt,
     image: ogImg.startsWith('http') ? ogImg : `https://sapcod.com${ogImg}`,
+    articleSection: post.category,
+    keywords: postTags.join(', '),
+    wordCount: plainTextLength,
+    inLanguage: 'en-IN',
     datePublished: (post.publishedAt || post.createdAt).toISOString(),
     dateModified: post.updatedAt.toISOString(),
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': canonicalUrl,
+    },
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['.blog-detail-h1', '.blog-detail-excerpt'],
     },
     author: {
       '@type': 'Person',
