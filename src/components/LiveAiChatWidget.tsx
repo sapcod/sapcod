@@ -611,7 +611,7 @@ export default function LiveAiChatWidget() {
         className="sapcod-ai-chat-launcher"
       >
         {open ? <X size={18} /> : <MessageSquareText size={18} />}
-        <span>{open ? 'Close Chat' : 'AI Chat'}</span>
+        <span>{open ? 'Close' : 'AI Chat'}</span>
       </button>
     </>
   );
