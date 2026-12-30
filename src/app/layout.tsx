@@ -3,7 +3,6 @@ import './globals.css';
 import JsonLd from '@/components/JsonLd';
 import AmbientCyberBackground from '@/components/AmbientCyberBackground';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
-import LiveAiChatWidget from '@/components/LiveAiChatWidget';
 import { BookingProvider } from '@/components/BookingModal';
 import LeadMagnetDrawer from '@/components/LeadMagnetDrawer';
 import ScrollRevealObserver from '@/components/ScrollRevealObserver';
@@ -277,7 +276,6 @@ export default function RootLayout({
         <BookingProvider>
           <AmbientCyberBackground />
           <FloatingWhatsApp />
-          <LiveAiChatWidget />
           <LeadMagnetDrawer />
           <CookieConsentBanner />
           <NewYear2027Layer />
