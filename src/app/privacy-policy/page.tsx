@@ -6,9 +6,11 @@ import Footer from '@/components/Footer';
 import JsonLd from '@/components/JsonLd';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | SapCod Innovation Lab',
+  title: {
+    absolute: 'Privacy Policy | SapCod Innovation Lab',
+  },
   description:
-    'International Privacy Policy for SapCod Innovation Lab covering India DPDP Act 2023, GDPR, CCPA, Zero Data Retention AI, Client Portal, and FinTech security.',
+    'Privacy Policy for SapCod Innovation Lab covering India DPDP Act 2023, GDPR, CCPA, Zero Data Retention AI, Client Portal, and FinTech security.',
   alternates: { canonical: 'https://sapcod.com/privacy-policy' },
   openGraph: {
     title: 'Privacy Policy | SapCod Innovation Lab',

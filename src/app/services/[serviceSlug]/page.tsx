@@ -28,9 +28,9 @@ const SERVICE_SEO_META: Record<
   }
 > = {
   'auto-trading-strategy': {
-    title: 'Custom Algo Trading & Auto-Trading Strategy Development India | SapCod',
+    title: 'Algo Trading & Auto-Trading Bot Development | SapCod',
     description:
-      'Build sub-80ms Python algo trading bots, TradingView-to-Broker bridges & multi-account execution engines with Risk Kill-Switch. Zerodha, Dhan, Angel One APIs.',
+      'Sub-80ms Python algo trading bots, TradingView-to-broker bridges & copy trading with Risk Kill-Switch for Zerodha, Dhan, and Angel One APIs.',
     keywords: [
       'algo trading strategy development India',
       'TradingView to Zerodha bridge',
@@ -54,9 +54,9 @@ const SERVICE_SEO_META: Record<
     ],
   },
   'ai-integration-agents': {
-    title: 'Applied AI Agents, Hinglish Voice Bots & Private RAG | SapCod',
+    title: 'Applied AI Agents, Voice Bots & Private RAG | SapCod',
     description:
-      'Deploy 24/7 autonomous AI agents, sub-500ms Hindi/English AI voice calling bots, WhatsApp AI sales agents & private RAG document search on your private VPC.',
+      '24/7 autonomous AI agents, sub-500ms Hindi/English AI voice calling bots, WhatsApp AI sales agents & private RAG search on your own VPC.',
     keywords: [
       'AI voice bot development India',
       'Hinglish AI calling agent',
@@ -81,9 +81,9 @@ const SERVICE_SEO_META: Record<
     ],
   },
   'workflow-automation': {
-    title: 'n8n Workflow Automation Agency (Zero Zapier Fees) | SapCod',
+    title: 'n8n Workflow Automation (Zero Zapier Fees) | SapCod',
     description:
-      'Eliminate 80% manual busywork with self-hosted n8n & Python automation. Connect Meta/IndiaMART leads, WhatsApp Cloud API, CRMs, Razorpay & Tally with zero task fees.',
+      'Cut 80% manual work with self-hosted n8n & Python automation connecting Meta leads, WhatsApp Cloud API, CRMs, Razorpay & Tally with zero task fees.',
     keywords: [
       'n8n workflow automation India',
       'self-hosted n8n agency',
@@ -108,9 +108,9 @@ const SERVICE_SEO_META: Record<
     ],
   },
   'web-saas-development': {
-    title: 'Web & SaaS MVP Development Agency (30-Day Launch) | SapCod',
+    title: 'Web & SaaS MVP Development (30-Day Launch) | SapCod',
     description:
-      'Launch high-converting Next.js websites and revenue-ready SaaS MVPs in 30 days. Built-in Razorpay/GST billing, WhatsApp API, AI modules & 100% source code ownership.',
+      'Launch fast Next.js websites and SaaS MVPs in 30 days with Razorpay/GST billing, WhatsApp API, AI modules & 100% source code ownership.',
     keywords: [
       'SaaS MVP development India',
       'Next.js web development agency Delhi',
@@ -134,9 +134,9 @@ const SERVICE_SEO_META: Record<
     ],
   },
   'custom-core-software': {
-    title: 'Custom ERP, CRM & Core Business Software Development | SapCod',
+    title: 'Custom ERP, CRM & Core Software Development | SapCod',
     description:
-      'Stop paying per-user SaaS fees. Own custom ERP, CRM & operations software with unlimited users, Tally/GST sync, WhatsApp alerts & built-in AI Ops Copilot.',
+      'Own custom ERP, CRM & ops software with unlimited users, Tally/GST sync, WhatsApp alerts & AI Ops Copilot — zero per-user SaaS fees.',
     keywords: [
       'custom ERP development India',
       'bespoke CRM software company Delhi',
@@ -160,9 +160,9 @@ const SERVICE_SEO_META: Record<
     ],
   },
   'digital-marketing-branding': {
-    title: 'Performance Branding, AI Growth Marketing & GEO Agency | SapCod',
+    title: 'AI Growth Marketing, SEO & GEO Agency | SapCod',
     description:
-      'Build a revenue-generating brand with high-ROAS Meta/Google Ads, SEO + AI Search (GEO), automated WhatsApp/CRM funnels & a live 24/7 ROI dashboard.',
+      'Grow revenue with high-ROAS Meta/Google Ads, technical SEO + AI Search (GEO), WhatsApp/CRM funnels & a live 24/7 ROI dashboard.',
     keywords: [
       'performance marketing agency India',
       'GEO generative engine optimization',
@@ -207,7 +207,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const canonicalUrl = `https://sapcod.com/services/${service.slug}`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     keywords: seo?.keywords,
     alternates: { canonical: canonicalUrl },

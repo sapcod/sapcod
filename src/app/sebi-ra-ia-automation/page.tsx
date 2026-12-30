@@ -3,9 +3,11 @@ import JsonLd from '@/components/JsonLd';
 import SebiRaIaPageClient from './SebiRaIaPageClient';
 
 export const metadata: Metadata = {
-  title: 'SEBI RA & IA Automation Software India (0% Commission) | SapCod',
+  title: {
+    absolute: 'SEBI RA & IA Automation Software (0% Commission) | SapCod',
+  },
   description:
-    'Best SEBI Registered Research Analyst (RA) & Investment Adviser (IA) automation software in India. 0% revenue share, automated CVL KRA KYC, Digio Aadhaar eSign, MITC agreements, GST invoicing, WhatsApp/Telegram alerts & 5-year SEBI Reg 25 audit vault.',
+    '0%-commission SEBI RA & IA automation software in India with CVL KRA KYC, Digio Aadhaar eSign, MITC, GST billing, Telegram alerts & 5-year audit vault.',
   keywords: [
     'SEBI RA automation software',
     'SEBI IA automation software',

@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import JsonLd from '@/components/JsonLd';
 
 export const metadata: Metadata = {
-  title: 'Partner & Affiliate Program | SapCod Innovation Lab',
+  title: {
+    absolute: 'Partner & Affiliate Program (15%+ Commission) | SapCod',
+  },
   description:
-    'Join the SapCod Partner & Affiliate Program to earn 15%+ commissions referring businesses for SaaS MVPs, AI Agents, Algo Trading, and SEBI RA/IA Automation software.',
+    'Join the SapCod Partner Program and earn 15%+ commission referring clients for SaaS MVPs, AI agents, algo trading & SEBI RA/IA automation software.',
   keywords: [
     'SapCod partner program',
     'software affiliate program India',

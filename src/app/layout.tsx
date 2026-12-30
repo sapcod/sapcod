@@ -19,11 +19,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL('https://sapcod.com'),
   title: {
-    default: 'SapCod Innovation Lab | Enterprise AI, Algorithmic Trading & Full-Stack Systems',
-    template: '%s | SapCod Innovation Lab',
+    default: 'SapCod | AI Agents, SEBI RA Software, Algo Trading & SaaS',
+    template: '%s | SapCod',
   },
   description:
-    'SapCod Innovation Lab is an enterprise IT, applied AI, and algorithmic trading laboratory architecting high-concurrency SaaS, autonomous agents, and institutional trading engines.',
+    'SapCod builds 0%-commission SEBI RA/IA automation, sub-80ms algo trading bots, AI voice agents, n8n workflows, custom ERPs, and Next.js SaaS MVPs.',
   keywords: [
     'SapCod Innovation Lab',
     'Web Development',

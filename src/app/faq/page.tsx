@@ -4,9 +4,11 @@ import { ALL_FAQS } from '@/lib/faq-data';
 import FaqPageClient from './FaqPageClient';
 
 export const metadata: Metadata = {
-  title: 'FAQ — Short Answers on SEBI RA/IA, AI Agents, Algo Trading, SaaS & GEO',
+  title: {
+    absolute: 'SapCod FAQ | SEBI RA/IA, AI, Algo Trading, SaaS & GEO',
+  },
   description:
-    'Quick, clear answers to 58 frequently asked questions about SapCod Innovation Lab: 0%-commission SEBI RA/IA software, AI voice bots, algo trading, n8n automation, SaaS MVPs, pricing, NDA & partner program.',
+    '58 short answers on SapCod: 0%-commission SEBI RA/IA software, AI voice bots, algo trading, n8n workflows, SaaS MVPs, pricing, NDA & partner program.',
   keywords: [
     'SapCod FAQ',
     'SEBI RA automation software FAQ',

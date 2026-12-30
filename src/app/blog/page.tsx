@@ -9,9 +9,11 @@ import BlogHubClient from './BlogHubClient';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'SapCod Engineering & Growth Insights | AI, SEBI RA, Algo Trading & SaaS Blog',
+  title: {
+    absolute: 'Engineering & AI Growth Blog | SapCod Innovation Lab',
+  },
   description:
-    'Read deep-dive engineering guides on 0%-commission SEBI RA/IA automation, sub-80ms algo trading systems, self-hosted n8n workflows, and AI growth marketing.',
+    'Practical engineering guides on 0%-commission SEBI RA/IA automation, sub-80ms algo trading, self-hosted n8n workflows, and AI growth marketing.',
   alternates: {
     canonical: 'https://sapcod.com/blog',
   },

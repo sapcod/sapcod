@@ -6,9 +6,11 @@ import { SERVICES_CATALOG } from '@/lib/seo-data';
 import { getHolidayOgImageUrl } from '@/components/holiday/christmas/holidayConfig';
 
 export const metadata: Metadata = {
-  title: 'SapCod Innovation Lab | AI Agents, SEBI RA Software, Algo Trading & SaaS',
+  title: {
+    absolute: 'SapCod | AI Agents, SEBI RA Software, Algo Trading & SaaS',
+  },
   description:
-    'SapCod engineers 0%-commission SEBI RA/IA automation, sub-80ms Algo trading bots, AI voice agents, self-hosted n8n workflows, custom ERPs & SaaS MVPs in India.',
+    'SapCod engineers 0%-commission SEBI RA/IA automation, sub-80ms algo trading bots, AI voice agents, n8n workflows, custom ERPs & SaaS MVPs in India.',
   keywords: [
     'SapCod Innovation Lab',
     'AI software development India',

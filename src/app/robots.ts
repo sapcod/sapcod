@@ -45,7 +45,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: DISALLOW_PATHS,
       },
     ],
-    host: 'https://sapcod.com',
     sitemap: 'https://sapcod.com/sitemap.xml',
   };
 }

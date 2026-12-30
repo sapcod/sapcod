@@ -6,9 +6,11 @@ import Footer from '@/components/Footer';
 import JsonLd from '@/components/JsonLd';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | SapCod Innovation Lab',
+  title: {
+    absolute: 'Terms of Service | SapCod Innovation Lab',
+  },
   description:
-    'International Terms of Service for SapCod Innovation Lab covering global software engineering, SaaS MVPs, AI agents, FinTech/Algo automation, IP ownership, and payments.',
+    'Terms of Service for SapCod covering global software engineering, SaaS MVPs, AI agents, algo automation, 100% IP ownership, and payments.',
   alternates: { canonical: 'https://sapcod.com/terms-of-service' },
   openGraph: {
     title: 'Terms of Service | SapCod Innovation Lab',

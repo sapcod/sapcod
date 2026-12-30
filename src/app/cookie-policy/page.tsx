@@ -6,7 +6,9 @@ import Footer from '@/components/Footer';
 import JsonLd from '@/components/JsonLd';
 
 export const metadata: Metadata = {
-  title: 'Cookie Policy | SapCod Innovation Lab',
+  title: {
+    absolute: 'Cookie Policy | SapCod Innovation Lab',
+  },
   description:
     'Cookie Policy explaining strictly necessary, preference, analytics, and partner attribution cookies used on SapCod Innovation Lab.',
   alternates: { canonical: 'https://sapcod.com/cookie-policy' },

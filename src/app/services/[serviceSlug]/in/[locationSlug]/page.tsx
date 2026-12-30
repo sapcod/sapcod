@@ -50,13 +50,13 @@ export async function generateMetadata({ params }: LocationPageProps): Promise<M
   const fullSlug = `services/${serviceSlug}/in/${locationSlug}`;
   const dbSeo = await prisma.seoPage.findUnique({ where: { slug: fullSlug } }).catch(() => null);
 
-  const title = dbSeo?.pageTitle || `${service.title} in ${loc.name} | SapCod Enterprise IT`;
+  const title = dbSeo?.pageTitle || `${service.badge} in ${loc.name} | SapCod`;
   const description =
     dbSeo?.metaDescription ||
-    `Enterprise ${service.title} in ${loc.name}, ${loc.country}. Architected by SapCod with 99.9% uptime SLA, AI intelligence, and custom scalable engineering.`;
+    `Enterprise ${service.title} in ${loc.name}, ${loc.country} by SapCod. Fast delivery, mutual NDA, 99.9% SLA & 100% source code ownership.`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     keywords: [
       `${service.title} ${loc.name}`,

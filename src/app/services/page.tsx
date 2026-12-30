@@ -4,9 +4,11 @@ import JsonLd from '@/components/JsonLd';
 import { SERVICES_CATALOG } from '@/lib/seo-data';
 
 export const metadata: Metadata = {
-  title: 'All Core Services & Live Architecture Matrix | SapCod Innovation Lab',
+  title: {
+    absolute: 'All Engineering, AI & FinTech Services | SapCod',
+  },
   description:
-    'Explore all 7 SapCod core services: Web & Micro-SaaS MVPs, Custom Core Software & ERP, Applied AI & Autonomous Agents, Algo Trading, SEBI RA/IA Automation, n8n Workflows & GEO Growth.',
+    'Explore 7 SapCod services: Next.js SaaS MVPs, custom ERP/CRM, AI voice agents, algo trading bridges, SEBI RA/IA automation, n8n workflows & GEO growth.',
   keywords: [
     'SapCod services',
     'SaaS MVP development India',
