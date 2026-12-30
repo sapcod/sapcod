@@ -11,6 +11,7 @@ import { DepartmentType } from '@prisma/client';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { sanitizeText, sanitizeEmail, sanitizePhone } from '@/lib/sanitize';
 import { nextQuoteRef } from '@/lib/ref-numbers';
+import { notifyWhatsAppEvent } from '@/lib/whatsapp-cloud';
 
 function resolveDepartment(serviceCategory: string): DepartmentType {
   const srvLower = serviceCategory.toLowerCase();
@@ -357,6 +358,17 @@ export async function POST(req: NextRequest) {
           senderEmail: email,
           senderPhone: phone,
           details: `Quote Series: #${quotation?.quoteRef || quoteRef}\nService: ${serviceCategory}\nBudget: ${budgetRange} (${currency})\nTimeline: ${timeline}\nCompany: ${companyName || 'N/A'}\nPortal Account: ${isNewClient ? 'Auto-Created' : 'Existing Client'}\n\nRequirements:\n${projectDetails}`,
+        }),
+        notifyWhatsAppEvent({
+          type: 'QUOTE',
+          recipientPhone: phone,
+          name: fullName,
+          ref: quotation?.quoteRef || quoteRef,
+          service: serviceCategory,
+          budget: `${budgetRange} (${currency})`,
+          email,
+          isNewClient,
+          tempPassword: autoPassword,
         }),
       ]);
       if (clientMailRes.status === 'fulfilled' && clientMailRes.value?.success) {

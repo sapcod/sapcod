@@ -7,6 +7,7 @@ import { executeWorkflow } from '@/lib/workflow-engine';
 import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { sanitizeText, sanitizeEmail, sanitizePhone } from '@/lib/sanitize';
+import { notifyWhatsAppEvent } from '@/lib/whatsapp-cloud';
 
 // GET: Fetch contact inquiries (Manager / Super Admin)
 export async function GET(req: NextRequest) {
@@ -189,6 +190,14 @@ export async function POST(req: NextRequest) {
             message,
             serviceCategory: subject || 'General',
           },
+        }),
+        notifyWhatsAppEvent({
+          type: 'CONTACT',
+          recipientPhone: phone || undefined,
+          name,
+          subject: subject || 'General Technical Inquiry',
+          email,
+          message,
         }),
       ]);
     } catch (mailErr) {

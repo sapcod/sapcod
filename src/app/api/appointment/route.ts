@@ -5,6 +5,7 @@ import { sendBrandedEmail, sendAdminLeadAlert } from '@/lib/email';
 import { getCurrentUser } from '@/lib/auth';
 import { executeWorkflow } from '@/lib/workflow-engine';
 import { ensureCoreDatabaseReady, withDbRetry } from '@/lib/db-bootstrap';
+import { notifyWhatsAppEvent } from '@/lib/whatsapp-cloud';
 
 function generateAppointmentRef(): { appointmentRef: string; meetingLink: string } {
   const year = new Date().getFullYear();
@@ -522,6 +523,16 @@ export async function POST(req: NextRequest) {
             meetingLink,
             serviceInterest,
           },
+        }),
+        notifyWhatsAppEvent({
+          type: 'APPOINTMENT',
+          recipientPhone: phone,
+          name: clientName,
+          ref: appointmentRef,
+          date: scheduledDate,
+          timeSlot: istTimeSlot,
+          service: serviceInterest,
+          meetingLink,
         }),
       ]);
     } catch (mailErr) {
