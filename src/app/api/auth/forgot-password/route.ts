@@ -1,16 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
-import jwt from 'jsonwebtoken';
 import prisma from '@/lib/prisma';
 import { sendPasswordResetEmail } from '@/lib/email';
-import { getSiteUrl } from '@/lib/site-url';
 import { ensureCoreDatabaseReady } from '@/lib/db-bootstrap';
-
-function getResetSecret(): string {
-  return process.env.JWT_SECRET || 'sapcod-enterprise-jwt-dev-secret-minimum-32-chars-long';
-}
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { getPasswordResetOrigin, signPasswordResetToken } from '@/lib/password-reset';
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const rate = checkRateLimit(`portal-forgot:${ip}`, { limit: 10, windowMs: 15 * 60 * 1000 });
+    if (!rate.success) {
+      return NextResponse.json(
+        { error: 'Too many password reset requests. Please wait a few minutes and try again.' },
+        { status: 429 }
+      );
+    }
+
     await ensureCoreDatabaseReady();
     const body = await req.json().catch(() => ({}));
     const email = String(body?.email || '').trim().toLowerCase();
@@ -21,36 +26,38 @@ export async function POST(req: NextRequest) {
 
     const user = await prisma.user.findUnique({
       where: { email },
-      select: { id: true, email: true, fullName: true, isActive: true },
+      select: { id: true, email: true, fullName: true, role: true, isActive: true, passwordHash: true },
     });
 
     if (user && user.isActive) {
-      const token = jwt.sign(
-        { purpose: 'reset-password', userId: user.id, email: user.email },
-        getResetSecret(),
-        { expiresIn: '30m' }
-      );
+      const token = signPasswordResetToken({
+        scope: 'portal',
+        userId: user.id,
+        email: user.email,
+        currentPasswordHash: user.passwordHash,
+      });
 
-      const reqOrigin = req.headers.get('origin') || '';
-      const origin =
-        reqOrigin && !reqOrigin.includes('localhost') && !reqOrigin.includes('127.0.0.1')
-          ? reqOrigin
-          : getSiteUrl();
-      const resetUrl = `${origin.replace(/\/$/, '')}/portal/reset-password?token=${encodeURIComponent(token)}`;
+      const origin = getPasswordResetOrigin(req);
+      const resetUrl = `${origin}/portal/reset-password?token=${encodeURIComponent(token)}`;
 
-      await sendPasswordResetEmail({
+      const emailResult = await sendPasswordResetEmail({
         to: user.email,
         fullName: user.fullName,
         resetUrl,
+        portalName: 'SapCod Client & Team Portal',
       });
 
-      console.log(`🔑 [Password Reset Link Generated] For ${user.email}: ${resetUrl}`);
+      if (emailResult && 'success' in emailResult && !emailResult.success) {
+        console.error(`❌ [Password Reset Email Failed] For ${user.email}:`, emailResult.error);
+      } else {
+        console.log(`🔑 [Password Reset Link Generated] (${user.role}) ${user.email}: ${resetUrl}`);
+      }
     }
 
     return NextResponse.json({
       success: true,
       message:
-        'If an account exists with this email address, a password reset link has been sent to your inbox.',
+        'If an active account exists with this email address, a password reset link has been sent to your inbox.',
     });
   } catch (error) {
     console.error('Forgot password error:', error);

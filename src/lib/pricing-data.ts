@@ -48,6 +48,57 @@ export function getServiceCapabilities(service?: Partial<ServicePriceItem> | nul
 }
 
 export const DEFAULT_SERVICE_PRICING: Record<string, ServicePriceItem> = {
+  'seo-starter': {
+    serviceSlug: 'seo-starter',
+    serviceName: 'SEO + AI Search (AEO/GEO) — Starter',
+    startingPriceUsd: 149,
+    startingPriceInr: 11999,
+    billingModel: 'Monthly Retainer (Term Discounts Available)',
+    priceNote: '4 AEO-structured articles/month, 10 tracked buyer questions, 1 visibility check/month (excl. GST). Save 10% (3m), 20% (6m), or 40% (12m). One-time setup fee: ₹4,999.',
+    includedFeatures: [
+      '4 AEO-Structured Articles / Month (DOCX + TXT)',
+      '10 Tracked Buyer Questions & 1 Visibility Check / Month',
+      'Verified Knowledge Base + Never-Claim Guardrails',
+      '1 Consolidated Revision Round per Article',
+      'Monthly PDF + DOCX Progress Report',
+    ],
+    deliveryTimeline: 'First Articles in 5 Days',
+    badgeText: 'SEO + AEO Starter',
+  },
+  'seo-growth': {
+    serviceSlug: 'seo-growth',
+    serviceName: 'SEO + AI Search (AEO/GEO) — Growth',
+    startingPriceUsd: 269,
+    startingPriceInr: 21999,
+    billingModel: 'Monthly Retainer (Most Popular)',
+    priceNote: '8 AEO-structured articles/month, 20 tracked buyer questions, 2 visibility checks/month (excl. GST). Save 10% (3m), 20% (6m), or 40% (12m). One-time setup fee: ₹7,999.',
+    includedFeatures: [
+      '8 AEO-Structured Articles / Month (DOCX + TXT)',
+      '20 Tracked Buyer Questions & 2 Visibility Checks / Month',
+      'Verified Knowledge Base + Never-Claim Guardrails',
+      'FAQPage JSON-LD Schema Included',
+      'Monthly PDF + DOCX Progress Report',
+    ],
+    deliveryTimeline: 'First Articles in 5 Days',
+    badgeText: 'Most Popular',
+  },
+  'seo-authority': {
+    serviceSlug: 'seo-authority',
+    serviceName: 'SEO + AI Search (AEO/GEO) — Authority',
+    startingPriceUsd: 429,
+    startingPriceInr: 34999,
+    billingModel: 'Monthly Retainer (Category Leader)',
+    priceNote: '12 AEO-structured articles/month, 35 tracked buyer questions, 4 visibility checks/month (excl. GST). Save 10% (3m), 20% (6m), or 40% (12m). One-time setup fee: ₹12,999.',
+    includedFeatures: [
+      '12 AEO-Structured Articles / Month (DOCX + TXT)',
+      '35 Tracked Buyer Questions & 4 Visibility Checks / Month',
+      'Verified Knowledge Base + Never-Claim Guardrails',
+      'Priority Strategy & FAQPage JSON-LD Schema',
+      'Weekly Tracking + Monthly PDF + DOCX Report',
+    ],
+    deliveryTimeline: 'First Articles in 3 Days',
+    badgeText: 'Authority',
+  },
   'web-saas-development': {
     serviceSlug: 'web-saas-development',
     serviceName: 'Next-Gen Web & Micro-SaaS MVP Development',

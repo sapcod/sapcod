@@ -788,6 +788,53 @@ export const ALL_FAQS: FaqEntry[] = [
     shortAnswer:
       'Yes, it is free to join. Consultants, agencies, FinTech educators, creators, and tech advisors can sign up at sapcod.com/partner/register in under a minute.',
   },
+
+  // ===== SEO + AI SEARCH (AEO/GEO) CONTENT RETAINER =====
+  {
+    id: 59,
+    slug: 'seo-ai-content-pricing-tiers',
+    category: 'geo-seo',
+    homeCategory: 'services',
+    icon: 'fas fa-magnifying-glass-chart',
+    iconClass: 'qc-green',
+    question: 'What are the SEO + AI Search (AEO/GEO) Content Retainer pricing plans?',
+    shortAnswer:
+      'Starter is ₹11,999/mo ($149/mo) + ₹4,999 setup for 4 AEO articles/month; Growth (Most Popular) is ₹21,999/mo ($269/mo) + ₹7,999 setup for 8 articles; Authority is ₹34,999/mo ($429/mo) + ₹12,999 setup for 12 articles. Prices are excl. GST.',
+    featuredOnHome: true,
+  },
+  {
+    id: 60,
+    slug: 'seo-aeo-term-discounts',
+    category: 'geo-seo',
+    homeCategory: 'pricing-process',
+    icon: 'fas fa-percent',
+    iconClass: 'qc-blue',
+    question: 'How do the 10%, 20%, and 40% term discounts work on SEO + AEO retainers?',
+    shortAnswer:
+      'Choose a 3-month term for 10% off, 6-month term for 20% off, or 12-month term for 40% off your initial billing term. Standard monthly rates apply on renewal unless renewed on an active multi-month offer. Promo code SAPCOD10 applies only to the one-time setup fee.',
+  },
+  {
+    id: 61,
+    slug: 'diy-ai-vs-managed-seo-aeo',
+    category: 'geo-seo',
+    homeCategory: 'services',
+    icon: 'fas fa-robot',
+    iconClass: 'qc-purple',
+    question: 'Why choose a managed SEO + AEO retainer instead of DIY ChatGPT prompts?',
+    shortAnswer:
+      'DIY prompts lack a verified website Knowledge Base, Never-Claim compliance rules, Google Autocomplete buyer-intent scoring, FAQPage JSON-LD schema, and monthly AI citation tracking across Google, ChatGPT, and Perplexity.',
+  },
+  {
+    id: 62,
+    slug: 'seo-aeo-ranking-guarantee',
+    category: 'geo-seo',
+    homeCategory: 'pricing-process',
+    icon: 'fas fa-shield-halved',
+    iconClass: 'qc-amber',
+    question: 'Do you guarantee #1 Google rankings or guaranteed ChatGPT citations?',
+    shortAnswer:
+      'No. No ethical agency can guarantee fixed rankings or AI answers because AI responses vary from run to run. We guarantee consistent answer-first AEO deliverables, schema-ready formatting, 1 consolidated revision round, and transparent monthly visibility reports.',
+  },
 ];
 
 export const HOME_FEATURED_FAQS: FaqEntry[] = ALL_FAQS.filter((f) => f.featuredOnHome);

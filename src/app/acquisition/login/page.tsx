@@ -14,12 +14,23 @@ export default function AcquisitionLoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
+  // Forgot Password Mode
+  const [forgotMode, setForgotMode] = useState(false);
+  const [resetIdentifier, setResetIdentifier] = useState('');
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetMsg, setResetMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
   // Sync theme with site-wide sapcod-theme
   useEffect(() => {
     const currentDomTheme = document.documentElement.getAttribute('data-theme') as 'dark' | 'light' | null;
     const savedTheme = (localStorage.getItem('sapcod-theme') as 'dark' | 'light') || currentDomTheme || 'dark';
     setTheme(savedTheme);
     document.documentElement.setAttribute('data-theme', savedTheme);
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('forgot') === '1') {
+      setForgotMode(true);
+    }
 
     const handleThemeEvent = (e: any) => {
       const newTheme = e.detail?.theme || (localStorage.getItem('sapcod-theme') as 'dark' | 'light') || 'dark';
@@ -65,6 +76,36 @@ export default function AcquisitionLoginPage() {
       setError(msg);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetIdentifier.trim()) {
+      setResetMsg({ type: 'err', text: 'Please enter your registered email address or username.' });
+      return;
+    }
+    setResetLoading(true);
+    setResetMsg(null);
+    try {
+      const res = await fetch('/api/acquisition/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: resetIdentifier.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setResetMsg({
+          type: 'ok',
+          text: data.message || 'Password reset link sent! Please check your inbox.',
+        });
+      } else {
+        setResetMsg({ type: 'err', text: data.error || 'Unable to send reset link.' });
+      }
+    } catch {
+      setResetMsg({ type: 'err', text: 'Network error. Please try again.' });
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -232,7 +273,7 @@ export default function AcquisitionLoginPage() {
         </div>
 
         {/* Error Alert */}
-        {error && (
+        {!forgotMode && error && (
           <div
             style={{
               background: isDark ? 'rgba(239, 68, 68, 0.12)' : '#fee2e2',
@@ -252,7 +293,8 @@ export default function AcquisitionLoginPage() {
           </div>
         )}
 
-        {/* Login Form */}
+        {/* Login Form / Forgot Password Form */}
+        {!forgotMode ? (
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div>
             <label style={{ display: 'block', fontSize: '0.8rem', color: isDark ? '#cbd5e1' : '#334155', fontWeight: 600, marginBottom: '6px' }}>
@@ -299,12 +341,25 @@ export default function AcquisitionLoginPage() {
               <label style={{ fontSize: '0.8rem', color: isDark ? '#cbd5e1' : '#334155', fontWeight: 600, margin: 0 }}>
                 Fleet Access Password
               </label>
-              <a
-                href="mailto:info@sapcod.com?subject=Acquisition%20Fleet%20Access%20Request"
-                style={{ fontSize: '0.74rem', color: isDark ? '#38bdf8' : '#0284c7', textDecoration: 'none', fontWeight: 600 }}
+              <button
+                type="button"
+                onClick={() => {
+                  setForgotMode(true);
+                  setResetIdentifier(identifier);
+                  setResetMsg(null);
+                }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '0.74rem',
+                  color: isDark ? '#38bdf8' : '#0284c7',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                  padding: 0,
+                }}
               >
-                Need Access?
-              </a>
+                Forgot Password?
+              </button>
             </div>
             <div style={{ position: 'relative' }}>
               <i
@@ -396,6 +451,84 @@ export default function AcquisitionLoginPage() {
             )}
           </button>
         </form>
+        ) : (
+        <form onSubmit={handleForgotPassword} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {resetMsg && (
+            <div
+              style={{
+                background: resetMsg.type === 'ok' ? (isDark ? 'rgba(16, 185, 129, 0.14)' : '#ecfdf5') : (isDark ? 'rgba(239, 68, 68, 0.12)' : '#fee2e2'),
+                border: `1px solid ${resetMsg.type === 'ok' ? 'rgba(16, 185, 129, 0.35)' : 'rgba(239, 68, 68, 0.35)'}`,
+                color: resetMsg.type === 'ok' ? (isDark ? '#34d399' : '#059669') : (isDark ? '#f87171' : '#b91c1c'),
+                padding: '10px 14px',
+                borderRadius: '8px',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+              }}
+            >
+              {resetMsg.text}
+            </div>
+          )}
+
+          <div>
+            <label style={{ display: 'block', fontSize: '0.8rem', color: isDark ? '#cbd5e1' : '#334155', fontWeight: 600, marginBottom: '6px' }}>
+              Registered Email or Username
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="Enter your email or username"
+              value={resetIdentifier}
+              onChange={(e) => setResetIdentifier(e.target.value)}
+              style={{
+                width: '100%',
+                background: isDark ? 'rgba(7, 12, 24, 0.95)' : '#ffffff',
+                border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #cbd5e1',
+                borderRadius: '8px',
+                padding: '11px 12px',
+                color: isDark ? '#fff' : '#0f172a',
+                fontSize: '0.9rem',
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={resetLoading}
+            style={{
+              marginTop: '4px',
+              padding: '12px 16px',
+              borderRadius: '8px',
+              background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 50%, #4f46e5 100%)',
+              border: 'none',
+              color: '#fff',
+              fontSize: '0.9rem',
+              fontWeight: 700,
+              cursor: resetLoading ? 'not-allowed' : 'pointer',
+              opacity: resetLoading ? 0.75 : 1,
+            }}
+          >
+            {resetLoading ? 'Sending Reset Link...' : 'Send Password Reset Link'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setForgotMode(false)}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: isDark ? '#38bdf8' : '#0284c7',
+              fontSize: '0.84rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              padding: '4px',
+            }}
+          >
+            ← Back to Sign In
+          </button>
+        </form>
+        )}
 
         {/* Cross Portal Navigation Switcher */}
         <div

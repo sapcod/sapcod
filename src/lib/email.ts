@@ -509,17 +509,19 @@ export async function sendPasswordResetEmail({
   to,
   fullName,
   resetUrl,
+  portalName = 'SapCod Client & Team Portal',
 }: {
   to: string;
   fullName: string;
   resetUrl: string;
+  portalName?: string;
 }) {
   const html = `
-    <h2>Reset Your SapCod Portal Password</h2>
+    <h2>Reset Your ${portalName} Password</h2>
     <p>Dear <strong>${fullName}</strong>,</p>
-    <p>We received a request to reset the password for your SapCod Portal account (<strong>${to}</strong>).</p>
+    <p>We received a request to reset the password for your <strong>${portalName}</strong> account (<strong>${to}</strong>).</p>
     <div class="cred-card">
-      <p style="margin:0 0 12px;font-size:14px;color:#0F172A;">Click the button below to set a new password. This link is valid for <strong>30 minutes</strong>.</p>
+      <p style="margin:0 0 12px;font-size:14px;color:#0F172A;">Click the button below to set a new password. This link is valid for <strong>30 minutes</strong> and can only be used once.</p>
       <a href="${resetUrl}" class="cta-btn" style="margin:0;">Reset My Password &rarr;</a>
     </div>
     <p style="font-size:13px;color:#475569;">If the button doesn&apos;t work, copy and paste this link:<br/><a href="${resetUrl}" style="color:#0B5D6B;word-break:break-all;">${resetUrl}</a></p>
@@ -528,7 +530,7 @@ export async function sendPasswordResetEmail({
 
   return sendBrandedEmail({
     to,
-    subject: 'Reset Your Password — SapCod Client & Team Portal',
+    subject: `Reset Your Password — ${portalName}`,
     html,
     badge: 'Security & Password Reset',
   });

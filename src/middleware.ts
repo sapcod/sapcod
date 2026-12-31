@@ -74,8 +74,8 @@ export async function middleware(req: NextRequest) {
 
   // 1. Protect Acquisition System Routes (/acquisition/*)
   if (pathname.startsWith('/acquisition')) {
-    // Whitelist login page
-    if (pathname === '/acquisition/login') {
+    // Whitelist public acquisition auth pages
+    if (pathname === '/acquisition/login' || pathname.startsWith('/acquisition/reset-password')) {
       return res;
     }
 
@@ -116,7 +116,11 @@ export async function middleware(req: NextRequest) {
   // 3. Protect Portal Routes with Role-Based Access Control (RBAC)
   if (pathname.startsWith('/portal/')) {
     // Whitelist public portal pages
-    if (pathname === '/portal/login' || pathname === '/portal') {
+    if (
+      pathname === '/portal/login' ||
+      pathname === '/portal' ||
+      pathname.startsWith('/portal/reset-password')
+    ) {
       return res;
     }
 

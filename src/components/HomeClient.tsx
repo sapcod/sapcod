@@ -13,8 +13,13 @@ import FooterLogosStrip from '@/components/FooterLogosStrip';
 import Footer from '@/components/Footer';
 import AppointmentModal from '@/components/AppointmentModal';
 import PromoPopupModal from '@/components/PromoPopupModal';
+import type { ClientLogoItem } from '@/lib/clients-data';
 
-export default function HomeClient() {
+interface HomeClientProps {
+  initialClients?: ClientLogoItem[];
+}
+
+export default function HomeClient({ initialClients }: HomeClientProps) {
   const [appointmentModalOpen, setAppointmentModalOpen] = useState(false);
 
   useEffect(() => {
@@ -59,7 +64,7 @@ export default function HomeClient() {
           onOpenAppointment={handleOpenAppointment}
         />
 
-        <ClientShowcaseSection />
+        <ClientShowcaseSection initialClients={initialClients} />
 
         <About
           onOpenAppointment={handleOpenAppointment}

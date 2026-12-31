@@ -198,6 +198,32 @@ const SERVICES: ServiceItem[] = [
     href: '/services/digital-marketing-branding',
     ctaLabel: 'Explore GEO & Growth Strategy',
   },
+  {
+    number: '07',
+    title: 'SEO + AI Search (AEO/GEO) Content Retainer',
+    description:
+      'Fixed-scope, answer-first content retainers engineered to get your brand cited by Google AI Overviews, ChatGPT, and Perplexity. Save up to 40% with multi-month terms.',
+    reverse: false,
+    composition: GeoGrowthComposition,
+    icon: <RetinaScanIcon size={42} badgeVariant="mint" animated={true} />,
+    features: [
+      {
+        title: 'Answer-First AEO Articles + JSON-LD',
+        subtitle: '4 to 12 researched articles/month delivered as DOCX, TXT & FAQPage schema',
+      },
+      {
+        title: 'Verified Knowledge Base Guardrails',
+        subtitle: 'Strict Never-Claim rules prevent hallucinated pricing or compliance risks',
+      },
+      {
+        title: 'Monthly AI Citation Tracking',
+        subtitle: 'Track brand mentions & cited URLs with PDF + DOCX executive reports',
+      },
+    ],
+    tech: ['AEO', 'GEO', 'FAQPage Schema', 'Gemini Grounded', 'WordPress / Next.js'],
+    href: '/seo-ai-content',
+    ctaLabel: 'View Plans & Save up to 40%',
+  },
 ];
 
 interface StackedServiceCardProps {
@@ -295,7 +321,9 @@ function StackedServiceCard({
         <div className="svc-service-content">
           <div className="svc-stack-card-head">
             {service.icon}
-            <span className="svc-stack-card-badge">SERVICE {service.number} / 06</span>
+            <span className="svc-stack-card-badge">
+              SERVICE {service.number} / {String(total).padStart(2, '0')}
+            </span>
           </div>
 
           <h3>{service.title}</h3>

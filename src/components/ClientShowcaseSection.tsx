@@ -2,15 +2,23 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { ClientLogoItem, DEFAULT_CLIENT_LOGOS } from '@/lib/clients-data';
+import { ClientLogoItem } from '@/lib/clients-data';
 import ClientBrandLogo from './ClientBrandLogo';
 
-export default function ClientShowcaseSection() {
+interface ClientShowcaseSectionProps {
+  initialClients?: ClientLogoItem[];
+}
+
+export default function ClientShowcaseSection({ initialClients }: ClientShowcaseSectionProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
-  const [clients, setClients] = useState<ClientLogoItem[]>(DEFAULT_CLIENT_LOGOS);
+  const [clients, setClients] = useState<ClientLogoItem[]>(initialClients ?? []);
 
   useEffect(() => {
+    if (initialClients !== undefined) {
+      setClients(initialClients);
+      return;
+    }
     let active = true;
     fetch('/api/clients')
       .then((res) => res.json())
@@ -23,7 +31,7 @@ export default function ClientShowcaseSection() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialClients]);
 
   // Smooth RAF-driven marquee that pauses on hover/touch/focus
   useEffect(() => {
@@ -66,6 +74,10 @@ export default function ClientShowcaseSection() {
 
   // Duplicate list for seamless infinite marquee loop
   const marqueeCards = [...clients, ...clients];
+
+  if (clients.length === 0) {
+    return null;
+  }
 
   return (
     <section className="fintech-clients-section" id="clients" aria-label="Client Showcase">

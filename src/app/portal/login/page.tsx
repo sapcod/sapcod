@@ -40,6 +40,11 @@ export default function PortalLoginPage() {
       'light';
     setTheme(savedTheme);
     document.documentElement.setAttribute('data-theme', savedTheme);
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('forgot') === '1') {
+      setForgotMode(true);
+    }
   }, []);
 
   const toggleTheme = () => {

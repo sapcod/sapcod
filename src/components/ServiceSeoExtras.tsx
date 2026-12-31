@@ -155,14 +155,14 @@ export function RelatedSolutionsStrip({ currentSlug }: { currentSlug: string }) 
         style={{
           padding: '24px',
           borderRadius: '18px',
-          background: 'var(--bg-card-soft, #F4FAFB)',
-          border: '1px solid #D5E9EE',
+          background: 'var(--surface-muted, #F4FAFB)',
+          border: '1px solid var(--border-subtle, #D5E9EE)',
         }}
       >
-        <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0B5D6B', letterSpacing: '0.07em', textTransform: 'uppercase', marginBottom: '6px' }}>
+        <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--accent-primary, #0B5D6B)', letterSpacing: '0.07em', textTransform: 'uppercase', marginBottom: '6px' }}>
           EXPLORE COMPLEMENTARY ENGINEERING
         </div>
-        <h2 style={{ margin: '0 0 16px', fontSize: '1.25rem', fontWeight: 800 }}>
+        <h2 style={{ margin: '0 0 16px', fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary, #0F172A)', fontFamily: 'var(--font-heading)' }}>
           Related SapCod Solutions
         </h2>
 
@@ -174,10 +174,10 @@ export function RelatedSolutionsStrip({ currentSlug }: { currentSlug: string }) 
               style={{
                 padding: '16px',
                 borderRadius: '12px',
-                background: '#FFFFFF',
-                border: '1px solid #E2ECEF',
+                background: 'var(--surface-card, #FFFFFF)',
+                border: '1px solid var(--border-subtle, #E2ECEF)',
                 textDecoration: 'none',
-                color: '#0F172A',
+                color: 'var(--text-primary, #0F172A)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
@@ -185,14 +185,14 @@ export function RelatedSolutionsStrip({ currentSlug }: { currentSlug: string }) 
               }}
             >
               <div>
-                <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#0B5D6B', marginBottom: '4px' }}>
+                <div style={{ fontSize: '0.94rem', fontWeight: 800, color: 'var(--accent-primary, #0B5D6B)', marginBottom: '4px' }}>
                   {item.title}
                 </div>
-                <div style={{ fontSize: '0.8rem', color: '#475569', lineHeight: 1.45 }}>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary, #475569)', lineHeight: 1.45 }}>
                   {item.desc}
                 </div>
               </div>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.78rem', fontWeight: 700, color: '#0B5D6B' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.78rem', fontWeight: 700, color: 'var(--accent-primary, #0B5D6B)' }}>
                 Explore Solution <ArrowRight size={13} />
               </span>
             </Link>

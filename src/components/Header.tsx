@@ -21,9 +21,60 @@ interface CoreService {
   iconClass: 'blue' | 'indigo' | 'purple' | 'green' | 'teal' | 'orange';
   defaultPriceUsd: string;
   defaultPriceInr: string;
+  previewBadge: string;
+  previewTitle: string;
+  previewDesc: string;
+  highlights: string[];
+  ctaLabel: string;
 }
 
+const DEFAULT_PREVIEW_SLUG = 'sebi-ra-ia-automation';
+
 const CORE_SERVICES: CoreService[] = [
+  {
+    slug: 'sebi-ra-ia-automation',
+    href: '/sebi-ra-ia-automation',
+    title: 'SEBI RA / IA Automation',
+    badge: '0% Comm.',
+    badgeType: 'green',
+    desc: 'Automated KYC, e-Sign, payments, call alerts & 5-year compliance vault',
+    icon: 'fas fa-file-shield',
+    iconClass: 'green',
+    defaultPriceUsd: '$499',
+    defaultPriceInr: '₹39k',
+    previewBadge: '0% Commission • Flagship',
+    previewTitle: 'SEBI RA / IA Automation Suite',
+    previewDesc:
+      'Run your entire Research Analyst or Investment Adviser workflow end-to-end with zero revenue-share fees.',
+    highlights: [
+      'Aadhaar e-KYC, e-Sign & automated payment gates',
+      'Instant WhatsApp & Telegram trade call delivery',
+      '5-year SHA-256 tamper-proof compliance audit vault',
+    ],
+    ctaLabel: 'Explore SEBI RA / IA Suite',
+  },
+  {
+    slug: 'seo-ai-content',
+    href: '/seo-ai-content',
+    title: 'SEO + AI Search (AEO)',
+    badge: 'Save 40%',
+    badgeType: 'green',
+    desc: 'Get cited by Google, ChatGPT & Perplexity with answer-first retainers',
+    icon: 'fas fa-magnifying-glass-chart',
+    iconClass: 'green',
+    defaultPriceUsd: '$149/mo',
+    defaultPriceInr: '₹7,199/mo',
+    previewBadge: 'Save up to 40% • Retainer',
+    previewTitle: 'SEO + AI Search (AEO/GEO) Content',
+    previewDesc:
+      'Fixed-scope, answer-first content retainers engineered for Google AI Overviews, ChatGPT, and Perplexity citations.',
+    highlights: [
+      '4–12 researched articles/month + JSON-LD schema',
+      'Verified knowledge-base & compliance guardrails',
+      'Monthly AI citation tracking (PDF & DOCX reports)',
+    ],
+    ctaLabel: 'View SEO + AI Plans',
+  },
   {
     slug: 'web-saas-development',
     href: '/services/web-saas-development',
@@ -35,6 +86,16 @@ const CORE_SERVICES: CoreService[] = [
     iconClass: 'blue',
     defaultPriceUsd: '$1,299',
     defaultPriceInr: '₹99k',
+    previewBadge: '4–6 Week MVP Delivery',
+    previewTitle: 'Next-Gen Web & SaaS Development',
+    previewDesc:
+      'Lightning-fast websites, client portals, and multi-tenant micro-SaaS products built with Next.js 15 & TypeScript.',
+    highlights: [
+      'Full auth, billing & role-based dashboards',
+      'Edge-cached PWAs with Core Web Vitals focus',
+      'Scalable PostgreSQL & Prisma architecture',
+    ],
+    ctaLabel: 'Explore Web & SaaS',
   },
   {
     slug: 'custom-core-software',
@@ -47,6 +108,16 @@ const CORE_SERVICES: CoreService[] = [
     iconClass: 'indigo',
     defaultPriceUsd: '$2,499',
     defaultPriceInr: '₹1.95L',
+    previewBadge: 'Enterprise Grade • 100% IP',
+    previewTitle: 'Custom Core Software & Enterprise IT',
+    previewDesc:
+      'Bespoke ERP, CRM, and high-throughput computation engines tailored exactly to your internal operations.',
+    highlights: [
+      'Zero bloat — built around your exact workflows',
+      'ACID-safe transaction & settlement engines',
+      'Tally, SAP, bank & legacy API middleware',
+    ],
+    ctaLabel: 'Explore Core Software',
   },
   {
     slug: 'ai-integration-agents',
@@ -59,6 +130,16 @@ const CORE_SERVICES: CoreService[] = [
     iconClass: 'purple',
     defaultPriceUsd: '$1,999',
     defaultPriceInr: '₹1.6L',
+    previewBadge: 'Private VPC • Zero Retention',
+    previewTitle: 'Applied AI & Autonomous Agents',
+    previewDesc:
+      'Production-ready AI systems that research, qualify leads, answer calls, and search your internal docs securely.',
+    highlights: [
+      'Autonomous multi-agent execution pipelines',
+      'Sub-500ms conversational AI voice calling bots',
+      'Private enterprise RAG over PDFs & databases',
+    ],
+    ctaLabel: 'Explore AI & Agents',
   },
   {
     slug: 'auto-trading-strategy',
@@ -71,6 +152,16 @@ const CORE_SERVICES: CoreService[] = [
     iconClass: 'green',
     defaultPriceUsd: '$1,499',
     defaultPriceInr: '₹1.2L',
+    previewBadge: 'Low-Latency Execution',
+    previewTitle: 'FinTech & Algorithmic Trading Suite',
+    previewDesc:
+      'Institutional-grade trading bots, broker API bridges, and copy-trading engines with strict risk controls.',
+    highlights: [
+      'Python, PineScript v5, AFL & MQL4/5 strategies',
+      'Multi-broker order routing (Indian, Crypto & Global)',
+      'Master-child copy trading & real-time kill-switch',
+    ],
+    ctaLabel: 'Explore Algo Trading',
   },
   {
     slug: 'workflow-automation',
@@ -83,6 +174,16 @@ const CORE_SERVICES: CoreService[] = [
     iconClass: 'teal',
     defaultPriceUsd: '$999',
     defaultPriceInr: '₹79k',
+    previewBadge: 'Self-Hosted • Zero Lock-in',
+    previewTitle: 'Business Process & Workflow Automation',
+    previewDesc:
+      'Eliminate manual busywork by connecting CRM, WhatsApp, email, billing, and internal tools into unified flows.',
+    highlights: [
+      'Self-hosted n8n, Make & custom Python pipelines',
+      'Instant omnichannel lead routing & follow-ups',
+      'Automated invoicing, onboarding & reporting',
+    ],
+    ctaLabel: 'Explore Automation',
   },
   {
     slug: 'digital-marketing-branding',
@@ -95,6 +196,16 @@ const CORE_SERVICES: CoreService[] = [
     iconClass: 'orange',
     defaultPriceUsd: '$799',
     defaultPriceInr: '₹65k',
+    previewBadge: 'Growth & Brand Systems',
+    previewTitle: 'AI Growth Marketing, GEO & Branding',
+    previewDesc:
+      'Future-proof brand discovery across Google and LLM search engines paired with conversion-focused creative systems.',
+    highlights: [
+      'GEO optimization for ChatGPT & Perplexity visibility',
+      'High-ROAS Meta, Google & LinkedIn ad funnels',
+      'Cohesive brand identity, UI kits & live ROI tracking',
+    ],
+    ctaLabel: 'Explore Marketing & GEO',
   },
 ];
 
@@ -104,10 +215,13 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [activeServiceSlug, setActiveServiceSlug] = useState<string>(DEFAULT_PREVIEW_SLUG);
   const [theme, setTheme] = useState<'dark' | 'light'>('light');
   const [pricingMap, setPricingMap] = useState<Record<string, ServicePriceItem>>(DEFAULT_SERVICE_PRICING);
 
   const dropdownCloseTimer = useRef<NodeJS.Timeout | null>(null);
+  const activeService =
+    CORE_SERVICES.find((s) => s.slug === activeServiceSlug) || CORE_SERVICES[0];
 
   useEffect(() => {
     // Theme initialization (Clean Fintech SaaS Light Default)
@@ -210,6 +324,7 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
     if (dropdownCloseTimer.current) clearTimeout(dropdownCloseTimer.current);
     dropdownCloseTimer.current = setTimeout(() => {
       setDropdownOpen(false);
+      setActiveServiceSlug(DEFAULT_PREVIEW_SLUG);
     }, 320);
   };
 
@@ -310,7 +425,9 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                           <Link
                             key={service.slug}
                             href={service.href}
-                            className="service-card-item"
+                            className={`service-card-item${activeServiceSlug === service.slug ? ' is-preview-active' : ''}`}
+                            onMouseEnter={() => setActiveServiceSlug(service.slug)}
+                            onFocus={() => setActiveServiceSlug(service.slug)}
                             onClick={closeMenus}
                           >
                             <div className={`service-card-icon ${service.iconClass}`}>
@@ -333,48 +450,32 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                       </div>
                     </div>
 
-                    {/* RIGHT COLUMN: Advisory & Instant Architecture Blueprint */}
+                    {/* RIGHT COLUMN: Dynamic Service Highlight Preview */}
                     <div className="services-dropdown-side">
-                      <div>
+                      <div key={activeService.slug} className="side-preview-body">
                         <div className="side-card-badge">
-                          <span className="pulsing-dot"></span> Solutions Team Available
+                          <span className="pulsing-dot"></span> {activeService.previewBadge}
                         </div>
-                        <h4 className="side-card-title">Speak With Our Engineering Lead</h4>
-                        <p className="side-card-desc">
-                          Get a 1-on-1 architecture review, clear delivery roadmap, and transparent pricing tailored to your goals.
-                        </p>
+                        <h4 className="side-card-title">{activeService.previewTitle}</h4>
+                        <p className="side-card-desc">{activeService.previewDesc}</p>
 
                         <ul className="side-card-perks">
-                          <li>
-                            <i className="fas fa-check-circle"></i> 48-Hour Technical Roadmap
-                          </li>
-                          <li>
-                            <i className="fas fa-check-circle"></i> Flexible Scope &amp; Fast-Track Delivery
-                          </li>
-                          <li>
-                            <i className="fas fa-check-circle"></i> Strict NDA &amp; 100% IP Ownership
-                          </li>
+                          {activeService.highlights.map((item) => (
+                            <li key={item}>
+                              <i className="fas fa-check-circle"></i> {item}
+                            </li>
+                          ))}
                         </ul>
 
                         <Link
-                          href="/sebi-ra-ia-automation"
+                          href={activeService.href}
                           onClick={closeMenus}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            padding: '10px 12px',
-                            marginTop: '12px',
-                            borderRadius: '10px',
-                            background: '#ECFDF5',
-                            border: '1px solid #A7F3D0',
-                            color: '#059669',
-                            fontSize: '0.82rem',
-                            fontWeight: 700,
-                            textDecoration: 'none',
-                          }}
+                          className="side-preview-link"
                         >
-                          <span><i className="fas fa-file-shield" style={{ marginRight: '6px' }}></i> SEBI RA / IA Automation Suite</span>
+                          <span>
+                            <i className={activeService.icon} style={{ marginRight: '6px' }}></i>
+                            {activeService.ctaLabel}
+                          </span>
                           <i className="fas fa-arrow-right"></i>
                         </Link>
                       </div>
@@ -425,20 +526,6 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                     </Link>
                   </div>
                 </div>
-              </li>
-
-              <li className="sapcod-nav-item-v2">
-                <Link
-                  href="/sebi-ra-ia-automation"
-                  className="sapcod-nav-link-v2"
-                  onClick={closeMenus}
-                  style={{
-                    color: pathname === '/sebi-ra-ia-automation' ? '#0B5D6B' : undefined,
-                    background: pathname === '/sebi-ra-ia-automation' ? '#E6F7FA' : undefined,
-                  }}
-                >
-                  SEBI RA/IA Software
-                </Link>
               </li>
 
               <li className="sapcod-nav-item-v2">
@@ -770,13 +857,6 @@ export default function Header({ onOpenAppointment, onOpenQuote }: HeaderProps) 
                 </div>
               )}
             </div>
-
-            <Link href="/sebi-ra-ia-automation" className="mobile-nav-link" onClick={closeMenus}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <i className="fas fa-shield-halved" style={{ color: '#059669' }}></i> SEBI RA/IA Software
-              </span>
-              <i className="fas fa-chevron-right" style={{ fontSize: '0.72rem', opacity: 0.4 }}></i>
-            </Link>
 
             <Link href="/blog" className="mobile-nav-link" onClick={closeMenus}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

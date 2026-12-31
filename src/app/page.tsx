@@ -3,7 +3,10 @@ import HomeClient from '@/components/HomeClient';
 import JsonLd from '@/components/JsonLd';
 import { HOME_FEATURED_FAQS } from '@/lib/faq-data';
 import { SERVICES_CATALOG } from '@/lib/seo-data';
+import { readClientLogos } from '@/lib/clients-store';
 import { getHolidayOgImageUrl } from '@/components/holiday/christmas/holidayConfig';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: {
@@ -51,7 +54,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const allClients = await readClientLogos();
+  const initialClients = allClients.filter((item) => item.isActive !== false);
+
   const webPageSchema = {
     '@type': 'WebPage',
     '@id': 'https://sapcod.com/#webpage',
@@ -104,7 +110,7 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={[webPageSchema, servicesListSchema, homeFaqSchema]} />
-      <HomeClient />
+      <HomeClient initialClients={initialClients} />
     </>
   );
 }
