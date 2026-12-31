@@ -531,7 +531,7 @@ export default function SeoAiContentClient() {
               </h2>
             </div>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px', marginBottom: '28px' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '28px' }}>
               {FEATURE_PILLARS.map((p) => {
                 const active = p.id === activePillar;
                 return (
@@ -540,13 +540,16 @@ export default function SeoAiContentClient() {
                     type="button"
                     onClick={() => setActivePillar(p.id)}
                     style={{
-                      padding: '10px 18px',
-                      borderRadius: '10px',
-                      border: `1px solid ${active ? primaryBtnBg : borderCol}`,
-                      background: active ? primaryBtnBg : cardBg,
-                      color: active ? primaryBtnText : headingCol,
+                      padding: '11px 18px',
+                      borderRadius: '12px',
+                      border: active ? '1.5px solid #45C4D6' : `1px solid ${borderCol}`,
+                      background: active ? (isDark ? 'rgba(69,196,214,0.16)' : '#E6F7FA') : cardBg,
+                      color: active ? tealCol : bodyCol,
                       fontWeight: 700,
-                      fontSize: '0.86rem',
+                      fontSize: '0.88rem',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
                       cursor: 'pointer',
                     }}
                   >
@@ -583,59 +586,64 @@ export default function SeoAiContentClient() {
           </div>
         </section>
 
-        {/* 5. TRANSPARENT TERM-BASED PRICING (Prices Only → Routes to /checkout) */}
-        <section id="pricing" style={{ padding: '72px 24px', borderBottom: `1px solid ${borderCol}` }}>
-          <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-            <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 32px' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 800, color: tealCol, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px' }}>
-                Transparent Term-Based Pricing
-              </div>
-              <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 'clamp(1.6rem, 2.5vw, 2.1rem)', fontWeight: 700, margin: '0 0 14px', color: headingCol }}>
-                Save up to 40% with Multi-Month Terms
+        {/* 5. TRANSPARENT TERM-BASED PRICING (Identical Style to /sebi-ra-ia-automation) */}
+        <section id="pricing" style={{ padding: '72px 20px', borderBottom: `1px solid ${borderCol}` }}>
+          <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
+            <div style={{ textAlign: 'center', maxWidth: '760px', margin: '0 auto 24px' }}>
+              <span style={{ fontSize: '0.74rem', fontWeight: 800, color: tealCol, letterSpacing: '0.08em' }}>
+                TRANSPARENT TERM-BASED PRICING • UP TO 40% OFF
+              </span>
+              <h2 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.3rem)', fontWeight: 800, margin: '8px 0 10px', color: headingCol }}>
+                Simple Flat Pricing. Save up to 40% with Multi-Month Terms.
               </h2>
-              <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                {BILLING_CYCLES.map((c) => {
-                  const active = billingCycle === c.id;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setBillingCycle(c.id)}
-                      style={{
-                        padding: '9px 14px',
-                        borderRadius: '10px',
-                        border: `1px solid ${active ? primaryBtnBg : borderCol}`,
-                        background: active ? primaryBtnBg : cardBg,
-                        color: active ? primaryBtnText : headingCol,
-                        fontSize: '0.82rem',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {c.label} {c.badge ? `· ${c.badge}` : ''}
-                    </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  onClick={() => setCurrency(currency === 'INR' ? 'USD' : 'INR')}
-                  style={{
-                    padding: '9px 14px',
-                    borderRadius: '10px',
-                    border: `1px solid ${borderCol}`,
-                    background: mutedBg,
-                    color: headingCol,
-                    fontSize: '0.82rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {currency === 'INR' ? 'INR (₹)' : 'USD ($)'}
-                </button>
-              </div>
+              <p style={{ margin: 0, fontSize: '0.92rem', color: bodyCol }}>
+                Choose a <strong>3-Month Plan</strong> for 10% off, <strong>6-Month Plan</strong> for 20% off, or <strong>12-Month Plan</strong> for an <strong>extra 40% discount</strong> on your initial billing term.
+              </p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
+            {/* Billing Mode Selector */}
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '34px' }}>
+              {BILLING_CYCLES.map((c) => {
+                const active = billingCycle === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setBillingCycle(c.id)}
+                    style={{
+                      padding: '10px 18px',
+                      borderRadius: '10px',
+                      border: active ? '1.5px solid #45C4D6' : `1px solid ${borderCol}`,
+                      background: active ? (isDark ? 'rgba(69,196,214,0.18)' : '#E6F7FA') : cardBg,
+                      color: active ? tealCol : bodyCol,
+                      fontWeight: 700,
+                      fontSize: '0.84rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {c.label}{c.badge ? ` (${c.badge})` : ''}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setCurrency(currency === 'INR' ? 'USD' : 'INR')}
+                style={{
+                  padding: '10px 16px',
+                  borderRadius: '10px',
+                  border: `1px solid ${borderCol}`,
+                  background: cardBg,
+                  color: headingCol,
+                  fontWeight: 700,
+                  fontSize: '0.84rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {currency === 'INR' ? 'INR (₹)' : 'USD ($)'}
+              </button>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '20px', alignItems: 'stretch' }}>
               {plans.map((plan) => {
                 const calc = calculateTermPricing(plan, billingCycle, false, null, currency);
                 const isPopular = plan.slug === 'growth';
@@ -645,78 +653,97 @@ export default function SeoAiContentClient() {
                     key={plan.slug}
                     style={{
                       background: cardBg,
-                      border: `1.5px solid ${isPopular ? tealCol : borderCol}`,
-                      borderRadius: '16px',
-                      padding: '28px',
+                      border: isPopular ? '2px solid #45C4D6' : `1px solid ${borderCol}`,
+                      borderRadius: '18px',
+                      padding: '28px 24px',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',
+                      boxShadow: isPopular ? '0 20px 44px -16px rgba(11, 93, 107, 0.22)' : 'none',
                     }}
                   >
                     <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <h3 style={{ fontFamily: 'var(--font-heading)', margin: 0, fontSize: '1.28rem', fontWeight: 700, color: headingCol }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                        <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: headingCol }}>
                           {plan.name}
                         </h3>
                         {isPopular && (
-                          <span style={{ padding: '4px 10px', borderRadius: '999px', background: isDark ? 'rgba(69,196,214,0.16)' : '#E6F7FA', color: tealCol, fontSize: '0.7rem', fontWeight: 800 }}>
+                          <span style={{ padding: '4px 10px', borderRadius: '999px', background: isDark ? 'rgba(69,196,214,0.16)' : '#E6F7FA', color: isDark ? '#45C4D6' : '#0B5D6B', fontSize: '0.68rem', fontWeight: 800 }}>
                             Most Popular
                           </span>
                         )}
                       </div>
 
-                      <div style={{ marginTop: '16px' }}>
+                      <div style={{ marginBottom: '8px' }}>
                         {calc.discountPct > 0 && (
-                          <div style={{ fontSize: '0.88rem', color: bodyCol, textDecoration: 'line-through' }}>
-                            {sym}{formatNum(calc.baseMonthlyRate)}/mo
+                          <div style={{ fontSize: '0.84rem', color: bodyCol, textDecoration: 'line-through', marginBottom: '2px' }}>
+                            {sym}{formatNum(calc.baseMonthlyRate)} / month
                           </div>
                         )}
-                        <div style={{ fontSize: '2.1rem', fontWeight: 800, color: headingCol, fontFamily: 'var(--font-heading)' }}>
+                        <span style={{ fontSize: '2.1rem', fontWeight: 800, color: tealCol }}>
                           {sym}{formatNum(calc.effectiveMonthlyRate)}
-                          <span style={{ fontSize: '0.82rem', fontWeight: 500, color: bodyCol, fontFamily: 'var(--font-primary)' }}>
-                            {' '}/mo (excl. GST)
-                          </span>
-                        </div>
-                        {calc.termSavings > 0 && (
-                          <div style={{ display: 'inline-block', marginTop: '8px', padding: '3px 9px', borderRadius: '6px', background: isDark ? 'rgba(16,185,129,0.16)' : '#ECFDF5', color: isDark ? '#34D399' : '#059669', fontSize: '0.76rem', fontWeight: 700 }}>
-                            You Save {sym}{formatNum(calc.termSavings)}
-                          </div>
-                        )}
+                        </span>{' '}
+                        <span style={{ fontSize: '0.84rem', color: bodyCol }}>/ month</span>
                       </div>
 
-                      <ul style={{ listStyle: 'none', padding: 0, margin: '22px 0 0', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.88rem', color: bodyCol }}>
-                        <li><CheckCircle2 size={14} color="#059669" style={{ verticalAlign: '-2px', marginRight: 6 }} />{plan.articles_per_month} ready-to-publish articles every month</li>
-                        <li><CheckCircle2 size={14} color="#059669" style={{ verticalAlign: '-2px', marginRight: 6 }} />{plan.tracking_questions} customer questions tracked</li>
-                        <li><CheckCircle2 size={14} color="#059669" style={{ verticalAlign: '-2px', marginRight: 6 }} />{plan.checks_per_month} visibility check(s) every month</li>
-                        <li><CheckCircle2 size={14} color="#059669" style={{ verticalAlign: '-2px', marginRight: 6 }} />1 round of edits per article</li>
-                        <li><CheckCircle2 size={14} color="#059669" style={{ verticalAlign: '-2px', marginRight: 6 }} />Monthly PDF + Word report</li>
-                        <li style={{ fontSize: '0.78rem', paddingTop: '6px' }}>
-                          One-time setup fee: {sym}{formatNum(calc.setupFeeOriginal)}
-                        </li>
-                      </ul>
+                      <div style={{ padding: '8px 11px', borderRadius: '9px', background: mutedBg, border: `1px solid ${borderCol}`, fontSize: '0.78rem', fontWeight: 700, color: headingCol, marginBottom: '18px' }}>
+                        Payable Now ({months}M Term):{' '}
+                        <span style={{ color: '#059669' }}>{sym}{formatNum(calc.termSubscriptionSubtotal)}</span>
+                        {calc.discountPct > 0 && ` (${calc.discountPct}% OFF Applied)`}
+                      </div>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px' }}>
+                        {[
+                          `${plan.articles_per_month} ready-to-publish articles every month`,
+                          `${plan.tracking_questions} customer questions tracked`,
+                          `${plan.checks_per_month} visibility check(s) every month`,
+                          '1 round of edits per article',
+                          'Monthly PDF + Word report',
+                          `One-time setup fee: ${sym}${formatNum(calc.setupFeeOriginal)} (excl. GST)`,
+                        ].map((f) => (
+                          <div key={f} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.86rem', color: headingCol }}>
+                            <CheckCircle2 size={16} style={{ color: '#059669', flexShrink: 0, marginTop: '2px' }} />
+                            <span>{f}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
 
-                    <Link
-                      href={checkoutHref}
-                      style={{
-                        marginTop: '24px',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px',
-                        width: '100%',
-                        padding: '12px 16px',
-                        borderRadius: '10px',
-                        background: primaryBtnBg,
-                        color: primaryBtnText,
-                        fontWeight: 700,
-                        fontSize: '0.9rem',
-                        textDecoration: 'none',
-                      }}
-                    >
-                      <span>Buy {plan.name} Plan</span>
-                      <ArrowRight size={15} />
-                    </Link>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <Link
+                        href={checkoutHref}
+                        style={{
+                          width: '100%',
+                          padding: '12px',
+                          borderRadius: '10px',
+                          background: '#0B5D6B',
+                          color: '#FFFFFF',
+                          fontWeight: 700,
+                          fontSize: '0.9rem',
+                          textDecoration: 'none',
+                          textAlign: 'center',
+                        }}
+                      >
+                        Buy Now ({sym}{formatNum(calc.termSubscriptionSubtotal)}) &rarr;
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setAppointmentOpen(true)}
+                        style={{
+                          width: '100%',
+                          padding: '10px',
+                          borderRadius: '10px',
+                          border: `1px solid ${borderCol}`,
+                          background: 'transparent',
+                          color: tealCol,
+                          fontWeight: 700,
+                          fontSize: '0.84rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Book Strategy Call / Free Consultation
+                      </button>
+                    </div>
                   </div>
                 );
               })}
